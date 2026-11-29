@@ -463,3 +463,20 @@ footer .wrap a{color:var(--silver)}
 @media (max-width:560px){.dz-head{padding:16px 18px 12px}.dz-body{padding:18px 18px 40px}}
 @media (prefers-reduced-motion:reduce){.dz-panel,.dz-scrim,.gl::after,.dz-teaser{transition:none}}
 .dz-on .scan,.dz-on .sw2 i,.dz-on .sw2 i::after{animation-play-state:paused}
+
+/* 2026-11-29: no sideways scrolling on phones and tablets.
+   1. Tooltips (.gl): a hidden tooltip still took room past the right edge and widened the page on phones. Hidden ones
+      are not laid out at all now; on phones an open tooltip sits at the bottom of the screen, full width. */
+.gl::after{display:none}
+.gl:hover::after,.gl:focus::after{display:block}
+@media (max-width:720px){
+  .gl:hover::after,.gl:focus::after{position:fixed;left:16px;right:16px;bottom:16px;top:auto;transform:none;width:auto;max-width:none;z-index:70}
+}
+/* 2. The top menu did not fit between 721 and 1080 px (tablets): it scrolls inside the header there too. */
+@media (max-width:1080px){
+  .nav{min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{white-space:nowrap;flex:0 0 auto}
+}
+/* 3. Safety net: nothing may make the whole page scroll sideways (wide tables and code scroll in their own box). */
+html{overflow-x:clip}
