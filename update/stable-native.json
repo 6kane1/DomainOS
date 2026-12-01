@@ -1,18 +1,18 @@
 {
  "toolbox": {
-  "version": "1.17.3",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.3.5/DomainOS-Toolbox-1.17.3.exe",
-  "sha256": "eb8b63aafd15879e442c65d261c503827718371bf178d268c6269d5b538e42d9",
-  "size": 8666112,
-  "notes_en": "Toolbox 1.17.3: see the changelog on the site.",
-  "notes_ru": "Toolbox 1.17.3: список изменений — на сайте."
+  "version": "1.17.4",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.3.10/DomainOS-Toolbox-1.17.4.exe",
+  "sha256": "9e4acaee18ec409f01c844f0eeede2efcfdb324b994a1f1f93edd02150760dbc",
+  "size": 8506880,
+  "notes_en": "Toolbox 1.17.4: see the changelog on the site.",
+  "notes_ru": "Toolbox 1.17.4: список изменений — на сайте."
  },
  "playbook": {
-  "version": "2.3.5",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.3.5/Domain-OS-2.3.5.apbx",
-  "sha256": "1f80b2647e147cff34d1e6f7415aa9899d3121c157a0ab878e20d00e6e17bceb",
-  "size": 17450721,
-  "notes_en": "Domain OS 2.3.5: see the changelog on the site.",
-  "notes_ru": "Domain OS 2.3.5: список изменений — на сайте."
+  "version": "2.3.10",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.3.10/Domain-OS-2.3.10.apbx",
+  "sha256": "767edec377b141949b9ad5e1d16577495eb107e60417319f4a67f0258426bd35",
+  "size": 17400609,
+  "notes_en": "Domain OS 2.3.10: see the changelog on the site.",
+  "notes_ru": "Domain OS 2.3.10: список изменений — на сайте."
  }
 }
