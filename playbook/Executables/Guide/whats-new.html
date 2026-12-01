@@ -50,6 +50,21 @@ h1{font-size:30px;line-height:1.2;color:var(--strong);font-weight:600;letter-spa
 </div>
 <script>
 const NOTES = [
+  { v: "2.3.10", date: "2026-12-01",
+    groups: [
+      { en: "Toolbox 1.17.4", ru: "Toolbox 1.17.4", items: [
+        { en: "Fix for processors with two cache dies (dual-CCD X3D): with an interrupt core on the V-Cache die the game silently got every processor back. The V-Cache die now stays the game's set.",
+          ru: "Исправление для процессоров с двумя кристаллами кэша (X3D с двумя CCD): если ядро с прерываниями лежало на кристалле с V-Cache, игра молча получала обратно все процессоры. Теперь кристалл с V-Cache остаётся набором игры." },
+        { en: "\"Ideal cores for all game threads\" and the Black box are removed: neither showed a benefit in measurements. Top-5 for the game's leading threads is unchanged.",
+          ru: "«Идеальные ядра всем потокам игры» и «Чёрный ящик» удалены: пользы в замерах не было. Топ-5 для ведущих потоков игры не изменился." },
+        { en: "Every part of Auto has its own switch in Settings (game threads, Top-5 priorities, Top-5 preferred cores, the game's priority class, background). All on by default, as before.",
+          ru: "У каждой части Авто свой переключатель в настройках (потоки игры, приоритеты Топ-5, предпочтительные ядра Топ-5, класс приоритета игры, фон). Все включены по умолчанию, как раньше." },
+        { en: "Optimize devices has a new layout: only the graphics card, the mouse's USB controller and the wired network card are moved, one core each, away from the game's leading cores. Other devices are no longer pinned. Backup and \"Restore all devices\" work as before.",
+          ru: "У «Оптимизации устройств» новая раскладка: двигаются только видеокарта, USB-контроллер мыши и проводная сетевая карта, каждому одно ядро, в стороне от ведущих ядер игры. Остальные устройства больше не привязываются. Резервная копия и «Вернуть все устройства» работают как раньше." },
+        { en: "The Windows changes are the same as in 2.3.5. On Toolbox 1.17.x it updates itself to 1.17.4, no need to install the playbook again.",
+          ru: "Изменения Windows те же, что в 2.3.5. Toolbox 1.17.x сам обновится до 1.17.4, ставить плейбук заново не нужно." },
+      ] },
+    ] },
   { v: "2.3.5", date: "2026-11-28",
     groups: [
       { en: "Install and Toolbox 1.17.3", ru: "Установка и Toolbox 1.17.3", items: [
