@@ -480,3 +480,24 @@ footer .wrap a{color:var(--silver)}
 }
 /* 3. Safety net: nothing may make the whole page scroll sideways (wide tables and code scroll in their own box). */
 html{overflow-x:clip}
+
+/* 2026-12-01: paid services on the home page, right after "Start here"; "Services" stands out in the top menu */
+.svc{padding:8px 0 40px}
+.svc .box{border:1px solid var(--line);border-radius:4px;background:linear-gradient(180deg,rgba(244,182,203,.06),rgba(255,255,255,.01));padding:22px 24px}
+.svc .hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:16px}
+.svc h2{margin:0;font-size:24px;line-height:1.2;text-wrap:balance}
+.svc .sub{margin:4px 0 0;color:var(--dim);font-size:15px}
+.svc .all{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--pink);white-space:nowrap}
+.svc .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.svc .c{min-width:0;text-align:left;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:3px;padding:14px 16px;background:rgba(9,8,12,.6);position:relative}
+.svc .c.top{border-color:var(--pink)}
+.svc .c .tag{position:absolute;top:-9px;right:12px;background:var(--pink);color:#0b0b0e;font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:2px}
+.svc .svn{text-align:left;font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.svc .svp{font:600 26px/1.1 var(--sans);text-align:left;color:var(--fg,#e7e9ee)}
+.svc .svp small{font-size:13px;color:var(--dim);font-weight:400;margin-left:4px}
+.svc .svd{font:400 14px/1.45 var(--sans);color:var(--text);flex:1;text-align:left}
+.svc .c a{margin-top:6px;align-self:flex-start;font:600 13px var(--sans);color:var(--pink)}
+.nav a.svcnav{color:var(--pink);border:1px solid rgba(244,182,203,.45)}
+@media (max-width:1080px){.svc .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.svc .grid{gap:8px}.svc .box{padding:18px 14px}.svc .c{padding:12px}.svc .svd{font-size:13px}.svc .svp{font-size:22px}.svc h2{font-size:21px}}
+@media (max-width:340px){.svc .grid{grid-template-columns:minmax(0,1fr)}}
