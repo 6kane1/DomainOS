@@ -11,6 +11,8 @@ update both with every change to a security-relevant part.
 4. **Keys**: the update-signing main key (author's PC), the backup key (offline), the tester key (closed channel).
 5. **The user's game account**: no anti-cheat must see Toolbox touch a protected game.
 6. **Hardware**: GPU overclocking must not damage the card or leave the PC unbootable.
+7. **The website and its payment links** (since 2026-12-01): the site only points to where money goes; the payment
+   links must always be ours, and the download links must lead to the attested releases.
 
 ## Adversaries and what stops them
 
@@ -24,6 +26,7 @@ update both with every change to a security-relevant part.
 | T6 | **Malformed driver data** (NVAPI/ADL tables, CfgMgr, CPU-set buffers) | crashes or out-of-range writes | parsers bounds-checked, values clamped to driver-reported ranges and program caps | fuzz `nvidia_clock_table…`, `amd_adapter_table…`, `interrupt_buffers_never_throw`, `cpu_set_and_cache_buffers_never_panic` |
 | T7 | **Anti-cheat** | bans a user because Toolbox opened a protected game | `Guard`: games under a kernel anti-cheat and anti-cheat processes are never opened (not even for reading); measuring uses only kernel ETW | `engine::guard` tests, `manual_apis_refuse_denylisted_processes_without_opening_them` |
 | T8 | **Unstable overclock** | crash loop at every boot | crash guard: a profile is not re-applied after an unexpected shutdown; values that crashed are remembered and marking them again asks first (1.16.0); AMD voltage only lowered; offsets capped | `gpu` tests (`start_decision_keeps_the_crash_guard`, `crashed_values_are_recognised_again`), `system::boot_guard` tests |
+| T10 | **Someone who can write the site** (a stolen GitHub login or token, a compromised workflow such as the Discord bot's) | swaps the payment links on the Services page, or a download link, for their own | branch `gh-pages` protected by a ruleset: only the owner may update it, no force-push, no deletion (workflow tokens, including the Discord bot's `contents: write`, are refused); the site tests fail on any payment link that is not exactly one of the known Stripe / Ko-fi links and on any outside link to an unknown host; the payment links are also pinned in the Discord channel 💳・services and the Services page says to compare them and that we never send payment links in direct messages; no secrets or owner page on the public site; the owner's accounts use two-factor sign-in | site tests area J (`payment links are exactly the known Stripe / Ko-fi links (T10)`, `outside links go only to known sites (T10)`) |
 | T9 | **Our own bug** | an install or Undo half done | install stops on any error; state saved before the first change; Undo keeps the state on any failure and can be run again; a real apply → undo round trip in CI on every change | `tests.yml` round trip, Pester |
 
 ## Not protected / residual risks (honest list)
@@ -34,17 +37,24 @@ update both with every change to a security-relevant part.
   modules / running clients only; a new anti-cheat could be missed. No anti-cheat vendor has confirmed compatibility.
 - **One maintainer + an AI co-author**, no external professional audit, no second human reviewer yet.
 - **Tested on one real PC**; AMD overclocking has not met a real Radeon card.
+- **The owner's GitHub account is the root of trust** for the code, the releases, the feeds and the site: a stolen
+  owner login bypasses the `gh-pages` ruleset. Two-factor sign-in and the Discord pin make a swap visible, they do not
+  make it impossible. The HTML itself is not signed (the update feeds are).
+- **Framing**: GitHub Pages cannot send `frame-ancestors` / `X-Frame-Options`; a frame-busting script is not used
+  because the site also opens inside Telegram (the bot's menu button), which frames it. The site has no actions to
+  click-jack (payments happen on Stripe / Ko-fi).
 - The `.apbx` is not byte-reproducible (7-Zip salt); the attestation binds the exact published file instead.
 
 ## Where to look first in a review
 `playbook/Executables/DomainOS-Common.ps1` (file trust, allow-list, `.reg` import), `Undo-DomainOS.ps1`,
 `Undo-AsSystem.ps1`, `toolbox/core/src/{system/updater,base/state_dir,engine/guard,gpu/profiles,gpu/nv_oc,gpu/amd_oc}.rs`,
-`toolbox/core/src/ffi` (the C ABI the window calls), `.github/workflows/*`, `.github/actions/native-toolchain`.
+`toolbox/core/src/ffi` (the C ABI the window calls), `.github/workflows/*`, `.github/actions/native-toolchain`,
+`tests/lib/areas_ext.py` (area J: site, payment links, feeds). Reporting a vulnerability: [SECURITY.md](SECURITY.md).
 
 ---
 Русский кратко: защищаем Windows пользователя, права администратора, канал обновлений, ключи, игровой аккаунт и
 железо. Главные угрозы: программа обычного пользователя подкладывает файлы (папки с проверкой владельца и прав, откат
 только по разрешённому списку), подмена обновлений (подписанные фиды + SHA-256), кража ключа (запасной ключ офлайн и
 ротация), взлом GitHub (защита `main`, аттестации), античит (игры под античитом не открываются), нестабильный разгон
-(защита от сбоев и память сбоев). Честно не закрыто: уже имеющий права администратора злоумышленник, окно до
+(защита от сбоев и память сбоев), подмена ссылок оплаты на сайте (ветка сайта защищена правилом, тесты сверяют ссылки оплаты, ссылки закреплены в Discord 💳・services). Честно не закрыто: уже имеющий права администратора злоумышленник, окно до
 обновления клиентов после кражи ключа, список античитов как чёрный список, один мейнтейнер без внешнего аудита.

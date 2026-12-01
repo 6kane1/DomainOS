@@ -370,6 +370,39 @@ def area_J(R, ctx):
             if not os.path.exists(target):
                 probs.append(f'line {line}: <{tag} {attr}="{u}"> -> {os.path.relpath(target, site)} does not exist')
         R.check(J, f'{relp}: every local href/src resolves to a file', probs)
+    # Payment links and outside links (2026-12-01, threat T10 in THREATMODEL.md): the site is only a pointer to where money
+    # goes, so every payment link must be EXACTLY one of ours, and outside links may only go to known places. A changed
+    # or added payment link, or a link to an unknown host (for example a different download), fails the build.
+    PAYMENT = {'https://buy.stripe.com/14A6oAdlL42H3zUcXBeZ201', 'https://buy.stripe.com/eVq6oAftTfLp2vQg9NeZ203',
+               'https://buy.stripe.com/7sY00cepPgPtdau0aPeZ202', 'https://buy.stripe.com/00weV681reHl9Yig9NeZ200',
+               'https://ko-fi.com/domainos'}
+    pay_rx = re.compile(r'(stripe\.com|ko-fi\.com|paypal|boosty|patreon|donationalerts|yoomoney|qiwi|buymeacoffee|liberapay|opencollective)', re.I)
+    ALLOWED = [  # host, path must start with one of these (empty = any path on that host)
+        ('6kane1.github.io', ('/DomainOS',)), ('github.com', ('/6kane1/DomainOS',)), ('discord.gg', ('/wBGsV7WEpm',)),
+        ('discord.com', ('/users/528659324193734659',)), ('ameliorated.io', ('',)), ('rufus.ie', ('',)),
+        ('www.microsoft.com', ('/software-download', '/ru-ru/software-download')), ('learn.microsoft.com', ('',)),
+        ('buy.stripe.com', ('',)), ('ko-fi.com', ('/domainos',)),
+    ]
+    bad_pay, bad_host = [], []
+    for p in pages:
+        relp = os.path.relpath(p, site)
+        pr = _Page()
+        try:
+            pr.feed(open(p, encoding='utf-8').read()); pr.close()
+        except Exception:
+            continue
+        for line, tag, attr, url in pr.urls:
+            u = url.strip()
+            m = re.match(r'^https?://([^/:?#]+)([^?#]*)', u, re.I)
+            if not m:
+                continue
+            host, path = m.group(1).lower(), m.group(2)
+            if pay_rx.search(host) and u.rstrip('/') not in PAYMENT:
+                bad_pay.append(f'{relp}:{line}: {u}')
+            if not any(host == h and any(path.startswith(pre) for pre in pres) for h, pres in ALLOWED):
+                bad_host.append(f'{relp}:{line}: {u}')
+    R.check(J, 'payment links are exactly the known Stripe / Ko-fi links (T10)', bad_pay)
+    R.check(J, 'outside links go only to known sites (T10)', bad_host)
     # update feeds
     upd = os.path.join(site, 'update')
     if not os.path.isdir(upd):
