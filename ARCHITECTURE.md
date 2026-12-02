@@ -43,10 +43,11 @@ of the C# / .NET 8 / WPF Toolbox up to 1.16.x, which it replaces.
 
 | Part (`toolbox/core/src/…`) | What it does |
 |---|---|
-| `auto/controller`, `engine/auto_logic`, `topo/game_mask`, `auto/top5`, `engine/engine` | Auto: detects the game (watchlist, window, graphics module, CPU share), gives it a process mask without the interrupt cores, a priority class, ideal processors for its busiest threads (a hint only; no thread is pinned), mutes the background (priority, I/O, EcoQoS, no affinity). Everything is reverted on exit, on a crash at next start (`session.json`) and by "Undo everything" |
+| `auto/controller`, `auto/games`, `engine/engine` | Game threads (2.0.0): takes a game of the list by its process name, sets the priorities of its threads by the rules of its profile (thread name or module; the first rule that fits wins), looks again every 2 seconds, and puts everything back when the game closes. The two core tools (game mask by processor sets, process affinity) are off by default |
+| `engine/strict_sys`, `engine/sys_layer`, `engine/programs` | System threads (off by default, asks for consent): lowers threads of Windows and background programs by a fixed profile while a game runs; Programs: own cores for single programs while a game runs |
 | `engine/guard` | never opens a game under a kernel anti-cheat, anti-cheat processes or system-critical processes |
 | `etw/irq`, `etw/frames` | private ETW sessions: live DPC/ISR per processor (interrupt-busy cores), DXGI Present events (frame times) |
-| `topo/irq_layout`, `etw/irq_auto`, `system/devices` | "Optimize devices": interrupt affinity of GPU, USB, network; backup and restore |
+| `topo/irq_layout`, `etw/irq_auto`, `system/devices` | Interrupts: which core serves a device (written only by a button, with a backup and a put back; the boot guard undoes it when Windows does not start), and the 5 second check that only measures |
 | `gpu/profiles`, `gpu/nv_oc`, `gpu/amd_oc`, `system/boot_guard` | GPU overclock profiles (offsets only, driver-reported limits, AMD voltage only lowered); the boot guard detects an unexpected shutdown after an apply; crashed values are remembered (1.16.0) |
 | `system/updater` (incl. `TesterKey`), `ffi/update_service` | signed update feeds, SHA-256-checked downloads, sealed test builds, `.prev` copy for rollback |
 | `base/state_dir`, `base/settings`, `system/store` | the protected data folder `%ProgramData%\Domain OS Toolbox` (owner and ACL checked, repaired), settings in HKLM |
