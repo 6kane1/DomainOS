@@ -1,4 +1,5 @@
-/* Domain OS site · site: scroll progress + chart scan width. No libraries. */
+/* Domain OS site, detail pages: scroll progress, chart scan width, term hints, slide-out panels, theme switch. No libraries.
+   Source: release/hub/site/static/site.js (build_site10.py copies it into the site). */
 (function(){
   var bar=document.querySelector('.progress'),ticking=false;
   function upd(){ticking=false;var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
@@ -40,14 +41,14 @@
 (function () {
   var ru = (document.documentElement.lang || '').indexOf('ru') === 0;
   var T = ru ? [
-    [/AME Wizard/, 'Бесплатная программа, которая ставит плейбук: применяет его настройки к Windows по шагам.'],
+    [/AME Wizard/, 'Программа, которая ставит плейбук: применяет его настройки к Windows по шагам.'],
     [/плейбук/i, 'Набор настроек Windows в одном файле .apbx. Его открывают в AME Wizard.'],
     [/1% low/, 'FPS самого медленного 1% кадров. Чем выше, тем меньше заметных просадок.'],
     [/DPC/, 'Короткие задачи драйверов. Если они затягиваются, игра ловит рывки.'],
     [/HAGS/, 'Аппаратное планирование видеокарты: она сама ведёт свою очередь задач.'],
     [/телеметри/i, 'Данные о работе ПК, которые Windows отправляет в Microsoft.']
   ] : [
-    [/AME Wizard/, 'A free program that installs the playbook: it applies its settings to Windows step by step.'],
+    [/AME Wizard/, 'A program that installs the playbook: it applies its settings to Windows step by step.'],
     [/playbook/i, 'A set of Windows settings in one .apbx file. You open it in AME Wizard.'],
     [/1% low/, 'The FPS of the slowest 1% of frames. Higher means fewer visible drops.'],
     [/DPC/, 'Short driver jobs. When they run long, the game stutters.'],
@@ -125,4 +126,23 @@
     if (panels[id] && location.hash === '#' + id) { e.preventDefault(); fromHash(); }
   });
   window.addEventListener('hashchange', fromHash); fromHash();
+})();
+
+// Theme switch: dark is the default, the choice is kept under the same key as on the home page.
+// Where the browser can, the new theme opens in a circle from the centre (site.css, .vt-theme).
+(function () {
+  var btn = document.getElementById('theme'), root = document.documentElement; if (!btn) return;
+  var ru = (root.lang || '').indexOf('ru') === 0;
+  function label() { var dark = root.dataset.theme !== 'light'; btn.setAttribute('aria-pressed', dark);
+    var t = dark ? (ru ? 'Светлая тема' : 'Light theme') : (ru ? 'Тёмная тема' : 'Dark theme');
+    btn.querySelector('span').textContent = t; btn.title = t; }
+  function apply(dark) { root.dataset.theme = dark ? 'dark' : 'light'; try { localStorage.setItem('dos-ref-theme', dark ? 'dark' : 'light'); } catch (e) {} label(); }
+  label();
+  btn.addEventListener('click', function () {
+    var toDark = root.dataset.theme === 'light';
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { apply(toDark); return; }
+    root.classList.add('vt-theme');
+    var done = function () { root.classList.remove('vt-theme'); };
+    document.startViewTransition(function () { apply(toDark); }).finished.then(done, done);
+  });
 })();
