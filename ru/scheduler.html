@@ -2,14 +2,14 @@
 <html lang="ru"><head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Domain OS Toolbox</title>
-<meta name="description" content="Domain OS Toolbox — программа для игр: отдаёт игре лучшие ядра, приглушает фон, оптимизирует устройства. Всё возвращается само.">
+<meta name="description" content="Domain OS Toolbox — программа для игр: приглушает фон, держит игру на лучших ядрах там, где ядра разные, оптимизирует устройства. Всё возвращается само.">
 <meta name="theme-color" content="#060608">
 <link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="256x256" href="../img/icon-256.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="../fonts/Inter-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../site.css?v=2310">
+<link rel="stylesheet" href="../site.css?v=2310b">
 <link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/scheduler.html">
 <link rel="alternate" hreflang="en" href="https://6kane1.github.io/DomainOS/scheduler.html">
 <link rel="alternate" hreflang="ru" href="https://6kane1.github.io/DomainOS/ru/scheduler.html">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Domain OS">
 <meta property="og:title" content="Domain OS Toolbox">
-<meta property="og:description" content="Domain OS Toolbox — программа для игр: отдаёт игре лучшие ядра, приглушает фон, оптимизирует устройства. Всё возвращается само.">
+<meta property="og:description" content="Domain OS Toolbox — программа для игр: приглушает фон, держит игру на лучших ядрах там, где ядра разные, оптимизирует устройства. Всё возвращается само.">
 <meta property="og:url" content="https://6kane1.github.io/DomainOS/ru/scheduler.html">
 <meta property="og:image" content="https://6kane1.github.io/DomainOS/img/og-ru.png">
 <meta property="og:image:width" content="1200">
@@ -43,8 +43,8 @@
 <div class="hero"><div class="wrap">
   <div>
     <p class="kicker"><span class="acc">▍</span> Domain OS Toolbox 1.17.4</p>
-    <h1>Игра получает <em>лучшие ядра</em></h1>
-    <p class="lead">Toolbox — программа для игр, которую ставит Domain OS. Включаете Auto, запускаете игру, и программа сама отдаёт игре лучшие ядра процессора и приглушает всё лишнее в фоне. Закрыли игру — всё вернулось как было.</p>
+    <h1>Фон уступает <em>место игре</em></h1>
+    <p class="lead">Toolbox — программа для игр, которую ставит Domain OS. Включаете Auto, запускаете игру: программа приглушает фоновые программы, а на процессорах с разными ядрами держит игру на лучших. Там, где все ядра одинаковые, Windows справляется сама, и прироста FPS мы не обещаем. Закрыли игру — всё вернулось как было.</p>
     <div class="actions">
       <a class="btn main" href="#download">Скачать 1.17.4</a>
       <a class="btn" href="#how">Как пользоваться</a>
@@ -56,7 +56,7 @@
 
 <div class="cpustrip"><div class="wrap">
   <div class="cpumap"><div class="cap"><span class="acc">▍</span>Карта процессора · схема<span class="r leg"><span><i style="background:var(--pink)"></i>игра</span><span><i style="background:var(--silver);opacity:.6"></i>фон</span><span><i style="background:var(--warn)"></i>прерывания</span></span></div><div class="cores" role="img" aria-label="Схема: игра на ядрах 0–7, прерывания на ядрах 12 и 14"><div class="c g"><div class="b"><i style="height:78%"></i></div><span>00</span></div><div class="c g"><div class="b"><i style="height:64%"></i></div><span>01</span></div><div class="c g"><div class="b"><i style="height:82%"></i></div><span>02</span></div><div class="c g"><div class="b"><i style="height:71%"></i></div><span>03</span></div><div class="c g"><div class="b"><i style="height:88%"></i></div><span>04</span></div><div class="c g"><div class="b"><i style="height:59%"></i></div><span>05</span></div><div class="c g"><div class="b"><i style="height:74%"></i></div><span>06</span></div><div class="c g"><div class="b"><i style="height:69%"></i></div><span>07</span></div><div class="c "><div class="b"><i style="height:22%"></i></div><span>08</span></div><div class="c "><div class="b"><i style="height:8%"></i></div><span>09</span></div><div class="c "><div class="b"><i style="height:14%"></i></div><span>10</span></div><div class="c "><div class="b"><i style="height:6%"></i></div><span>11</span></div><div class="c q"><div class="b"><i style="height:46%"></i></div><span>12</span></div><div class="c "><div class="b"><i style="height:9%"></i></div><span>13</span></div><div class="c q"><div class="b"><i style="height:38%"></i></div><span>14</span></div><div class="c "><div class="b"><i style="height:5%"></i></div><span>15</span></div></div></div>
-  <div class="facts"><span>одна кнопка Auto</span><span>всё возвращается</span><span>оптимизация устройств</span><span>античиты работают</span><span>всё возвращается само</span><span>бесплатно</span></div>
+  <div class="facts"><span>одна кнопка Auto</span><span>всё возвращается</span><span>оптимизация устройств</span><span>античиты работают</span><span>бесплатно</span></div>
 </div></div>
 
 <section id="new"><div class="wrap">
@@ -71,7 +71,7 @@
 
 <section id="how"><div class="wrap">
   <div class="sh"><div class="label"><span class="n">03</span><span class="acc">▍</span>Как пользоваться</div><h2>Как пользоваться</h2><p>Два шага. Всё остальное программа делает сама. Ярлык Domain OS Toolbox лежит на рабочем столе, программа запускается вместе с Windows.</p></div>
-  <ol class="steps"><li><span class="p"><b>Нажмите «Включить Auto».</b> Программа сама найдёт игру, отдаст ей лучшие ядра и приглушит фоновые программы. Когда игра закроется, всё вернётся.</span></li><li><span class="p"><b>Один раз нажмите «Оптимизация устройств»</b>, когда игра закрыта, и перезагрузите компьютер. Ссылка «Вернуть как было» отменяет это.</span></li></ol>
+  <ol class="steps"><li><span class="p"><b>Нажмите «Включить Auto».</b> Программа сама найдёт игру, приглушит фоновые программы и, если ядра процессора разные, отдаст игре лучшие. Когда игра закроется, всё вернётся.</span></li><li><span class="p"><b>Один раз нажмите «Оптимизация устройств»</b>, когда игра закрыта, и перезагрузите компьютер. Ссылка «Вернуть как было» отменяет это.</span></li></ol>
   <div class="cards two shots">
     <figure class="shot"><div class="frame"><video controls muted playsinline loop preload="metadata" poster="../img/ru-home-active.webp" width="1920" height="1080" aria-label="Видео: как работает Toolbox"><source src="../img/guide-ru.webm" type="video/webm"></video></div><figcaption><span class="chip">видео</span>Коротко о Toolbox. Видео собрано на изображении интерфейса.</figcaption></figure>
     <div class="p act"><div class="cap"><span class="acc">▍</span>Оптимизация устройств<span class="r">один раз</span></div>
@@ -128,5 +128,5 @@
 </div></section>
 </main>
 <footer><div class="wrap"><span>DOMAIN OS TOOLBOX 1.17.4</span><a href="index.html">Плейбук Domain OS</a><a href="guides.html">Гайды</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../scheduler.html" hreflang="en">English</a><span>Разработчики античитов совместимость не подтверждали. Используйте на свой риск.</span><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и разработчик AerialOS, внёсший очень большой вклад в этот проект.</span></div></footer>
-<script src="../site.js?v=2310"></script>
+<script src="../site.js?v=2310b"></script>
 </body></html>

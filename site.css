@@ -6,7 +6,7 @@ b,strong{font-weight:600} /* the font has weights 400–600: no synthetic bold *
 /* Domain OS site (HUD design) · playbook 2.1.1 / Toolbox 1.14.1 */
 :root{
   --bg:#060608; --panel:#0E0F13; --panel2:#121318; --line:#24252C; --line2:#33343D;
-  --fg:#E6E8EC; --text:#C4C8CF; --dim:#8C929C; --faint:#5E646D;
+  --fg:#E6E8EC; --text:#C4C8CF; --dim:#8C929C; --faint:#7E848E;
   --silver:#C9CED6; --pink:#F4B6CB; --pink-d:rgba(244,182,203,.14); --ink:#2A1820;
   --warn:#E8C27A; --warn-d:rgba(232,194,122,.10);
   --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
@@ -441,7 +441,7 @@ footer .wrap a{color:var(--silver)}
 
 .dz-teaser{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel);
   transition:border-color .25s,transform .25s}
-.dz-teaser:hover{border-color:rgba(244,182,203,.45);transform:translateY(-2px)}
+.dz-teaser:hover{border-color:rgba(244,182,203,.45)}
 .dz-teaser p{margin:0;color:var(--text);flex:1 1 320px}
 .dz-open{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--pink);color:var(--ink);font:600 15px var(--sans)}
 .dz-open i{font-style:normal;transition:transform .25s}
@@ -501,3 +501,6 @@ html{overflow-x:clip}
 @media (max-width:1080px){.svc .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.svc .grid{gap:8px}.svc .box{padding:18px 14px}.svc .c{padding:12px}.svc .svd{font-size:13px}.svc .svp{font-size:22px}.svc h2{font-size:21px}}
 @media (max-width:340px){.svc .grid{grid-template-columns:minmax(0,1fr)}}
+
+/* reference 02.12: touch targets on phones, a cue that the top menu scrolls */
+@media (max-width:720px){.sub a,.subnav a,.onpage a{min-height:44px;display:inline-flex;align-items:center}.nav{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}.lang,.dc{min-height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center}}
