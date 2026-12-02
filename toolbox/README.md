@@ -160,7 +160,7 @@ offers a small, careful overclock with named profiles, one of which can be appli
 
 ## Project status
 
-Version **1.17.4** (shipped with playbook 2.3.10 and through Toolbox's own update). New since 1.17.3:
+Version **1.17.4** (shipped with playbooks 2.3.10 and 2.3.11 and through Toolbox's own update). New since 1.17.3:
 
 - **Fix for processors with two cache dies (dual-CCD X3D).** When an interrupt core lay on the V-Cache die, the
   game's set fell under half of the processor and the game silently got every processor back. The V-Cache die now
