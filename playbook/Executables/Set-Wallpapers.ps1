@@ -197,6 +197,8 @@ if ($pics.Count -eq 0) { Write-Log 'FAILED: no pictures in the playbook (a broke
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 # The single picture of versions up to 2.1.0 would join the slideshow: it is replaced by the new set.
 Remove-Item -LiteralPath (Join-Path $dir 'DomainOS.png') -Force -ErrorAction SilentlyContinue
+# The dot matrix picture left the set in 2.3.11 (two soft wave pictures came instead): an earlier install's copy would stay in the slideshow.
+Remove-Item -LiteralPath (Join-Path $dir '04-dot-matrix.jpg') -Force -ErrorAction SilentlyContinue
 foreach ($p in $pics) { Copy-Item -LiteralPath $p.FullName -Destination $dir -Force }
 Write-Log ("{0} pictures copied to {1}" -f $pics.Count, $dir)
 
