@@ -50,6 +50,25 @@ h1{font-size:30px;line-height:1.2;color:var(--strong);font-weight:600;letter-spa
 </div>
 <script>
 const NOTES = [
+  { v: "2.4.0", date: "2026-12-02",
+    groups: [
+      { en: "Toolbox 2.0.0", ru: "Toolbox 2.0.0", items: [
+        { en: "A new window: sections at the left, a list of tools in the middle, everything about the chosen tool at the right. Search (Ctrl+K), favourites and recent.",
+          ru: "Новое окно: слева разделы, в середине список инструментов, справа всё про выбранный инструмент. Поиск (Ctrl+K), избранное и недавние." },
+        { en: "Two optimizers with their own switches. Game threads sets the priorities of the game's threads by the rules of its profile. System threads lowers threads of Windows and background programs while you play; it is off by default and asks for your consent first.",
+          ru: "Два оптимизатора со своими выключателями. «Потоки игры» ставят потокам игры приоритеты по правилам её профиля. «Потоки системы» на время игры понижают потоки Windows и фоновых программ; по умолчанию выключены и сначала спрашивают согласие." },
+        { en: "Game profile and thread rules can be edited and reset to the factory ones; any game can be added.",
+          ru: "Профиль игры и правила потоков можно менять и сбрасывать к заводским; можно добавить любую игру." },
+        { en: "New tools: Game mask, Process affinity, Programs, Interrupts and Core reserve (all off by default), Cleanup, a new overclock window, Autostart, Profiles of the settings, the Action journal, and a small window at the tray icon.",
+          ru: "Новые инструменты: «Маска игры», «Аффинити процесса», «Программы», «Прерывания» и «Резерв ядер» (всё по умолчанию выключено), «Очистка», новое окно разгона, «Автозапуск», «Профили» настроек, «Журнал действий» и небольшое окно у значка в трее." },
+        { en: "On the author's PC (Ryzen 7 7800X3D, CS2, three runs of 30 seconds each) the new rules gave a steadier game than the mode of 1.17.x that kept moving the game's threads between cores: 12 hitches against 24, the longest frame 7.8 ms against 14 to 18 ms. One PC; yours will differ; no FPS gain is promised.",
+          ru: "На ПК автора (Ryzen 7 7800X3D, CS2, по три замера по 30 секунд) новые правила дали более ровную игру, чем режим 1.17.x, который постоянно перемещал потоки игры между ядрами: 12 рывков против 24, самый долгий кадр 7,8 мс против 14–18 мс. Это один ПК; на вашем будет иначе; прироста FPS мы не обещаем." },
+      ] },
+      { en: "Windows", ru: "Windows", items: [
+        { en: "The Windows changes are the same as in 2.3.11.",
+          ru: "Изменения Windows те же, что в 2.3.11." },
+      ] },
+    ] },
   { v: "2.3.11", date: "2026-12-02",
     groups: [
       { en: "Wallpapers", ru: "Обои", items: [

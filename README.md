@@ -4,7 +4,7 @@
 
 **English** | [Русский](README.ru.md)
 
-![Domain OS Toolbox: Auto finds the game, places its busiest threads and shows frame times live](toolbox/docs/media/toolbox-en.gif)
+![Domain OS Toolbox 2.0.0: the list of tools and the thread rules of a game](toolbox/docs/media/toolbox-en.png)
 
 **Website:** [6kane1.github.io/DomainOS](https://6kane1.github.io/DomainOS/) · **Guides:** [CS2 stutters](https://6kane1.github.io/DomainOS/guide-cs2-stutter.html) · [1% low and 0.1% low](https://6kane1.github.io/DomainOS/guide-1-percent-low.html) · [DPC latency](https://6kane1.github.io/DomainOS/guide-dpc-latency.html) · **[Discord](https://discord.gg/wBGsV7WEpm)**
 
@@ -17,7 +17,7 @@ A playbook for [AME Wizard](https://ameliorated.io) that prepares **Windows 11 2
 > **Before you start**
 > - **It can be undone without reinstalling Windows** (see [Undo](#undo)). Removed apps are not reinstalled automatically: Undo lists them for you to install from the Microsoft Store (the Store itself comes back automatically if it was removed). Still, try it in a virtual machine first.
 > - **Average FPS does not go up** because of a playbook. What you get is fewer background processes, no advertising, no forced restarts and a system that is set up the same way every time.
-> - Domain OS is young. Version 2.3.11 went through test builds and an automatic check of every change, but real PCs differ: report what breaks.
+> - Domain OS is young. Version 2.4.0 ships a rebuilt Toolbox (2.0.0). It passed the automatic checks and runs on a Windows test machine and was measured on one gaming PC, but it is new: real PCs differ, report what breaks.
 
 ## What stays untouched — on purpose
 
@@ -111,7 +111,7 @@ File extensions are shown and Explorer opens on "This PC". No effect on performa
 The plan that was active before is remembered; Undo makes it active again and deletes this one. Installing 1.6.0 over an older version rebuilds the plan from Balanced, so the processor values of the old "Domain OS Low Latency" plan are gone.
 
 ### Tools
-- **DomainScheduler** (option, on): installed to `Program Files\Domain OS` and started with Windows for every user. It places a game's threads and lowers background programs while you play. Since 2.3.2 this is the native Toolbox (1.17.1 now) (one exe of about 8 MB, no runtime to install; settings and data of the earlier Toolbox are kept). A Toolbox 1.16.x does not update itself to it: install 2.3.2 over your Domain OS with AME Wizard (the 1.16.x Toolbox shows a card when 2.3.2 is out and can download it).
+- **DomainScheduler** (option, on): installed to `Program Files\Domain OS` and started with Windows for every user. While you play it sets the priorities of the game's threads by the rules of its profile and, if you switch that on, lowers threads of Windows and background programs. Since 2.3.2 this is the native Toolbox (2.0.0 now: a list of tools with two optimizers, a Cores section that is off by default, cleanup, autostart, profiles of the settings and a journal) (one exe of about 8 MB, no runtime to install; settings and data of the earlier Toolbox are kept). A Toolbox 1.16.x does not update itself to it: install 2.3.2 over your Domain OS with AME Wizard (the 1.16.x Toolbox shows a card when 2.3.2 is out and can download it).
 - **Runtimes** (option, on): Visual C++ 2015–2022 x64 and x86, the DirectX June 2010 runtime, 7-Zip — downloaded from the vendors; Microsoft files are accepted only with a valid Microsoft signature, and 7-Zip (which has no signature) only as one known version whose SHA-256 matches the value in `Install-Runtimes.ps1`.
 - **Driver guide** (Start > Domain OS > "First steps (drivers)"; since 2.3.5 it no longer opens by itself after the install, only "What's new" does): a page (with your account's normal rights, not as administrator) built for your PC: which drivers to install, in which order, with links to the official pages, and how to install an NVIDIA driver without extras using NVCleanstall. It also checks the monitor's refresh rate and whether the memory runs at its rated speed.
 - **Wallpapers** (option, on): the Domain OS pictures are copied to `C:\Windows\Web\Wallpaper\Domain OS`. The desktop gets a slideshow of them (a new picture every 10 minutes, shuffled) and the lock screen gets one of them. A theme "Domain OS" appears in Settings → Personalization → Themes to choose the slideshow again later. Windows has no supported way for a program to turn on a lock screen slideshow, so to get one: Settings → Personalization → Lock screen → Slideshow → Browse → `C:\Windows\Web\Wallpaper\Domain OS`. These are ordinary settings, nothing is locked; Undo puts back the earlier desktop and lock screen pictures. A copy of your earlier picture is kept in `%ProgramData%\Domain OS\Undo\Wallpaper\<account>`, which only that account and administrators can read. Installed over 1.4.0–2.1.0 (which set a Domain OS picture themselves), the original is taken from the state those versions saved before their first change; if it is gone, Undo sets the Windows default picture.
@@ -201,7 +201,7 @@ Since 2.0 the rule is: Defender, SmartScreen, VBS / memory integrity, TPM and Se
 
 ## How to use
 1. Install a clean Windows 11 Pro, 25H2 or 26H2. **Before the first connection to the internet** run `extras/No-WU-Drivers.reg`: otherwise Windows Update installs its own drivers before the playbook can forbid it. Then finish Windows Update and restart.
-2. Download AME Wizard and `Domain-OS-2.3.11.apbx`. Since 2.3.0 AME Wizard asks you to switch off the four main toggles in Windows Security (real-time protection and the others) before it starts: Domain OS does not change Defender, the wizard only needs it quiet while it works. **Switch them back on after the restart** (Windows Security > Virus & threat protection > Manage settings).
+2. Download AME Wizard and `Domain-OS-2.4.0.apbx`. Since 2.3.0 AME Wizard asks you to switch off the four main toggles in Windows Security (real-time protection and the others) before it starts: Domain OS does not change Defender, the wizard only needs it quiet while it works. **Switch them back on after the restart** (Windows Security > Virus & threat protection > Manage settings).
 3. Drag the `.apbx` into AME Wizard, choose the options, start.
 4. Restart. "What's new in Domain OS" opens. Drivers: Start > Domain OS > "First steps (drivers)".
 
@@ -218,9 +218,9 @@ AME Wizard will say that the playbook is not verified: verification is issued by
 
 **Proof that a Toolbox exe is built from this source:** from 1.15.0 on, Toolbox is built on GitHub's own machines by `.github/workflows/toolbox-build.yml` (tests first), and every exe gets a signed build-provenance attestation. Since 1.17.0 the workflow cross-builds the native exe on ubuntu-latest with the pinned toolchain (`.github/actions/native-toolchain`, llvm-mingw checked by SHA-256), the crates exactly as in `Cargo.lock` (`--locked`) and build paths taken out of the exe (`--remap-path-prefix`), and also attests an SPDX SBOM made by `tools/make-sbom-native.py` (the crates, Dear ImGui, the fonts, the build tools). Check any copy with the GitHub CLI: `gh attestation verify DomainOS-Toolbox-1.17.1.exe -R 6kane1/DomainOS` — it names the workflow and the exact commit; a file changed by even one byte fails. (1.14.1 and the test builds before 1.15.0 were built before this existed.)
 
-**Proof that the playbook archive is built from this source:** from 2.2.4 on, `Domain-OS-<version>.apbx` is built by `.github/workflows/apbx-build.yml` on GitHub's machines: it takes the attested Toolbox exe (and checks its attestation), runs the whole test suite, packs and attests the archive. Check it with `gh attestation verify Domain-OS-2.3.11.apbx -R 6kane1/DomainOS`. The archive is encrypted with a random salt, so a rebuild never has the same SHA-256: the attestation binds the published file.
+**Proof that the playbook archive is built from this source:** from 2.2.4 on, `Domain-OS-<version>.apbx` is built by `.github/workflows/apbx-build.yml` on GitHub's machines: it takes the attested Toolbox exe (and checks its attestation), runs the whole test suite, packs and attests the archive. Check it with `gh attestation verify Domain-OS-2.4.0.apbx -R 6kane1/DomainOS`. The archive is encrypted with a random salt, so a rebuild never has the same SHA-256: the attestation binds the published file.
 
-Downloads are checked with SHA-256: `Get-FileHash .\Domain-OS-2.3.11.apbx` in PowerShell must match the value on the website and in the release notes.
+Downloads are checked with SHA-256: `Get-FileHash .\Domain-OS-2.4.0.apbx` in PowerShell must match the value on the website and in the release notes.
 
 ## Team
 
