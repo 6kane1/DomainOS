@@ -231,7 +231,11 @@ if ($state.oneDrive -and -not (Test-Path (Join-Path (Get-DomainOSUserFolder 'Loc
 # Classic right-click menu: the switch key goes away again if it was not there before Domain OS.
 $classic = 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}'
 if (($state.classicMenu -eq $false) -and (Test-Path -LiteralPath $classic) -and $PSCmdlet.ShouldProcess('classic right-click menu', 'back to the Windows 11 menu')) {
-    try { Remove-Item -LiteralPath $classic -Recurse -Force -ErrorAction Stop; $done++ } catch { $failed++; Write-Log "FAILED classic menu: $($_.Exception.Message)" }
+    try {
+        # A parent key that was there before (empty) stays; only the subkey that switches the menu goes.
+        $gone = if ($state.classicMenuKey) { Join-Path $classic 'InprocServer32' } else { $classic }
+        if (Test-Path -LiteralPath $gone) { Remove-Item -LiteralPath $gone -Recurse -Force -ErrorAction Stop; $done++ }
+    } catch { $failed++; Write-Log "FAILED classic menu: $($_.Exception.Message)" }
 }
 
 # Removed apps were marked "do not provision again" (apps.yml, Deprovisioned): the marks go, so the Store and feature

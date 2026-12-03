@@ -142,8 +142,10 @@ try {
             tasks     = $tasks
         }
     }
-    # Classic right-click menu (interface.yml): whether the switch key existed before Domain OS first set it.
-    $state['classicMenu'] = if ($old -and $null -ne $old.classicMenu) { [bool]$old.classicMenu } else { Test-Path -LiteralPath 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' }
+    # Classic right-click menu (interface.yml): whether it was on (the InprocServer32 subkey) before Domain OS first set it.
+    $state['classicMenu'] = if ($old -and $null -ne $old.classicMenu) { [bool]$old.classicMenu } else { Test-Path -LiteralPath 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32' }
+    # An empty parent key does not switch the classic menu on, but it was there: Undo leaves it.
+    $state['classicMenuKey'] = if ($old) { [bool]($old.classicMenuKey -or $old.classicMenu) } else { Test-Path -LiteralPath 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' }
 
     # Written to a temporary file, read back and compared, then put in place in one step. (File.Replace without a
     # backup file: PowerShell turns a plain $null into "" for a string argument, which .NET refuses, so [NullString].)

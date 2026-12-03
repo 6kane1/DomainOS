@@ -10,38 +10,39 @@
   playbook.conf: build.sh refuses to build otherwise. Newest first; English and Russian for every line.
 -->
 <style>
-:root{--bg:#09090b;--panel:rgba(255,255,255,.028);--line:rgba(255,255,255,.08);--strong:#f2f3f5;--text:#c9cbd1;--dim:#8a8d96;--faint:#5d606a;
- --accent:#f4b6cb;--accent-soft:rgba(244,182,203,.13);--accent-line:rgba(244,182,203,.30)}
+/* The look of the site (v6): near-black, hairlines, zinc greys, one rose accent. A local file: system fonts, no requests. */
+:root{--bg:#08080A;--panel:#101013;--line:rgba(255,255,255,.10);--t1:#F4F4F5;--t2:#A1A1AA;--t3:#8B8B94;--acc:#F4B6CB;--ink:#0B0B0C;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#FBFBFC;--panel:#F3F3F5;--line:rgba(11,11,12,.14);--t1:#0B0B0C;--t2:#3F3F46;--t3:#5C5C66;--acc:#A12A5B;--ink:#FBFBFC;color-scheme:light}}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg)}
-body{min-height:100vh;color:var(--text);font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
- background:radial-gradient(900px 520px at 10% -8%,rgba(244,182,203,.14),transparent 62%),radial-gradient(800px 600px at 105% 110%,rgba(190,198,214,.10),transparent 60%),var(--bg);background-attachment:fixed}
-.wrap{max-width:780px;margin:0 auto;padding:44px 20px 80px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--strong);font-weight:600;letter-spacing:-.01em}
-.brand i{width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,var(--accent),#c9cdd8)}
+body{min-height:100vh;background:var(--bg);color:var(--t2);font:400 15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px 72px}
+.brand{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--line);color:var(--t1);font-weight:500}
+.brand svg{width:18px;height:18px}
 .lang{margin-left:auto;display:flex;gap:4px}
-.lang button{font:inherit;font-size:13px;color:var(--dim);background:none;border:0;padding:5px 10px;border-radius:8px;cursor:pointer}
-.lang button.on{color:var(--strong);background:rgba(255,255,255,.07)}
-h1{font-size:30px;line-height:1.2;color:var(--strong);font-weight:600;letter-spacing:-.02em;margin:34px 0 8px}
-.lead{color:var(--dim)}
-.ver{margin-top:22px;padding:20px 22px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);opacity:0;transform:translateY(12px);animation:in .5s cubic-bezier(.2,.7,.2,1) forwards}
-.ver.cur{box-shadow:inset 0 0 0 1px var(--accent-line);background:linear-gradient(160deg,rgba(244,182,203,.07),rgba(255,255,255,.02) 60%)}
-@keyframes in{to{opacity:1;transform:none}}
-.ver h2{font-size:18px;color:var(--strong);font-weight:500;display:flex;align-items:baseline;gap:10px}
-.ver h2 small{font-size:13px;color:var(--dim);font-weight:400}
-.tag{font-size:12px;padding:2px 9px;border-radius:999px;color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
-.ver h3{margin-top:14px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
-.ver ul{margin:6px 0 0 18px}
-.ver li{margin-top:5px}.ver li::marker{color:var(--accent)}
-.foot{margin-top:34px;color:var(--faint);font-size:13px}
-.warn{margin-top:18px;padding:12px 16px;border-radius:12px;color:var(--strong);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
-.warn a{color:var(--accent)}
-@media (prefers-reduced-motion:reduce){.ver{animation:none;opacity:1;transform:none}}
+.lang button{font:inherit;font-size:13px;color:var(--t3);background:none;border:1px solid transparent;padding:4px 10px;border-radius:4px;cursor:pointer}
+.lang button.on{color:var(--t1);border-color:var(--line)}
+.lang button:focus-visible,a:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
+h1{font-size:36px;line-height:1.1;color:var(--t1);font-weight:500;letter-spacing:-.02em;margin:48px 0 12px}
+.lead{max-width:62ch}
+.warn{margin-top:20px;padding:12px 16px;border:1px solid var(--line);border-left:2px solid var(--acc);border-radius:4px;background:var(--panel);color:var(--t1)}
+a{color:var(--acc)}
+.ver{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 32px;padding:32px 0;border-top:1px solid var(--line)}
+#list{margin-top:40px}
+.ver>*{grid-column:2}
+.ver h2{grid-column:1;grid-row:1/span 20;font-size:22px;line-height:1.2;color:var(--t1);font-weight:500;letter-spacing:-.02em}
+.ver h2 small{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--t3);font-weight:400;letter-spacing:0}
+.tag{display:inline-block;margin-left:6px;font-size:12px;line-height:1.5;letter-spacing:0;padding:1px 7px;border-radius:4px;color:var(--ink);background:var(--acc);vertical-align:3px}
+.ver h3{font-size:15px;font-weight:600;color:var(--t1)}
+.ver h3:not(:nth-of-type(1)){margin-top:18px}
+.ver ul{margin:4px 0 0 18px}
+.ver li{margin-top:6px}.ver li::marker{color:var(--t3)}
+.foot{padding-top:24px;border-top:1px solid var(--line);color:var(--t3);font-size:13px}
+@media (max-width:640px){.wrap{padding:0 16px 56px}.ver{grid-template-columns:1fr}.ver>*,.ver h2{grid-column:1;grid-row:auto}h1{font-size:28px;margin-top:32px}.ver h2{margin-bottom:8px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><i></i>Domain OS<div class="lang"><button data-l="en">English</button><button data-l="ru">Русский</button></div></div>
+  <div class="brand"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<div class="lang"><button data-l="en">English</button><button data-l="ru">Русский</button></div></div>
   <h1 id="h1"></h1>
   <p class="lead" id="lead"></p>
   <p class="warn" id="warn"></p>
@@ -50,6 +51,23 @@ h1{font-size:30px;line-height:1.2;color:var(--strong);font-weight:600;letter-spa
 </div>
 <script>
 const NOTES = [
+  { v: "2.4.1", date: "2026-12-03",
+    groups: [
+      { en: "Toolbox 2.0.1", ru: "Toolbox 2.0.1", items: [
+        { en: "Fixed: after you closed and restarted a game, Toolbox could miss the new one, so the mask, affinity, class and thread rules were not applied. Now it finds the restarted game by itself.",
+          ru: "Исправлено: после перезапуска игры Toolbox мог не заметить новую, и маска, аффинити, класс и правила потоков не применялись. Теперь он находит перезапущенную игру сам." },
+        { en: "Installed games are found by themselves and you choose which ones to handle (Game profile). A game under an anti-cheat is shown but cannot be chosen.",
+          ru: "Установленные игры находятся сами, вы выбираете нужные («Профиль игры»). Игра под античитом видна, но выбрать её нельзя." },
+        { en: "System threads has a second mode, Always while on, that works without a game, and a switch for every program. It is still off by default.",
+          ru: "У «Потоков системы» появился второй режим «Всегда, пока включено», он работает без игры, и переключатель у каждой программы. По умолчанию инструмент по-прежнему выключен." },
+      ] },
+      { en: "Windows", ru: "Windows", items: [
+        { en: "Fixed: Undo now puts the right-click menu back exactly as it was before the install.",
+          ru: "Исправлено: Undo теперь возвращает меню правой кнопки мыши точно таким, каким оно было до установки." },
+        { en: "The What's new page has a new look.",
+          ru: "Страница «Что нового» в новом виде." },
+      ] },
+    ] },
   { v: "2.4.0", date: "2026-12-02",
     groups: [
       { en: "Toolbox 2.0.0", ru: "Toolbox 2.0.0", items: [
@@ -268,7 +286,7 @@ function draw() {
   document.getElementById("warn").innerHTML = esc(t.warn) + '<a href="windowsdefender://threatsettings">' + esc(t.open) + '</a>';
   document.getElementById("foot").textContent = t.foot;
   document.getElementById("list").innerHTML = NOTES.map((n, i) =>
-    '<section class="ver' + (i === 0 ? ' cur' : '') + '" style="animation-delay:' + (i * 80) + 'ms"><h2>' + esc(n.v) +
+    '<section class="ver' + (i === 0 ? ' cur' : '') + '"><h2>' + esc(n.v) +
     (i === 0 ? ' <span class="tag">' + t.cur + '</span>' : '') + ' <small>' + esc(n.date) + (i === 0 ? ' · ' + t.since : '') + '</small></h2>' +
     n.groups.map(g => '<h3>' + esc(g[lang]) + '</h3><ul>' + g.items.map(x => '<li>' + esc(x[lang]) + '</li>').join("") + '</ul>').join("") +
     '</section>').join("");
