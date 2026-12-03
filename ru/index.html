@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-GN5o/eP5Djp+aJyfEAft6kEsh67udy0Se5KYOHb2L5w=' 'sha256-njm1nlHZJcG/l9kxUMERUP+F0QqXxVYV0x8xn76eWnk=' 'sha256-KoDuHnnQ8uRXZmIk2gXYd35KyIw1P5FP9bRCZrvdaHQ=' 'sha256-a9aRcQgcEHm1bdMMAhoLts9gTUw5nqzC2SUo6ObIkT0=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-h/AsUyaTZiD1U80vzY4Uc0Ia8TgYGcDO8j01X4+bp+M=' 'sha256-Xb32hOLLC6r5niSP1CmfBaHDEyWeWX9GOOFotEwB+ZM=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-rIVdau41cX8NQURNFJI0D7rneKiAZyZ5huVnsLNN3hI=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Domain OS — плейбук Windows 11 и Toolbox для игр</title>
 <meta name="description" content="Плейбук для AME Wizard: Windows 11 25H2 и 26H2, собранная для игр. Защита остаётся, всё можно откатить.">
@@ -15,6 +15,7 @@
 <link rel="preload" href="../fonts/JetBrainsMono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="../js/three-r128.min.js" defer></script>
 <script>try{if(sessionStorage.getItem("dos-lang-anim")){sessionStorage.removeItem("dos-lang-anim");document.documentElement.classList.add("lang-in")}}catch(e){}try{var t=localStorage.getItem("dos-ref-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<script>(function(){var m={"install": "install.html", "wz-pos": "install.html#wz-pos", "wz-steps": "install.html#wz-steps", "wz-title": "install.html#wz-title", "wz-opts": "install.html#wz-opts", "wz-prev": "install.html#wz-prev", "wz-next": "install.html#wz-next", "wz-count": "install.html#wz-count", "wz-list": "install.html#wz-list", "voprosy": "install.html#voprosy", "changes": "changes.html", "curtain": "changes.html#curtain", "stay": "changes.html#stay", "st1": "changes.html#st1", "st2": "changes.html#st2", "st3": "changes.html#st3", "sp1": "changes.html#sp1", "sp2": "changes.html#sp2", "sp3": "changes.html#sp3", "novoe": "changes.html#novoe", "otkat": "changes.html#otkat", "rewind": "changes.html#rewind", "rewind-say": "changes.html#rewind-say", "ledger": "changes.html#ledger", "toolbox": "scheduler.html", "fnbox": "scheduler.html#fnbox", "ft0": "scheduler.html#ft0", "ft1": "scheduler.html#ft1", "ft2": "scheduler.html#ft2", "ft3": "scheduler.html#ft3", "ft4": "scheduler.html#ft4", "ft5": "scheduler.html#ft5", "fp0": "scheduler.html#fp0", "fp1": "scheduler.html#fp1", "fp2": "scheduler.html#fp2", "fp3": "scheduler.html#fp3", "fp4": "scheduler.html#fp4", "fp5": "scheduler.html#fp5", "services": "support.html", "download": "download.html", "hash": "download.html#hash", "copy": "download.html#copy", "docs": "docs.html", "docs-q": "docs.html#docs-q", "docs-tree": "docs.html#docs-tree", "docs-main": "docs.html#docs-main", "docs-toc": "docs.html#docs-toc", "new": "changes.html#novoe", "undo": "changes.html#otkat", "untouched": "docs.html#changes-kept", "versions": "docs.html#changes-windows", "support": "support.html#pay", "before": "install.html#before", "pay": "support.html#pay"},h=location.hash.slice(1),t=h.indexOf("docs/")===0?"docs.html#"+h.slice(5):m[h];if(t)location.replace(t)})();</script>
 <style>
 @font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fonts/GolosText-cyrillic-ext.woff2) format('woff2'); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
 @font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fonts/GolosText-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -33,7 +34,7 @@
   --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13); --hair:rgba(255,255,255,.05);
   --t1:#F4F4F5; --t2:#A1A1AA; --t3:#8B8B94; --t4:#63636C; --t5:#27272A; --edge:#3F3F46;
   --acc:#F4B6CB; --acc2:#FFD3E2; --ink:#0B0B0C; --acct:#F4B6CB;
-  --r1:3px; --r2:4px; --r3:6px; --r4:8px;
+  --r1:4px; --r2:4px; --r3:8px; --r4:8px;
   --sans:'Golos Text','Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,'SF Mono','Cascadia Mono',Consolas,monospace;
   --top:52px; --pad:24px; --rail:280px; --out:cubic-bezier(.16,1,.3,1); --cur:#1B1B20;
@@ -59,7 +60,7 @@ a:hover{text-decoration-color:var(--acct)}
 p,h1,h2,h3{margin:0}
 b,strong{font-weight:500;color:var(--t1)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
-.lbl{display:block;font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.lbl{display:block;font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--t3)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -68,7 +69,7 @@ h2{font:500 clamp(22px,2.3vw,28px)/1.12 var(--sans);letter-spacing:-.025em;color
 h3{font:500 15px/1.3 var(--sans);letter-spacing:-.01em;color:var(--t1)}
 .lead{font:400 16px/1.55 var(--sans);color:var(--t2);max-width:36em}
 
-.refbar{border-bottom:1px solid var(--line);font:400 10px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--t3);padding:6px 0}
+.refbar{border-bottom:1px solid var(--line);font:400 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);padding:6px 0}
 .refbar .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
 
 /* ── top bar ── */
@@ -76,9 +77,9 @@ header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1
 .top .wrap{max-width:none;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 16px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--t1);text-decoration:none;font:500 13px var(--sans);letter-spacing:-.01em;flex:0 0 auto;white-space:nowrap}
 .brand svg{width:18px;height:18px;flex:none}
-.brand-ver{font:400 10px var(--mono);letter-spacing:.08em;color:var(--t4)}
+.brand-ver{font:400 11px var(--mono);letter-spacing:0;color:var(--t4)}
 nav.main{display:flex;gap:2px;margin:0 auto;height:100%}
-nav.main a{position:relative;height:100%;padding:0 14px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t3);display:flex;align-items:center;white-space:nowrap;text-decoration:none;transition:color .12s ease-out}
+nav.main a{position:relative;height:100%;padding:0 14px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);display:flex;align-items:center;white-space:nowrap;text-decoration:none;transition:color .12s ease-out}
 nav.main a:hover{color:var(--t1)}
 nav.main a[aria-current="true"]{color:var(--t1)}
 nav.main a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--acct);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--out)}
@@ -92,15 +93,15 @@ nav.main a[aria-current="true"]::after{transform:scaleX(1)}
 .btn.primary:hover{background:var(--acc2);border-color:var(--acc2)}
 .btn.small{height:30px;padding:0 12px;font-size:12px}
 .btn[disabled]{opacity:.4;cursor:default}
-.theme,.langbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:30px;min-width:30px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r3);background:transparent;color:var(--t3);font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background-color .12s ease-out,color .12s ease-out}
+.theme,.langbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:30px;min-width:30px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r3);background:transparent;color:var(--t3);font:500 11px var(--mono);letter-spacing:0;text-transform:none;text-decoration:none;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background-color .12s ease-out,color .12s ease-out}
 .theme:hover,.langbtn:hover{background:var(--raise);color:var(--t1)}
 .theme i{width:10px;height:10px;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:transform .6s var(--out);flex:none}
 [data-theme="dark"] .theme i{transform:rotate(180deg)}
 details.menu{display:none;position:relative;flex:0 0 auto}
-details.menu summary{list-style:none;height:30px;padding:0 10px;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r3);font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t1);cursor:pointer}
+details.menu summary{list-style:none;height:30px;padding:0 10px;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r3);font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t1);cursor:pointer}
 details.menu summary::-webkit-details-marker{display:none}
 details.menu div{position:absolute;right:0;top:38px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r4);padding:6px;min-width:220px}
-details.menu a{display:flex;align-items:center;min-height:40px;padding:0 12px;color:var(--t1);text-decoration:none;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;border-radius:var(--r2)}
+details.menu a{display:flex;align-items:center;min-height:40px;padding:0 12px;color:var(--t1);text-decoration:none;font:500 11px var(--mono);letter-spacing:0;text-transform:none;border-radius:var(--r2)}
 details.menu a:hover,details.menu a[aria-current="true"]{background:var(--raise)}
 
 /* ── hero ── */
@@ -110,7 +111,7 @@ details.menu a:hover,details.menu a[aria-current="true"]{background:var(--raise)
 .hero-text h1{max-width:12em}
 .hero .lead{margin-top:22px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
-.facts{margin-top:22px;font:400 10px/1.7 var(--mono);letter-spacing:.12em;color:var(--t3);text-transform:uppercase}
+.facts{margin-top:22px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 .pagehead{padding:56px 0 48px}
 .pagehead h1{font-size:clamp(30px,4vw,48px);line-height:1.05;max-width:18em}
 .pagehead .lead{max-width:44em}
@@ -120,7 +121,7 @@ details.menu a:hover,details.menu a[aria-current="true"]{background:var(--raise)
 .info-sec{padding:16px}
 .info-sec+.info-sec{border-top:1px solid var(--line)}
 .info-sec>.lbl{margin-bottom:12px}
-.meta-row{display:flex;align-items:baseline;gap:8px;font:400 10px/1.5 var(--mono);letter-spacing:.06em;color:var(--t3);padding:3px 0;text-transform:uppercase}
+.meta-row{display:flex;align-items:baseline;gap:8px;font:400 11px/1.5 var(--mono);letter-spacing:0;color:var(--t3);padding:3px 0;text-transform:none}
 .meta-row .k{flex:0 0 auto}
 .meta-row .dots{flex:1;min-width:16px;border-bottom:1px dotted var(--edge);transform:translateY(-2px)}
 .meta-row .v{color:var(--t1);text-align:right;min-width:0}
@@ -128,20 +129,20 @@ details.menu a:hover,details.menu a[aria-current="true"]{background:var(--raise)
 .chip canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:pan-y;border:1px solid var(--line);border-radius:var(--r2);background:var(--field)}
 .chip-title{margin-bottom:12px}
 .coremap{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin-top:8px}
-.coremap button{border:1px solid var(--edge);padding:0;background:transparent;border-radius:2px;height:24px;position:relative;cursor:pointer;overflow:hidden;color:var(--t3);transition:border-color .12s ease-out}
-.coremap button span{position:absolute;inset:0;display:grid;place-items:center;font:400 9px var(--mono)}
+.coremap button{border:1px solid var(--edge);padding:0;background:transparent;border-radius:4px;height:24px;position:relative;cursor:pointer;overflow:hidden;color:var(--t3);transition:border-color .12s ease-out}
+.coremap button span{position:absolute;inset:0;display:grid;place-items:center;font:400 11px var(--mono)}
 .coremap button i{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--t5)}
 .coremap button[data-k="game"]{background:var(--t1);border-color:var(--t1);color:var(--bg)}
 .coremap button[data-k="irq"]{border-style:dashed}
 .coremap button:hover{border-color:var(--acct)}
 .coremap button[aria-pressed="true"]{outline:1px solid var(--acct);outline-offset:1px}
 .chip.flat canvas{display:none}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font:400 9px var(--mono);letter-spacing:.1em;color:var(--t3);text-transform:uppercase}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font:400 11px var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 .legend span{display:inline-flex;align-items:center}
 .legend b{display:inline-block;width:6px;height:6px;margin-right:6px;border:1px solid var(--edge)}
 .legend .k-game{background:var(--t1);border-color:var(--t1)}
 .legend .k-irq{border-style:dashed}
-.coreinfo{margin-top:10px;font:400 10px/1.7 var(--mono);letter-spacing:.04em;color:var(--t3);text-transform:uppercase;min-height:3.4em}
+.coreinfo{margin-top:10px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none;min-height:3.4em}
 
 /* the hero arrives once: lines, then the lead, then the actions */
 @media (prefers-reduced-motion:no-preference){
@@ -161,39 +162,39 @@ section.block{border-top:1px solid var(--line)}
 .sec{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:56px;padding-top:56px;padding-bottom:72px}
 .rail .lbl{margin-bottom:14px}
 .rail p{margin-top:12px;font:400 13px/1.55 var(--sans);color:var(--t2)}
-.rail .sub{display:block;margin-top:16px;font:400 10px/1.7 var(--mono);letter-spacing:.12em;color:var(--t3);text-transform:uppercase}
+.rail .sub{display:block;margin-top:16px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 .rail .sub b{font-weight:400;color:var(--t3)}
 .rail .actions{margin-top:18px}
 .body{min-width:0}
 .body>*+*{margin-top:24px}
 .body>.blk-l{display:flex;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:0}
 .body>.blk-l+*{margin-top:0}
-.note{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r2);font:400 10px/1.7 var(--mono);letter-spacing:.04em;color:var(--t3);text-transform:uppercase;background:var(--field)}
+.note{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r2);font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none;background:var(--field)}
 .note a{color:var(--t1)}
 
 /* ── the measurement ── */
 .runs{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
-.runs button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--t3);font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:0 14px;height:30px;cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out}
+.runs button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--t3);font:500 11px var(--mono);letter-spacing:0;text-transform:none;padding:0 14px;height:30px;cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out}
 .runs button:last-child{border-right:0}
 .runs button:hover{color:var(--t1)}
 .runs button[aria-pressed="true"]{background:var(--t1);color:var(--bg)}
 .scope-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 0}
 .readouts div{background:var(--bg);padding:14px 16px;min-width:0}
-.readouts dt{font:500 9px/1.4 var(--mono);letter-spacing:.12em;color:var(--t3);text-transform:uppercase}
+.readouts dt{font:500 11px/1.4 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 .readouts dd{margin:8px 0 0;font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.readouts dd small{font-size:11px;letter-spacing:.08em;color:var(--t3);margin-left:6px;text-transform:uppercase}
+.readouts dd small{font-size:11px;letter-spacing:0;color:var(--t3);margin-left:6px;text-transform:none}
 .readouts .live dd{font-size:20px;line-height:1.43}
 .plot{position:relative;border:1px solid var(--line);border-top:0;padding:16px 0 8px;touch-action:pan-y;margin-top:0!important}
 .plot svg{display:block;width:100%;height:auto;overflow:visible}
-.plot .axis{fill:var(--t3);font:400 10px var(--mono);letter-spacing:.04em}
+.plot .axis{fill:var(--t3);font:400 11px var(--mono);letter-spacing:0}
 .plot .grid{stroke:var(--line)}
 .plot .trace{fill:none;stroke:var(--t1);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .plot .area{display:none}
 .plot .low{stroke:var(--edge);stroke-dasharray:4 4}
 .plot .lowt{fill:var(--t2)}
 .plot .spike{fill:var(--bg);stroke:var(--t1);stroke-width:1.5}
-.plot .spike-t{fill:var(--t1);font:400 10px var(--mono)}
+.plot .spike-t{fill:var(--t1);font:400 11px var(--mono)}
 .plot .cursor{stroke:var(--acct)}
 .plot .dot{fill:var(--acct)}
 @media (prefers-reduced-motion:no-preference){.plot .trace.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s ease-out forwards}}
@@ -224,16 +225,16 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .look figure.wide{grid-column:1/-1}
 .look.one{grid-template-columns:1fr}
 .look img{display:block;width:100%;height:auto;border-radius:var(--r3);border:1px solid var(--line2);background:#08080A}
-.look figcaption{margin-top:8px;font:400 10px/1.7 var(--mono);letter-spacing:.04em;color:var(--t3);text-transform:uppercase}
+.look figcaption{margin-top:8px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 
 /* ── the installer preview ── */
 .wizard{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0;border:1px solid var(--line);border-radius:var(--r4);overflow:hidden;background:var(--bg)}
-.wz-bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:0 16px;height:38px;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t1);background:var(--panel)}
+.wz-bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:0 16px;height:38px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t1);background:var(--panel)}
 .wz-bar span:last-child{margin-left:auto;color:var(--t3)}
 .wz-dots{display:flex;gap:5px}.wz-dots i{width:4px;height:4px;background:var(--edge)}.wz-dots i:first-child{background:var(--acct)}
 .wz-main{padding:16px;display:flex;flex-direction:column;min-height:372px;min-width:0}
 .wz-steps{display:flex;gap:6px;flex-wrap:wrap}
-.wz-steps button{border:1px solid var(--line);background:transparent;border-radius:var(--r3);height:30px;padding:0 10px;font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--t3);cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out}
+.wz-steps button{border:1px solid var(--line);background:transparent;border-radius:var(--r3);height:30px;padding:0 10px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out}
 .wz-steps button:hover{color:var(--t1);background:var(--raise)}
 .wz-steps button[aria-current="step"]{background:var(--t1);border-color:var(--t1);color:var(--bg)}
 .wz-main h3{margin-top:18px;max-width:46ch}
@@ -244,9 +245,9 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .wz-opts input:checked{background:var(--t1);border-color:var(--t1)}
 .wz-opts input:checked::after{content:"";width:7px;height:4px;border-left:1.5px solid var(--bg);border-bottom:1.5px solid var(--bg);transform:translateY(-1px) rotate(-45deg)}
 .wz-nav{margin-top:auto;padding-top:16px;display:flex;gap:10px;justify-content:space-between;align-items:center}
-.wz-nav small{font:400 10px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--t3);text-align:center}
+.wz-nav small{font:400 11px/1.5 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);text-align:center}
 .wz-side{border-left:1px solid var(--line);padding:16px;min-width:0}
-.wz-side h3{font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.wz-side h3{font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .wz-side ul{margin:10px 0 0;padding:0;list-style:none;font:400 13px/1.45 var(--sans)}
 .wz-side li{padding:7px 0 7px 16px;border-top:1px solid var(--hair);position:relative;color:var(--t1)}
 .wz-side li::before{content:"";position:absolute;left:1px;top:14px;width:4px;height:4px;background:var(--t1)}
@@ -275,13 +276,13 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 @keyframes fnopen{from{opacity:0;transform:translateY(-6px)}}
 
 /* ── the curtain: before and after on one sheet ── */
-.cur-caps{display:flex;justify-content:space-between;gap:12px;font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.cur-caps{display:flex;justify-content:space-between;gap:12px;font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .cur-caps span:first-child{color:var(--t1)}
 .curtain{position:relative;margin-top:10px!important;border:1px solid var(--line2);border-radius:var(--r4);overflow:hidden;background:var(--bg);cursor:ew-resize;touch-action:pan-y;user-select:none}
 .cur-layer{width:100%;border-collapse:collapse;table-layout:fixed}
 .cur-layer th,.cur-layer td{text-align:left;vertical-align:top;padding:14px 16px;border-top:1px solid var(--hair);height:64px;font:400 13px/1.5 var(--sans)}
 .cur-layer tr:first-child th,.cur-layer tr:first-child td{border-top:0}
-.cur-layer th{width:170px;font:500 10px/1.9 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.cur-layer th{width:170px;font:500 11px/1.9 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .cur-before td{color:var(--t3)}.cur-before th{color:var(--t4)}
 .cur-after{position:absolute;inset:0;height:100%;background:var(--cur);clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
 .cur-after td{color:var(--t1)}
@@ -292,7 +293,7 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .keep-h{margin-top:40px!important}
 .stay{border:1px solid var(--line);border-radius:var(--r4);overflow:hidden;margin-top:12px!important}
 .stay-tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
-.stay-tabs button{position:relative;z-index:1;border:0;background:transparent;height:38px;font:500 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t3);cursor:pointer;transition:color .35s}
+.stay-tabs button{position:relative;z-index:1;border:0;background:transparent;height:38px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);cursor:pointer;transition:color .35s}
 .stay-tabs button:hover{color:var(--t1)}
 .stay-tabs button[aria-selected="true"]{color:var(--bg)}
 .stay-ink{position:absolute;top:0;bottom:0;left:0;width:calc(100%/3);background:var(--t1);transition:transform .55s var(--out)}
@@ -304,20 +305,20 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .stay-panel li{padding:10px 0 10px 16px;border-bottom:1px solid var(--hair);font:400 13px/1.45 var(--sans);color:var(--t1);position:relative}
 .stay-panel li::before{content:"";position:absolute;left:1px;top:17px;width:4px;height:4px;background:var(--t1)}
 .news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
-.news h3{font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);padding:0 0 12px;border-bottom:1px solid var(--line)}
+.news h3{font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);padding:0 0 12px;border-bottom:1px solid var(--line)}
 .news ul{margin:0;padding:0;list-style:none}
 .news li{padding:10px 0;border-bottom:1px solid var(--hair);font:400 13px/1.5 var(--sans);color:var(--t2)}
 .undo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px 40px;align-items:start}
 .undo p{font:400 14px/1.55 var(--sans);color:var(--t2);max-width:60ch}
-.undo .path{font:400 11px/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t1);border:1px solid var(--line);border-radius:var(--r2);background:var(--field);padding:10px 12px}
+.undo .path{font:400 11px/1.7 var(--mono);letter-spacing:0;text-transform:none;color:var(--t1);border:1px solid var(--line);border-radius:var(--r2);background:var(--field);padding:10px 12px}
 .undo .path span{color:var(--t4)}
 .rewind{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
-.rewind p{font:400 10px/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.rewind p{font:400 11px/1.7 var(--mono);letter-spacing:0;text-transform:none}
 .ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.ledger span{background:var(--bg);padding:14px 16px;min-width:0;display:flex;flex-direction:column-reverse;gap:8px;font:500 9px/1.4 var(--mono);letter-spacing:.12em;color:var(--t3);text-transform:uppercase}
+.ledger span{background:var(--bg);padding:14px 16px;min-width:0;display:flex;flex-direction:column-reverse;gap:8px;font:500 11px/1.4 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 .ledger b{font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;transition:color .3s}
 .ledger.back b{color:var(--t3)}
-.ledger span.muted{grid-column:1/-1;font:400 10px/1.7 var(--mono);letter-spacing:.04em}
+.ledger span.muted{grid-column:1/-1;font:400 11px/1.7 var(--mono);letter-spacing:0}
 
 /* ── the tool list: groups on the left, rows on the right ── */
 /* never hidden: the box is readable without scripts or scrolling; when it is scrolled to, it only settles into place */
@@ -328,15 +329,15 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .fn-grid{display:grid;grid-template-columns:200px minmax(0,1fr)}
 .fn-tabs{display:flex;flex-direction:column;border-right:1px solid var(--line);counter-reset:g}
 .fn-tabs button{counter-increment:g;border:0;border-left:2px solid transparent;background:transparent;text-align:left;padding:0 14px 0 12px;height:34px;font:400 13px var(--sans);color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:12px;transition:background-color .12s ease-out,color .12s ease-out}
-.fn-tabs button::before{content:counter(g,decimal-leading-zero);font:400 9px var(--mono);color:var(--t4)}
-.fn-tabs button small{font:400 9px var(--mono);color:var(--t4);margin-left:auto}
+.fn-tabs button::before{content:counter(g,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4)}
+.fn-tabs button small{font:400 11px var(--mono);color:var(--t4);margin-left:auto}
 .fn-tabs button:hover{background:var(--panel2);color:var(--t1)}
 .fn-tabs button[aria-selected="true"]{background:var(--panel);color:var(--t1);border-left-color:var(--acct)}
 .fn-panels{display:grid;min-height:300px}
 .fn-panel{grid-area:1/1;padding:0;opacity:0;transform:translateX(12px);transition:opacity .35s ease,transform .45s var(--out);pointer-events:none;min-width:0;counter-reset:f}
 .fn-panel.on{opacity:1;transform:none;pointer-events:auto}
 .fn-panel[hidden]{display:block!important;visibility:hidden}
-.fn-note{padding:10px 16px;border-bottom:1px solid var(--hair);font:400 10px/1.7 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--t3)}
+.fn-note{padding:10px 16px;border-bottom:1px solid var(--hair);font:400 11px/1.7 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 details.fn{border-bottom:1px solid var(--hair);counter-increment:f}
 details.fn summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:28px minmax(0,1fr) 12px;gap:12px;align-items:center;min-height:48px;padding:8px 16px;font:500 14px/1.3 var(--sans);letter-spacing:-.01em;color:var(--t1);transition:background-color .12s ease-out}
 details.fn summary::-webkit-details-marker{display:none}
@@ -355,24 +356,24 @@ details.fn p{padding:2px 24px 16px 56px;font:400 13px/1.55 var(--sans);color:var
 .file-top strong{font:400 clamp(14px,1.6vw,18px)/1.3 var(--mono);letter-spacing:-.01em;color:var(--t1);word-break:break-all}
 .file dl{margin:0;padding:10px 16px 14px}
 .file dl>div,.file dl{display:block}
-.file dt{float:left;clear:left;font:400 10px/1.9 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t3);padding:3px 0;min-width:110px}
-.file dd{margin:0 0 0 110px;padding:3px 0;font:400 10px/1.9 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t1);overflow-wrap:anywhere;border-bottom:1px dotted var(--edge)}
+.file dt{float:left;clear:left;font:400 11px/1.9 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);padding:3px 0;min-width:110px}
+.file dd{margin:0 0 0 110px;padding:3px 0;font:400 11px/1.9 var(--mono);letter-spacing:0;text-transform:none;color:var(--t1);overflow-wrap:anywhere;border-bottom:1px dotted var(--edge)}
 .file dd:last-of-type{border-bottom:0}
 .hash{font:400 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;word-break:break-all}
-.copy{margin-left:10px;border:1px solid var(--line2);background:transparent;color:var(--t1);border-radius:var(--r2);height:22px;padding:0 8px;font:500 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.copy{margin-left:10px;border:1px solid var(--line2);background:transparent;color:var(--t1);border-radius:var(--r2);height:22px;padding:0 8px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;cursor:pointer}
 .copy:hover{background:var(--raise)}
 .file .more{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px}
 
 /* ── service plans ── */
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);counter-reset:c}
 .card{counter-increment:c;background:var(--bg);padding:16px;display:flex;flex-direction:column;min-width:0;position:relative}
-.card h3{font:500 10px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.card h3{font:500 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .card h3::before{content:counter(c,decimal-leading-zero) " — "}
 .card .sum{font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;margin-top:14px}
-.card .sum small{display:block;font:400 10px/1.4 var(--mono);letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin-top:8px}
+.card .sum small{display:block;font:400 11px/1.4 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none;margin-top:8px}
 .card p:not(.sum){margin-top:14px;font:400 13px/1.5 var(--sans);color:var(--t2);padding-bottom:16px}
 .card .btn{margin-top:auto;align-self:stretch;white-space:normal;height:auto;min-height:30px;padding:6px 10px;text-align:center;line-height:1.3}
-.card .tag{position:absolute;right:16px;top:74px;border:1px solid var(--edge);border-radius:2px;padding:2px 5px;font:500 8px/1.2 var(--mono);letter-spacing:.1em;color:var(--t1);text-transform:uppercase;display:inline-flex;align-items:center;gap:5px}
+.card .tag{position:absolute;right:16px;top:74px;border:1px solid var(--edge);border-radius:4px;padding:2px 5px;font:500 11px/1.2 var(--mono);letter-spacing:0;color:var(--t1);text-transform:none;display:inline-flex;align-items:center;gap:5px}
 .card .tag::before{content:"";width:4px;height:4px;background:var(--acct)}
 
 /* the service sheet grows out of its card */
@@ -381,9 +382,9 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
 dialog.sheet h2{font-size:22px}
 dialog.sheet .sum{font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;margin:12px 0 14px}
 dialog.sheet p{margin-top:8px;font-size:14px}
-dialog.sheet .muted{font:400 10px/1.7 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+dialog.sheet .muted{font:400 11px/1.7 var(--mono);letter-spacing:0;text-transform:none}
 .sheet-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
-.sheet-x{float:right;border:1px solid var(--line);border-radius:var(--r2);background:none;font:500 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t3);cursor:pointer;height:24px;padding:0 8px}
+.sheet-x{float:right;border:1px solid var(--line);border-radius:var(--r2);background:none;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);cursor:pointer;height:24px;padding:0 8px}
 .sheet-x:hover{color:var(--t1);background:var(--raise)}
 @media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:sheet .4s var(--out)}dialog.sheet[open]::backdrop{animation:settle .3s both}}
 @keyframes sheet{from{transform:translate(var(--dx,0),var(--dy,40px)) scale(var(--sc,.6));opacity:.3}to{transform:none;opacity:1}}
@@ -400,7 +401,7 @@ h1[tabindex="-1"]:focus{outline:none}
 .warp p{position:relative;font:500 clamp(28px,5vw,60px)/1.05 var(--sans);color:var(--t1);letter-spacing:-.035em;opacity:0;transform:scale(.94);filter:blur(10px);transition:opacity .8s ease .3s,transform 1.6s var(--out) .3s,filter .8s ease .3s}
 .warp.on p{opacity:1;transform:none;filter:none}
 .warp.leaving p{opacity:0;transform:scale(1.06);filter:blur(8px);transition:opacity .55s ease,transform .9s ease,filter .55s ease}
-.warp small{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:var(--t3);font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;opacity:0;transition:opacity .6s ease .5s}
+.warp small{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:var(--t3);font:500 11px var(--mono);letter-spacing:0;text-transform:none;opacity:0;transition:opacity .6s ease .5s}
 .warp.on small{opacity:1}.warp.leaving small{opacity:0;transition:opacity .3s}
 .page.depart{animation:depart .55s cubic-bezier(.45,0,.25,1) forwards;will-change:opacity,transform}
 @keyframes depart{to{opacity:0;transform:scale(.99)}}
@@ -430,19 +431,19 @@ h1[tabindex="-1"]:focus{outline:none}
 .docs-home-link[aria-current="page"]{background:var(--panel);color:var(--t1);border-left-color:var(--acct)}
 .dg{counter-increment:dg}
 .dg>button{width:100%;display:flex;align-items:center;gap:12px;border:0;border-left:2px solid transparent;background:none;color:var(--t2);font:400 13px var(--sans);text-align:left;height:34px;padding:0 12px;cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out}
-.dg>button::before{content:counter(dg,decimal-leading-zero);font:400 9px var(--mono);color:var(--t4)}
+.dg>button::before{content:counter(dg,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4)}
 .dg>button::after{content:"";margin-left:auto;width:5px;height:5px;border-right:1px solid var(--t3);border-bottom:1px solid var(--t3);transform:rotate(-45deg);transition:transform .2s var(--out);flex:none}
 .dg>button[aria-expanded="true"]{color:var(--t1)}
 .dg>button[aria-expanded="true"]::after{transform:rotate(45deg)}
 .dg>button:hover{background:var(--panel2);color:var(--t1)}
 .dg ul{list-style:none;margin:0 0 8px;padding:0}
 .dg ul[hidden]{display:none}
-.dg a{display:block;padding:6px 12px 6px 33px;border-left:2px solid transparent;color:var(--t3);text-decoration:none;font:400 12.5px/1.4 var(--sans)}
+.dg a{display:block;padding:6px 12px 6px 33px;border-left:2px solid transparent;color:var(--t3);text-decoration:none;font:400 13px/1.4 var(--sans)}
 .dg a:hover{color:var(--t1);background:var(--panel2)}
 .dg a[aria-current="page"]{color:var(--t1);border-left-color:var(--acct);background:var(--panel)}
 .docs-main{padding:36px 0 80px;min-width:0;outline:none}
 .docs-main h1{font-size:clamp(26px,3vw,40px);line-height:1.08;letter-spacing:-.03em}
-.docs-crumb{font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:14px}
+.docs-crumb{font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);margin-bottom:14px}
 .docs-body{margin-top:22px;max-width:74ch;color:var(--t2);font:400 15px/1.65 var(--sans)}
 .docs-body p,.docs-body ul,.docs-body ol,.docs-body table,.docs-body details,.docs-body dl,.docs-body pre{margin:0 0 16px}
 .docs-body ul,.docs-body ol{padding-left:22px}
@@ -454,7 +455,7 @@ h1[tabindex="-1"]:focus{outline:none}
 .docs-body pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;font:400 12px/1.6 var(--mono);color:var(--t1)}
 .docs-body table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
 .docs-body th,.docs-body td{border-bottom:1px solid var(--hair);padding:9px 12px 9px 0;text-align:left;vertical-align:top;font-size:13px;line-height:1.5}
-.docs-body th{font:500 9px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);border-bottom-color:var(--line)}
+.docs-body th{font:500 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);border-bottom-color:var(--line)}
 .docs-body details{border-bottom:1px solid var(--hair);margin:0}
 .docs-body details:first-of-type{border-top:1px solid var(--line)}
 .docs-body summary{cursor:pointer;font:500 14px/1.4 var(--sans);color:var(--t1);padding:13px 0}
@@ -462,10 +463,10 @@ h1[tabindex="-1"]:focus{outline:none}
 .docs-nextprev{display:flex;justify-content:space-between;gap:14px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px;max-width:74ch}
 .docs-nextprev a{color:var(--t1);text-decoration:none;font:500 14px/1.4 var(--sans)}
 .docs-nextprev a:hover{color:var(--acct)}
-.docs-nextprev a small{display:block;font:500 9px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.docs-nextprev a small{display:block;font:500 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);margin-bottom:4px}
 .docs-nextprev a:last-child{text-align:right;margin-left:auto}
 .docs-toc{position:sticky;top:calc(var(--top) + 1px);padding:40px 0}
-.docs-toc b{display:block;margin-bottom:10px;font:500 10px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.docs-toc b{display:block;margin-bottom:10px;font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .docs-toc a{display:block;color:var(--t3);text-decoration:none;padding:5px 0;font:400 12px/1.4 var(--sans)}
 .docs-toc a:hover{color:var(--t1)}
 .docs-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px;margin-top:32px;counter-reset:dc}
@@ -473,21 +474,21 @@ h1[tabindex="-1"]:focus{outline:none}
 .docs-cards b{font:500 15px/1.3 var(--sans);letter-spacing:-.01em;display:block;color:var(--t1)}
 .docs-cards b::before{content:counter(dc,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4);margin-right:12px;letter-spacing:0}
 .docs-cards span{display:block;color:var(--t2);margin-top:8px;font:400 13px/1.5 var(--sans)}
-.docs-cards span:last-child{font:400 10px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.docs-cards span:last-child{font:400 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .docs-cards a:hover b{color:var(--acct)}
 .docs-hit{display:block;padding:14px 0;border-bottom:1px solid var(--hair);text-decoration:none;color:var(--t2)}
 .docs-hit:first-of-type{margin-top:20px;border-top:1px solid var(--line)}
 .docs-hit b{font:500 15px/1.3 var(--sans);color:var(--t1)}
-.docs-hit small{display:block;font:500 9px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.docs-hit small{display:block;font:500 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);margin-bottom:4px}
 .docs-hit span{display:block;margin-top:4px;font-size:13px}
-.docs-hit mark{background:var(--acc);color:var(--ink);border-radius:2px;padding:0 2px}
+.docs-hit mark{background:var(--acc);color:var(--ink);border-radius:4px;padding:0 2px}
 .docs-hit:hover b{color:var(--acct)}
 
 /* ── footer ── */
 footer{margin-top:0;border-top:1px solid var(--line)}
 footer .wrap{max-width:none;padding:0}
 footer p{max-width:1240px;margin:0 auto;padding:28px var(--pad);font:400 13px/1.55 var(--sans);color:var(--t3)}
-footer nav{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:flex-end;padding:8px 16px;min-height:30px;align-items:center;font:400 10px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+footer nav{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:flex-end;padding:8px 16px;min-height:30px;align-items:center;font:400 11px var(--mono);letter-spacing:0;text-transform:none}
 footer nav a{color:var(--t3);text-decoration:none}
 footer nav a:hover{color:var(--t1)}
 main{min-height:calc(100vh - var(--top) - 140px)}
@@ -569,7 +570,7 @@ main{transition:transform .5s cubic-bezier(.22,1,.36,1)}
    cubic-bezier(.16,1,.3,1), stagger 45 ms. With prefers-reduced-motion nothing moves and all content stays visible. */
 .mq{border-top:1px solid var(--line);overflow:hidden;height:34px;display:flex;align-items:center}
 .mq-in{will-change:transform;transition:transform .5s var(--out);width:100%}
-.mq-track{display:flex;align-items:center;gap:28px;width:max-content;padding:0 14px;animation:mq 48s linear infinite;font:400 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);white-space:nowrap}
+.mq-track{display:flex;align-items:center;gap:28px;width:max-content;padding:0 14px;animation:mq 48s linear infinite;font:400 11px/1 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);white-space:nowrap}
 .mq:hover .mq-track{animation-play-state:paused}
 .mq-track b{font-weight:400;color:var(--t1);margin-left:8px}
 .mq-track i{width:4px;height:4px;background:var(--edge);flex:none}
@@ -585,13 +586,13 @@ span.tl{display:block;border-radius:var(--r3)}
 .optdemo .lbl{margin-bottom:6px}
 .optrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--hair)}
 .optrow b{font:500 13px/1.3 var(--sans);color:var(--t1)}
-.optrow span{grid-column:1;font:400 9px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3);min-height:13px}
+.optrow span{grid-column:1;font:400 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);min-height:13px}
 .optrow button{grid-column:2;grid-row:1/3;width:44px;height:24px;border:1px solid var(--edge);border-radius:var(--r3);background:var(--field);position:relative;cursor:pointer;padding:0;transition:background-color .45s var(--out),border-color .45s var(--out)}
 .optrow button i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:var(--r1);background:var(--t1);transition:transform .45s var(--out),background-color .45s var(--out)}
 .optrow button[aria-checked="true"]{background:var(--acc);border-color:var(--acc)}
 .optrow button[aria-checked="true"] i{transform:translateX(20px);background:var(--ink)}
 .optrow button[aria-checked="true"]+span{color:var(--t1)}
-.optdemo p{margin-top:8px!important;font:400 10px/1.6 var(--mono)!important;letter-spacing:.04em;text-transform:uppercase;color:var(--t3)!important}
+.optdemo p{margin-top:8px!important;font:400 11px/1.6 var(--mono)!important;letter-spacing:0;text-transform:none;color:var(--t3)!important}
 .scn{position:relative}
 .scn .scn-clip{display:block;will-change:transform}
 .scn figcaption{will-change:transform}
@@ -614,14 +615,14 @@ span.tl{display:block;border-radius:var(--r3)}
 .tape{margin-top:36px;border:1px solid var(--line);border-radius:var(--r4);background:var(--bg);min-width:0}
 .tape-head{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid var(--line)}
 .tape-head .lbl{color:var(--t1)}
-.tape-note{font:400 10px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.tape-note{font:400 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .tape-cmds{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
 .tape-cmds .btn i{width:4px;height:4px;background:var(--edge);flex:none}
 .tape-cmds .btn[aria-pressed="true"] i{background:var(--acct)}
 .tape-cmds .btn.primary{margin-left:auto}
 .tape-stage{position:relative;margin:0 16px;border:1px solid var(--line);border-radius:var(--r2);background:var(--field);height:318px;overflow:hidden}
 .tape-stage canvas{display:block;width:100%;height:100%}
-.tape-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end;padding:8px 16px 0;font:400 9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--t3)}
+.tape-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end;padding:8px 16px 0;font:400 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .tape-leg i{display:inline-block;width:6px;height:6px;margin-right:6px;background:var(--t4)}
 .tape-leg i.g{background:var(--acct)}.tape-leg i.q{background:transparent;border-top:1px dashed var(--t1);height:0;width:10px;vertical-align:3px}
 .tape-tp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px 8px}
@@ -632,8 +633,8 @@ span.tl{display:block;border-radius:var(--r3)}
 .tape-tp button[aria-pressed="true"]{background:var(--t1);color:var(--bg)}
 .tape-tp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .tape-tc{font:400 15px/1 var(--mono);color:var(--t1);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.tape-tc small{font-size:10px;color:var(--t3);margin-left:8px;letter-spacing:.04em}
-.tape-st{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:500 9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--t3)}
+.tape-tc small{font-size:10px;color:var(--t3);margin-left:8px;letter-spacing:0}
+.tape-st{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
 .tape-st i{width:4px;height:4px;background:var(--edge)}
 .tape-st.live i{background:var(--acct)}
 .tape-scrub{position:relative;height:28px;margin:0 16px;cursor:ew-resize;touch-action:none}
@@ -644,8 +645,8 @@ span.tl{display:block;border-radius:var(--r3)}
 .tape-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);margin-top:8px}
 .tape-stats div{background:var(--bg);padding:10px 16px;min-width:0}
 .tape-stats div:first-child{border-bottom-left-radius:var(--r4)}
-.tape-stats b{display:block;font:500 9px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
-.tape-stats span{display:block;margin-top:5px;font:400 12px/1.3 var(--mono);color:var(--t1);text-transform:uppercase;letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tape-stats b{display:block;font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.tape-stats span{display:block;margin-top:5px;font:400 12px/1.3 var(--mono);color:var(--t1);text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tape-idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:106px;overflow-y:auto}
 .tape-idx:empty{display:none}
 .tape-idx li{border-bottom:1px solid var(--hair)}
@@ -655,7 +656,7 @@ span.tl{display:block;border-radius:var(--r3)}
 .tape-idx button span{font:400 11px var(--mono);color:var(--t4)}
 .tape-idx li.future button{color:var(--t4)}
 .tape-idx li.at button{background:var(--panel)}
-.tape-show{display:inline-flex;margin-top:10px;border:0;border-bottom:1px solid var(--edge);padding:0 0 2px;background:none;color:var(--t1);font:500 9px var(--mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.tape-show{display:inline-flex;margin-top:10px;border:0;border-bottom:1px solid var(--edge);padding:0 0 2px;background:none;color:var(--t1);font:500 11px var(--mono);letter-spacing:0;text-transform:none;cursor:pointer}
 .tape-show:hover{border-bottom-color:var(--acct)}
 details.fn p .tape-show{display:block;margin-top:10px}
 @media (max-width:640px){
@@ -670,7 +671,16 @@ details.fn p .tape-show{display:block;margin-top:10px}
   .tape-idx button{grid-template-columns:28px 70px minmax(0,1fr);gap:8px;padding:4px 12px}
   .tape-st{margin-left:0;width:100%}
 }
+
+/* pages: a shorter fade than the language switch had; the detail texts under a view */
+body{transition-duration:.22s}main{transition-duration:.3s}
+.dtl{scroll-margin-top:calc(var(--top) + 1px)}
+.dtl .docs-body{margin-top:0}
+.card .pay{display:flex;flex-wrap:wrap;gap:8px}
+footer nav{flex-wrap:wrap}
 </style>
+<link rel="stylesheet" href="../css/mxa.css">
+<style>.why{max-width:62ch;font:400 16px/1.65 var(--sans);color:var(--t1)}.why-by{margin-top:12px!important;font:400 13px/1.5 var(--sans);color:var(--t3)}.stamp{display:block;font:400 12px/1.6 var(--sans);color:var(--t3)}.stamp a{color:inherit}.honest>div::before,.mxa .x,.mxa-fn>div::before,.faq summary::before,details.fn summary::before,.fn-tabs button::before,.dg>button::before,.docs-cards b::before,.card h3::before{display:none!important}.honest>div{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important}.mxa-fn>div{grid-template-columns:minmax(0,1fr)!important}.faq summary,details.fn summary{grid-template-columns:minmax(0,1fr) 12px!important}details.fn p{padding-left:16px!important}.faq details>p,.faq details>div{padding-left:0!important}.mxa text{font-size:9px!important}footer nav~.stamp{max-width:1240px;margin:0 auto;padding:8px 24px 16px}@media (max-width:720px){.honest>div{grid-template-columns:minmax(0,1fr)!important}.honest>div p{grid-column:1!important}footer nav~.stamp{padding:8px 16px 16px}}</style>
 <link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/">
 <link rel="alternate" hreflang="en" href="https://6kane1.github.io/DomainOS/">
 <link rel="alternate" hreflang="ru" href="https://6kane1.github.io/DomainOS/ru/">
@@ -690,20 +700,20 @@ details.fn p .tape-show{display:block;margin-top:10px}
 <body>
 
 <header class="top"><div class="wrap">
-  <a class="brand" href="#home"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<span class="brand-ver" aria-hidden="true">2.4.0</span></a>
-  <nav class="main" aria-label="Страницы сайта"><a href="#home">Главная</a><a href="#install">Установка</a><a href="#changes">Что меняется</a><a href="#toolbox">Toolbox</a><a href="#services">Услуги</a><a href="#docs">Документация</a></nav>
+  <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<span class="brand-ver" aria-hidden="true">2.4.0</span></a>
+  <nav class="main" aria-label="Страницы сайта"><a href="index.html" aria-current="true">Главная</a><a href="install.html">Установка</a><a href="changes.html">Что меняется</a><a href="scheduler.html">Toolbox</a><a href="support.html">Услуги</a><a href="docs.html">Документация</a></nav>
   <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button><a class="langbtn" id="lang" href="../" hreflang="en" aria-label="English">EN</a>
-  <a class="btn primary small" href="#download">Скачать 2.4.0</a>
-  <details class="menu"><summary>Меню</summary><div><a href="#home">Главная</a><a href="#install">Установка</a><a href="#changes">Что меняется</a><a href="#toolbox">Toolbox</a><a href="#services">Услуги</a><a href="#docs">Документация</a><a href="#download">Скачать 2.4.0</a></div></details>
+  <a class="btn primary small" href="download.html">Скачать 2.4.0</a>
+  <details class="menu"><summary>Меню</summary><div><a href="index.html" aria-current="true">Главная</a><a href="install.html">Установка</a><a href="changes.html">Что меняется</a><a href="scheduler.html">Toolbox</a><a href="support.html">Услуги</a><a href="docs.html">Документация</a><a href="download.html">Скачать 2.4.0</a></div></details>
 </div></header>
 
 <main id="top">
 <div class="page" id="home" data-title="Главная">
 <section class="hero"><div class="wrap">
   <div class="hero-grid">
-    <div class="hero-text" data-enter><span class="lbl crumb">01 — Domain OS · 2.4.0</span><h1><span class="ln"><span>Windows 11,</span></span><span class="ln"><span>собранная</span></span><span class="ln"><span>для игр</span></span></h1>
+    <div class="hero-text" data-enter><span class="lbl crumb">Domain OS 2.4.0</span><h1><span class="ln"><span>Windows 11,</span></span><span class="ln"><span>собранная</span></span><span class="ln"><span>для игр</span></span></h1>
   <p class="lead">Domain OS за десять минут приводит в порядок свежую Windows 11: убирает лишние приложения, телеметрию и рекламу и ставит план питания для игр. Защита Windows и античиты продолжают работать, а всё можно отменить.</p>
-  <div class="actions"><a class="btn primary" href="#download">Скачать 2.4.0</a><a class="btn" href="#zhdat">Чего ждать честно</a></div>
+  <div class="actions"><a class="btn primary" href="download.html">Скачать 2.4.0</a><a class="btn" href="#zhdat">Чего ждать честно</a></div>
   <p class="facts">Windows 11 Pro, 25H2 и 26H2. Откат без переустановки.</p>
     </div>
     <aside class="info" aria-label="Ключевые сведения">
@@ -729,7 +739,7 @@ details.fn p .tape-show{display:block;margin-top:10px}
     </aside>
   </div>
 </div></section><section class="block" id="zamer"><div class="wrap sec">
-  <div class="rail"><span class="lbl">02 — Замер</span><h2>Время кадра в CS2 после установки</h2>
+  <div class="rail"><h2>Время кадра в CS2 после установки</h2>
       <p>Три замера по 30 секунд на одном ПК. Ведите по графику мышью или пальцем: покажу время кадра в этой точке.</p>
     <p class="sub scope-foot"><b>CS2 Deathmatch, Ryzen 7 7800X3D и RTX 5060, прошлая версия Toolbox (1.17.x), 01.12.2026.</b> Снято DomainSchedTest. Это один ПК: на вашем цифры будут другими.</p>
   </div>
@@ -748,16 +758,16 @@ details.fn p .tape-show{display:block;margin-top:10px}
     <div class="plot" id="plot" tabindex="0" role="img" aria-label="График времени кадра. Стрелки влево и вправо двигают точку."></div>
   </div>
 </div></section><section class="block" id="shagi"><div class="wrap sec">
-  <div class="rail"><span class="lbl">03 — Начало</span><h2>Три шага до игры</h2></div>
+  <div class="rail"><h2>Три шага до игры</h2></div>
   <div class="body">
   <ol class="steps">
     <li><h3>Скачайте плейбук и AME Wizard</h3><p>Два файла.</p></li>
-    <li><h3>Установите по инструкции</h3><p>Около 15 минут, если Windows уже стоит. <a href="#docs/install-before">Пошаговая инструкция</a></p></li>
+    <li><h3>Установите по инструкции</h3><p>Около 15 минут, если Windows уже стоит. <a href="docs.html#install-before">Пошаговая инструкция</a></p></li>
     <li><h3>Включите оптимизаторы в Toolbox</h3><p>«Потоки игры» и «Потоки системы». И играйте как обычно.</p></li>
   </ol>
   </div>
 </div></section><section class="block" id="zhdat"><div class="wrap sec">
-  <div class="rail"><span class="lbl">04 — Честно</span><h2>Чего ждать</h2>
+  <div class="rail"><h2>Чего Domain OS не даёт и почему</h2>
   <p>Честно, до установки.</p></div>
   <div class="body">
   <div class="honest">
@@ -766,236 +776,94 @@ details.fn p .tape-show{display:block;margin-top:10px}
     <div><h3>Помогает не на каждом ПК</h3><p>На одном ноутбуке тест прошёл без проблем, другие модели пока не проверены. Ставите на ноутбук на свой страх и риск.</p></div>
   </div>
   </div>
-</div></section><section class="block" id="vid"><div class="wrap sec">
-  <div class="rail"><span class="lbl">05 — Вид</span><h2>Как это выглядит</h2>
+</div></section><section class="block" id="priority">
+  <div class="wrap sec">
+    <div class="rail">
+      <h2>Как MMCSS меняет приоритет потока и чем это проверить</h2>
+      <p>Как Windows решает, какой поток получит CPU первым и как это проверить. <b>MMCSS</b> — механизм: поднимает приоритет чувствительных ко времени потоков. <b>MXA</b> — инструмент: просмотрщик Microsoft, который показывает это в трассировке.</p>
+      <span class="sub">MMCSS: встроен в Windows<br>MXA: входит в Windows ADK</span>
+    </div>
+    <div class="body">
+      <div class="mxa-cols">
+        <div>
+          <div class="mxa-fn">
+            <span class="lbl">MMCSS: механизм</span>
+            <div><h3>Регистрация</h3><p>Поток вызывает AvSetMmThreadCharacteristics: эта работа чувствительна ко времени. Игра может попросить задачу Games, но не обязана.</p></div>
+            <div><h3>Приоритет, не монополия</h3><p>Пока поток работает, приоритет растёт (Games: полоса Medium, 16–22). Поток, исчерпавший квоту, падает до 1–7, и процессор достаётся другим потокам.</p></div>
+            <div><h3>Ручка баланса</h3><p>SystemResponsiveness оставляет долю CPU низкоприоритетным задачам — по умолчанию 20%. Domain OS её не меняет.</p></div>
+          </div>
+          <div class="mxa-fn">
+            <span class="lbl">MXA: инструмент</span>
+            <div><h3>ETW на таймлайне</h3><p>Открывает .etl-трассировки: какой поток работал, когда и с каким приоритетом. CPU, GPU и планировщик на одной оси.</p></div>
+            <div><h3>Проверка MMCSS</h3><p>Видно, действительно ли поток зарегистрирован в MMCSS и с каким приоритетом он работал.</p></div>
+            <div><h3>Поиск рывков</h3><p>Разрывы между present, длинные DPC, сбои звука: MXA показывает момент и помогает найти причину. Улики, а не готовое решение.</p></div>
+          </div>
+        </div>
+        <figure class="mxa" id="mxa" data-reg="1" data-boost="1" data-glitch="1">
+          <figcaption class="mxa-head">
+            <span class="lbl">Живая схема</span>
+            <span class="mxa-t" id="mxa-t">t = 9.2 с</span>
+            <button class="btn small" type="button" id="mxa-btn" aria-pressed="false" hidden>Пауза</button>
+          </figcaption>
+          <div class="mxa-stage" role="img" aria-label="Схема: игровой поток регистрируется в MMCSS под задачей Games, его полоса приоритета растёт, фоновые потоки сжимаются, затем MMCSS ненадолго уступает CPU. Ниже — таймлайн в стиле MXA: маркер регистрации, сегменты планировщика CPU и потерянный кадр между present.">
+            <svg viewBox="0 0 460 176" aria-hidden="true" focusable="false">
+              <text x="0" y="37">ПОТОК ИГРЫ</text><text x="0" y="79">ПОТОК РЕНДЕРА</text>
+              <text x="0" y="121">ПОТОК АУДИО</text><text x="0" y="163">ФОНОВЫЙ ПОТОК</text>
+              <line class="lane" x1="118" y1="40" x2="440" y2="40"/><line class="lane" x1="118" y1="82" x2="440" y2="82"/>
+              <line class="lane" x1="118" y1="124" x2="440" y2="124"/><line class="lane" x1="118" y1="166" x2="440" y2="166"/>
+              <g class="badge"><path d="M124 5l6 2.4v4.2c0 3.6-2.4 6-6 7.4-3.6-1.4-6-3.8-6-7.4V7.4z"/><text x="136" y="15" class="t-acc">GAMES</text></g>
+              <rect class="bar g-base" x="118" y="29" width="322" height="10" rx="2"/>
+              <rect class="bar g-acc" x="118" y="29" width="322" height="10" rx="2"/>
+              <rect class="bar b-r" x="118" y="71" width="322" height="10" rx="2"/>
+              <rect class="bar b-a" x="118" y="113" width="322" height="10" rx="2"/>
+              <text x="256" y="121" class="t-dim">MMCSS · AUDIO</text>
+              <rect class="bar b-bg" x="118" y="155" width="322" height="10" rx="2"/>
+            </svg>
+            <div class="mxa-tl">
+              <svg viewBox="0 0 460 170" aria-hidden="true" focusable="false">
+                <text x="0" y="33">РЕГИСТРАЦИЯ MMCSS</text><text x="0" y="75">ПЛАНИРОВЩИК CPU</text><text x="0" y="117">PRESENT КАДРА</text>
+                <line class="grid" x1="198.5" y1="16" x2="198.5" y2="140"/><line class="grid" x1="279" y1="16" x2="279" y2="140"/><line class="grid" x1="359.5" y1="16" x2="359.5" y2="140"/>
+                <line class="lane" x1="118" y1="36" x2="440" y2="36"/><line class="lane" x1="118" y1="78" x2="440" y2="78"/><line class="lane" x1="118" y1="120" x2="440" y2="120"/>
+                <circle class="m-acc" cx="161" cy="30" r="3"/><circle class="pulse" cx="161" cy="30" r="6"/><text class="t-acc" x="170" y="33">GAMES</text>
+                <rect class="cpu-base" x="118" y="70" width="322" height="4"/>
+                <g id="mxa-ev">
+                  <rect class="ev acc" x="171.7" y="68" width="80.5" height="8" rx="1"/><rect class="ev yld" x="252.2" y="68" width="26.8" height="8" rx="1"/>
+                  <rect class="ev acc" x="279" y="68" width="67.1" height="8" rx="1"/><rect class="ev acc" x="386.3" y="68" width="53.7" height="8" rx="1"/>
+                  <rect class="ev tick" x="143.8" y="108" width="2" height="12"/><rect class="ev tick" x="170.7" y="108" width="2" height="12"/><rect class="ev tick" x="197.5" y="108" width="2" height="12"/><rect class="ev tick" x="224.3" y="108" width="2" height="12"/><rect class="ev tick" x="251.2" y="108" width="2" height="12"/><rect class="ev tick" x="278" y="108" width="2" height="12"/><rect class="ev tick" x="304.8" y="108" width="2" height="12"/><rect class="ev tick" x="331.7" y="108" width="2" height="12"/><rect class="ev tick" x="385.3" y="108" width="2" height="12"/><rect class="ev tick" x="412.2" y="108" width="2" height="12"/>
+                  <rect class="glitch-zone" x="346.1" y="104" width="40.2" height="20" rx="2"/>
+                  <text class="glitch-t" x="366.2" y="99" text-anchor="middle">ПОТЕРЯН КАДР</text>
+                </g>
+                <line class="lane" x1="118" y1="140" x2="440" y2="140"/>
+                <text class="t-dim" x="118" y="154">0 С</text><text class="t-dim" x="198.5" y="154" text-anchor="middle">3 С</text><text class="t-dim" x="279" y="154" text-anchor="middle">6 С</text><text class="t-dim" x="359.5" y="154" text-anchor="middle">9 С</text><text class="t-dim" x="440" y="154" text-anchor="end">12 С</text>
+                <g id="mxa-cur" style="transform:translateX(364.9px)"><line class="cursor" x1="0" y1="16" x2="0" y2="140"/><rect class="cursor-head" x="-3" y="12" width="6" height="4"/></g>
+              </svg>
+            </div>
+          </div>
+          <p class="mxa-cap" id="mxa-cap">MMCSS поднимает приоритет игрового потока, пока тот работает, и уступает, когда квота исчерпана. MXA показывает регистрацию, время CPU и потерянный кадр.</p>
+        </figure>
+      </div>
+      <p class="note">Иллюстрация, не замер с вашего ПК. Domain OS оставляет MMCSS и SystemResponsiveness как в Windows: повторяемого прироста в играх мы не нашли. Toolbox ставит приоритеты потоков по своим правилам и не регистрирует потоки в MMCSS. <a href="docs.html#measure-how">Как замерить самому</a></p>
+    </div>
+  </div>
+</section>
+<section class="block" id="vid"><div class="wrap sec">
+  <div class="rail"><h2>Окно Toolbox 2.0.0</h2>
   <p>Тёмная тема, чистая панель задач и окно Toolbox.</p></div>
   <div class="body">
   <div class="look one">
     <figure><img src="../img/toolbox-list-ru.webp" width="1440" height="900" alt="Окно Toolbox: список инструментов по разделам" loading="lazy"><figcaption>Окно Toolbox 2.0.0: список инструментов.</figcaption></figure>
   </div>
   </div>
-</div></section><section class="block"><div class="wrap sec"><div class="rail"><span class="lbl">06 — Страницы</span><h2>Дальше</h2></div><div class="body"><div class="next">
-  <a href="#install"><b>Установка</b><span>Страницы мастера и ваши галочки</span></a>
-  <a href="#changes"><b>Что меняется</b><span>Изменения, новое в 2.4.0 и откат</span></a>
-  <a href="#toolbox"><b>Toolbox</b><span>Что он делает и где его предел</span></a>
-  <a href="#services"><b>Услуги</b><span>Настроим за вас</span></a>
-</div></div></div></section>
-</div>
-<div class="page" id="install" data-title="Установка" hidden>
-<section class="hero pagehead"><div class="wrap"><span class="lbl crumb">02 — Установка</span><h1>Установка</h1><p class="lead">Около 10 минут сам плейбук, около часа вместе с чистой Windows. Ниже страницы мастера с настоящими галочками: посмотрите заранее, что вы будете выбирать.</p><div class="actions"><a class="btn primary" href="#download">Скачать 2.4.0</a><a class="btn" href="#docs/install-before">Подробная инструкция с нуля</a></div></div></section><section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">01 — Мастер</span><h2>Страницы мастера</h2></div>
-  <div class="body">
-  <div class="wizard">
-    <div class="wz-bar"><span class="wz-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>AME Wizard, Domain OS 2.4.0</span><span id="wz-pos">страница 1 из 6</span></div>
-    <div class="wz-main">
-      <div class="wz-steps" id="wz-steps" role="group" aria-label="Страницы мастера"></div>
-      <h3 id="wz-title"></h3>
-      <ul class="wz-opts" id="wz-opts"></ul>
-      <div class="wz-nav"><button class="btn small" type="button" id="wz-prev">Назад</button><small>Галочки можно менять на любой странице</small><button class="btn primary small" type="button" id="wz-next">Далее</button></div>
-    </div>
-    <aside class="wz-side" aria-live="polite">
-      <h3>Ваш выбор</h3>
-      <p class="wz-count num" id="wz-count"></p>
-      <ul id="wz-list"></ul>
-      <h3 style="margin-top:18px">Применяется всегда</h3>
-      <ul class="always"><li>Телеметрия на уровне 0</li><li>Реклама и подсказки Windows выключены</li><li>Аппаратное планирование видеокарты включено</li><li>Запись игр в фоне выключена</li></ul>
-      <p>Defender, обновления безопасности и античиты установка не трогает при любом выборе.</p>
-    </aside>
-  </div>
-  </div>
-</div></section><section class="block" id="voprosy"><div class="wrap sec">
-  <div class="rail"><span class="lbl">02 — Вопросы</span><h2>Частые вопросы</h2></div>
-  <div class="body">
-  <div class="faq">
-    <details><summary>Какая Windows нужна?</summary><p>Только Windows 11 Pro, версии 25H2 и 26H2. На Home и других редакциях установка останавливается на первом шаге, до любых изменений. 24H2 больше не поддерживается: Microsoft не выпускает для неё обновления безопасности.</p></details>
-    <details><summary>Почему мастер просит выключить защиту?</summary><p>AME Wizard перед началом просит выключить четыре главных переключателя в «Безопасности Windows». Domain OS Defender не меняет. После перезагрузки включите их обратно: Безопасность Windows, Защита от вирусов и угроз, Управление настройками.</p></details>
-    <details><summary>Уже стоит прошлая версия 2.x. Что делать?</summary><p>Просто установите 2.4.0 поверх в AME Wizard: откатывать ничего не нужно, а Toolbox сам обновится до 2.0.0. Откат по-прежнему возвращает Windows к состоянию до самой первой установки.</p></details>
-    <details><summary>Сколько времени занимает установка?</summary><p>Около 10 минут. Если не уверены, попробуйте сначала в виртуальной машине.</p></details>
-  </div>
-  </div>
 </div></section>
-</div>
-<div class="page" id="changes" data-title="Что меняется" hidden>
-<section class="hero pagehead"><div class="wrap"><span class="lbl crumb">03 — Что меняется</span><h1>Что меняет Domain OS</h1><p class="lead">Короткий, описанный список изменений. Защита Windows и античиты остаются, а откат возвращает всё как было.</p></div></section><section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">01 — Сравнение</span><h2>До и после</h2><p>Потяните шторку влево и вправо: слева то, что будет после Domain OS, справа Windows из коробки. Перед установкой мастер покажет страницы с галочками: всё, что не помечено как ваш выбор, применяется всегда.</p>
-  <p><a href="#docs/changes-list">Полный список изменений по разделам</a></p></div>
-  <div class="body">
-  <div class="cur-caps" aria-hidden="true"><span>После Domain OS</span><span>Windows 11 из коробки</span></div>
-  <div class="curtain" id="curtain" style="--cut:50%" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Шторка сравнения: слева после Domain OS, справа Windows из коробки. Стрелки двигают шторку.">
-    <table class="cur-layer cur-before"><tbody>
-      <tr><th scope="row">Приложения</th><td>Новости, Teams, Copilot и другие стоят с самого начала</td></tr>
-      <tr><th scope="row">Телеметрия</th><td>Диагностические данные на полном уровне</td></tr>
-      <tr><th scope="row">Реклама</th><td>Советы и реклама на экране блокировки, в «Пуске» и «Параметрах»</td></tr>
-      <tr><th scope="row">Запись игр</th><td>Фоновая запись включена</td></tr>
-      <tr><th scope="row">Обновления</th><td>Предварительные сборки и эксперименты с функциями разрешены</td></tr>
-      <tr><th scope="row">UAC</th><td>Спрашивает только «Да» или «Нет»</td></tr>
-    </tbody></table>
-    <table class="cur-layer cur-after" aria-hidden="true"><tbody>
-      <tr><th scope="row">Приложения</th><td>Лишние удалены. Store, службы Xbox и Edge на месте</td></tr>
-      <tr><th scope="row">Телеметрия</th><td>Диагностические данные на уровне 0</td></tr>
-      <tr><th scope="row">Реклама</th><td>Реклама и подсказки выключены</td></tr>
-      <tr><th scope="row">Запись игр</th><td>Выключена. Аппаратное планирование видеокарты включено</td></tr>
-      <tr><th scope="row">Обновления</th><td>Только стабильные. Обновления безопасности приходят как раньше</td></tr>
-      <tr><th scope="row">UAC</th><td>Спрашивает пароль или PIN, если вы не выбрали иначе</td></tr>
-    </tbody></table>
-    <div class="cur-handle" aria-hidden="true"><span></span></div>
-  </div>
-  <p class="sr-only">После Domain OS: лишние приложения удалены, телеметрия на уровне 0, реклама выключена, запись игр выключена, только стабильные обновления, UAC спрашивает пароль или PIN.</p>
-  <h3 class="keep-h lbl">Что остаётся как есть при любом выборе</h3>
-  <div class="stay" id="stay">
-    <div class="stay-tabs" role="tablist" aria-label="Что остаётся как есть">
-      <button type="button" role="tab" id="st1" aria-controls="sp1" aria-selected="true">Защита</button>
-      <button type="button" role="tab" id="st2" aria-controls="sp2" aria-selected="false" tabindex="-1">Античиты</button>
-      <button type="button" role="tab" id="st3" aria-controls="sp3" aria-selected="false" tabindex="-1">Для игр</button>
-      <i class="stay-ink" aria-hidden="true"></i>
-    </div>
-    <div class="stay-panels">
-      <div class="stay-panel on" role="tabpanel" id="sp1" aria-labelledby="st1"><ul><li>Microsoft Defender и SmartScreen</li><li>Обновления безопасности</li><li>Целостность памяти, Secure Boot, TPM</li><li>UAC</li></ul></div>
-      <div class="stay-panel" role="tabpanel" id="sp2" aria-labelledby="st2" hidden><ul><li>FACEIT</li><li>Vanguard</li><li>Easy Anti-Cheat</li><li>BattlEye</li></ul></div>
-      <div class="stay-panel" role="tabpanel" id="sp3" aria-labelledby="st3" hidden><ul><li>Microsoft Store и службы Xbox</li><li>Приложение Xbox (оверлей Game Bar выключен)</li><li>Звук, сеть, устройства</li><li>Edge и WebView2, нужные лаунчерам</li></ul></div>
-    </div>
-  </div>
-  </div>
-</div></section><section class="block" id="novoe"><div class="wrap sec">
-  <div class="rail"><span class="lbl">02 — Версия</span><h2>Что нового в 2.4.0</h2>
-  <p><a href="#docs/versions-all">Все версии и изменения</a></p></div>
-  <div class="body">
-  <div class="news">
-    <div><h3>Windows, плейбук 2.4.0</h3><ul>
-      <li>Изменения Windows те же, что в 2.3.11. Внутри Toolbox 2.0.0.</li>
-      <li>Остаются «Советы», Cortana, Карты и «Мобильные устройства». Store остаётся даже с выбором «Максимум».</li>
-      <li>Телеметрия 0, меньше рекламы и подсказок, брандмауэр включён.</li>
-      <li>Без галочки UAC спрашивает пароль или PIN.</li></ul></div>
-    <div><h3>Toolbox 2.0.0</h3><ul>
-      <li>Окно стало списком инструментов с панелью деталей. У двух оптимизаторов свои переключатели.</li>
-      <li>Профиль игры и редактируемые правила потоков. Раздел «Ядра»: всё по умолчанию выключено.</li>
-      <li>Очистка, новое окно разгона, автозапуск, профили настроек, журнал действий, окно в трее, новый значок.</li>
-      <li>Замер на ПК автора (Ryzen 7 7800X3D, CS2, три прогона по 30 с): правила по именам потоков против динамического режима 1.17.x, который переносил потоки игры между ядрами: 12 рывков против 24, самый долгий кадр 7,8 мс против 14–18 мс. Это один ПК, на других будет иначе; прироста FPS мы не обещаем.</li>
-      <li>Оптимизатор «Потоки системы» на этом ПК прироста не показал и по умолчанию выключен.</li></ul></div>
-  </div>
-  </div>
-</div></section><section class="block" id="otkat"><div class="wrap sec">
-  <div class="rail"><span class="lbl">03 — Откат</span><h2>Передумали? Откатите</h2></div>
-  <div class="body">
-  <div class="undo">
-    <p>Перед первым изменением плейбук записывает, как всё было. Откат возвращает настройки, службы, задания, план питания и раскладку устройств Toolbox. Удалённые приложения сами не переустанавливаются: вы получаете их список и ставите нужные из Microsoft Store.</p>
-    <p class="path">Пуск <span>›</span> Domain OS <span>›</span> Undo Domain OS, затем перезагрузка</p>
-  </div>
-  <div class="rewind"><button class="btn primary" type="button" id="rewind" aria-pressed="false">Показать откат</button><p class="muted" id="rewind-say" aria-live="polite">Сейчас: Domain OS установлена.</p></div>
-  <p class="ledger" id="ledger"><span><b class="num" data-n="32">32</b>приложения</span><span><b class="num" data-n="100">100</b>значений реестра</span><span><b class="num" data-n="27">27</b>заданий</span><span><b class="num" data-n="11">11</b>служб</span><span class="muted">Столько пунктов плейбук 2.4.0 проверяет после установки и умеет вернуть.</span></p>
-  </div>
-</div></section>
-</div>
-<div class="page" id="toolbox" data-title="Toolbox" hidden>
-<section class="hero pagehead"><div class="wrap"><span class="lbl crumb">04 — Toolbox</span><h1>Инструменты для игры в одном окне</h1><p class="lead">Toolbox — программа для игр, которую ставит Domain OS. Toolbox устроен как список инструментов с панелью деталей. Два оптимизатора работают, пока идёт игра: «Потоки игры» ведут приоритеты её потоков, «Потоки системы» понижают потоки Windows и фоновых программ. Прироста FPS мы не обещаем. Когда игра закрыта, всё возвращается как было.</p><div class="actions"><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.4.0/DomainOS-Toolbox-2.0.0.exe">Скачать Toolbox 2.0.0, 7,3 МБ</a><a class="btn" href="#docs/toolbox-how">Подробно о Toolbox</a></div><p class="facts">Ничего не встраивает в игру. Всё возвращается само.</p></div></section>
-<section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">01 — Окно</span><h2>Список и панель деталей</h2><p>Слева разделы, в середине инструменты, справа детали выбранного инструмента.</p></div>
-  <div class="body">
-  <div class="look">
-    <figure class="wide"><img src="../img/toolbox-rules-ru.webp" width="1440" height="900" alt="Окно Toolbox: список инструментов и панель деталей «Правила потоков»" loading="lazy"><figcaption>Список инструментов и детали «Правил потоков»</figcaption></figure>
-    <figure><img src="../img/toolbox-list-ru.webp" width="1440" height="900" alt="Окно Toolbox: список инструментов по разделам" loading="lazy"><figcaption>Список инструментов</figcaption></figure>
-    <figure><img src="../img/toolbox-threads-ru.webp" width="1440" height="900" alt="Окно Toolbox: детали инструмента «Потоки игры»" loading="lazy"><figcaption>Потоки игры</figcaption></figure>
-    <figure><img src="../img/toolbox-profile-ru.webp" width="1440" height="900" alt="Окно Toolbox: детали инструмента «Профиль игры»" loading="lazy"><figcaption>Профиль игры</figcaption></figure>
-  </div>
-  </div>
-</div></section>
-<section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">02 — Начало</span><h2>Как пользоваться</h2></div>
-  <div class="body">
-  <ol class="steps">
-    <li><h3>Включите «Потоки игры»</h3><p>Оптимизатор ставит потокам игры приоритеты по правилам её профиля и подхватывает новые потоки каждые 2 секунды.</p></li>
-    <li><h3>Включите «Потоки системы»</h3><p>На время игры понижает потоки Windows и фоновых программ. Перед первым включением спросит согласие.</p></li>
-    <li><h3>Играйте</h3><p>Оба оптимизатора переключаются и из окна в трее. Когда игра закрыта, всё возвращается как было.</p></li>
-  </ol>
-  </div>
-</div></section>
-<section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">03 — Инструменты</span><h2>Все инструменты</h2>
-  <p>23 инструмента в шести разделах. Выберите раздел и нажмите на любую строку: там написано, что делает инструмент.</p></div>
-  <div class="body">
-  <div class="fnbox reveal" id="fnbox">
-    <p class="fn-test"><b>Всё нужно проверять на своём ПК.</b> Компьютеры разные: то, что помогает на одном процессоре, на другом ничего не даёт. Меняйте по одной настройке и сравнивайте замером DomainSchedTest, поровну прогонов до и после.</p>
-    <div class="fn-grid">
-      <div class="fn-tabs" role="tablist" aria-label="Разделы инструментов" aria-orientation="vertical"><button type="button" role="tab" id="ft0" aria-controls="fp0" aria-selected="true">Оптимизация<small>4</small></button><button type="button" role="tab" id="ft1" aria-controls="fp1" aria-selected="false" tabindex="-1">Ядра<small>6</small></button><button type="button" role="tab" id="ft2" aria-controls="fp2" aria-selected="false" tabindex="-1">Очистка<small>6</small></button><button type="button" role="tab" id="ft3" aria-controls="fp3" aria-selected="false" tabindex="-1">Система<small>4</small></button><button type="button" role="tab" id="ft4" aria-controls="fp4" aria-selected="false" tabindex="-1">Профили<small>1</small></button><button type="button" role="tab" id="ft5" aria-controls="fp5" aria-selected="false" tabindex="-1">Журнал<small>2</small></button></div>
-      <div class="fn-panels"><div class="fn-panel on" role="tabpanel" id="fp0" aria-labelledby="ft0"><details class="fn" open><summary>Потоки игры</summary><p>Приоритеты потоков игры по правилам её профиля. Новые потоки подхватываются каждые 2 секунды. Работает, пока запущена игра из списка. Когда игра закрыта, всё возвращается как было.</p></details><details class="fn"><summary>Потоки системы</summary><p>На время игры понижает потоки Windows и фоновых программ. Перед первым включением спросит согласие: рабочий стол и оверлеи во время игры могут отвечать медленнее. Процессы входа в систему, защиты и античитов не затрагиваются. Когда игра закрыта, всё возвращается. По умолчанию выключено.</p></details><details class="fn"><summary>Профиль игры</summary><p>Параметры процесса игры: класс процесса, приоритет диска, приоритет памяти, экономия энергии, повышение приоритета. У cs2.exe есть заводской профиль, любую игру можно добавить.</p></details><details class="fn"><summary>Правила потоков</summary><p>Правила можно менять. В правиле: искать по имени потока или по модулю, шаблон и приоритет с названиями как в Windows: Time critical, Highest, Above normal, Normal, Below normal, Lowest, Idle. Срабатывает первое подошедшее правило, сверху вниз. Правило можно добавить, изменить, выключить и удалить, а весь список сбросить к заводскому.</p></details></div><div class="fn-panel" role="tabpanel" id="fp1" aria-labelledby="ft1" hidden><p class="fn-note">Все инструменты раздела по умолчанию выключены.</p><details class="fn"><summary>Маска игры</summary><p>Ядра, которые Windows предпочитает для игры.</p></details><details class="fn"><summary>Аффинити процесса</summary><p>Ядра, за которые игра не выходит. Жёсткая привязка: ставится при запуске игры и каждые 2 секунды, возвращается при закрытии игры.</p></details><details class="fn"><summary>Программы</summary><p>Отдельные ядра для программ.</p></details><details class="fn"><summary>Прерывания</summary><p>На каком ядре обслуживается устройство.</p></details><details class="fn"><summary>Резерв ядер</summary><p>Windows держит зарезервированные ядра свободными от обычных программ. Работает после перезагрузки; зарезервировать можно только неигровые ядра.</p></details><details class="fn"><summary>Топология процессора</summary><p>Ядра, потоки и кэши этого процессора.</p></details></div><div class="fn-panel" role="tabpanel" id="fp2" aria-labelledby="ft2" hidden><p class="fn-note">Только по кнопке и никогда во время игры. Файлы, занятые работающей программой, остаются; свежие файлы не трогаются.</p><details class="fn"><summary>Кэш обновлений</summary><p>Уже установленные пакеты.</p></details><details class="fn"><summary>Временные файлы</summary><p>Temp пользователя и Windows.</p></details><details class="fn"><summary>Отчёты об ошибках</summary><p>Отчёты и дампы старше 7 дней.</p></details><details class="fn"><summary>Кэши программ</summary><p>Discord, Steam, браузеры.</p></details><details class="fn"><summary>Кэши шейдеров</summary><p>Соберутся заново при первом запуске игры.</p></details><details class="fn"><summary>Корзина</summary><p>Все диски.</p></details></div><div class="fn-panel" role="tabpanel" id="fp3" aria-labelledby="ft3" hidden><details class="fn"><summary>План питания</summary><p>Схема электропитания Windows.</p></details><details class="fn"><summary>Видеокарта</summary><p>Разгон: частоты ядра и памяти, профили. Пользуются на свой риск: неверные значения делают карту нестабильной.</p></details><details class="fn"><summary>Изменения системы</summary><p>Настройки Windows с возвратом каждой.</p></details><details class="fn"><summary>Автозапуск</summary><p>Записи автозапуска можно выключить и удалить. Удалённые записи можно восстановить.</p></details></div><div class="fn-panel" role="tabpanel" id="fp4" aria-labelledby="ft4" hidden><details class="fn"><summary>Профили</summary><p>Снимки настроек Toolbox, в файл и обратно.</p></details></div><div class="fn-panel" role="tabpanel" id="fp5" aria-labelledby="ft5" hidden><details class="fn"><summary>Журнал действий</summary><p>Записи о том, что сделала программа.</p></details><details class="fn"><summary>Вернуть всё как было</summary><p>Возвращает всё, что оптимизаторы изменили в запущенных программах, и выключает оба оптимизатора.</p></details></div></div>
-    </div>
-  </div>
-  </div>
-</div></section>
-<section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">04 — Честно</span><h2>Чего ждать от Toolbox</h2></div>
-  <div class="body">
-  <div class="honest">
-    <div><h3>Прироста FPS мы не обещаем</h3><p>Компьютеры разные: проверяйте на своём ПК замером, поровну прогонов до и после.</p></div>
-    <div><h3>Работает, пока идёт игра</h3><p>Оптимизаторы включаются для игры из списка. У cs2.exe есть заводской профиль, любую игру можно добавить.</p></div>
-    <div><h3>Фон понижается с вашего согласия</h3><p>«Потоки системы» спросят согласие перед первым включением: рабочий стол и оверлеи во время игры могут отвечать медленнее.</p></div>
-    <div><h3>Всё возвращается</h3><p>Когда игра закрыта, всё возвращается как было. «Вернуть всё как было» в журнале делает это сразу.</p></div>
-  </div>
-  </div>
-</div></section>
-<section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">05 — Файл</span><h2>Скачать Toolbox</h2><p>С плейбуком Domain OS ставится сам.</p></div>
-  <div class="body">
-  <div class="file">
-    <div class="file-top"><strong>DomainOS-Toolbox-2.0.0.exe</strong><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.4.0/DomainOS-Toolbox-2.0.0.exe">Скачать Toolbox, 7,3 МБ</a></div>
-    <dl><dt>Система</dt><dd>Windows 10 и 11, 64-бит</dd><dt>Установка</dt><dd>Не нужна, запуск от администратора. С плейбуком Domain OS ставится сам.</dd><dt>SHA-256</dt><dd><span class="hash">a5c7f8d539cd65216a6ee70a1e11321e93331f874a40e309e1c97c36a256686e</span></dd></dl>
-  </div>
-  </div>
-</div></section>
-</div>
-<div class="page" id="services" data-title="Услуги" hidden>
-<section class="hero pagehead"><div class="wrap"><span class="lbl crumb">05 — Услуги</span><h1>Услуги</h1><p class="lead">Если не хочется разбираться самому, мы поставим и настроим всё за вас.</p></div></section><section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">01 — Наборы</span><h2>Четыре набора</h2><p>Ссылки на оплату есть только на странице услуг сайта и в закрепе канала услуг в Discord. В личные сообщения мы их не присылаем.</p>
-  <div class="actions"><a class="btn small" href="support.html">Перейти к оплате на сайте</a><a class="btn small" href="https://discord.gg/wBGsV7WEpm">Спросить в Discord</a></div></div>
-  <div class="body">
-  <div class="cards">
-    <article class="card"><h3>Supporter</h3><p class="sum num">$5<small>в месяц</small></p><p>Тестовые сборки раньше всех, голос за новые функции, ответ за 24 часа.</p><button class="btn small" type="button" data-sheet="Supporter|$5 в месяц|Тестовые сборки раньше всех, голос за новые функции, ответ за 24 часа.|Подписка. Оплата картой, роль в Discord выдаётся после оплаты.">Подробнее: Supporter</button></article>
-    <article class="card"><h3>Установка</h3><p class="sum num">$19<small>разово</small></p><p>Поставим и настроим Domain OS и Toolbox удалённо, около часа.</p><button class="btn small" type="button" data-sheet="Установка|$19 разово|Поставим и настроим Domain OS и Toolbox удалённо, около часа.|Разовая услуга. Договариваемся о времени в Discord.">Подробнее: Установка</button></article>
-    <article class="card"><h3>VIP</h3><p class="sum num">$24<small>в месяц</small></p><p>Ответ за час, разбор ПК раз в месяц, помощь с обновлениями и BIOS.</p><button class="btn small" type="button" data-sheet="VIP|$24 в месяц|Ответ за час, разбор ПК раз в месяц, помощь с обновлениями и BIOS.|Подписка. Оплата картой, роль в Discord выдаётся после оплаты.">Подробнее: VIP</button></article>
-    <article class="card best"><span class="tag">Лучший выбор</span><h3>Полная настройка</h3><p class="sum num">$39<small>разово</small></p><p>BIOS и Windows под игры, разбор рывков, замер до и после.</p><button class="btn primary small" type="button" data-sheet="Полная настройка|$39 разово|BIOS и Windows под игры, разбор рывков, замер до и после.|Разовая услуга: анкета о ПК, отчёт до, личный план, сессия настройки, отчёт до и после.">Подробнее: Полная настройка</button></article>
-  </div>
-  </div>
-</div></section>
-</div>
-<div class="page" id="download" data-title="Скачать" hidden>
-<section class="hero pagehead"><div class="wrap"><span class="lbl crumb">06 — Скачать</span><h1>Скачать Domain OS</h1><p class="lead">Стабильная версия 2.4.0 для Windows 11 Pro, 25H2 и 26H2. Внутри Toolbox 2.0.0.</p></div></section><section class="block"><div class="wrap sec">
-  <div class="rail"><span class="lbl">01 — Файл</span><h2>Плейбук</h2><p>Нужно: AME Wizard, интернет, ноутбуку кабель питания.</p></div>
-  <div class="body">
-  <div class="file">
-    <div class="file-top"><strong>Domain-OS-2.4.0.apbx</strong><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.4.0/Domain-OS-2.4.0.apbx">Скачать плейбук, 16,1 МБ</a></div>
-    <dl>
-      <dt>Система</dt><dd>Windows 11 Pro, 25H2 и 26H2</dd>
-      <dt>Внутри</dt><dd>Domain OS Toolbox 2.0.0</dd>
-      <dt>Нужно</dt><dd>AME Wizard, интернет, ноутбуку кабель питания</dd>
-      <dt>SHA-256</dt><dd><span class="hash" id="hash">2bc647bbfbf8a6929d756bad880cf65fb42c29f652c670f12cb74149db5ebf26</span><button class="copy" type="button" id="copy">Копировать</button></dd>
-      <dt>Проверка</dt><dd><span class="hash">Get-FileHash .\Domain-OS-2.4.0.apbx</span></dd>
-    </dl>
-    <div class="more"><a class="btn small" href="https://ameliorated.io/">AME Wizard</a><a class="btn small" href="https://github.com/6kane1/DomainOS/releases/tag/v2.4.0">Выпуск на GitHub</a><a class="btn small" href="https://github.com/6kane1/DomainOS">Исходный код</a></div>
-  </div>
-  </div>
-</div></section>
-</div>
-<div class="page" id="docs" data-title="Документация" hidden>
-<div class="docs">
-  <aside class="docs-side" aria-label="Разделы документации">
-    <div class="docs-search"><input id="docs-q" type="search" placeholder="Поиск по документации" aria-label="Поиск по документации" autocomplete="off"></div>
-    <nav id="docs-tree"></nav>
-  </aside>
-  <article class="docs-main" id="docs-main" tabindex="-1"></article>
-  <aside class="docs-toc" id="docs-toc" aria-label="На этой странице"></aside>
-</div>
 </div>
 </main>
 <canvas id="pix" aria-hidden="true"></canvas>
-<div class="warp" id="warp" aria-hidden="true"><canvas></canvas><p id="warp-t"></p><small>Нажмите, чтобы пропустить</small></div>
-<dialog class="sheet" id="sheet" aria-labelledby="sheet-h"><form method="dialog"><button class="sheet-x" aria-label="Закрыть">Закрыть</button></form><h2 id="sheet-h"></h2><p class="sum num" id="sheet-sum"></p><p id="sheet-a"></p><p class="muted" id="sheet-b"></p><div class="sheet-act"><a class="btn primary" href="support.html">Перейти к оплате на сайте</a><a class="btn" href="https://discord.gg/wBGsV7WEpm">Спросить в Discord</a></div></dialog>
 
 <footer><div class="wrap">
   <p>Domain OS 2.4.0. В этой версии заново собранный Toolbox 2.0.0. Он прошёл автоматические проверки и прогоны на тестовой машине и замерен на одном игровом ПК, но он новый: ПК бывают разные, сообщайте, что ломается. Команда: 6kane1, автор и разработчик, и Zero Unflesh, совладелец Domain OS.</p>
-  <nav aria-label="Ссылки"><a href="#docs/toolbox-how">Domain OS Toolbox</a><a href="guides.html">Гайды</a><a href="https://discord.gg/wBGsV7WEpm">Discord</a><a href="../">English</a></nav>
-</div></footer>
+  <nav aria-label="Ссылки"><a href="scheduler.html">Domain OS Toolbox</a><a href="guides.html">Гайды</a><a href="faq.html">Вопросы</a><a href="undo.html">Откат</a><a href="results.html">Замеры</a><a href="changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm">Discord</a><a href="../">English</a></nav>
+<span class="stamp">Страница обновлена 03.12.2026. <a href="https://github.com/6kane1/DomainOS">Исходный код</a>, <a href="changelog.html">список изменений</a></span></div></footer>
 
-<script>const DOCS={"ru": [{"g": "Установка", "id": "install-before", "t": "Что подготовить заранее", "h": "<p>Всё это делается на любом компьютере с интернетом, до переустановки.<\/p>\n  <ol><li><b>Сохраните важные файлы<\/b> на другой диск или в облако. Чистая установка стирает системный диск полностью.<\/li><li><b>Проверьте, что у вас Windows 11 Pro<\/b> или есть ключ Pro. Domain OS ставится <b>только на Pro<\/b>: на Home установка остановится на первом шаге и ничего не изменит. Посмотреть: «Параметры → Система → О системе» (строка «Выпуск»).<\/li><li><b>Подготовьте папку для флешки<\/b> (положите её на флешку рядом с установщиком Windows, см. шаг 2):<br>• <a href=\"../downloads/No-WU-Drivers.reg\">No-WU-Drivers.reg<\/a> — запрещает Windows ставить свои драйверы;<br>• <a href=\"https://ameliorated.io/\">AME Wizard<\/a> — программа, которая ставит плейбук;<br>• <a href=\"https://github.com/6kane1/DomainOS/releases/download/v2.4.0/Domain-OS-2.4.0.apbx\">Domain-OS-2.4.0.apbx<\/a> — сам плейбук;<br>• <b>драйвер сетевой карты<\/b> с сайта производителя материнской платы или ноутбука — на случай, если после установки Windows не увидит интернет.<\/li><\/ol>\n  Только оригинальный образ<p><strong>Не используйте «облегчённые», «игровые» и любые изменённые образы Windows<\/strong> и чужие сборки. Плейбук рассчитан на обычную Windows от Microsoft: в изменённых образах уже удалены или сломаны компоненты, и результат непредсказуем.<\/p>"}, {"g": "Установка", "id": "install-usb", "t": "Образ и загрузочная флешка", "h": "<p>Windows 11 скачивается только с сайта Microsoft.<\/p>\n  <ol><li><b>Скачайте образ<\/b> на <a href=\"https://www.microsoft.com/ru-ru/software-download/windows11\">странице загрузки Windows 11 от Microsoft<\/a>: раздел «Загрузка образа диска (ISO)», выпуск «Windows 11 (multi-edition ISO)», ваш язык. Один образ содержит и Home, и Pro.<\/li><li><b>Запишите образ на флешку<\/b> программой <a href=\"https://rufus.ie/\">Rufus<\/a> (или Media Creation Tool от Microsoft). В Rufus после нажатия «Старт» появится окно настроек Windows:<br>• <b>можно<\/b> отметить «Remove requirement for an online Microsoft account» и «Create a local account» — тогда Windows не потребует интернет и учётную запись Microsoft при установке;<br>• <b>не отмечайте<\/b> «Remove requirement for 4GB+ RAM, Secure Boot and TPM 2.0»: TPM и Secure Boot нужны Windows 11 и античитам.<\/li><li><b>Скопируйте на флешку папку<\/b> из шага 1 (No-WU-Drivers.reg, AME Wizard, плейбук, сетевой драйвер).<\/li><\/ol>"}, {"g": "Установка", "id": "install-windows", "t": "Чистая установка Windows 11 Pro", "h": "<p>Самый важный этап: от него зависит, как будет работать всё остальное.<\/p>\n  <ol><li><b>Отключите интернет:<\/b> выньте сетевой кабель, Wi-Fi не подключайте. Интернет понадобится только после шага 4.<\/li><li><b>Загрузитесь с флешки:<\/b> при включении ПК нажмите клавишу меню загрузки (обычно F8, F11, F12 или Esc — зависит от платы) и выберите флешку. В BIOS ничего отключать не нужно: <b>Secure Boot и TPM оставьте включёнными<\/b>.<\/li><li><b>Выберите Windows 11 Pro.<\/b> На шаге с ключом нажмите «У меня нет ключа продукта» — активировать можно позже. Если установщик не спросил выпуск и ставит Home, значит в BIOS вшит ключ Home: после установки перейдите на Pro своим ключом в «Параметры → Система → Активация → Изменить ключ продукта».<\/li><li><b>Удалите все разделы<\/b> на диске, куда ставите Windows, и выберите получившееся «Незанятое пространство». Остальные диски не трогайте. Так не останется старых драйверов, программ и твиков.<\/li><li><b>Пройдите первую настройку.<\/b> Если флешка сделана в Rufus с локальной учётной записью, Windows не попросит интернет. В вопросах о конфиденциальности можно выключить всё — плейбук всё равно выключит телеметрию.<\/li><\/ol>"}, {"g": "Установка", "id": "install-updates", "t": "Первый запуск и обновления", "h": "<p>Порядок здесь важен: сначала запрет драйверов, потом интернет.<\/p>\n  <ol><li><b>Запустите No-WU-Drivers.reg<\/b> с флешки (двойной щелчок → «Да»), <b>пока интернет ещё не подключён<\/b>. Иначе Windows Update успеет поставить свои, часто старые драйверы.<\/li><li><b>Подключите интернет.<\/b> Если интернета нет — поставьте сетевой драйвер с флешки и только его.<\/li><li><b>Установите все обновления:<\/b> «Параметры → Центр обновления Windows → Проверить наличие обновлений». Перезагружайтесь и повторяйте, пока не появится «Установлены все последние обновления».<\/li><li><b>Проверьте версию:<\/b> Win+R → <code>winver<\/code>. Должно быть <b>Windows 11 Pro<\/b>, версия <b>25H2<\/b> (сборка 26200) или <b>26H2<\/b> (сборка 26300). На 24H2 сначала обновитесь через Центр обновления.<\/li><\/ol>\n  До плейбука ничего не ставьте<p><strong>Не ставьте до плейбука драйверы видеокарты, игры, лаунчеры, антивирусы и «оптимизаторы».<\/strong> Исключение — сетевой драйвер, если без него нет интернета. Драйверы поставите после, по подсказке Domain OS.<\/p>"}, {"g": "Установка", "id": "install-playbook", "t": "Установка Domain OS", "h": "<p>Около 10 минут. Компьютер в это время не трогайте.<\/p>\n  <ol><li><b>Ноутбук — на зарядку.<\/b> От батареи AME Wizard не запустится. Интернет должен быть подключён.<\/li><li><b>Откройте AME Wizard<\/b> и перетащите в окно <code>Domain-OS-2.4.0.apbx<\/code>. Если Windows спросит про запуск программы — разрешите.<\/li><li><b>Отметьте нужные галочки.<\/b> Если не уверены — оставьте как есть: значения по умолчанию подходят большинству. Что делает каждая галочка, написано <a href=\"index.html#install\">в таблице на главной<\/a>.<\/li><li><b>Запустите установку и ждите.<\/b> Не выключайте ПК, не закрывайте окно, не запускайте другие программы. В конце компьютер перезагрузится сам.<\/li><\/ol>\n  Если что-то пошло не так<p>Журнал установки лежит в <code>%ProgramData%\\Domain OS\\Logs\\install.log<\/code>. Всё можно вернуть: «Пуск» → Domain OS → <b>Undo Domain OS<\/b> и перезагрузка.<\/p>"}, {"g": "Установка", "id": "install-drivers", "t": "Драйверы после установки", "h": "<p>Страница с драйверами для вашего ПК: Пуск &gt; Domain OS &gt; «First steps (drivers)».<\/p>\n  <ol><li><b>Драйвер видеокарты<\/b> — с официального сайта NVIDIA, AMD или Intel (ссылки на странице). Для NVIDIA можно использовать NVCleanstall, чтобы поставить только сам драйвер.<\/li><li><b>Драйвер чипсета<\/b> — с сайта AMD или Intel, по ссылке на странице.<\/li><li><b>Остальное<\/b> (звук, сеть, Wi-Fi, Bluetooth) — с сайта производителя материнской платы или ноутбука, только если что-то не работает.<\/li><li><b>Перезагрузитесь.<\/b><\/li><\/ol>\n  Без сборников драйверов<p><strong>Не используйте программы-сборники драйверов и «автообновлялки».<\/strong> Они ставят что попало, часто старые или чужие версии. Только официальные сайты.<\/p>"}, {"g": "Установка", "id": "install-toolbox", "t": "Первая настройка Toolbox", "h": "<p>Toolbox уже установлен, ярлык на рабочем столе. Это делается один раз.<\/p>\n  <ol><li><b>Откройте Toolbox<\/b> и включите <b>«Потоки игры»<\/b>: оптимизатор ставит потокам игры приоритеты по правилам её профиля.<\/li><li>Включите <b>«Потоки системы»<\/b>: на время игры понижает потоки Windows и фоновых программ. Перед первым включением спросит согласие.<\/li><li>Оба оптимизатора переключаются и из окна в трее. Когда игра закрыта, всё возвращается как было.<\/li><\/ol>"}, {"g": "Установка", "id": "install-check", "t": "Проверка после установки", "h": "<p>Две минуты, и вы уверены, что установка прошла правильно.<\/p>\n  01<p><code>winver<\/code>: Windows 11 Pro, 25H2 или 26H2.<\/p>02<p>«Параметры → Игры → Игровой режим»: <b>включён<\/b>.<\/p>03<p>«Безопасность Windows»: защита от вирусов работает — Domain OS её не трогает.<\/p>04<p>«Пуск» → папка Domain OS: есть Undo Domain OS и Domain OS Toolbox. Значок Toolbox — в трее.<\/p>05<p>Центр обновления Windows работает: обновления безопасности продолжают приходить.<\/p>06<p>В Toolbox на панели «Эта система» видны ваша Windows, видеокарта с драйвером и «Игровой режим: вкл».<\/p>"}, {"g": "Установка", "id": "install-mistakes", "t": "Частые ошибки", "h": "<p>Каждая из этих ошибок встречалась у пользователей. Проверьте себя.<\/p>\n  01<p><b>Изменённый или «облегчённый» образ Windows<\/b> вместо оригинального от Microsoft.<\/p>02<p><b>Установка поверх старой, давно используемой системы<\/b> со старыми драйверами и программами. Ставьте на чистую Windows.<\/p>03<p><b>Сторонние твики, «оптимизаторы» и чистильщики<\/b> до или после Domain OS. Они меняют систему без описания и без отката; после них помочь уже нельзя.<\/p>04<p><b>Интернет подключили до No-WU-Drivers.reg<\/b> — Windows успела поставить свои драйверы. Лечится: поставьте правильные драйверы с официальных сайтов поверх.<\/p>05<p><b>Не до конца установлены обновления<\/b> перед плейбуком.<\/p>06<p><b>Отключённые TPM или Secure Boot<\/b> — античиты (FACEIT, Vanguard и другие) могут не пустить в игру.<\/p>07<p><b>Прерванная установка<\/b>: выключили ПК, закрыли AME Wizard, ноутбук сел. Запустите плейбук ещё раз — он ставится поверх.<\/p>08<p><b>Сборники драйверов<\/b> вместо официальных сайтов.<\/p>\n  Нужна помощь?<p>Создайте тему в канале help на нашем Discord-сервере: версии сборки и Toolbox, <code>winver<\/code>, процессор и видеокарта, что делали, и приложите <code>%ProgramData%\\Domain OS\\Logs\\install.log<\/code> и <code>%ProgramData%\\Domain OS Toolbox\\log.txt<\/code>.<\/p>"}, {"g": "Что меняется", "id": "changes-list", "t": "Что меняет Domain OS", "h": "<h3>Меньше приложений<\/h3>ваш выбор<p>Приложения, которые идут с Windows и которые большинство игроков не открывает: Copilot, Teams, новый Outlook, Clipchamp, Новости, Погода, Solitaire, Связь с телефоном, AI Hub, PC Manager, компаньоны Microsoft 365 и другие. Их плитки пропадают из «Пуска», а после крупных обновлений Windows они не возвращаются. Store, службы Xbox и Edge остаются всегда, «Советы», Cortana, Карты и «Мобильные устройства» тоже. Приложение Xbox, Фото и Камера удаляются только галочкой Maximum. OneDrive тоже можно удалить.<\/p>02<h3>Без телеметрии<\/h3>всегда<p>Windows отправляет только обязательный минимум. Выключены служба телеметрии и её задачи сбора данных, запросы отзывов, отчёты об ошибках, обучение на том, что вы печатаете, и лишние данные Edge. Нет рекламного ID, рекомендуемых приложений в «Пуске», рекламы на экране блокировки, Bing в поиске «Пуска», ленты новостей в виджетах, Recall и Click to Do.<\/p>03<h3>Тише в фоне<\/h3>всегда<p>Выключены отчёты об ошибках, помощник совместимости программ, AI-компоненты Windows и задачи, которые собирают и отправляют данные. Остальные службы остаются такими, как их настраивает Windows: печать, Bluetooth, синхронизация и прочее работают. SysMain остаётся: благодаря ему игры и программы быстро запускаются.<\/p>04<h3>Индексирование и гибернация<\/h3>ваш выбор<p>По умолчанию выключено. Если вы никогда не ищете текст внутри файлов, индексирование можно выключить: «Пуск» по-прежнему находит программы и настройки. Отдельными галочками — гибернация с быстрым запуском и фоновая работа приложений Store.<\/p>05<h3>Обновления по вашим правилам<\/h3>ваш выбор<p>Обновления безопасности приходят всегда. Галочка «Hold Windows on 26H2» держит систему на 26H2. Драйверы из Windows Update по умолчанию не ставятся: свои драйверы вы ставите с сайтов производителей.<\/p>06<h3>Игры, звук и ввод<\/h3>всегда<p>Нет записи игр, Game Bar и полноэкранного режима Xbox, нет ускорения мыши (одно и то же движение руки всегда сдвигает курсор на одно и то же расстояние), нет окна залипания клавиш после пяти нажатий Shift. Discord и голосовые чаты не приглушают звук игры. Игровой режим Windows и аппаратное планирование видеокарты (HAGS) всегда включены.<\/p>07<h3>План питания<\/h3>ваш выбор<p>«Domain OS»: «Сбалансированный» план Windows, в котором USB-устройства и линия видеокарты не уходят в энергосбережение, а экран и диск не отключаются. Процессор работает ровно как в «Сбалансированном». От батареи — обычный план.<\/p>08<h3>Удобная Windows<\/h3>ваш выбор<p>Тёмная тема, на панели задач только кнопка «Пуск», в «Пуске» только полезные закрепления, видны расширения файлов. Всегда: полное меню правой кнопки сразу, «Завершить задачу» на панели задач, коды ошибок на синем экране. UAC остаётся и при запросе прав администратора спрашивает пароль или PIN учётной записи; убрать запрос можно галочкой, по умолчанию она снята. Уведомления работают, их можно выключить галочкой.<\/p>09<h3>Программы и обои<\/h3>ваш выбор<p>Domain OS Toolbox 2.0.0, Visual C++ и DirectX для игр, 7-Zip, 9 обоев в 4K, а после перезагрузки — подсказка, какие драйверы для вашего ПК скачать с официальных сайтов производителей.<\/p>"}, {"g": "Что меняется", "id": "changes-kept", "t": "Что остаётся как есть", "h": "<p>Защита и всё, на что опираются игры и античиты.<\/p>\n    Защита<ul><li>Microsoft Defender и SmartScreen<\/li><li>Обновления безопасности<\/li><li>Целостность памяти, Secure Boot, TPM<\/li><li>UAC<\/li><\/ul>\n    Античиты<ul><li>FACEIT<\/li><li>Vanguard<\/li><li>Easy Anti-Cheat<\/li><li>BattlEye<\/li><\/ul>\n    Для игр<ul><li>Microsoft Store и службы Xbox<\/li><li>Приложение Xbox (оверлей Game Bar выключен)<\/li><li>Звук, сеть, устройства<\/li><li>Edge и WebView2 для лаунчеров<\/li><\/ul>"}, {"g": "Что меняется", "id": "changes-windows", "t": "Какая Windows нужна", "h": "<p>Только Windows 11 Pro, версии 25H2 и 26H2: на Home и других редакциях установка останавливается на первом шаге, до любых изменений. 24H2 больше не поддерживается: Microsoft закончила выпускать для неё обновления безопасности.<\/p>\n  <table>\n    <thead><tr><th>Версия<\/th><th>Сборка<\/th><th>Domain OS 2.4.0<\/th><th>Обновления безопасности<\/th><\/tr><\/thead>\n    <tbody>\n      <tr><td>26H2<\/td><td>26300<\/td><td>поддерживается<\/td><td>до октября 2028<\/td><\/tr>\n      <tr><td>25H2<\/td><td>26200<\/td><td>поддерживается<\/td><td>до октября 2027<\/td><\/tr>\n      <tr><td>24H2<\/td><td>26100<\/td><td>не поддерживается<\/td><td>закончились в октябре 2026<\/td><\/tr>\n    <\/tbody>\n  <\/table>\n  <p>Галочка «Hold Windows on 26H2» держит систему на 26H2. На 25H2 Windows предложит обновиться до 26H2 — это обычное обновление, плейбук его не ломает. На 24H2 AME Wizard не начнёт установку: сначала обновите Windows в Центре обновления. Даты — с <a href=\"https://learn.microsoft.com/lifecycle/products/windows-11-home-and-pro\">сайта Microsoft<\/a>.<\/p>"}, {"g": "Что меняется", "id": "changes-expect", "t": "Чего ждать", "h": "<p>Честно, до установки.<\/p>\n  01<p><strong>FPS не вырастет вдвое.<\/strong> Плейбук убирает то, что Windows делает в фоне: с системой стартует меньше программ, занято меньше памяти, и во время игры ничего не всплывает.<\/p>02<p><strong>За плавность в игре отвечает Toolbox.<\/strong> Плейбук ставит <a href=\"scheduler.html\">Domain OS Toolbox<\/a>: пока вы играете, он приглушает фон и следит, чтобы игре хватало ядер.<\/p>03<p><strong>Помогает не на каждом ПК. На одном ноутбуке тест прошёл без проблем, другие модели пока не проверены.<\/strong> Ставите на ноутбук — на свой страх и риск.<\/p>"}, {"g": "Toolbox", "id": "toolbox-expect", "t": "Чего ждать от Toolbox", "h": "<p>Честно, чтобы не было лишних ожиданий.<\/p>\n  01<p><strong>Прироста FPS мы не обещаем.<\/strong> Компьютеры разные: то, что помогает на одном процессоре, на другом ничего не даёт. Проверяйте на своём ПК замером, поровну прогонов до и после.<\/p>02<p><strong>Помогает не на каждом ПК.<\/strong> Если всё упирается в видеокарту, разницы может не быть. Это нормально. На ноутбуках программа пока не проверена.<\/p>03<p><strong>Работает не со всеми играми.<\/strong> Игры под античитом уровня ядра (Vanguard — Valorant; EasyAntiCheat — например Fortnite, Apex Legends, Rust; BattlEye — например Rainbow Six Siege, PUBG и другие) Toolbox не открывает вовсе. Процессы защиты и античитов не затрагиваются.<\/p>04<p><strong>Фон понижается с вашего согласия.<\/strong> «Потоки системы» спросят согласие перед первым включением: рабочий стол и оверлеи во время игры могут отвечать медленнее.<\/p>"}, {"g": "Toolbox", "id": "toolbox-how", "t": "Как пользоваться", "h": "<p>Три шага. Ярлык Domain OS Toolbox лежит на рабочем столе, программа запускается вместе с Windows.<\/p>\n  <ol><li><b>Включите «Потоки игры».<\/b> Оптимизатор ставит потокам игры приоритеты по правилам её профиля и подхватывает новые потоки каждые 2 секунды.<\/li><li><b>Включите «Потоки системы».<\/b> На время игры понижает потоки Windows и фоновых программ. Перед первым включением спросит согласие.<\/li><li><b>Играйте.<\/b> Оба оптимизатора переключаются и из окна в трее. Когда игра закрыта, всё возвращается как было.<\/li><\/ol>"}, {"g": "Toolbox", "id": "toolbox-features", "t": "Что делает программа", "h": "<p>23 инструмента в шести разделах. Оптимизаторы работают, пока запущена игра из списка; когда игра закрыта, всё возвращается как было. Все инструменты раздела «Ядра» по умолчанию выключены.<\/p>\n  01<h3>Оптимизация<\/h3>4<ul><li><b>Потоки игры.<\/b> Приоритеты потоков игры по правилам её профиля. Новые потоки подхватываются каждые 2 секунды.<\/li><li><b>Потоки системы.<\/b> На время игры понижает потоки Windows и фоновых программ. По умолчанию выключено, перед первым включением спросит согласие.<\/li><li><b>Профиль игры.<\/b> Класс процесса, приоритет диска, приоритет памяти, экономия энергии, повышение приоритета. У cs2.exe есть заводской профиль, любую игру можно добавить.<\/li><li><b>Правила потоков.<\/b> Правила можно менять: искать по имени потока или по модулю, шаблон, приоритет с названиями как в Windows (Time critical, Highest, Above normal, Normal, Below normal, Lowest, Idle). Срабатывает первое подошедшее правило. Правило можно добавить, изменить, выключить и удалить, а список сбросить к заводскому.<\/li><\/ul>02<h3>Ядра<\/h3>6<ul><li><b>Маска игры.<\/b> Ядра, которые Windows предпочитает для игры.<\/li><li><b>Аффинити процесса.<\/b> Ядра, за которые игра не выходит. Жёсткая привязка: ставится при запуске игры и каждые 2 секунды, возвращается при закрытии игры.<\/li><li><b>Программы.<\/b> Отдельные ядра для программ.<\/li><li><b>Прерывания.<\/b> На каком ядре обслуживается устройство.<\/li><li><b>Резерв ядер.<\/b> Windows держит зарезервированные ядра свободными от обычных программ. Работает после перезагрузки; зарезервировать можно только неигровые ядра.<\/li><li><b>Топология процессора.<\/b> Ядра, потоки и кэши этого процессора.<\/li><\/ul>03<h3>Очистка<\/h3>6<ul><li><b>Кэш обновлений.<\/b> Уже установленные пакеты.<\/li><li><b>Временные файлы.<\/b> Temp пользователя и Windows.<\/li><li><b>Отчёты об ошибках.<\/b> Отчёты и дампы старше 7 дней.<\/li><li><b>Кэши программ.<\/b> Discord, Steam, браузеры.<\/li><li><b>Кэши шейдеров.<\/b> Соберутся заново при первом запуске игры.<\/li><li><b>Корзина.<\/b> Все диски. Очистка идёт только по кнопке и никогда во время игры; файлы, занятые работающей программой, остаются, свежие файлы не трогаются.<\/li><\/ul>04<h3>Система<\/h3>4<ul><li><b>План питания.<\/b> Схема электропитания Windows.<\/li><li><b>Видеокарта.<\/b> Разгон: частоты ядра и памяти, профили.<\/li><li><b>Изменения системы.<\/b> Настройки Windows с возвратом каждой.<\/li><li><b>Автозапуск.<\/b> Записи автозапуска можно выключить и удалить. Удалённые записи можно восстановить.<\/li><\/ul>05<h3>Профили<\/h3>1<ul><li><b>Профили.<\/b> Снимки настроек Toolbox, в файл и обратно.<\/li><\/ul>06<h3>Журнал<\/h3>2<ul><li><b>Журнал действий.<\/b> Записи о том, что сделала программа.<\/li><li><b>Вернуть всё как было.<\/b> Возвращает всё, что оптимизаторы изменили в запущенных программах, и выключает оба оптимизатора.<\/li><\/ul>"}, {"g": "Toolbox", "id": "toolbox-overclock", "t": "Разгон видеокарты", "h": "<p>Инструмент «Видеокарта» в разделе «Система». Расширенная функция, ею пользуются на свой риск.<\/p>\n  <ol><li>Откройте инструмент <b>«Видеокарта»<\/b>: частоты ядра и памяти, профили.<\/li><li>Примените профиль и проверьте его в игре.<\/li><\/ol>\n    На свой риск\n    <p><strong>Защита от сбоев:<\/strong> если после разгона был синий экран или внезапное выключение, профиль при следующем запуске не применяется.<\/p>\n    <p>Неверные значения делают карту нестабильной.<\/p>"}, {"g": "Toolbox", "id": "toolbox-advanced", "t": "Для опытных", "h": "<p>Разделы «Ядра» и «Система».<\/p>\n  01<p>Маска игры, аффинити процесса, отдельные ядра для программ, прерывания устройств, резерв ядер, план питания и видеокарта. Обычному пользователю менять их не нужно; все инструменты раздела «Ядра» по умолчанию выключены.<\/p>02<p><strong>В Toolbox нет переключателей, которые отключают защиту Windows.<\/strong> Поэтому игры с античитом работают как обычно.<\/p>"}, {"g": "Toolbox", "id": "toolbox-safety", "t": "Безопасность", "h": "<p>Программа работает как обычное приложение.<\/p>\n  01<h3>Без драйверов<\/h3><p>Только стандартные возможности Windows, никаких своих драйверов.<\/p>02<h3>Не лезет в игру<\/h3><p>Ничего не встраивает в игру и не трогает её память.<\/p>03<h3>Открытый код<\/h3><p>Исходники DomainScheduler, главной части программы, лежат на GitHub.<\/p>"}, {"g": "Откат", "id": "undo-what", "t": "Что откат возвращает", "h": "<p>Откат меняет только настройки, которые менял Domain OS.<\/p>\n    Возвращается<ul><li>Каждое значение реестра, служба и задание, которые менял Domain OS, в том числе те, что может менять только SYSTEM или сама Windows<\/li><li>План питания, гибернация, запрос UAC, тема, мышь<\/li><li>Значки на панели задач и в «Пуске», обои, меню правой кнопки, OneDrive<\/li><li>Раскладка устройств Toolbox (после перезагрузки)<\/li><\/ul>\n    Остаётся<ul><li><b>Ваши файлы, игры, программы и сохранения<\/b>: откат меняет только настройки<\/li><li>Удалённые приложения (Teams, Copilot…): откат <b>показывает их список<\/b>, нужные ставятся из Microsoft Store<\/li><li>Библиотеки Visual C++ и DirectX, папка с картинками Domain OS, сам Toolbox (откат из «Пуска» его не удаляет)<\/li><\/ul>"}, {"g": "Откат", "id": "undo-before", "t": "Подготовка к откату", "h": "<p>Полминуты, и откат пройдёт спокойно.<\/p>\n  <ol><li><b>Не обязательно, но разумно:<\/b> «Пуск» → <i>Создание точки восстановления<\/i> → <b>Создать<\/b>.<\/li><li><b>Закройте игры и античиты<\/b> (FACEIT, Vanguard и другие).<\/li><\/ol>"}, {"g": "Откат", "id": "undo-undo", "t": "Запуск отката", "h": "<p>Одна программа из «Пуска», всё остальное она делает сама.<\/p>\n  <ol><li>«Пуск» → <b>Domain OS → Undo Domain OS<\/b> → разрешите запрос администратора.<\/li><li><b>Дождитесь конца<\/b> (1–5 минут), окно не закрывайте. В последних строках должно быть <code>Failed: 0<\/code> и <i>Restart the computer to finish<\/i>.<\/li><li><b>Перезагрузите ПК.<\/b><\/li><\/ol>\n  Не удаляйте эту папку<p><code>C:\\ProgramData\\Domain OS<\/code>: там лежит сохранённое исходное состояние, по нему откат и работает.<\/p>"}, {"g": "Откат", "id": "undo-check", "t": "Проверка после отката", "h": "<p>Две проверки: быстрая и полная.<\/p>\n  <ol><li>«Пуск» → Domain OS → <b>Check Domain OS<\/b>: должно быть <i>Domain OS was undone<\/i>, а раздел <b>Windows health<\/b> весь PASS.<\/li><li><b>Полная сверка каждой сохранённой настройки:<\/b> <a href=\"https://github.com/6kane1/DomainOS/blob/main/tests/Verify-Undo.ps1\">Verify-Undo.ps1<\/a>, PowerShell <b>от администратора<\/b>:<pre>powershell -ExecutionPolicy Bypass -NoExit -File \"C:\\Путь\\Verify-Undo.ps1\"<\/pre>Результат: <code>Result: … back as before, … different<\/code>.<\/li><\/ol>\n  Нормальные отличия<p>Windows меняет их сама: <code>GameDVR_Enabled<\/code>, значения <code>ContentDeliveryManager<\/code>, обои «Windows: интересное», вернувшиеся обычной картинкой.<\/p>"}, {"g": "Откат", "id": "undo-failed", "t": "Если что-то пошло не так", "h": "<p>Ничего не потеряно: при любой ошибке сохранённое состояние остаётся.<\/p>\n  <ol><li><b>Перезагрузитесь<\/b> и запустите <b>Undo Domain OS<\/b> ещё раз.<\/li><li>Снова FAILED? Напишите в <a href=\"https://discord.gg/wBGsV7WEpm\">Discord<\/a>, канал ❓・help: приложите файл <code>C:\\ProgramData\\Domain OS\\Logs\\undo.log<\/code> и отчёт Check Domain OS с рабочего стола.<\/li><\/ol>\n  Поставить снова<p>После отката и перезагрузки любая версия Domain OS ставится как в первый раз.<\/p>"}, {"g": "Замеры", "id": "measure-how", "t": "Как сделать замер самому", "h": "<p>Программой DomainSchedTest. Везде одно правило: поровну прогонов в каждом варианте.<\/p><h3>Правила честного сравнения<\/h3><ul>\n<li>Один и тот же ПК, те же драйверы и настройки игры. Меняйте <b>одно<\/b> — то, что сравниваете.<\/li>\n<li><b>Одинаковое число прогонов<\/b> в каждом варианте (например, 3 и 3). Сравнивайте средние и разброс: если разбросы пересекаются, разница в пределах шума.<\/li>\n<li>Одна и та же сцена: например, DM с ботами на одной карте. Живая игра шумит, поэтому смотрите на разброс, а не на одно число.<\/li>\n<li>Простой: через 10–15 минут после загрузки, всё закрыто, ПК не трогать.<\/li><\/ul><h3>Подробно: DomainSchedTest<\/h3><p>Программа замеров <b>DomainSchedTest 1.9.3<\/b>: <a href=\"https://github.com/6kane1/DomainOS/releases/download/schedtest-1.9.3/DomainSchedTest-1.9.3.zip\">скачать zip<\/a> (подробная инструкция в Discord, канал ⏱️・schedtest). PowerShell <b>от администратора<\/b> в папке программы:<\/p>\n<pre>.\\DomainSchedTest.exe --mode game --seconds 30 --process cs2 --ymax 800 --runs 3 --label \"мой вариант\"<\/pre>\n<p><code>--runs 3<\/code> делает три замера подряд и пишет общую таблицу <code>series.txt<\/code> со средними и разбросом. Простой: <code>--mode idle<\/code> без <code>--process<\/code>.<\/p><h3>Куда прислать<\/h3><p>Результаты выкладывайте в <a href=\"https://discord.gg/wBGsV7WEpm\">Discord<\/a>, канал 📊・results: бот ответит графиком. Сводка — на странице <a href=\"results.html\">Замеры<\/a>.<\/p><h3>Отчёт одной командой<\/h3><p>Скачайте <a href=\"../downloads/DomainOS-Report.ps1\">DomainOS-Report.ps1<\/a> и положите рядом с DomainSchedTest.exe. Запустите игру, откройте PowerShell от администратора в этой папке и выполните:<\/p><pre>powershell -ExecutionPolicy Bypass -File .\\DomainOS-Report.ps1<\/pre><p>Скрипт сделает 3 прогона по 30 секунд, добавит журнал Toolbox, последний отчёт Check Domain OS и данные ПК (процессор, видеокарта, версии Windows, Domain OS и Toolbox) и сложит всё в <b>один zip на рабочем столе<\/b>. Он только читает, в Windows ничего не меняется. Этот zip пришлите в Discord (канал results или help) или приложите к <a href=\"https://github.com/6kane1/DomainOS/issues/new?template=test-report.yml\">отчёту на GitHub<\/a>: там обязательные поля, процессор, видеокарта, версии, сценарий и число прогонов.<\/p><h3>Стать вторым проверяющим<\/h3><ol><li>Зайдите в наш Discord и напишите в канал help, что хотите проверять сборки.<\/li><li>Заведите аккаунт GitHub: тестовые сборки лежат в закрытом репозитории, вас туда пригласят.<\/li><li>На каждую тестовую сборку пришлите отчёт одной командой выше, лучше в паре «с Toolbox / без Toolbox» в один день.<\/li><li>Читайте изменения в выпусках на GitHub и пишите, если видите риск: каждое изменение описано, у каждого есть откат.<\/li><\/ol>"}, {"g": "Замеры", "id": "measure-table", "t": "Замеры разработчика", "h": "<p>Ryzen 7 7800X3D + RTX 5060, Windows 11 Pro 26H2, CS2. Любое число на сайте ссылается на строку этой таблицы.<\/p><table><tr><th>ID<\/th><th>Дата<\/th><th>Сборка<\/th><th>Сценарий<\/th><th>Инструмент<\/th><th>n<\/th><th>FPS<\/th><th>1% low<\/th><th>0.1% low<\/th><th>Ожиданий &gt;0.5 мс<\/th><th>Макс. ожидание, мкс<\/th><\/tr><tr><td>D1<\/td><td>21.11<\/td><td>No Toolbox (2.2.6)<\/td><td>Dust2 benchmark<\/td><td>CapFrameX<\/td><td>2<\/td><td>700<\/td><td>271<\/td><td>233<\/td><td>—<\/td><td>—<\/td><\/tr><tr><td>D2<\/td><td>21.11<\/td><td>Toolbox 1.16.0 Test 1.7 (2.2.6 test)<\/td><td>Dust2 benchmark<\/td><td>CapFrameX<\/td><td>2<\/td><td>706<\/td><td>278<\/td><td>237<\/td><td>—<\/td><td>—<\/td><\/tr><tr><td>D3<\/td><td>21.11<\/td><td>Toolbox 1.16.0 Test 1.11 (2.2.8 test)<\/td><td>Dust2 benchmark<\/td><td>CapFrameX<\/td><td>2<\/td><td>715<\/td><td>286<\/td><td>240<\/td><td>—<\/td><td>—<\/td><\/tr><tr><td>M1<\/td><td>20.11<\/td><td>No Toolbox<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>0.3<\/td><td>580<\/td><\/tr><tr><td>M2<\/td><td>20.11<\/td><td>Toolbox 1.15.0<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>8.7<\/td><td>1324<\/td><\/tr><tr><td>M3<\/td><td>21.11<\/td><td>Toolbox 1.15.0<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>32.7<\/td><td>1050<\/td><\/tr><tr><td>M4<\/td><td>21.11<\/td><td>No Toolbox<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>0.0<\/td><td>429<\/td><\/tr><tr><td>M5<\/td><td>21.11<\/td><td>Toolbox 1.15.0, mask on<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>19.3<\/td><td>1784<\/td><\/tr><tr><td>M6<\/td><td>21.11<\/td><td>Toolbox 1.15.0, mask off<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>0.3<\/td><td>664<\/td><\/tr><tr><td>M7<\/td><td>21.11<\/td><td>Toolbox 1.16.0<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>8.0<\/td><td>755<\/td><\/tr><tr><td>M8<\/td><td>22.11<\/td><td>Toolbox 1.16.1 Test 2, mask on<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>16.3<\/td><td>1025<\/td><\/tr><tr><td>M9<\/td><td>22.11<\/td><td>Toolbox 1.16.1 Test 2, mask off<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>0.0<\/td><td>443<\/td><\/tr><tr><td>M10<\/td><td>22.11<\/td><td>Toolbox 1.16.1 Test 3, mask on<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>—<\/td><td>—<\/td><td>—<\/td><td>12.7<\/td><td>878<\/td><\/tr><tr><td>M11<\/td><td>22.11<\/td><td>Toolbox 1.16.1 Test 3, mask off<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>758<\/td><td>422<\/td><td>215<\/td><td>0.0<\/td><td>238<\/td><\/tr><tr><td>M12<\/td><td>22.11<\/td><td>Toolbox 1.16.1 Test 5, mask off<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>752<\/td><td>397<\/td><td>180<\/td><td>2.3<\/td><td>1260<\/td><\/tr><tr><td>M13<\/td><td>22.11<\/td><td>Toolbox 1.16.1 (Test 6), mask off<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>746<\/td><td>429<\/td><td>230<\/td><td>0.0<\/td><td>181<\/td><\/tr><tr><td>M14<\/td><td>27.11<\/td><td>Toolbox 1.17.0, mask off, SVM on<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>716<\/td><td>417<\/td><td>299<\/td><td>0.0<\/td><td>278<\/td><\/tr><tr><td>M15<\/td><td>27.11<\/td><td>Toolbox 1.17.0, mask off, SVM off<\/td><td>CS2 DM<\/td><td>DomainSchedTest<\/td><td>3<\/td><td>760<\/td><td>454<\/td><td>294<\/td><td>0.3<\/td><td>204 / 1554* / 216<\/td><\/tr><\/table><b>1% low и 0.1% low<\/b>Это FPS. В строках <b>M<\/b> (DomainSchedTest) они считаются по перцентилю: 1000 / 99-й (99.9-й) перцентиль времени кадра, время кадра берётся из событий показа кадра (DXGI Present) в трассе ядра Windows. В строках <b>D<\/b> (CapFrameX) «1% Low» это среднее FPS самых медленных 1% кадров. Это разные определения: числа из строк D и M сравнивать между собой нельзя.<b>Ожидания ядра<\/b>Сколько раз главные потоки игры (приоритет 8 и выше) ждали свободное ядро дольше 0.5 мс за 30 секунд (среднее по прогонам), и самое долгое такое ожидание среди всех прогонов. Меряется DomainSchedTest по переключениям контекста в трассе ядра.<b>Как читать<\/b>n это число прогонов по 30 секунд, у сравниваемых групп оно одинаковое. Разные дни это разные заходы в игру: сравнивайте группы одного дня. Строки без Toolbox и с Toolbox сняты в разные дни, поэтому они не доказывают, что Toolbox лучше стока: для этого нужны пары в один день, их мы готовим.<b>M15*<\/b>По прогонам: 204, 1554 и 216 мкс. 1554 мкс это одно ожидание главного потока в первые минуты после перезагрузки, пока Windows доделывала свои фоновые задачи; за всю серию около двух миллионов ожиданий, дольше 0.5 мс только это одно."}, {"g": "Замеры", "id": "measure-keep", "t": "Какие замеры остаются на сайте", "h": "<p>Все замеры текущей недели (понедельник–воскресенье, московское время) видны здесь сразу. Когда неделя заканчивается, бот оставляет на сайте пять самых интересных, а остальные остаются в Discord. Итоги недели бот публикует в теме «Топ-5 недели» в канале results.<\/p>\n    01<p><strong>Заметная разница.<\/strong> Главное — насколько вариант отличается от первой группы (базы) в ключевых показателях: 1% и 0.1% low, время кадра, рывки, ожидания ядра. Важны и улучшения, и ухудшения. Разница меньше 2% — это разброс и не считается.<\/p>\n    02<p><strong>Больше прогонов — больше доверия.<\/strong> Каждый прогон (до пяти) добавляет 10% к оценке; настоящее сравнение двух и более вариантов ценнее одиночного замера.<\/p>\n    03<p><strong>Разное железо.<\/strong> Если два замера близки, первым идёт процессор, которого в топе недели ещё нет.<\/p>"}, {"g": "Вопросы", "id": "faq", "t": "Частые вопросы", "h": "<p>Ответы на вопросы, которые задают чаще всего. Те же ответы бот даёт в Discord. Не нашли свой вопрос — спросите в <a href=\"https://discord.gg/wBGsV7WEpm\">Discord<\/a>, в канале ❓・help.<\/p><details><summary>Что такое Domain OS<\/summary><p>Плейбук (установщик), который за ~10 минут приводит свежую Windows 11 Pro в порядок для игр: убирает рекламу, лишние программы и телеметрию, настраивает питание и игровой режим. Защита Windows остаётся, всё откатывается. Плюс <strong>Toolbox<\/strong> — программа, которая помогает игре, пока вы играете. <a href=\"https://6kane1.github.io/DomainOS/ru/\">https://6kane1.github.io/DomainOS/ru/<\/a><\/p><\/details><details><summary>Где скачать<\/summary><p>Всё в <a href=\"https://discord.gg/wBGsV7WEpm\">Discord #⬇️・downloads<\/a> и на сайте: No-WU-Drivers.reg, AME Wizard, Domain-OS.apbx. Toolbox ставится вместе со сборкой.<\/p><\/details><details><summary>Как установить<\/summary><p>Пошаговая инструкция с чистой Windows: <a href=\"https://6kane1.github.io/DomainOS/ru/install.html\">https://6kane1.github.io/DomainOS/ru/install.html<\/a> — коротко в <a href=\"https://discord.gg/wBGsV7WEpm\">Discord #📖・install-guide<\/a>. AME Wizard нужен интернет, а на ноутбуке — зарядка.<\/p><\/details><details><summary>Какая Windows нужна<\/summary><p>Windows 11 <strong>Pro<\/strong>, версия <strong>25H2 или 26H2<\/strong> (Win+R → <code>winver<\/code>). Windows 10 и 24H2 не поддерживаются.<\/p><\/details><details><summary>Это безопасно? Не забанят?<\/summary><p>Защита Windows остаётся как есть: Defender, целостность памяти, Secure Boot и TPM не меняются. Domain OS не трогает файлы игр и ничего в них не внедряет: меняются только настройки Windows, и любое изменение можно откатить. Разработчики античитов официально совместимость не подтверждали, поэтому решение остаётся за вами.<\/p><\/details><details><summary>Как пользоваться Toolbox<\/summary><p>Откройте Toolbox и включите <strong>«Потоки игры»<\/strong> и <strong>«Потоки системы»<\/strong>, затем запустите игру. «Потоки системы» перед первым включением спросят согласие. Оба оптимизатора переключаются и из окна в трее. Подробно в <a href=\"https://discord.gg/wBGsV7WEpm\">Discord #🧰・toolbox<\/a>.<\/p><\/details><details><summary>Toolbox не видит игру<\/summary><p><strong>«Потоки игры»<\/strong> должны быть включены, а игра должна быть в списке: у cs2.exe есть заводской профиль, любую другую игру добавляют в <strong>«Профиле игры»<\/strong>. Процессы защиты и античитов не затрагиваются.<\/p><\/details><details><summary>Ноутбуки<\/summary><p>Поддержка ноутбуков пока не подтверждена — на свой риск. Во время установки держите ноутбук на зарядке.<\/p><\/details><details><summary>Обновления<\/summary><p>Обновления безопасности приходят как обычно; крупные обновления удерживаются на 26H2 (опция). Новая версия Domain OS ставится прямо поверх старой в AME Wizard.<\/p><\/details><details><summary>Обои<\/summary><p>Меняются как обычно: «Параметры → Персонализация». Слайд-шоу на экране блокировки: Персонализация → Экран блокировки → Слайд-шоу → <code>C:\\Windows\\Web\\Wallpaper\\Domain OS<\/code>.<\/p><\/details><details><summary>Замеры<\/summary><p>Программа замеров и инструкция для новичков — в <a href=\"https://discord.gg/wBGsV7WEpm\">Discord #⏱️・schedtest<\/a>; результаты выкладывайте в <a href=\"https://discord.gg/wBGsV7WEpm\">Discord #📊・results<\/a> — бот ответит графиком.<\/p><\/details><details><summary>Установка остановилась на первом шаге<\/summary><p>Domain OS ставится только на <strong>Windows 11 Pro<\/strong>. Проверьте «Параметры → Система → О системе». На Home — перейдите на Pro своим ключом («Параметры → Система → Активация»).<\/p><\/details><details><summary>Как откатить<\/summary><p>«Пуск» → Domain OS → <strong>Undo Domain OS<\/strong> и перезагрузка. Изменения Toolbox: «Вернуть всё как было» в Toolbox.<\/p><\/details><details><summary>Драйверы<\/summary><p>Драйверы видеокарты и чипсета — только с официальных сайтов NVIDIA / AMD / Intel, без сборников. Страница драйверов открывается после первой перезагрузки.<\/p><\/details><details><summary>FPS / рывки<\/summary><p>Toolbox: включите «Потоки игры» и «Потоки системы». Steam: Настройки → Интерфейс → GPU-ускорение веб-окон выкл. Если видеокарта загружена на 95–100%, средний FPS почти не изменится — это предел карты, а не Windows.<\/p><\/details><details><summary>Античит<\/summary><p>Domain OS оставляет Defender, VBS/защиту памяти, Secure Boot и TPM как в Windows. Если античит не пускает: проверьте, что TPM и Secure Boot включены в BIOS, и закройте сторонние программы с драйверами.<\/p><\/details><details><summary>Вылеты, синий экран, не загружается<\/summary><p>Toolbox: «Журнал» → <strong>«Вернуть всё как было»<\/strong> возвращает всё, что оптимизаторы изменили в запущенных программах. Windows: «Пуск» → Domain OS → <strong>Undo Domain OS<\/strong> (в безопасном режиме: <code>DomainScheduler.exe --revert-devices<\/code>). Приложите <code>%ProgramData%\\Domain OS\\Logs\\install.log<\/code> и код синего экрана, если он был.<\/p><\/details>"}, {"g": "Версии", "id": "versions-new", "t": "Что нового в 2.4.0", "h": "<p>Главное — коротко. Полный список обоих блоков открывается одной кнопкой «Все изменения».<\/p>\n  Windows · плейбук 2.4.0<ul><li><strong>Defender:<\/strong> мастер просит выключить переключатели, после перезагрузки <strong>включите их обратно<\/strong><\/li><li><strong>Остаются<\/strong> «Советы», Cortana, Карты, «Мобильные устройства»; Store даже с Maximum<\/li><li><strong>Телеметрия 0<\/strong>, меньше рекламы и подсказок, брандмауэр включён<\/li><li><strong>HAGS всегда вкл.<\/strong>; без галочки UAC спрашивает пароль или PIN<\/li><\/ul>Toolbox 2.0.0<ul><li><strong>Список инструментов<\/strong> с панелью деталей: 23 инструмента, 6 разделов<\/li><li><strong>Два оптимизатора<\/strong> со своими переключателями, окно в трее<\/li><li><strong>Профиль игры<\/strong> и редактируемые правила потоков<\/li><li><strong>Раздел «Ядра»:<\/strong> всё по умолчанию выключено<\/li><\/ul><details><summary>Все изменения (27)<i><\/i><\/summary>Windows · плейбук 2.4.0<ul><li><strong>2.4.0:<\/strong> изменения Windows те же, что в 2.3.11. В плейбуке Toolbox 2.0.0.<\/li><li><strong>2.3.11:<\/strong> новые обои: два с мягкими волнами вместо точечных, оба в 4K. Всё остальное как в 2.3.10; если новые обои не нужны, ставить плейбук заново не обязательно.<\/li><li><strong>2.3.10:<\/strong> изменения Windows те же, что в 2.3.5. В плейбуке Toolbox 1.17.4, Toolbox 1.17.x обновится до него сам, ставить плейбук заново не нужно.<\/li><li><strong>2.3.5:<\/strong> изменения Windows те же, что в 2.3.4. После установки открывается только «Что нового»: страница с драйверами сама больше не открывается, она в Пуск &gt; Domain OS &gt; «First steps (drivers)».<\/li><li><strong>2.3.4, очень важный хотфикс:<\/strong> изменения Windows те же, что в 2.3.3, в плейбуке Toolbox 1.17.2 (CS2 под FACEIT снова видна, Auto-tune убран). Toolbox 1.17.x сам обновится до 1.17.2.<\/li><li><strong>2.3.3:<\/strong> изменения Windows те же, что в 2.3.2, в плейбуке Toolbox 1.17.1. Уже стоит 2.3.2 с Toolbox 1.17.0? Toolbox сам обновится, ставить плейбук заново не нужно.<\/li><li><strong>2.3.2:<\/strong> изменения Windows те же, что в 2.3.0, в плейбуке новый Toolbox (сейчас 2.0.0). <strong>Старый Toolbox сам до него не обновится:<\/strong> уже стоит 2.x, поставьте 2.3.2 поверх. Ниже изменения 2.3.0.<\/li><li><strong>Перед установкой:<\/strong> AME Wizard просит выключить четыре главных переключателя в «Безопасности Windows» (защита в реальном времени и другие). Domain OS Defender не меняет, мастеру нужно только, чтобы он не мешал во время работы. <strong>После перезагрузки включите их обратно:<\/strong> Безопасность Windows → Защита от вирусов и угроз → Управление настройками.<\/li><li><strong>Теперь остаются:<\/strong> «Советы», Cortana, Карты и «Мобильные устройства» (нужны для работы телефона с ПК). <strong>Store остаётся даже с Maximum.<\/strong> Запрет на их повторную установку из прошлых версий снят, Store может вернуть их.<\/li><li>Убраны запреты на автоустановку чата Teams и нового Outlook (сами приложения по-прежнему удаляются).<\/li><li>Уровень диагностических данных 0 (<code>AllowTelemetry<\/code> = 0); выбор уровня в «Параметрах» закреплён политикой.<\/li><li>Выключено больше рекламы и подсказок: картинки и советы на экране блокировки, рекомендации в «Параметрах» и «Пуске», доставка контента (<code>ContentDeliveryManager<\/code>).<\/li><li>Выключено продолжение на ПК того, что вы начали на телефоне (Cross Device Resume).<\/li><li>Брандмауэр Windows включён для частной и общественной сети; выключены только его всплывающие уведомления.<\/li><li>Политик меньше, чем раньше: сеансы трассировки службы телеметрии при загрузке, имя устройства в диагностических данных, загрузки OneSettings и сборщик инвентаризации остаются как в Windows; задания PcaPatchDbTask и MapsToastTask больше не отключаются.<\/li><li>Запрещены предварительные сборки Insider и эксперименты с функциями (политики <code>AllowBuildPreview<\/code> = 0, <code>EnableExperimentation<\/code> = 0).<\/li><li><strong>Аппаратное планирование GPU (HAGS) включено всегда<\/strong>, больше не галочка.<\/li><li>Запись игр: фоновая и ручная запись выключены главным переключателем и политикой (отдельных выключателей звука, курсора и микрофона больше нет).<\/li><li>Без галочки «без запроса UAC» UAC при каждом повышении прав спрашивает <strong>пароль или PIN<\/strong> учётной записи (<code>ConsentPromptBehaviorAdmin<\/code> = 3).<\/li><li>Многие изменения плейбука предложены в форке Domain OS совладельцем и основным участником команды. Спасибо!<\/li><\/ul>Toolbox 2.0.0<ul><li><strong>2.0.0: окно стало списком инструментов с панелью деталей.<\/strong> 23 инструмента в шести разделах: «Оптимизация», «Ядра», «Очистка», «Система», «Профили», «Журнал».<\/li><li><strong>Два оптимизатора со своими переключателями.<\/strong> «Потоки игры» ставят потокам игры приоритеты по правилам её профиля. «Потоки системы» понижают потоки Windows и фоновых программ, по умолчанию выключены и перед первым включением спрашивают согласие.<\/li><li><strong>Профиль игры и редактируемые правила потоков.<\/strong> У cs2.exe есть заводской профиль, любую игру можно добавить.<\/li><li><strong>Раздел «Ядра».<\/strong> Маска игры, аффинити процесса, программы, прерывания, резерв ядер, топология процессора. Всё по умолчанию выключено.<\/li><li><strong>Очистка<\/strong> только по кнопке, <strong>новое окно разгона<\/strong>, <strong>автозапуск<\/strong>, <strong>профили<\/strong> настроек, <strong>журнал действий<\/strong>, окно в трее, новый значок.<\/li><li><strong>Замер на ПК автора<\/strong> (Ryzen 7 7800X3D, CS2, три прогона по 30 с): правила по именам потоков против динамического режима 1.17.x, который переносил потоки игры между ядрами: 12 рывков против 24, самый долгий кадр 7,8 мс против 14–18 мс. Это один ПК, на других будет иначе; прироста FPS мы не обещаем.<\/li><li>Оптимизатор «Потоки системы» на этом ПК прироста не показал и по умолчанию выключен.<\/li><\/ul><\/details>"}, {"g": "Версии", "id": "versions-toolbox", "t": "Что нового в Toolbox 2.0.0", "h": "<p>Эту версию ставит плейбук 2.4.0: главное коротко, полный список под кнопкой. Изменения Windows в плейбуке 2.4.0 — <a href=\"index.html#docs/versions-new\">на главной странице<\/a>.<\/p>\n  Toolbox 2.0.0<ul><li><strong>Список инструментов<\/strong> с панелью деталей: 23 инструмента, 6 разделов<\/li><li><strong>Два оптимизатора<\/strong> со своими переключателями, окно в трее<\/li><li><strong>Профиль игры<\/strong> и редактируемые правила потоков<\/li><li><strong>Раздел «Ядра»:<\/strong> всё по умолчанию выключено<\/li><\/ul><details><summary>Все изменения (7)<i><\/i><\/summary>Toolbox 2.0.0<ul><li><strong>2.0.0: окно стало списком инструментов с панелью деталей.<\/strong> 23 инструмента в шести разделах: «Оптимизация», «Ядра», «Очистка», «Система», «Профили», «Журнал».<\/li><li><strong>Два оптимизатора со своими переключателями.<\/strong> «Потоки игры» ставят потокам игры приоритеты по правилам её профиля. «Потоки системы» понижают потоки Windows и фоновых программ, по умолчанию выключены и перед первым включением спрашивают согласие.<\/li><li><strong>Профиль игры и редактируемые правила потоков.<\/strong> У cs2.exe есть заводской профиль, любую игру можно добавить.<\/li><li><strong>Раздел «Ядра».<\/strong> Маска игры, аффинити процесса, программы, прерывания, резерв ядер, топология процессора. Всё по умолчанию выключено.<\/li><li><strong>Очистка<\/strong> только по кнопке, <strong>новое окно разгона<\/strong>, <strong>автозапуск<\/strong>, <strong>профили<\/strong> настроек, <strong>журнал действий<\/strong>, окно в трее, новый значок.<\/li><li><strong>Замер на ПК автора<\/strong> (Ryzen 7 7800X3D, CS2, три прогона по 30 с): правила по именам потоков против динамического режима 1.17.x, который переносил потоки игры между ядрами: 12 рывков против 24, самый долгий кадр 7,8 мс против 14–18 мс. Это один ПК, на других будет иначе; прироста FPS мы не обещаем.<\/li><li>Оптимизатор «Потоки системы» на этом ПК прироста не показал и по умолчанию выключен.<\/li><\/ul><\/details>"}, {"g": "Версии", "id": "versions-all", "t": "Все версии и изменения", "h": "<p>Ссылки на файлы есть только у текущей версии: ставьте всегда её. Старые версии здесь — для истории.<\/p><h3>Domain OS 2.4.0 · Toolbox 2.0.0 <small>02.12.2026<\/small>текущая<\/h3><ul><li>Изменения Windows те же, что в 2.3.11; в плейбуке новый Toolbox 2.0.0.<\/li><li>Toolbox 2.0.0: окно стало списком инструментов с панелью деталей: 23 инструмента в шести разделах.<\/li><li>Toolbox 2.0.0: два оптимизатора со своими переключателями («Потоки игры» и «Потоки системы»), профиль игры и редактируемые правила потоков.<\/li><li>Toolbox 2.0.0: раздел «Ядра» (всё по умолчанию выключено), очистка, новое окно разгона, автозапуск, профили настроек, журнал действий, окно в трее, новый значок.<\/li><li>Замер на ПК автора (Ryzen 7 7800X3D, CS2, три прогона по 30 с): правила по именам потоков против динамического режима 1.17.x, который переносил потоки игры между ядрами: 12 рывков против 24, самый долгий кадр 7,8 мс против 14–18 мс. Это один ПК, на других будет иначе; прироста FPS мы не обещаем.<\/li><li>Оптимизатор «Потоки системы» на этом ПК прироста не показал и по умолчанию выключен.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.4.0\">Полный список изменений на GitHub<\/a> · <a href=\"index.html#download\">Скачать<\/a><\/p><h3>Domain OS 2.3.11 · Toolbox 1.17.4 <small>02.12.2026<\/small><\/h3><ul><li>Новые обои: два с мягкими волнами (Soft waves и Tide) вместо обоев с точечной матрицей, оба в 4K. При установке поверх прошлой версии старая картинка убирается из папки слайд-шоу.<\/li><li>Изменения Windows и Toolbox 1.17.4 те же, что в 2.3.10. Если новые обои не нужны, ставить заново не обязательно.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.3.11\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.3.10 · Toolbox 1.17.4 <small>01.12.2026<\/small><\/h3><ul><li>Изменения Windows те же, что в 2.3.5; в плейбуке Toolbox 1.17.4, а Toolbox 1.17.x обновляется до него сам.<\/li><li>Toolbox 1.17.4: исправление для X3D с двумя кристаллами кэша. Если ядро с прерываниями лежало на кристалле с V-Cache, игра получала обратно все процессоры; теперь кристалл с V-Cache остаётся набором игры.<\/li><li>Toolbox 1.17.4: «Идеальные ядра всем потокам игры» и «Чёрный ящик» удалены, пользы в замерах не было.<\/li><li>Toolbox 1.17.4: у каждой части Авто свой переключатель в настройках, все включены по умолчанию.<\/li><li>Toolbox 1.17.4: новая раскладка в «Оптимизации устройств»: только видеокарта, контроллер мыши и проводная сетевая карта, каждому одно ядро.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.3.10\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.3.5 · Toolbox 1.17.3 <small>28.11.2026<\/small><\/h3><ul><li>Изменения Windows те же, что в 2.3.4.<\/li><li>После установки открывается только «Что нового». Страница с драйверами сама больше не открывается, она в Пуск &gt; Domain OS &gt; «First steps (drivers)».<\/li><li>Toolbox 1.17.3: скачанный в Toolbox плейбук кладётся в «Загрузки», Проводник открывается там с выделенным файлом.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.3.5\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.3.4 · Toolbox 1.17.2 <small>27.11.2026<\/small><\/h3><ul><li>Очень важный хотфикс. Изменения Windows те же, что в 2.3.3; в плейбуке Toolbox 1.17.2, а Toolbox 1.17.x обновляется до него сам.<\/li><li>Toolbox 1.17.2: CS2 под FACEIT снова находится и не теряется (FACEIT забирает права у доступа к cs2, и 1.17.1 считал игру закрытой).<\/li><li>Toolbox 1.17.2: «Идеальные ядра всем потокам игры» по умолчанию выключены: на ноутбуке с ними было мерцание и рывки.<\/li><li>Toolbox 1.17.2: Auto-tune убран, пользы в замерах не было.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.3.4\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.3.3 · Toolbox 1.17.1 <small>27.11.2026<\/small><\/h3><ul><li>Изменения Windows те же, что в 2.3.2; в плейбуке Toolbox 1.17.1.<\/li><li>Toolbox 1.17.1: идеальные ядра всем потокам игры (с 1.17.2 по умолчанию выключено).<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.3.3\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.3.2 · Toolbox 1.17.0 <small>27.11.2026<\/small><\/h3><ul><li>Изменения Windows те же, что в 2.3.0; в плейбуке новый Toolbox 1.17.0.<\/li><li>Toolbox 1.17.0: переписан как нативная программа (Rust и C++), около 8 МБ вместо 71, без .NET; карта потоков; CS2 под FACEIT.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.3.2\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.3.1 · Toolbox 1.16.1 <small>22.11.2026<\/small><\/h3><ul><li>Изменения Windows те же, что в 2.3.0; в плейбуке новый Toolbox 1.16.1.<\/li><li>Toolbox 1.16.1: датчик ожиданий: Dynamic Top-5 выбирает потоки игры по загрузке и по тому, как долго они ждут ядро, и переставляет поток только по понятной причине.<\/li><li>Toolbox 1.16.1: на процессорах с одним кэшем и без E-ядер (7800X3D, 9800X3D, 7700X) игре все ядра; кнопка «Маска ядер» с короткой инструкцией.<\/li><li>Toolbox 1.16.1: ядра драйвера видеокарты и прерываний держатся 60 с, потоки игры больше не переставляются каждые несколько секунд; чёрный ящик объясняет каждый рывок простыми словами.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.3.1\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.3.0 · Toolbox 1.16.0 <small>21.11.2026<\/small><\/h3><ul><li>Остаются «Советы», Cortana, Карты, «Мобильные устройства»; Store остаётся даже с Maximum. Перед установкой AME просит выключить переключатели «Безопасности Windows»: после перезагрузки включите их обратно.<\/li><li>Больше рекламы и подсказок выключено, уровень диагностических данных 0, брандмауэр включён без уведомлений, запрещены сборки Insider; HAGS всегда включён; без галочки UAC спрашивает пароль или PIN.<\/li><li>Toolbox 1.16.0: страница «Обновления и тесты», только Dynamic Top-5, «Применить раскладку» с подтверждением, защита от фоновых всплесков; на 6 ядрах и меньше все ядра игре.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.3.0\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.2.4 · Toolbox 1.15.0 <small>19.11.2026<\/small><\/h3><ul><li>Откат проверен полным циклом на реальном ПК: установка → Check → откат (Failed: 0) → сверка каждой настройки → снова установка.<\/li><li>Откат возвращает службы и задания, которые может менять только SYSTEM, и значения, которые может менять только Windows (TrustedInstaller).<\/li><li>Откат снова возвращает порядок значков на панели задач; установка больше не останавливается на обоях.<\/li><li>Архив плейбука собирается и аттестуется на GitHub.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.2.4\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.2.0 · Toolbox 1.15.0 <small>19.11.2026<\/small><\/h3><ul><li>Установка останавливается при любой ошибке и в конце проверяет всё, что поставила.<\/li><li>Новое: «Пуск» → Domain OS → Check Domain OS — состояние ПК и готовность отката, ничего не меняет.<\/li><li>Запрос UAC по умолчанию остаётся; откат возвращает больше (службы SYSTEM, план питания, значки, обои).<\/li><li>Toolbox 1.15.0: подписанные обновления, разгон AMD Radeon (за флагом), уведомление о новом плейбуке, данные в защищённой папке.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.2.0\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.1.1 · Toolbox 1.14.1 <small>18.11.2026<\/small><\/h3><ul><li>Только Windows 11 Pro, 25H2 и 26H2; на других редакциях установка останавливается до любых изменений.<\/li><li>Удалённые приложения не возвращаются после обновлений; полное контекстное меню сразу; «Завершить задачу» на панели задач.<\/li><li>Discord и голосовые чаты больше не приглушают звук игры; коды ошибок на синем экране.<\/li><li>Новые обои 4K и тема Domain OS; уведомления работают по умолчанию; Spotify больше не удаляется.<\/li><\/ul><p><a href=\"https://github.com/6kane1/DomainOS/releases/tag/v2.1.1\">Полный список изменений на GitHub<\/a><\/p><h3>Domain OS 2.0.0 · Toolbox 1.11.1 <small>18.11.2026<\/small><\/h3><ul><li>Игра не попадает на ядра драйвера видеокарты: Toolbox находит их с 3-й секунды игры.<\/li><li>Auto больше не выключается, когда закрываешь игру.<\/li><li>Убрано то, что в замерах не помогло: парковка ядер, жёсткая привязка потоков, сторож времени кадра и другое.<\/li><li>Только русский и английский язык, полный перевод.<\/li><\/ul><h3>Domain OS 1.6.8 <small>17.11.2026<\/small><\/h3><ul><li>Xbox mode, Game Bar и запись игр выключены; игровой режим остаётся включённым.<\/li><\/ul><h3>Domain OS 1.6.7 <small>17.11.2026<\/small><\/h3><ul><li>HAGS включён по умолчанию; Win32PrioritySeparation = 0x18; служба TrkWks удалена (в 2.1.1 возвращена).<\/li><\/ul><h3>Domain OS 1.6.6 <small>17.11.2026<\/small><\/h3><ul><li>Удалённые приложения больше не остаются в «Пуске» пустыми записями.<\/li><\/ul><h3>Domain OS 1.6.4 <small>17.11.2026<\/small><\/h3><ul><li>Поддержка Windows 11 23H2 убрана.<\/li><\/ul>"}]};</script>
 <script>
 const RUNS=[{"fps":645.5,"low1":441.7,"low01":298.4,"frames":19402,"sec":30.1,"mean":[1.605,1.692,1.809,1.8,1.838,1.746,1.62,1.632,1.669,1.648,1.474,1.511,1.572,1.62,1.468,1.499,1.606,1.581,1.465,1.509,1.498,1.461,1.481,1.461,1.485,1.503,1.511,1.511,1.553,1.456,1.483,1.495,1.498,1.512,1.51,1.505,1.49,1.497,1.403,1.487,1.547,1.608,1.669,1.765,1.714,1.672,1.681,1.744,1.787,1.778,1.777,1.756,1.811,1.801,1.665,1.688,1.682,1.713,1.692,1.683,1.683,1.741,1.748,1.928,1.924,1.929,1.992,1.967,1.902,1.723,1.643,1.658,1.681,1.62,1.669,1.671,1.698,1.707,1.794,1.825,1.9,1.879,1.852,1.863,1.866,1.669,1.528,1.535,1.498,1.53,1.501,1.518,1.484,1.632,1.494,1.52,1.557,1.617,1.411,1.483,1.534,1.502,1.507,1.499,1.528,1.524,1.54,1.548,1.486,1.478,1.354,1.36,1.316,1.299,1.367,1.225,1.209,1.322,1.307,1.178,1.261,1.317,1.317,1.338,1.351,1.356,1.367,1.391,1.418,1.405,1.376,1.102,1.086,1.08,1.077,1.089,1.074,1.116,1.111,1.099,1.076,1.033,1.032,1.119,1.174,1.153,1.251,1.293,1.332,1.312,1.265,1.335,1.348,1.404,1.479,1.455,1.416,1.41,1.489,1.558,1.544,1.588,1.654,1.65,1.819,1.986,1.837,1.86,1.87,2.086,1.972,1.8,1.709,1.682,1.649,1.628,1.717,1.735,1.734,1.715,1.802,1.834,1.91,1.952,2.138,2.394,2.158,1.831,1.498,1.413,1.44,1.518,1.564,1.509,1.594,1.66,1.672,1.647,1.612,1.664,1.758,1.641,1.638,1.6,1.555,1.55,1.54,1.557,1.633,1.621,1.586,1.498,1.583,1.587,1.611,1.668,1.687,1.678,1.691,1.698,1.708,1.691,1.674,1.682,1.68,1.698,1.731,1.741,1.721,1.75,1.739,1.735,1.715,1.716,1.72,1.709,1.709,1.694,1.698,1.699],"max":[2.42,3.62,2.13,2.34,2.46,2.23,2.25,1.82,1.81,1.8,2.1,1.67,2.05,2.19,1.78,1.76,1.8,2.1,1.74,1.64,1.73,1.7,1.63,2.54,1.73,1.98,1.79,2.09,2.24,1.91,1.63,1.8,1.75,1.91,1.78,1.92,1.8,1.9,2.14,2.08,1.89,2.35,2.25,2.38,2.29,2.43,2.31,2.21,2.44,2.23,3.62,2.21,2.43,2.38,2.41,2.21,2.48,2.3,2.0,1.9,2.05,2.7,2.73,2.6,3.89,2.14,2.58,2.27,2.41,2.85,2.28,1.91,1.92,2.13,2.14,2.16,2.12,2.23,2.48,2.48,2.7,3.69,2.4,2.24,2.12,2.14,1.74,1.68,5.5,2.28,2.79,2.26,2.15,7.59,1.86,1.71,1.78,1.8,2.08,2.11,1.94,1.79,1.94,1.84,2.02,1.69,1.83,1.91,1.83,1.84,2.1,1.63,2.06,1.67,1.58,1.61,1.56,1.6,2.15,1.91,1.39,1.45,1.54,1.54,2.0,1.81,2.0,1.96,2.07,2.0,1.83,2.13,1.83,1.73,1.68,1.98,1.48,1.47,1.42,1.41,1.55,1.47,1.66,2.06,2.34,1.79,1.71,1.81,1.79,2.02,1.75,2.18,2.26,2.13,2.76,1.85,2.22,1.88,1.9,1.8,2.1,1.92,2.3,1.79,5.93,3.3,2.9,2.67,2.68,7.94,2.62,2.51,2.46,3.68,4.17,2.19,2.73,2.0,1.95,1.98,2.14,3.56,2.31,2.89,4.0,3.29,2.74,2.46,2.32,1.87,2.14,1.74,3.86,1.72,3.08,1.91,1.89,3.19,2.15,1.99,2.22,1.8,2.05,1.97,1.9,1.83,2.01,1.8,2.63,1.96,1.89,2.02,2.43,1.93,1.88,1.92,2.38,2.12,1.92,1.9,2.48,2.06,1.87,2.01,1.93,1.99,2.92,2.65,2.26,2.5,2.02,2.01,2.16,2.5,2.07,2.17,2.36,2.0,2.21,1.98],"worst":7.94},{"fps":653.8,"low1":447.2,"low01":292.0,"frames":19681,"sec":30.1,"mean":[1.392,1.414,1.38,1.372,1.35,1.296,1.268,1.268,1.228,1.301,1.282,1.316,1.353,1.336,1.349,1.351,1.34,1.343,1.366,1.395,1.396,1.391,1.387,1.386,1.4,1.377,1.409,1.379,1.387,1.379,1.369,1.349,1.33,1.427,1.381,1.387,1.435,1.453,1.436,1.458,1.456,1.532,1.567,1.594,1.675,1.71,1.68,1.659,1.608,1.637,1.671,1.693,1.788,1.759,1.7,1.678,1.628,1.598,1.565,1.511,1.526,1.513,1.497,1.484,1.472,1.477,1.457,1.42,1.433,1.448,1.461,1.467,1.469,1.47,1.475,1.459,1.441,1.42,1.43,1.441,1.445,1.475,1.389,1.407,1.456,1.519,1.548,1.533,1.493,1.424,1.409,1.454,1.488,1.505,1.526,1.629,1.613,1.673,1.55,1.539,1.569,1.572,1.565,1.531,1.407,1.424,1.584,1.402,1.386,1.411,1.421,1.435,1.407,1.465,1.554,1.55,1.552,1.586,1.568,1.574,1.564,1.611,1.608,1.548,1.516,1.558,1.777,1.869,2.021,2.145,2.002,1.697,2.003,1.908,1.96,1.712,1.701,1.705,1.638,1.625,1.585,1.593,1.61,1.597,1.56,1.576,1.583,1.487,1.492,1.499,1.488,1.496,1.58,1.608,1.701,1.752,1.779,1.817,1.777,1.758,1.759,1.842,1.838,1.882,1.905,1.851,1.811,1.766,1.776,1.583,1.598,1.587,1.561,1.517,1.505,1.519,1.536,1.622,1.694,1.531,1.47,1.464,1.459,1.454,1.475,1.486,1.582,1.547,1.364,1.42,1.486,1.435,1.377,1.407,1.385,1.39,1.336,1.286,1.412,1.453,1.409,1.404,1.451,1.501,1.505,1.603,1.603,1.687,1.809,1.835,1.774,1.764,1.765,1.628,1.356,1.426,1.485,1.545,1.534,1.576,1.595,1.613,1.687,1.719,1.784,1.755,1.775,1.835,1.638,1.6,1.576,1.589,1.691,1.658,1.571,1.553,1.541,1.513,1.464,1.435],"max":[2.24,1.79,1.62,1.76,1.65,1.73,2.27,2.04,1.92,1.8,2.07,2.05,1.55,1.96,1.65,1.61,1.7,1.65,1.98,2.07,1.9,2.1,1.83,2.16,1.81,1.78,2.11,1.93,1.84,1.74,2.03,1.65,1.68,1.95,1.69,1.95,1.61,1.69,1.76,1.7,1.78,2.01,1.84,2.03,2.48,2.36,3.38,3.4,2.02,1.91,1.87,2.08,2.83,2.77,2.35,2.01,1.83,2.38,1.88,2.35,1.89,2.04,1.89,1.66,1.67,1.99,1.77,1.58,1.85,1.69,1.75,1.59,1.93,1.76,1.69,2.11,1.75,1.84,1.76,1.73,1.84,1.68,3.63,1.76,2.5,2.01,2.0,2.0,2.46,2.22,1.95,1.88,1.82,1.86,1.98,3.46,2.33,2.18,1.78,1.99,1.94,1.95,1.84,2.28,1.9,1.7,3.76,2.09,1.67,1.84,2.66,1.76,2.17,1.9,1.86,1.76,1.98,1.91,2.0,1.81,1.85,2.31,2.44,2.38,1.81,2.38,2.5,4.12,2.43,6.7,3.55,2.75,3.05,3.21,8.52,2.6,2.62,2.12,2.88,2.17,2.22,2.24,2.38,2.21,2.07,1.94,2.48,2.07,2.13,2.49,1.86,2.14,1.74,1.81,2.38,2.21,2.54,2.43,2.4,3.87,2.81,2.88,3.11,6.3,3.26,2.67,2.96,2.45,7.58,3.1,2.66,2.36,1.75,1.84,1.8,1.78,1.68,2.39,4.5,2.94,1.76,2.21,1.7,1.71,3.04,1.74,1.81,2.01,1.97,1.85,2.5,2.15,1.69,1.79,1.86,2.15,2.48,2.3,1.98,1.88,1.93,1.62,1.98,1.78,1.78,1.96,1.92,3.42,2.34,3.63,2.72,2.18,2.41,2.17,1.95,1.73,1.84,2.08,2.19,1.93,1.89,2.43,2.0,2.07,3.57,2.96,2.4,2.62,2.12,2.2,1.97,2.04,2.22,2.22,2.27,1.91,2.03,1.86,2.05,1.85],"worst":8.52},{"fps":685.2,"low1":446.7,"low01":314.3,"frames":20651,"sec":30.1,"mean":[1.566,1.597,1.589,1.577,1.686,1.76,1.772,2.171,2.12,2.069,2.034,1.924,1.769,1.435,1.463,1.465,1.489,1.509,1.442,1.494,1.44,1.406,1.332,1.371,1.428,1.389,1.307,1.243,1.269,1.265,1.195,1.114,1.157,1.181,1.263,1.292,1.334,1.378,1.375,1.367,1.327,1.381,1.395,1.466,1.458,1.4,1.503,1.557,1.553,1.693,1.632,1.66,1.651,1.777,1.873,1.772,1.855,1.907,1.594,1.26,1.247,1.254,1.328,1.389,1.469,1.574,1.603,1.595,1.664,1.709,1.786,1.868,1.779,1.727,1.723,1.727,1.719,1.69,1.819,1.837,1.752,1.717,1.653,1.632,1.664,1.59,1.281,1.332,1.327,1.402,1.42,1.343,1.225,1.119,1.091,1.109,1.18,1.222,1.247,1.258,1.276,1.296,1.361,1.376,1.373,1.374,1.382,1.409,1.416,1.414,1.425,1.282,1.486,1.524,1.508,1.524,1.552,1.545,1.539,1.528,1.503,1.453,1.424,1.444,1.42,1.436,1.477,1.452,1.414,1.424,1.385,1.428,1.448,1.56,1.85,1.885,1.743,1.71,1.728,1.458,1.378,1.386,1.412,1.438,1.4,1.367,1.365,1.356,1.362,1.34,1.351,1.379,1.462,1.446,1.337,1.424,1.431,1.447,1.442,1.413,1.4,1.404,1.389,1.378,1.367,1.333,1.274,1.353,1.439,1.428,1.43,1.402,1.374,1.336,1.331,1.302,1.363,1.387,1.365,1.39,1.37,1.35,1.326,1.309,1.264,1.275,1.426,1.516,1.532,1.522,1.502,1.525,1.589,1.567,1.489,1.492,1.365,1.389,1.401,1.388,1.402,1.454,1.444,1.397,1.391,1.36,1.399,1.331,1.399,1.412,1.4,1.507,1.523,1.536,1.526,1.625,1.596,1.511,1.483,1.493,1.464,1.347,1.382,1.399,1.424,1.472,1.423,1.481,1.427,1.45,1.479,1.521,1.595,1.613,1.707,1.751,1.784,1.763,1.787,1.802],"max":[1.91,1.99,1.94,2.0,2.39,3.02,2.83,7.9,3.38,3.17,2.82,2.63,7.24,2.01,2.28,1.76,1.9,2.3,2.15,2.09,1.74,2.09,1.75,1.73,1.8,1.84,1.93,1.74,2.08,2.37,2.02,1.95,2.05,1.41,1.59,1.76,2.06,1.72,1.58,1.76,2.29,2.27,2.54,2.09,2.43,1.9,1.81,1.93,1.8,2.28,2.14,2.36,2.71,6.02,2.74,2.86,3.82,2.82,6.71,2.34,2.1,1.56,1.53,2.05,1.99,2.49,2.42,1.89,2.49,2.25,3.06,3.12,2.27,2.01,2.04,1.86,1.99,2.16,2.41,2.54,2.02,2.22,1.89,1.86,1.96,2.54,2.22,1.84,2.1,2.45,2.36,2.29,2.02,2.1,1.93,1.63,2.1,2.41,1.75,1.76,1.7,1.87,1.84,1.62,1.68,1.61,1.66,1.56,1.54,1.7,1.59,1.57,2.34,2.31,1.9,2.02,2.29,2.04,2.06,1.93,2.25,2.17,2.28,1.89,1.88,1.99,1.98,2.52,1.68,1.68,1.89,1.78,1.99,1.97,5.76,2.48,2.56,2.8,2.52,6.86,1.83,1.64,1.58,1.74,1.88,1.51,1.49,1.54,1.71,1.63,1.59,1.88,1.71,3.28,1.89,1.58,1.72,1.63,1.66,1.91,1.68,1.68,1.74,2.0,1.81,1.86,1.75,1.95,1.94,1.92,1.74,1.91,1.69,1.7,1.65,2.11,1.68,1.61,1.63,1.92,1.62,1.53,1.49,1.64,1.76,1.8,2.25,2.0,1.9,2.11,1.78,2.58,3.15,2.0,1.81,1.84,1.91,1.74,1.94,1.83,1.88,2.06,2.13,1.85,1.72,1.63,2.14,1.76,1.71,1.83,1.95,2.74,2.04,2.84,2.26,2.98,2.19,1.98,2.3,1.88,2.18,1.61,1.54,1.86,1.78,1.74,2.08,2.12,1.8,1.74,3.18,2.43,1.75,1.77,2.41,2.59,2.81,2.36,2.37,3.26],"worst":7.9}];
 const plot=document.getElementById('plot'), W=1000,H=300,L=44,R=8,T=14,B=28,YMAX=10;
@@ -1106,59 +974,6 @@ let hover=-1;
   if(document.readyState==='complete') start(); else addEventListener('load',start);
 })();
 
-// the installer preview: real pages, real options, real defaults of playbook 2.4.0
-const PAGES=[["Инструменты", "Инструменты, которые ставит Domain OS. Каждый потом удаляется как обычная программа.", [["Поставить приложение Domain OS (Toolbox) и запускать его с Windows", "Toolbox ставится и стартует с Windows", 1], ["Поставить Visual C++, DirectX и 7-Zip", "Visual C++, DirectX и 7-Zip", 1], ["Обои Domain OS: слайд-шоу на рабочем столе и экран блокировки", "Обои Domain OS", 1]]], ["Обновления", "Обновления Windows: обновления безопасности остаются всегда. Выберите, что отключить.", [["Оставить Windows на 26H2 (без новых обновлений функций)", "Windows остаётся на 26H2", 1], ["Без драйверов из Центра обновления Windows", "Драйверы из Центра обновления не ставятся", 1]]], ["Оформление", "Оформление Windows: панель задач, тема, уведомления и запросы администратора.", [["Чистая панель задач: только кнопка «Пуск», без закреплённых значков", "Чистая панель задач", 1], ["Тёмная тема Windows и приложений", "Тёмная тема", 1], ["Выключить все уведомления", "Все уведомления выключены", 0], ["Права администратора без запроса UAC", "Запрос UAC не показывается", 0]]], ["Приложения", "Предустановленные приложения. Store, службы Xbox и Edge остаются всегда.", [["Удалить предустановленные приложения (новости, Teams, Copilot и другие)", "Предустановленные приложения удаляются", 1], ["Удалить OneDrive", "OneDrive удаляется", 1], ["Максимум: ещё приложение Xbox, Фотографии, Камера, Часы", "Удаляются ещё Xbox, Фотографии, Камера, Часы", 0]]], ["Фон", "Фоновые задания и индексация файлов. Вторая строка убирает функцию.", [["Отключить лишние задания, Edge не остаётся в фоне", "Лишние задания отключены", 1], ["Выключить индексацию файлов (поиск файлов станет медленным)", "Индексация файлов выключена", 0]]], ["Питание", "Питание и фоновые приложения.", [["План питания Domain OS: сбалансированный, без энергосбережения USB и PCIe", "План питания Domain OS", 1], ["Выключить гибернацию и быстрый запуск", "Гибернация и быстрый запуск выключены", 0], ["Приложения из Store не работают в фоне", "Приложения из Store не работают в фоне", 0]]]];
-const state=PAGES.map(p=>p[2].map(o=>!!o[2])); let pg=0;
-const st=document.getElementById('wz-steps'), ti=document.getElementById('wz-title'), op=document.getElementById('wz-opts'), li=document.getElementById('wz-list'), cnt=document.getElementById('wz-count'), pos=document.getElementById('wz-pos'), prev=document.getElementById('wz-prev'), next=document.getElementById('wz-next');
-PAGES.forEach((p,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=(i+1)+'. '+p[0]; b.addEventListener('click',()=>{pg=i;page()}); st.appendChild(b); });
-let seen=new Set();
-function summary(){ li.innerHTML=''; const now=new Set(); let n=0,total=0; PAGES.forEach((p,i)=>p[2].forEach((o,k)=>{ total++; if(state[i][k]){ n++; const e=document.createElement('li'); e.textContent=o[1]; now.add(o[1]); if(seen.size&&!seen.has(o[1])) e.className='new'; li.appendChild(e);} })); seen=now;
-  cnt.textContent=n+' из '+total; if(!n){ const e=document.createElement('li'); e.textContent='Ничего не выбрано: применится только обязательная часть.'; li.appendChild(e);} }
-let lastPg=0;
-function page(){ const p=PAGES[pg]; op.className='wz-opts '+(pg>=lastPg?'fwd':'back'); lastPg=pg; [...st.children].forEach((b,i)=>{ if(i===pg) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); });
-  ti.textContent=p[1]; pos.textContent='страница '+(pg+1)+' из '+PAGES.length; op.innerHTML='';
-  p[2].forEach((o,k)=>{ const l=document.createElement('li'), lab=document.createElement('label'), c=document.createElement('input'); c.type='checkbox'; c.checked=state[pg][k]; c.addEventListener('change',()=>{state[pg][k]=c.checked;summary()}); lab.appendChild(c); lab.appendChild(document.createTextNode(o[0])); l.appendChild(lab); op.appendChild(l); });
-  prev.disabled=pg===0; prev.style.visibility=pg===0?'hidden':'visible'; next.textContent=pg===PAGES.length-1?'К скачиванию':'Далее'; }
-prev.addEventListener('click',()=>{ if(pg>0){pg--;page()} });
-next.addEventListener('click',()=>{ if(pg<PAGES.length-1){pg++;page()} else location.hash='#download'; });
-page(); summary();
-
-
-// the curtain: drag anywhere on it, it follows the pointer exactly and reaches both ends; arrow keys move it too
-(function(){ const c=document.getElementById('curtain'); if(!c) return;
-  const set=v=>{ v=Math.max(0,Math.min(100,v)); c.style.setProperty('--cut',v+'%'); c.setAttribute('aria-valuenow',Math.round(v)); c._v=v; };
-  const at=e=>{ const b=c.getBoundingClientRect(); set((e.clientX-b.left)/b.width*100); };
-  let down=false; set(50);
-  c.addEventListener('pointerdown',e=>{ down=true; c.setPointerCapture(e.pointerId); at(e); e.preventDefault(); });
-  c.addEventListener('pointermove',e=>{ if(down) at(e); });
-  const up=()=>{ down=false; }; c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
-  c.addEventListener('keydown',e=>{ const k={ArrowLeft:-5,ArrowRight:5,Home:-100,End:100}[e.key]; if(k){ e.preventDefault(); set(c._v+k); } });
-})();
-// "what stays": horizontal tabs, the ink slides under the label, the panel settles in
-(function(){ const box=document.getElementById('stay'); if(!box) return; const tabs=[...box.querySelectorAll('[role=tab]')], ink=box.querySelector('.stay-ink');
-  function pick(t,focus){ const i=tabs.indexOf(t); ink.style.transform='translateX('+(i*100)+'%)';
-    tabs.forEach(o=>{ const on=o===t, p=document.getElementById(o.getAttribute('aria-controls')); o.setAttribute('aria-selected',on); o.tabIndex=on?0:-1; p.hidden=!on; requestAnimationFrame(()=>p.classList.toggle('on',on)); });
-    if(focus) t.focus(); }
-  tabs.forEach((t,i)=>{ t.addEventListener('click',()=>pick(t)); t.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); pick(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length],true); } }); });
-})();
-// the function reference: groups on the left, rows on the right; the box itself arrives when it is scrolled to
-(function(){ const box=document.getElementById('fnbox'); if(!box) return; const tabs=[...box.querySelectorAll('[role=tab]')];
-  function pick(t,focus){ tabs.forEach(o=>{ const on=o===t, p=document.getElementById(o.getAttribute('aria-controls')); o.setAttribute('aria-selected',on); o.tabIndex=on?0:-1; p.hidden=!on; requestAnimationFrame(()=>p.classList.toggle('on',on)); }); if(focus) t.focus(); }
-  tabs.forEach((t,i)=>{ t.addEventListener('click',()=>pick(t)); t.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); const f=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:tabs.length-1; pick(tabs[(i+f)%tabs.length],true); } }); });
-  new IntersectionObserver((es,o)=>{ if(es[0].isIntersecting){ box.classList.add('in'); o.disconnect(); } },{threshold:.15}).observe(box);
-})();
-// the rewind: the numbers run back to zero, and forward again
-(function(){ const b=document.getElementById('rewind'); if(!b) return; const say=document.getElementById('rewind-say'), led=document.getElementById('ledger'), ns=[...led.querySelectorAll('b[data-n]')]; let back=false, raf=0;
-  b.addEventListener('click',()=>{ back=!back; b.setAttribute('aria-pressed',back); b.textContent=back?'Установить снова':'Показать откат'; led.classList.toggle('back',back);
-    const still=matchMedia('(prefers-reduced-motion: reduce)').matches, t0=performance.now(), dur=still?0:1100; cancelAnimationFrame(raf);
-    const step=now=>{ const k=dur?Math.min(1,(now-t0)/dur):1, e=1-Math.pow(1-k,3); ns.forEach(n=>{ const full=+n.dataset.n; n.textContent=Math.round(back?full*(1-e):full*e); }); if(k<1) raf=requestAnimationFrame(step); else say.textContent=back?'После отката: всё как было до установки.':'Сейчас: Domain OS установлена.'; };
-    raf=requestAnimationFrame(step); }); })();
-// the service sheet grows out of the button that opened it
-(function(){ const d=document.getElementById('sheet'); if(!d||!d.showModal) return;
-  document.querySelectorAll('[data-sheet]').forEach(b=>b.addEventListener('click',()=>{ const [h,sum,a,bb]=b.dataset.sheet.split('|'); document.getElementById('sheet-h').textContent=h; document.getElementById('sheet-sum').textContent=sum; document.getElementById('sheet-a').textContent=a; document.getElementById('sheet-b').textContent=bb;
-    const r=b.getBoundingClientRect(); d.style.setProperty('--dx',(r.left+r.width/2-innerWidth/2)+'px'); d.style.setProperty('--dy',(r.top+r.height/2-innerHeight/2)+'px'); d.style.setProperty('--sc',Math.max(.2,r.width/560)); d.showModal(); }));
-  d.addEventListener('click',e=>{ if(e.target===d) d.close(); }); })();
-
 // the theme switch. The browser keeps a snapshot of the old theme (a picture, cheap to draw) and shows the new theme
 // through a circle that grows from the centre; glass cubes fly over it. Nothing on the page itself animates meanwhile.
 (function(){ const btn=document.getElementById('theme'), cv=document.getElementById('pix'), root=document.documentElement; if(!btn) return;
@@ -1224,113 +1039,23 @@ page(); summary();
     run(draw,toDark,!!document.startViewTransition); });
 })();
 
-// documentation: the texts are the live site's own pages, cut into topics. Topics change at once (no flight); search covers titles and text.
-let LANG='ru';
-(function(){ const tree=document.getElementById('docs-tree'), main=document.getElementById('docs-main'), toc=document.getElementById('docs-toc'), q=document.getElementById('docs-q'); if(!tree) return;
-  const UI={ru:{home:'Обзор',title:'Документация Domain OS',lead:'Всё подробно: установка с нуля, что меняется, Toolbox, откат, замеры и версии. Выберите раздел слева или воспользуйтесь поиском.',on:'На этой странице',prev:'Назад',next:'Дальше',found:n=>'Найдено тем: '+n,none:'Ничего не нашлось. Попробуйте другое слово.',topics:n=>n+' тем'},
-            en:{home:'Overview',title:'Domain OS documentation',lead:'Everything in detail: a clean install, what changes, Toolbox, Undo, measurements and versions. Pick a section on the left or use the search.',on:'On this page',prev:'Back',next:'Next',found:n=>'Topics found: '+n,none:'Nothing found. Try another word.',topics:n=>n+' topics'}};
-  const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const plain=h=>{ const d=document.createElement('div'); d.innerHTML=h.replace(/<\/(p|li|h3|h4|td|th|summary|tr)>/g,' </$1>'); return d.textContent.replace(/\s+/g,' ').trim(); };
-  let list=[], groups=[], cur='';
-  function build(){ list=DOCS[LANG]; groups=[]; list.forEach(t=>{ let g=groups.find(x=>x.name===t.g); if(!g){ g={name:t.g,items:[]}; groups.push(g); } g.items.push(t); if(!t.text) t.text=plain(t.h); });
-    tree.innerHTML='<a class="docs-home-link" href="#docs">'+UI[LANG].home+'</a>'+groups.map((g,i)=>'<div class="dg"><button type="button" aria-expanded="false" aria-controls="dg'+i+'">'+esc(g.name)+'</button><ul id="dg'+i+'" hidden>'+g.items.map(t=>'<li><a href="#docs/'+t.id+'">'+esc(t.t)+'</a></li>').join('')+'</ul></div>').join('');
-    tree.querySelectorAll('.dg>button').forEach(b=>b.addEventListener('click',()=>{ const on=b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',on); document.getElementById(b.getAttribute('aria-controls')).hidden=!on; })); }
-  function mark(id){ tree.querySelectorAll('a').forEach(a=>{ const on=a.getAttribute('href')===(id?'#docs/'+id:'#docs'); if(on){ a.setAttribute('aria-current','page'); const ul=a.closest('ul'); if(ul){ ul.hidden=false; ul.previousElementSibling.setAttribute('aria-expanded','true'); } } else a.removeAttribute('aria-current'); }); }
-  function home(){ cur=''; mark(''); toc.innerHTML=''; tree.querySelectorAll('.dg ul').forEach(u=>u.hidden=true); tree.querySelectorAll('.dg>button').forEach(b=>b.setAttribute('aria-expanded','false'));
-    main.innerHTML='<h1>'+UI[LANG].title+'</h1><p class="lead" style="margin-top:14px">'+UI[LANG].lead+'</p><div class="docs-cards">'+groups.map(g=>'<a href="#docs/'+g.items[0].id+'"><b>'+esc(g.name)+'</b><span>'+g.items.slice(0,3).map(t=>esc(t.t)).join(', ')+(g.items.length>3?'…':'')+'</span><span>'+UI[LANG].topics(g.items.length)+'</span></a>').join('')+'</div>'; }
-  function topic(id){ const i=list.findIndex(t=>t.id===id); if(i<0) return home(); const t=list[i]; cur=id; mark(id);
-    const prev=list[i-1], next=list[i+1];
-    main.innerHTML='<p class="docs-crumb">'+esc(t.g)+'</p><h1>'+esc(t.t)+'</h1><div class="docs-body">'+t.h+'</div><div class="docs-nextprev">'+(prev?'<a href="#docs/'+prev.id+'"><small>'+UI[LANG].prev+'</small>'+esc(prev.t)+'</a>':'')+(next?'<a href="#docs/'+next.id+'"><small>'+UI[LANG].next+'</small>'+esc(next.t)+'</a>':'')+'</div>';
-    const hs=[...main.querySelectorAll('.docs-body h3')]; hs.forEach((h,k)=>h.id='dh'+k);
-    toc.innerHTML=hs.length>1?'<b>'+UI[LANG].on+'</b>'+hs.map((h,k)=>'<a href="#" data-h="dh'+k+'">'+esc(h.textContent)+'</a>').join(''):'';
-    toc.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); document.getElementById(a.dataset.h).scrollIntoView({behavior:'smooth',block:'start'}); })); }
-  function search(text){ const words=text.toLowerCase().split(/\s+/).filter(w=>w.length>1); if(!words.length){ cur?topic(cur):home(); return; }
-    const hits=list.map(t=>{ const tt=t.t.toLowerCase(), tx=t.text.toLowerCase(); let score=0; for(const w of words){ if(tt.includes(w)) score+=5; const n=tx.split(w).length-1; if(n) score+=Math.min(4,n); else if(!tt.includes(w)) return null; } return {t,score}; }).filter(Boolean).sort((a,b)=>b.score-a.score);
-    mark('#none'); toc.innerHTML='';
-    const snip=t=>{ const tx=t.text, i=tx.toLowerCase().indexOf(words[0]); const a=Math.max(0,i-60), part=(a>0?'…':'')+tx.slice(a,a+190)+'…'; return esc(part).replace(new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'),'<mark>$1</mark>'); };
-    main.innerHTML='<h1>'+UI[LANG].found(hits.length)+'</h1>'+(hits.length?hits.map(h=>'<a class="docs-hit" href="#docs/'+h.t.id+'"><small>'+esc(h.t.g)+'</small><b>'+esc(h.t.t)+'</b><span>'+snip(h.t)+'</span></a>').join(''):'<p class="lead" style="margin-top:14px">'+UI[LANG].none+'</p>'); }
-  q.addEventListener('input',()=>search(q.value));
-  window.docsShow=id=>{ if(!list.length||list!==DOCS[LANG]) build(); q.value=''; id?topic(id):home(); window.scrollTo(0,0); };
-  window.docsLang=()=>{ build(); cur?topic(cur):home(); };
-  build(); home();
-})();
-
-// tabs
-const tabs=[...document.querySelectorAll('[role=tab]')]; // none on this version; kept for pages that use tabs
-function sel(t){ tabs.forEach(o=>{ const on=o===t; o.setAttribute('aria-selected',on); o.tabIndex=on?0:-1; document.getElementById(o.getAttribute('aria-controls')).hidden=!on; }); }
-tabs.forEach((t,i)=>{ t.addEventListener('click',()=>sel(t)); t.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length]; sel(n); n.focus(); } }); });
-
-// copy the checksum; the button says what happened
-const cp=document.getElementById('copy');
-cp.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(document.getElementById('hash').textContent); cp.textContent='Скопировано'; }catch{ cp.textContent='Выделите и скопируйте вручную'; } setTimeout(()=>cp.textContent='Копировать',2500); });
-
 // the menu closes after a choice; the current section is marked in the top menu
 const menu=document.querySelector('details.menu'); menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.open=false));
-// pages: one file, several pages; the address changes, Back works, the title follows the page
-const pagesEl=[...document.querySelectorAll('.page')], navLinks=[...document.querySelectorAll('nav.main a, details.menu a')];
-function route(first){
-  let id=(location.hash||'#home').slice(1), doc=null; if(id==='docs'||id.indexOf('docs/')===0){ doc=id.slice(5); id='docs'; }
-  let page=document.getElementById(id), target=null;
-  if(!page||!page.classList.contains('page')){ target=page; page=target?target.closest('.page'):document.getElementById('home'); }
-  pagesEl.forEach(p=>p.hidden=p!==page);
-  navLinks.forEach(a=>{ if(a.getAttribute('href')==='#'+page.id) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); });
-  document.title=(page.id==='home'?"Domain OS — плейбук Windows 11 и Toolbox для игр":'Domain OS: '+page.dataset.title);
-  if(doc!==null&&window.docsShow) window.docsShow(doc);
-  if(target) target.scrollIntoView(); else if(!first) window.scrollTo(0,0);
-  if(!first){ const h=page.querySelector('h1'); if(h){ h.tabIndex=-1; h.focus({preventScroll:true}); } }
-  if(page.id==='home'&&!plot._n) draw(true);
-}
-// between pages: about a second and a half of stars with the page's name, then the new page settles in. A click or Escape skips it.
-const warp=document.getElementById('warp'), wc=warp.querySelector('canvas'), wt=document.getElementById('warp-t'), wx=wc.getContext('2d');
-let warpRaf=0, stars=[], flying=false;
-function fly(title,done){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ done(); return; }
-  if(flying){ done(); return; } flying=true;
-  const old=pagesEl.find(p=>!p.hidden); if(old) old.classList.add('depart');
-  const dpr=Math.min(devicePixelRatio||1,1.25), w=wc.width=Math.round(innerWidth*dpr), h=wc.height=Math.round(innerHeight*dpr);
-  const darkNow=document.documentElement.dataset.theme==='dark', BG=darkNow?'8,8,10':'251,251,252', PAL=darkNow?['#F4B6CB','#A1A1AA','#F4F4F5']:['#A12A5B','#73737D','#0B0B0C'];
-  stars=Array.from({length:Math.min(380,Math.round(innerWidth*innerHeight/2600))},()=>({x:(Math.random()-.5)*w,y:(Math.random()-.5)*h,z:Math.random()*w,pz:0,c:Math.random()<.22?PAL[0]:Math.random()<.1?PAL[1]:PAL[2]}));
-  stars.forEach(s=>s.pz=s.z); wt.textContent=title; warp.classList.remove('leaving'); void warp.offsetWidth; warp.classList.add('on');
-  // the timeline: stars start from rest, speed up, slow down; the page changes while they are still moving and fading out
-  const RAMP=700, CRUISE=650, LEAVE=1000, SWITCH=RAMP+CRUISE, END=SWITCH+LEAVE; let t0=performance.now(), switched=false;
-  const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
-  const swap=()=>{ if(switched) return; switched=true; if(old) old.classList.remove('depart'); done(); warp.classList.add('leaving'); warp.classList.remove('on'); };
-  const skip=()=>{ if(!switched){ const now=performance.now(); t0=now-SWITCH; } };                      // jump to the hand-over, keep the soft ending
-  const onKey=e=>{ if(e.key==='Escape'||e.key==='Enter'||e.key===' ') skip(); };
-  warp.addEventListener('click',skip); addEventListener('keydown',onKey);
-  wx.fillStyle='rgb('+BG+')'; wx.fillRect(0,0,w,h);
-  const step=now=>{ const t=now-t0; if(t>=SWITCH) swap();
-    const up=smooth(t/RAMP), down=1-smooth((t-SWITCH)/LEAVE), speed=(1.2+58*up*down)*dpr*(t<SWITCH?1:.9);
-    wx.fillStyle='rgba('+BG+',.3)'; wx.fillRect(0,0,w,h); wx.lineCap='round';
-    for(const s of stars){ s.pz=s.z; s.z-=speed; if(s.z<1){ s.z=w; s.pz=w; s.x=(Math.random()-.5)*w; s.y=(Math.random()-.5)*h; }
-      const x=s.x/s.z*w*.5+w/2, y=s.y/s.z*w*.5+h/2, px=s.x/s.pz*w*.5+w/2, py=s.y/s.pz*w*.5+h/2, r=(1-s.z/w)*2.4*dpr;
-      wx.strokeStyle=s.c; wx.globalAlpha=Math.min(1,1.2-s.z/w)*(.35+.65*up); wx.lineWidth=Math.max(.6,r); wx.beginPath(); wx.moveTo(px,py); wx.lineTo(x,y); wx.stroke(); }
-    wx.globalAlpha=1;
-    if(t<END) warpRaf=requestAnimationFrame(step); else { warp.classList.remove('leaving'); warp.removeEventListener('click',skip); removeEventListener('keydown',onKey); flying=false; } };
-  warpRaf=requestAnimationFrame(step);
-}
-function arrive(){ const pg=pagesEl.find(p=>!p.hidden); if(!pg) return; pg.classList.remove('arrive'); void pg.offsetWidth; pg.classList.add('arrive'); pg.addEventListener('animationend',()=>pg.classList.remove('arrive'),{once:true}); }
-window.addEventListener('hashchange',()=>{
-  let id=(location.hash||'#home').slice(1); if(id.indexOf('docs/')===0) id='docs';
-  const el=document.getElementById(id), target=el&&el.classList.contains('page')?el:(el?el.closest('.page'):document.getElementById('home'));
-  const current=pagesEl.find(p=>!p.hidden);
-  if(!target||target===current){ route(false); return; }          // a jump inside the same page: no flight
-  fly(target.dataset.title,()=>{ route(false); arrive(); });
-});
-route(true);
-
-</script>
+draw(true);</script>
 <script>
-// language switch: fade out, open the same place in the other language, which fades in
-(function(){ var b=document.getElementById('lang'), root=document.documentElement;
-  // opened from a folder on disk: a link to a folder would list it, so such links get index.html
-  if(location.protocol==='file:') document.querySelectorAll('a[href]').forEach(function(a){ var h=a.getAttribute('href'); if(/^(\.\.\/|ru\/)$/.test(h)) a.setAttribute('href',h+'index.html'); });
+// between pages: a short fade (the new page fades in). The language switch keeps the place on the page.
+(function(){ var root=document.documentElement, b=document.getElementById('lang'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(location.protocol==='file:') document.querySelectorAll('a[href]').forEach(function(a){ var h=a.getAttribute('href'); if(/^(\.\.\/|ru\/|\.\/)$/.test(h)) a.setAttribute('href',h+'index.html'); });
   if(root.classList.contains('lang-in')) requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.remove('lang-in'); }); });
-  if(!b) return;
-  b.addEventListener('click',function(e){ e.preventDefault(); var to=b.getAttribute('href')+location.hash;
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')) return;
+    var u; try{ u=new URL(a.href,location.href); }catch(x){ return; }
+    var local=u.protocol===location.protocol&&u.host===location.host&&/(\/|\.html)$/.test(u.pathname);
+    if(!local||(u.pathname===location.pathname&&u.hash)) return;
+    if(a===b&&location.hash) u.hash=location.hash;
+    e.preventDefault(); if(still){ location.href=u.href; return; }
     try{ sessionStorage.setItem('dos-lang-anim','1'); }catch(x){}
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ location.href=to; return; }
-    root.classList.add('lang-out'); setTimeout(function(){ location.href=to; },360); });
+    root.classList.add('lang-out'); setTimeout(function(){ location.href=u.href; },230); });
   addEventListener('pageshow',function(e){ if(e.persisted) root.classList.remove('lang-out','lang-in'); });
 })();
 </script>
@@ -1362,7 +1087,7 @@ route(true);
     document.addEventListener('visibilitychange',function(){ if(seen&&!raf&&!document.hidden) raf=requestAnimationFrame(step); });
   })();
   // 3. magnetic button: the primary download buttons lean towards a mouse that is near (mouse only)
-  if(FINE&&!RM){ var mags=$$('a.btn.primary[href="#download"], a.btn.primary[href*="/releases/download/"]'); mags.forEach(function(b){ b.classList.add('mag'); });
+  if(FINE&&!RM){ var mags=$$('a.btn.primary[href="download.html"], a.btn.primary[href*="/releases/download/"]'); mags.forEach(function(b){ b.classList.add('mag'); });
     var pend=null; addEventListener('pointermove',function(e){ if(e.pointerType&&e.pointerType!=='mouse') return; pend=e; }, {passive:true});
     (function loop(){ if(pend){ var e=pend; pend=null; mags.forEach(function(b){ if(!b.offsetParent){ return; } var was=b._m, r=b.getBoundingClientRect();
         if(was){ r={left:r.left-was[0],top:r.top-was[1],width:r.width,height:r.height}; }
@@ -1394,7 +1119,7 @@ route(true);
   // 7. stacked cards: the service plans on a phone (one column): each card sticks, the next one slides over it.
   (function(){ var fig=$('#vid .look figure'), img=fig&&$('img',fig), rail=$('#vid .rail'), cards=$$('#services .cards .card'), grid=$('#services .cards');
     if(grid){ grid.classList.add('stk'); cards.forEach(function(c,i){ c.style.setProperty('--si',i); }); }
-    if(!fig||!img) return; fig.classList.add('scn'); if(rail) rail.classList.add('scn-sticky');
+    if(!fig||!img) return; fig.classList.add('scn'); 
     var clip=document.createElement('span'); clip.className='scn-clip'; img.parentNode.insertBefore(clip,img); clip.appendChild(img);
     var line=document.createElement('span'); line.className='scn-rail'; line.setAttribute('aria-hidden','true'); line.innerHTML='<i></i>'; fig.appendChild(line);
     if(RM) return; var cap=$('figcaption',fig), bar=line.firstChild, tick=false, one=matchMedia('(max-width:440px)');
@@ -1534,5 +1259,6 @@ route(true);
   var hon=view.querySelectorAll('.honest > div'); if(hon.length) link(hon[hon.length-1].querySelector('p'),'undo');
 })();
 </script>
+<script src="../js/mxa.js" defer></script>
 </body>
 </html>

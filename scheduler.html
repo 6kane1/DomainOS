@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I/sqN0MUNqA/MKYeTzSxQTIrLxhvJ4yPwmHp9c/uRhM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-J2IoN4Gh12IXUWyD00FC/bPMZ9lfzwKfMc4yYHiywZ0=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-rIVdau41cX8NQURNFJI0D7rneKiAZyZ5huVnsLNN3hI=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Domain OS Toolbox</title>
-<meta name="description" content="Domain OS Toolbox, a gaming app: priorities of the game's threads by its profile, lowered background threads while a game runs, thread rules, cores, cleanup. When the game closes, everything goes back.">
+<meta name="description" content="Domain OS Toolbox: 23 tools for the game in one window, how to use it, what to expect and what goes back by itself.">
 <meta name="theme-color" content="#08080A">
 <link rel="icon" href="img/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -12,8 +13,672 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="preload" href="fonts/GolosText-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/JetBrainsMono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var t=localStorage.getItem("dos-ref-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
-<link rel="stylesheet" href="site.css?v=240">
+<script src="js/three-r128.min.js" defer></script>
+<script>try{if(sessionStorage.getItem("dos-lang-anim")){sessionStorage.removeItem("dos-lang-anim");document.documentElement.classList.add("lang-in")}}catch(e){}try{var t=localStorage.getItem("dos-ref-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<style>
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/GolosText-cyrillic-ext.woff2) format('woff2'); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/GolosText-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/GolosText-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/GolosText-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/JetBrainsMono-400-cyrillic.woff2) format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/JetBrainsMono-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 700; font-display: swap; src: url(fonts/JetBrainsMono-500-cyrillic.woff2) format('woff2'); unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 700; font-display: swap; src: url(fonts/JetBrainsMono-500-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* Domain OS site, visual language v6 (02.12.2026): near-black surfaces, hairlines, zinc greys, one rose accent,
+   Golos Text + JetBrains Mono, small mono caps labels, numbered hairline rows. Dark is the default theme;
+   the light theme is the same design with the surfaces and the text inverted. */
+:root{
+  --bg:#08080A; --panel:#101013; --panel2:#0F0F12; --field:#0C0C0E; --raise:#141417;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13); --hair:rgba(255,255,255,.05);
+  --t1:#F4F4F5; --t2:#A1A1AA; --t3:#8B8B94; --t4:#63636C; --t5:#27272A; --edge:#3F3F46;
+  --acc:#F4B6CB; --acc2:#FFD3E2; --ink:#0B0B0C; --acct:#F4B6CB;
+  --r1:4px; --r2:4px; --r3:8px; --r4:8px;
+  --sans:'Golos Text','Segoe UI',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono','Cascadia Mono',Consolas,monospace;
+  --top:52px; --pad:24px; --rail:280px; --out:cubic-bezier(.16,1,.3,1); --cur:#1B1B20;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#FBFBFC; --panel:#F3F3F5; --panel2:#F5F5F7; --field:#F5F5F7; --raise:#ECECEF;
+  --line:rgba(11,11,12,.10); --line2:rgba(11,11,12,.20); --hair:rgba(11,11,12,.07);
+  --t1:#0B0B0C; --t2:#3F3F46; --t3:#5C5C66; --t4:#73737D; --t5:#D4D4D8; --edge:#A1A1AA;
+  --acc:#F4B6CB; --acc2:#EFA0BC; --ink:#0B0B0C; --acct:#A12A5B; --cur:#E4E4E8;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 12px);overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--t2);font:400 14px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:break-word}
+[hidden]{display:none!important}
+::selection{background:var(--t1);color:var(--bg)}
+:focus-visible{outline:1px solid var(--acct);outline-offset:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:1px solid var(--acct);outline-offset:2px;border-radius:var(--r1)}
+*{scrollbar-width:thin;scrollbar-color:var(--t5) transparent}
+a{color:var(--t1);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px;transition:text-decoration-color .12s ease-out,color .12s ease-out}
+a:hover{text-decoration-color:var(--acct)}
+p,h1,h2,h3{margin:0}
+b,strong{font-weight:500;color:var(--t1)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--pad)}
+.lbl{display:block;font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--t3)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1{font:500 clamp(34px,5.2vw,64px)/1.02 var(--sans);letter-spacing:-.035em;color:var(--t1);text-wrap:balance}
+h2{font:500 clamp(22px,2.3vw,28px)/1.12 var(--sans);letter-spacing:-.025em;color:var(--t1);text-wrap:balance}
+h3{font:500 15px/1.3 var(--sans);letter-spacing:-.01em;color:var(--t1)}
+.lead{font:400 16px/1.55 var(--sans);color:var(--t2);max-width:36em}
+
+.refbar{border-bottom:1px solid var(--line);font:400 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);padding:6px 0}
+.refbar .wrap{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+
+/* ── top bar ── */
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{max-width:none;height:var(--top);display:flex;align-items:center;gap:10px;padding:0 16px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--t1);text-decoration:none;font:500 13px var(--sans);letter-spacing:-.01em;flex:0 0 auto;white-space:nowrap}
+.brand svg{width:18px;height:18px;flex:none}
+.brand-ver{font:400 11px var(--mono);letter-spacing:0;color:var(--t4)}
+nav.main{display:flex;gap:2px;margin:0 auto;height:100%}
+nav.main a{position:relative;height:100%;padding:0 14px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);display:flex;align-items:center;white-space:nowrap;text-decoration:none;transition:color .12s ease-out}
+nav.main a:hover{color:var(--t1)}
+nav.main a[aria-current="true"]{color:var(--t1)}
+nav.main a::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;background:var(--acct);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--out)}
+nav.main a[aria-current="true"]::after{transform:scaleX(1)}
+
+/* ── buttons: flat, hairline, 30 px; the main action is filled rose ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 16px;border:1px solid var(--line2);border-radius:var(--r3);background:transparent;color:var(--t1);font:500 13px var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background-color .12s ease-out,border-color .12s ease-out,transform .12s var(--out)}
+.btn:hover{background:var(--raise)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.btn.primary:hover{background:var(--acc2);border-color:var(--acc2)}
+.btn.small{height:30px;padding:0 12px;font-size:12px}
+.btn[disabled]{opacity:.4;cursor:default}
+.theme,.langbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:30px;min-width:30px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r3);background:transparent;color:var(--t3);font:500 11px var(--mono);letter-spacing:0;text-transform:none;text-decoration:none;cursor:pointer;white-space:nowrap;flex:0 0 auto;transition:background-color .12s ease-out,color .12s ease-out}
+.theme:hover,.langbtn:hover{background:var(--raise);color:var(--t1)}
+.theme i{width:10px;height:10px;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%);transition:transform .6s var(--out);flex:none}
+[data-theme="dark"] .theme i{transform:rotate(180deg)}
+details.menu{display:none;position:relative;flex:0 0 auto}
+details.menu summary{list-style:none;height:30px;padding:0 10px;display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r3);font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t1);cursor:pointer}
+details.menu summary::-webkit-details-marker{display:none}
+details.menu div{position:absolute;right:0;top:38px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r4);padding:6px;min-width:220px}
+details.menu a{display:flex;align-items:center;min-height:40px;padding:0 12px;color:var(--t1);text-decoration:none;font:500 11px var(--mono);letter-spacing:0;text-transform:none;border-radius:var(--r2)}
+details.menu a:hover,details.menu a[aria-current="true"]{background:var(--raise)}
+
+/* ── hero ── */
+.hero{padding:72px 0 64px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:64px;align-items:start}
+.crumb{margin-bottom:18px}
+.hero-text h1{max-width:12em}
+.hero .lead{margin-top:22px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+.facts{margin-top:22px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
+.pagehead{padding:56px 0 48px}
+.pagehead h1{font-size:clamp(30px,4vw,48px);line-height:1.05;max-width:18em}
+.pagehead .lead{max-width:44em}
+
+/* the facts sheet: key, dotted leader, value; under it the processor map */
+.info{border:1px solid var(--line);border-radius:var(--r4);background:var(--bg);min-width:0}
+.info-sec{padding:16px}
+.info-sec+.info-sec{border-top:1px solid var(--line)}
+.info-sec>.lbl{margin-bottom:12px}
+.meta-row{display:flex;align-items:baseline;gap:8px;font:400 11px/1.5 var(--mono);letter-spacing:0;color:var(--t3);padding:3px 0;text-transform:none}
+.meta-row .k{flex:0 0 auto}
+.meta-row .dots{flex:1;min-width:16px;border-bottom:1px dotted var(--edge);transform:translateY(-2px)}
+.meta-row .v{color:var(--t1);text-align:right;min-width:0}
+.chip{position:relative;min-width:0}
+.chip canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:pan-y;border:1px solid var(--line);border-radius:var(--r2);background:var(--field)}
+.chip-title{margin-bottom:12px}
+.coremap{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin-top:8px}
+.coremap button{border:1px solid var(--edge);padding:0;background:transparent;border-radius:4px;height:24px;position:relative;cursor:pointer;overflow:hidden;color:var(--t3);transition:border-color .12s ease-out}
+.coremap button span{position:absolute;inset:0;display:grid;place-items:center;font:400 11px var(--mono)}
+.coremap button i{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--t5)}
+.coremap button[data-k="game"]{background:var(--t1);border-color:var(--t1);color:var(--bg)}
+.coremap button[data-k="irq"]{border-style:dashed}
+.coremap button:hover{border-color:var(--acct)}
+.coremap button[aria-pressed="true"]{outline:1px solid var(--acct);outline-offset:1px}
+.chip.flat canvas{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font:400 11px var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
+.legend span{display:inline-flex;align-items:center}
+.legend b{display:inline-block;width:6px;height:6px;margin-right:6px;border:1px solid var(--edge)}
+.legend .k-game{background:var(--t1);border-color:var(--t1)}
+.legend .k-irq{border-style:dashed}
+.coreinfo{margin-top:10px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none;min-height:3.4em}
+
+/* the hero arrives once: lines, then the lead, then the actions */
+@media (prefers-reduced-motion:no-preference){
+  [data-enter] h1 .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+  [data-enter] h1 .ln>span{display:block;transform:translateY(110%);animation:rise .9s var(--out) forwards}
+  [data-enter] h1 .ln:nth-child(2)>span{animation-delay:.09s}[data-enter] h1 .ln:nth-child(3)>span{animation-delay:.18s}
+  [data-enter] .crumb,[data-enter] .lead,[data-enter] .actions,[data-enter] .facts{opacity:0;animation:settle .7s var(--out) forwards}
+  [data-enter] .lead{animation-delay:.35s}[data-enter] .actions{animation-delay:.48s}[data-enter] .facts{animation-delay:.58s}
+  .info{animation:settle 1s var(--out) both .15s}
+}
+[data-enter] h1 .ln{display:block}
+@keyframes rise{to{transform:none}}
+@keyframes settle{from{opacity:0}to{opacity:1}}
+
+/* ── sections: a rail on the left (number, heading), the content on the right ── */
+section.block{border-top:1px solid var(--line)}
+.sec{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);gap:56px;padding-top:56px;padding-bottom:72px}
+.rail .lbl{margin-bottom:14px}
+.rail p{margin-top:12px;font:400 13px/1.55 var(--sans);color:var(--t2)}
+.rail .sub{display:block;margin-top:16px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
+.rail .sub b{font-weight:400;color:var(--t3)}
+.rail .actions{margin-top:18px}
+.body{min-width:0}
+.body>*+*{margin-top:24px}
+.body>.blk-l{display:flex;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:0}
+.body>.blk-l+*{margin-top:0}
+.note{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r2);font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none;background:var(--field)}
+.note a{color:var(--t1)}
+
+/* ── the measurement ── */
+.runs{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
+.runs button{border:0;border-right:1px solid var(--line);background:transparent;color:var(--t3);font:500 11px var(--mono);letter-spacing:0;text-transform:none;padding:0 14px;height:30px;cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out}
+.runs button:last-child{border-right:0}
+.runs button:hover{color:var(--t1)}
+.runs button[aria-pressed="true"]{background:var(--t1);color:var(--bg)}
+.scope-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 0}
+.readouts div{background:var(--bg);padding:14px 16px;min-width:0}
+.readouts dt{font:500 11px/1.4 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
+.readouts dd{margin:8px 0 0;font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.readouts dd small{font-size:11px;letter-spacing:0;color:var(--t3);margin-left:6px;text-transform:none}
+.readouts .live dd{font-size:20px;line-height:1.43}
+.plot{position:relative;border:1px solid var(--line);border-top:0;padding:16px 0 8px;touch-action:pan-y;margin-top:0!important}
+.plot svg{display:block;width:100%;height:auto;overflow:visible}
+.plot .axis{fill:var(--t3);font:400 11px var(--mono);letter-spacing:0}
+.plot .grid{stroke:var(--line)}
+.plot .trace{fill:none;stroke:var(--t1);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.plot .area{display:none}
+.plot .low{stroke:var(--edge);stroke-dasharray:4 4}
+.plot .lowt{fill:var(--t2)}
+.plot .spike{fill:var(--bg);stroke:var(--t1);stroke-width:1.5}
+.plot .spike-t{fill:var(--t1);font:400 11px var(--mono)}
+.plot .cursor{stroke:var(--acct)}
+.plot .dot{fill:var(--acct)}
+@media (prefers-reduced-motion:no-preference){.plot .trace.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s ease-out forwards}}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ── numbered hairline rows ── */
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;padding:16px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+ol.steps li:first-child{border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4);grid-row:1/3}
+ol.steps h3,ol.steps p{grid-column:2}
+ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-width:60ch}
+.honest{border-top:1px solid var(--line);counter-reset:h}
+.honest>div{counter-increment:h;display:grid;grid-template-columns:44px minmax(0,5fr) minmax(0,7fr);gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+.honest>div::before{content:counter(h,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4)}
+.honest p{font:400 13px/1.55 var(--sans);color:var(--t2)}
+.next{border-top:1px solid var(--line);counter-reset:n}
+.next a{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,5fr) minmax(0,7fr) 12px;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--hair);align-items:baseline;text-decoration:none;transition:background-color .12s ease-out}
+.next a::before{content:counter(n,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4)}
+.next a::after{content:"";width:6px;height:6px;border-right:1px solid var(--t3);border-top:1px solid var(--t3);transform:rotate(45deg);align-self:center}
+.next a:hover{background:var(--panel2)}
+.next b{font:500 15px/1.3 var(--sans);letter-spacing:-.01em;color:var(--t1)}
+.next span{font:400 13px/1.55 var(--sans);color:var(--t2)}
+
+/* ── pictures ── */
+.look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.look figure{margin:0;min-width:0}
+.look figure.wide{grid-column:1/-1}
+.look.one{grid-template-columns:1fr}
+.look img{display:block;width:100%;height:auto;border-radius:var(--r3);border:1px solid var(--line2);background:#08080A}
+.look figcaption{margin-top:8px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
+
+/* ── the installer preview ── */
+.wizard{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0;border:1px solid var(--line);border-radius:var(--r4);overflow:hidden;background:var(--bg)}
+.wz-bar{grid-column:1/-1;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:0 16px;height:38px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t1);background:var(--panel)}
+.wz-bar span:last-child{margin-left:auto;color:var(--t3)}
+.wz-dots{display:flex;gap:5px}.wz-dots i{width:4px;height:4px;background:var(--edge)}.wz-dots i:first-child{background:var(--acct)}
+.wz-main{padding:16px;display:flex;flex-direction:column;min-height:372px;min-width:0}
+.wz-steps{display:flex;gap:6px;flex-wrap:wrap}
+.wz-steps button{border:1px solid var(--line);background:transparent;border-radius:var(--r3);height:30px;padding:0 10px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out}
+.wz-steps button:hover{color:var(--t1);background:var(--raise)}
+.wz-steps button[aria-current="step"]{background:var(--t1);border-color:var(--t1);color:var(--bg)}
+.wz-main h3{margin-top:18px;max-width:46ch}
+.wz-opts{list-style:none;margin:12px 0 0;padding:0}
+.wz-opts label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--hair);cursor:pointer;font:400 13px/1.45 var(--sans);color:var(--t2)}
+.wz-opts label:hover{color:var(--t1)}
+.wz-opts input{appearance:none;-webkit-appearance:none;width:14px;height:14px;margin:2px 0 0;border:1px solid var(--edge);border-radius:var(--r1);background:transparent;flex:none;cursor:pointer;display:grid;place-items:center}
+.wz-opts input:checked{background:var(--t1);border-color:var(--t1)}
+.wz-opts input:checked::after{content:"";width:7px;height:4px;border-left:1.5px solid var(--bg);border-bottom:1.5px solid var(--bg);transform:translateY(-1px) rotate(-45deg)}
+.wz-nav{margin-top:auto;padding-top:16px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+.wz-nav small{font:400 11px/1.5 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);text-align:center}
+.wz-side{border-left:1px solid var(--line);padding:16px;min-width:0}
+.wz-side h3{font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.wz-side ul{margin:10px 0 0;padding:0;list-style:none;font:400 13px/1.45 var(--sans)}
+.wz-side li{padding:7px 0 7px 16px;border-top:1px solid var(--hair);position:relative;color:var(--t1)}
+.wz-side li::before{content:"";position:absolute;left:1px;top:14px;width:4px;height:4px;background:var(--t1)}
+.wz-side ul.always li::before{background:transparent;border:1px solid var(--edge)}
+.wz-side p{font:400 12px/1.5 var(--sans);color:var(--t3);margin-top:12px}
+.wz-count{font:400 26px/1.1 var(--mono)!important;letter-spacing:-.02em;color:var(--t1)!important;margin:8px 0 2px!important}
+@media (prefers-reduced-motion:no-preference){
+  #wz-opts.fwd{animation:slideL .35s var(--out)} #wz-opts.back{animation:slideR .35s var(--out)}
+  #wz-list li.new{animation:land .4s var(--out)}
+}
+@keyframes slideL{from{transform:translateX(28px);opacity:0}}@keyframes slideR{from{transform:translateX(-28px);opacity:0}}
+@keyframes land{from{transform:translateX(-14px);opacity:0}}
+
+/* ── questions and other expandable rows ── */
+.faq{border-top:1px solid var(--line);counter-reset:q}
+.faq details{border-bottom:1px solid var(--hair);counter-increment:q}
+.faq summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:44px minmax(0,1fr) 12px;gap:12px;align-items:center;min-height:48px;padding:8px 0;font:500 14px/1.3 var(--sans);letter-spacing:-.01em;color:var(--t1);transition:background-color .12s ease-out}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:counter(q,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4)}
+.faq summary::after{content:"";width:6px;height:6px;border-right:1px solid var(--t3);border-bottom:1px solid var(--t3);transform:translateY(-2px) rotate(45deg);transition:transform .12s ease-out}
+.faq details[open] summary::after{transform:translateY(1px) rotate(225deg)}
+.faq summary:hover{background:var(--panel2)}
+.faq details[open]{background:var(--panel)}
+.faq details p{padding:4px 24px 16px 56px;font:400 13px/1.55 var(--sans);color:var(--t2);max-width:78ch}
+@media (prefers-reduced-motion:no-preference){.faq details[open] p{animation:fnopen .35s var(--out)}}
+@keyframes fnopen{from{opacity:0;transform:translateY(-6px)}}
+
+/* ── the curtain: before and after on one sheet ── */
+.cur-caps{display:flex;justify-content:space-between;gap:12px;font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.cur-caps span:first-child{color:var(--t1)}
+.curtain{position:relative;margin-top:10px!important;border:1px solid var(--line2);border-radius:var(--r4);overflow:hidden;background:var(--bg);cursor:ew-resize;touch-action:pan-y;user-select:none}
+.cur-layer{width:100%;border-collapse:collapse;table-layout:fixed}
+.cur-layer th,.cur-layer td{text-align:left;vertical-align:top;padding:14px 16px;border-top:1px solid var(--hair);height:64px;font:400 13px/1.5 var(--sans)}
+.cur-layer tr:first-child th,.cur-layer tr:first-child td{border-top:0}
+.cur-layer th{width:170px;font:500 11px/1.9 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.cur-before td{color:var(--t3)}.cur-before th{color:var(--t4)}
+.cur-after{position:absolute;inset:0;height:100%;background:var(--cur);clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.cur-after td{color:var(--t1)}
+.cur-after th{color:var(--t1)}
+.cur-handle{position:absolute;top:0;bottom:0;left:var(--cut);width:1px;background:var(--acct);pointer-events:none}
+.cur-handle span{position:absolute;top:50%;left:50%;width:30px;height:30px;border-radius:var(--r3);background:var(--acc);transform:translate(-50%,-50%);display:grid;place-items:center}
+.cur-handle span::before{content:"";width:10px;height:10px;background:linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 4px,var(--ink) 4px 6px,transparent 6px 9px,var(--ink) 9px 10px)}
+.keep-h{margin-top:40px!important}
+.stay{border:1px solid var(--line);border-radius:var(--r4);overflow:hidden;margin-top:12px!important}
+.stay-tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.stay-tabs button{position:relative;z-index:1;border:0;background:transparent;height:38px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);cursor:pointer;transition:color .35s}
+.stay-tabs button:hover{color:var(--t1)}
+.stay-tabs button[aria-selected="true"]{color:var(--bg)}
+.stay-ink{position:absolute;top:0;bottom:0;left:0;width:calc(100%/3);background:var(--t1);transition:transform .55s var(--out)}
+.stay-panels{display:grid}
+.stay-panel{grid-area:1/1;padding:0 16px 4px;transition:opacity .5s ease,transform .6s var(--out);opacity:0;transform:translateY(10px);pointer-events:none}
+.stay-panel.on{opacity:1;transform:none;pointer-events:auto}
+.stay-panel[hidden]{display:block!important;visibility:hidden}
+.stay-panel ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.stay-panel li{padding:10px 0 10px 16px;border-bottom:1px solid var(--hair);font:400 13px/1.45 var(--sans);color:var(--t1);position:relative}
+.stay-panel li::before{content:"";position:absolute;left:1px;top:17px;width:4px;height:4px;background:var(--t1)}
+.news{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.news h3{font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);padding:0 0 12px;border-bottom:1px solid var(--line)}
+.news ul{margin:0;padding:0;list-style:none}
+.news li{padding:10px 0;border-bottom:1px solid var(--hair);font:400 13px/1.5 var(--sans);color:var(--t2)}
+.undo{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px 40px;align-items:start}
+.undo p{font:400 14px/1.55 var(--sans);color:var(--t2);max-width:60ch}
+.undo .path{font:400 11px/1.7 var(--mono);letter-spacing:0;text-transform:none;color:var(--t1);border:1px solid var(--line);border-radius:var(--r2);background:var(--field);padding:10px 12px}
+.undo .path span{color:var(--t4)}
+.rewind{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.rewind p{font:400 11px/1.7 var(--mono);letter-spacing:0;text-transform:none}
+.ledger{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.ledger span{background:var(--bg);padding:14px 16px;min-width:0;display:flex;flex-direction:column-reverse;gap:8px;font:500 11px/1.4 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
+.ledger b{font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;transition:color .3s}
+.ledger.back b{color:var(--t3)}
+.ledger span.muted{grid-column:1/-1;font:400 11px/1.7 var(--mono);letter-spacing:0}
+
+/* ── the tool list: groups on the left, rows on the right ── */
+/* never hidden: the box is readable without scripts or scrolling; when it is scrolled to, it only settles into place */
+.reveal.in{animation:revealin 1s var(--out)}
+@keyframes revealin{from{transform:translateY(16px)}}
+.fnbox{border:1px solid var(--line);border-radius:var(--r4);overflow:hidden;background:var(--bg)}
+.fn-test{padding:10px 16px;border-bottom:1px solid var(--line);font:400 12px/1.6 var(--sans);color:var(--t3);background:var(--field)}
+.fn-grid{display:grid;grid-template-columns:200px minmax(0,1fr)}
+.fn-tabs{display:flex;flex-direction:column;border-right:1px solid var(--line);counter-reset:g}
+.fn-tabs button{counter-increment:g;border:0;border-left:2px solid transparent;background:transparent;text-align:left;padding:0 14px 0 12px;height:34px;font:400 13px var(--sans);color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:12px;transition:background-color .12s ease-out,color .12s ease-out}
+.fn-tabs button::before{content:counter(g,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4)}
+.fn-tabs button small{font:400 11px var(--mono);color:var(--t4);margin-left:auto}
+.fn-tabs button:hover{background:var(--panel2);color:var(--t1)}
+.fn-tabs button[aria-selected="true"]{background:var(--panel);color:var(--t1);border-left-color:var(--acct)}
+.fn-panels{display:grid;min-height:300px}
+.fn-panel{grid-area:1/1;padding:0;opacity:0;transform:translateX(12px);transition:opacity .35s ease,transform .45s var(--out);pointer-events:none;min-width:0;counter-reset:f}
+.fn-panel.on{opacity:1;transform:none;pointer-events:auto}
+.fn-panel[hidden]{display:block!important;visibility:hidden}
+.fn-note{padding:10px 16px;border-bottom:1px solid var(--hair);font:400 11px/1.7 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+details.fn{border-bottom:1px solid var(--hair);counter-increment:f}
+details.fn summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:28px minmax(0,1fr) 12px;gap:12px;align-items:center;min-height:48px;padding:8px 16px;font:500 14px/1.3 var(--sans);letter-spacing:-.01em;color:var(--t1);transition:background-color .12s ease-out}
+details.fn summary::-webkit-details-marker{display:none}
+details.fn summary::before{content:counter(f,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4)}
+details.fn summary::after{content:"";width:6px;height:6px;border-right:1px solid var(--t3);border-bottom:1px solid var(--t3);transform:translateY(-2px) rotate(45deg);transition:transform .12s ease-out}
+details.fn[open] summary::after{transform:translateY(1px) rotate(225deg)}
+details.fn summary:hover{background:var(--panel2)}
+details.fn[open]{background:var(--panel)}
+details.fn summary small{display:block;font:400 12px/1.4 var(--sans);letter-spacing:0;color:var(--t3);margin-top:2px}
+details.fn p{padding:2px 24px 16px 56px;font:400 13px/1.55 var(--sans);color:var(--t2);max-width:70ch}
+@media (prefers-reduced-motion:no-preference){details.fn[open] p{animation:fnopen .35s var(--out)}}
+
+/* ── a file to download ── */
+.file{border:1px solid var(--line2);border-radius:var(--r4);overflow:hidden}
+.file-top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--line)}
+.file-top strong{font:400 clamp(14px,1.6vw,18px)/1.3 var(--mono);letter-spacing:-.01em;color:var(--t1);word-break:break-all}
+.file dl{margin:0;padding:10px 16px 14px}
+.file dl>div,.file dl{display:block}
+.file dt{float:left;clear:left;font:400 11px/1.9 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);padding:3px 0;min-width:110px}
+.file dd{margin:0 0 0 110px;padding:3px 0;font:400 11px/1.9 var(--mono);letter-spacing:0;text-transform:none;color:var(--t1);overflow-wrap:anywhere;border-bottom:1px dotted var(--edge)}
+.file dd:last-of-type{border-bottom:0}
+.hash{font:400 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;word-break:break-all}
+.copy{margin-left:10px;border:1px solid var(--line2);background:transparent;color:var(--t1);border-radius:var(--r2);height:22px;padding:0 8px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;cursor:pointer}
+.copy:hover{background:var(--raise)}
+.file .more{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px}
+
+/* ── service plans ── */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);counter-reset:c}
+.card{counter-increment:c;background:var(--bg);padding:16px;display:flex;flex-direction:column;min-width:0;position:relative}
+.card h3{font:500 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.card h3::before{content:counter(c,decimal-leading-zero) " — "}
+.card .sum{font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;margin-top:14px}
+.card .sum small{display:block;font:400 11px/1.4 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none;margin-top:8px}
+.card p:not(.sum){margin-top:14px;font:400 13px/1.5 var(--sans);color:var(--t2);padding-bottom:16px}
+.card .btn{margin-top:auto;align-self:stretch;white-space:normal;height:auto;min-height:30px;padding:6px 10px;text-align:center;line-height:1.3}
+.card .tag{position:absolute;right:16px;top:74px;border:1px solid var(--edge);border-radius:4px;padding:2px 5px;font:500 11px/1.2 var(--mono);letter-spacing:0;color:var(--t1);text-transform:none;display:inline-flex;align-items:center;gap:5px}
+.card .tag::before{content:"";width:4px;height:4px;background:var(--acct)}
+
+/* the service sheet grows out of its card */
+dialog.sheet{border:1px solid var(--line2);border-radius:var(--r4);padding:20px;width:min(520px,calc(100vw - 32px));background:var(--panel);color:var(--t2)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
+dialog.sheet h2{font-size:22px}
+dialog.sheet .sum{font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;margin:12px 0 14px}
+dialog.sheet p{margin-top:8px;font-size:14px}
+dialog.sheet .muted{font:400 11px/1.7 var(--mono);letter-spacing:0;text-transform:none}
+.sheet-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.sheet-x{float:right;border:1px solid var(--line);border-radius:var(--r2);background:none;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);cursor:pointer;height:24px;padding:0 8px}
+.sheet-x:hover{color:var(--t1);background:var(--raise)}
+@media (prefers-reduced-motion:no-preference){dialog.sheet[open]{animation:sheet .4s var(--out)}dialog.sheet[open]::backdrop{animation:settle .3s both}}
+@keyframes sheet{from{transform:translate(var(--dx,0),var(--dy,40px)) scale(var(--sc,.6));opacity:.3}to{transform:none;opacity:1}}
+
+/* ── pages: the jump between them, and the theme switch ── */
+.page[hidden]{display:none}
+h1[tabindex="-1"]:focus{outline:none}
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:none}
+.warp{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .7s cubic-bezier(.45,0,.25,1)}
+.warp.on{opacity:1;pointer-events:auto}
+.warp.leaving{opacity:0;pointer-events:none;transition:opacity 1s cubic-bezier(.3,0,.2,1)}
+.warp canvas{position:absolute;inset:0;width:100%;height:100%}
+.warp p{position:relative;font:500 clamp(28px,5vw,60px)/1.05 var(--sans);color:var(--t1);letter-spacing:-.035em;opacity:0;transform:scale(.94);filter:blur(10px);transition:opacity .8s ease .3s,transform 1.6s var(--out) .3s,filter .8s ease .3s}
+.warp.on p{opacity:1;transform:none;filter:none}
+.warp.leaving p{opacity:0;transform:scale(1.06);filter:blur(8px);transition:opacity .55s ease,transform .9s ease,filter .55s ease}
+.warp small{position:absolute;bottom:26px;left:0;right:0;text-align:center;color:var(--t3);font:500 11px var(--mono);letter-spacing:0;text-transform:none;opacity:0;transition:opacity .6s ease .5s}
+.warp.on small{opacity:1}.warp.leaving small{opacity:0;transition:opacity .3s}
+.page.depart{animation:depart .55s cubic-bezier(.45,0,.25,1) forwards;will-change:opacity,transform}
+@keyframes depart{to{opacity:0;transform:scale(.99)}}
+.page.arrive{animation:arrive .7s cubic-bezier(.2,.7,.2,1);will-change:opacity,transform}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+#pix3d{view-transition-name:pix}
+:root.vt-theme::view-transition-group(root),:root.vt-theme::view-transition-group(pix){animation:none}
+:root.vt-theme::view-transition-old(pix){display:none}
+:root.vt-theme::view-transition-new(pix){animation:none;opacity:1}
+:root.vt-theme::view-transition-image-pair(root){isolation:auto}
+:root.vt-theme::view-transition-old(root),:root.vt-theme::view-transition-new(root){mix-blend-mode:normal;animation-timing-function:linear;animation-fill-mode:both}
+:root.vt-theme::view-transition-old(root){animation-name:vt-old}
+:root.vt-theme::view-transition-new(root){animation-name:vt-new}
+#pix{position:fixed;inset:0;width:100%;height:100%;z-index:200;pointer-events:none;display:none}
+
+/* ── documentation: a tree on the left, the topic in the middle, its headings on the right ── */
+.docs{max-width:1360px;margin:0 auto;padding:0 var(--pad);display:grid;grid-template-columns:260px minmax(0,1fr) 200px;gap:0 44px;align-items:start}
+.docs-side{position:sticky;top:calc(var(--top) + 1px);max-height:calc(100vh - var(--top) - 1px);overflow:auto;padding:20px 0 30px}
+.docs-search{position:relative}
+.docs-search input{width:100%;height:32px;border:1px solid var(--line);border-radius:var(--r3);background:var(--field);color:var(--t1);font:400 12px var(--sans);padding:0 10px}
+.docs-search input:focus{outline:none;border-color:var(--line2)}
+.docs-search input::placeholder{color:var(--t3)}
+.docs-search kbd{display:none}
+#docs-tree{margin-top:14px;counter-reset:dg}
+.docs-home-link{display:flex;align-items:center;height:34px;padding:0 12px;border-left:2px solid transparent;color:var(--t2);text-decoration:none;font:400 13px var(--sans)}
+.docs-home-link:hover{background:var(--panel2);color:var(--t1)}
+.docs-home-link[aria-current="page"]{background:var(--panel);color:var(--t1);border-left-color:var(--acct)}
+.dg{counter-increment:dg}
+.dg>button{width:100%;display:flex;align-items:center;gap:12px;border:0;border-left:2px solid transparent;background:none;color:var(--t2);font:400 13px var(--sans);text-align:left;height:34px;padding:0 12px;cursor:pointer;transition:background-color .12s ease-out,color .12s ease-out}
+.dg>button::before{content:counter(dg,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4)}
+.dg>button::after{content:"";margin-left:auto;width:5px;height:5px;border-right:1px solid var(--t3);border-bottom:1px solid var(--t3);transform:rotate(-45deg);transition:transform .2s var(--out);flex:none}
+.dg>button[aria-expanded="true"]{color:var(--t1)}
+.dg>button[aria-expanded="true"]::after{transform:rotate(45deg)}
+.dg>button:hover{background:var(--panel2);color:var(--t1)}
+.dg ul{list-style:none;margin:0 0 8px;padding:0}
+.dg ul[hidden]{display:none}
+.dg a{display:block;padding:6px 12px 6px 33px;border-left:2px solid transparent;color:var(--t3);text-decoration:none;font:400 13px/1.4 var(--sans)}
+.dg a:hover{color:var(--t1);background:var(--panel2)}
+.dg a[aria-current="page"]{color:var(--t1);border-left-color:var(--acct);background:var(--panel)}
+.docs-main{padding:36px 0 80px;min-width:0;outline:none}
+.docs-main h1{font-size:clamp(26px,3vw,40px);line-height:1.08;letter-spacing:-.03em}
+.docs-crumb{font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);margin-bottom:14px}
+.docs-body{margin-top:22px;max-width:74ch;color:var(--t2);font:400 15px/1.65 var(--sans)}
+.docs-body p,.docs-body ul,.docs-body ol,.docs-body table,.docs-body details,.docs-body dl,.docs-body pre{margin:0 0 16px}
+.docs-body ul,.docs-body ol{padding-left:22px}
+.docs-body h3{font:500 18px/1.3 var(--sans);letter-spacing:-.015em;margin:32px 0 10px;color:var(--t1);scroll-margin-top:calc(var(--top) + 16px);padding-top:16px;border-top:1px solid var(--line)}
+.docs-body h4{font:500 15px/1.3 var(--sans);margin:20px 0 8px;color:var(--t1)}
+.docs-body li{margin:6px 0}
+.docs-body li::marker{color:var(--t4);font:400 12px var(--mono)}
+.docs-body code,.docs-body kbd{font:400 .86em var(--mono);background:var(--panel);border:1px solid var(--line);padding:1px 5px;border-radius:var(--r1);color:var(--t1);overflow-wrap:anywhere}
+.docs-body pre{overflow-x:auto;background:var(--field);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;font:400 12px/1.6 var(--mono);color:var(--t1)}
+.docs-body table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
+.docs-body th,.docs-body td{border-bottom:1px solid var(--hair);padding:9px 12px 9px 0;text-align:left;vertical-align:top;font-size:13px;line-height:1.5}
+.docs-body th{font:500 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);border-bottom-color:var(--line)}
+.docs-body details{border-bottom:1px solid var(--hair);margin:0}
+.docs-body details:first-of-type{border-top:1px solid var(--line)}
+.docs-body summary{cursor:pointer;font:500 14px/1.4 var(--sans);color:var(--t1);padding:13px 0}
+.docs-body small{color:var(--t3)}
+.docs-nextprev{display:flex;justify-content:space-between;gap:14px;margin-top:40px;border-top:1px solid var(--line);padding-top:16px;max-width:74ch}
+.docs-nextprev a{color:var(--t1);text-decoration:none;font:500 14px/1.4 var(--sans)}
+.docs-nextprev a:hover{color:var(--acct)}
+.docs-nextprev a small{display:block;font:500 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);margin-bottom:4px}
+.docs-nextprev a:last-child{text-align:right;margin-left:auto}
+.docs-toc{position:sticky;top:calc(var(--top) + 1px);padding:40px 0}
+.docs-toc b{display:block;margin-bottom:10px;font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.docs-toc a{display:block;color:var(--t3);text-decoration:none;padding:5px 0;font:400 12px/1.4 var(--sans)}
+.docs-toc a:hover{color:var(--t1)}
+.docs-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px;margin-top:32px;counter-reset:dc}
+.docs-cards a{counter-increment:dc;display:block;text-decoration:none;color:var(--t2);border-top:1px solid var(--line);padding-top:12px}
+.docs-cards b{font:500 15px/1.3 var(--sans);letter-spacing:-.01em;display:block;color:var(--t1)}
+.docs-cards b::before{content:counter(dc,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4);margin-right:12px;letter-spacing:0}
+.docs-cards span{display:block;color:var(--t2);margin-top:8px;font:400 13px/1.5 var(--sans)}
+.docs-cards span:last-child{font:400 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.docs-cards a:hover b{color:var(--acct)}
+.docs-hit{display:block;padding:14px 0;border-bottom:1px solid var(--hair);text-decoration:none;color:var(--t2)}
+.docs-hit:first-of-type{margin-top:20px;border-top:1px solid var(--line)}
+.docs-hit b{font:500 15px/1.3 var(--sans);color:var(--t1)}
+.docs-hit small{display:block;font:500 11px/1.6 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);margin-bottom:4px}
+.docs-hit span{display:block;margin-top:4px;font-size:13px}
+.docs-hit mark{background:var(--acc);color:var(--ink);border-radius:4px;padding:0 2px}
+.docs-hit:hover b{color:var(--acct)}
+
+/* ── footer ── */
+footer{margin-top:0;border-top:1px solid var(--line)}
+footer .wrap{max-width:none;padding:0}
+footer p{max-width:1240px;margin:0 auto;padding:28px var(--pad);font:400 13px/1.55 var(--sans);color:var(--t3)}
+footer nav{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:flex-end;padding:8px 16px;min-height:30px;align-items:center;font:400 11px var(--mono);letter-spacing:0;text-transform:none}
+footer nav a{color:var(--t3);text-decoration:none}
+footer nav a:hover{color:var(--t1)}
+main{min-height:calc(100vh - var(--top) - 140px)}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ── narrower screens ── */
+@media (max-width:1280px){nav.main a{padding:0 10px}.theme span{display:none}.theme{padding:0}}
+@media (max-width:1100px){
+  :root{--rail:230px}
+  .sec{gap:40px}
+  .hero-grid{gap:40px;grid-template-columns:minmax(0,1fr) minmax(0,360px)}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .docs{grid-template-columns:240px minmax(0,1fr)}.docs-toc{display:none}
+  .docs-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1040px){nav.main{display:none}details.menu{display:block}.brand{margin-right:auto}}
+@media (max-width:920px){
+  .hero{padding:48px 0}
+  .hero-grid{grid-template-columns:1fr}
+  .sec{grid-template-columns:1fr;gap:28px;padding-top:40px;padding-bottom:48px}
+  .rail p{max-width:60ch}
+  .wizard,.undo,.news{grid-template-columns:1fr}
+  .news>div+div{margin-top:24px}
+  .wz-side{border-left:0;border-top:1px solid var(--line)}
+  .wz-main{min-height:0}
+  .fn-grid{grid-template-columns:1fr}
+  .fn-tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
+  .fn-tabs button{flex:0 0 auto;border-left:0;border-bottom:2px solid transparent;height:40px}
+  .fn-tabs button[aria-selected="true"]{border-bottom-color:var(--acct)}
+  .look{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .docs{grid-template-columns:1fr}
+  .docs-side{position:static;max-height:none;padding-bottom:6px}
+  #docs-tree{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:var(--r4);padding:6px 0}
+  .docs-main{padding-top:24px}
+}
+@media (max-width:640px){
+  :root{--pad:16px}
+  .hero{padding:36px 0 40px}
+  .pagehead{padding:36px 0 32px}
+  .lead{font-size:15px}
+  .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plot{padding:12px 0 6px}
+  .plot .axis,.plot .spike-t{font-size:24px}
+  ol.steps li{grid-template-columns:28px minmax(0,1fr)}
+  .honest>div{grid-template-columns:28px minmax(0,1fr)}
+  .honest>div p{grid-column:2}
+  .next a{grid-template-columns:28px minmax(0,1fr) 12px}
+  .next a span{grid-column:2}
+  .next a::after{grid-row:1;grid-column:3}
+  .faq summary{grid-template-columns:28px minmax(0,1fr) 12px}
+  .faq details p{padding:4px 12px 16px 40px}
+  details.fn p{padding:2px 12px 16px 56px}
+  .cur-layer th{width:104px}
+  .cur-layer th,.cur-layer td{padding:12px 10px;height:112px}
+  .stay-panel ul{grid-template-columns:1fr}
+  .ledger{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .file dt{float:none;padding-bottom:0}
+  .file dd{margin-left:0;padding-top:0}
+  .docs-cards{grid-template-columns:1fr}
+  footer nav{justify-content:flex-start}
+  .wz-nav small{display:none}
+}
+@media (max-width:560px){.top .wrap>.btn{display:none}}
+@media (max-width:440px){.brand-ver{display:none}.cards{grid-template-columns:1fr}}
+/* language switch: the page fades out, the other language fades in */
+body{transition:opacity .34s ease}
+main{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+:root.lang-out body{opacity:0}
+:root.lang-out main{transform:translateY(10px)}
+:root.lang-in body{opacity:0;transition:none}
+:root.lang-in main{transform:translateY(-10px);transition:none}
+@media (prefers-reduced-motion: reduce){body,main{transition:none}}
+/* Motion layer (02.12.2026, optional: site_new.page(..., motion=True) / DOS_SITE_MOTION=1). Seven effects whose mechanics come
+   from the owner's motion showcase, rebuilt with this site's tokens for both themes: terminal decoder, marquee, magnetic
+   button, tilt + spotlight, optimizer toggle (a demo), scroll scene with parallax, stacked cards. Easing: var(--out) =
+   cubic-bezier(.16,1,.3,1), stagger 45 ms. With prefers-reduced-motion nothing moves and all content stays visible. */
+.mq{border-top:1px solid var(--line);overflow:hidden;height:34px;display:flex;align-items:center}
+.mq-in{will-change:transform;transition:transform .5s var(--out);width:100%}
+.mq-track{display:flex;align-items:center;gap:28px;width:max-content;padding:0 14px;animation:mq 48s linear infinite;font:400 11px/1 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);white-space:nowrap}
+.mq:hover .mq-track{animation-play-state:paused}
+.mq-track b{font-weight:400;color:var(--t1);margin-left:8px}
+.mq-track i{width:4px;height:4px;background:var(--edge);flex:none}
+.mq-track i.a{background:var(--acct)}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mag{will-change:transform;transition:transform .45s var(--out),background-color .12s ease-out,border-color .12s ease-out}
+.tl{--mx:50%;--my:50%;position:relative;transition:transform .45s var(--out)}
+.tl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s var(--out);background:radial-gradient(260px circle at var(--mx) var(--my),rgba(244,182,203,.16),transparent 65%)}
+:root[data-theme="light"] .tl::after{background:radial-gradient(260px circle at var(--mx) var(--my),rgba(161,42,91,.10),transparent 65%)}
+.tl.on{z-index:2}.tl.on::after{opacity:1}
+span.tl{display:block;border-radius:var(--r3)}
+.optdemo{margin-top:22px;border:1px solid var(--line);border-radius:var(--r4);padding:12px 14px;max-width:320px}
+.optdemo .lbl{margin-bottom:6px}
+.optrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--hair)}
+.optrow b{font:500 13px/1.3 var(--sans);color:var(--t1)}
+.optrow span{grid-column:1;font:400 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3);min-height:13px}
+.optrow button{grid-column:2;grid-row:1/3;width:44px;height:24px;border:1px solid var(--edge);border-radius:var(--r3);background:var(--field);position:relative;cursor:pointer;padding:0;transition:background-color .45s var(--out),border-color .45s var(--out)}
+.optrow button i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:var(--r1);background:var(--t1);transition:transform .45s var(--out),background-color .45s var(--out)}
+.optrow button[aria-checked="true"]{background:var(--acc);border-color:var(--acc)}
+.optrow button[aria-checked="true"] i{transform:translateX(20px);background:var(--ink)}
+.optrow button[aria-checked="true"]+span{color:var(--t1)}
+.optdemo p{margin-top:8px!important;font:400 11px/1.6 var(--mono)!important;letter-spacing:0;text-transform:none;color:var(--t3)!important}
+.scn{position:relative}
+.scn .scn-clip{display:block;will-change:transform}
+.scn figcaption{will-change:transform}
+.scn-rail{position:absolute;right:-13px;top:0;width:1px;background:var(--line);pointer-events:none}
+.scn-rail i{display:block;width:100%;height:100%;background:var(--acct);transform-origin:top;transform:scaleY(0)}
+@media (min-width:921px){.scn-sticky{position:sticky;top:calc(var(--top) + 56px);align-self:start}}
+@media (max-width:640px){.scn-rail{right:-9px}}
+@media (max-width:440px){
+  .cards.stk{display:block;background:none;border:0}
+  .cards.stk .card{position:sticky;top:calc(var(--top) + 12px + var(--si)*14px);border:1px solid var(--line2);border-radius:var(--r4);margin-bottom:14px;transform-origin:top center;will-change:transform}
+}
+@media (prefers-reduced-motion:reduce){
+  .mq{height:auto;padding:8px 0}.mq-track{animation:none;width:auto;flex-wrap:wrap;justify-content:center;white-space:normal;gap:8px 20px}
+  .scn-rail{display:none}.scn-sticky{position:static}
+  .cards.stk .card{position:static}
+}
+/* The scheduler tape (02.12.2026, part of the optional motion layer): one canvas with 16 lanes of logical processors and a
+   transport. Everything drawn is a pure function of the tape time, so scrubbing back replays it in reverse. It is an
+   illustration, labelled as one; it measures nothing. Site tokens, both themes. */
+.tape{margin-top:36px;border:1px solid var(--line);border-radius:var(--r4);background:var(--bg);min-width:0}
+.tape-head{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tape-head .lbl{color:var(--t1)}
+.tape-note{font:400 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.tape-cmds{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px}
+.tape-cmds .btn i{width:4px;height:4px;background:var(--edge);flex:none}
+.tape-cmds .btn[aria-pressed="true"] i{background:var(--acct)}
+.tape-cmds .btn.primary{margin-left:auto}
+.tape-stage{position:relative;margin:0 16px;border:1px solid var(--line);border-radius:var(--r2);background:var(--field);height:318px;overflow:hidden}
+.tape-stage canvas{display:block;width:100%;height:100%}
+.tape-leg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end;padding:8px 16px 0;font:400 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.tape-leg i{display:inline-block;width:6px;height:6px;margin-right:6px;background:var(--t4)}
+.tape-leg i.g{background:var(--acct)}.tape-leg i.q{background:transparent;border-top:1px dashed var(--t1);height:0;width:10px;vertical-align:3px}
+.tape-tp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 16px 8px}
+.tape-tp .tb{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:var(--r3);overflow:hidden}
+.tape-tp button{width:34px;height:30px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--t2);cursor:pointer;display:grid;place-items:center;padding:0;transition:background-color .12s ease-out,color .12s ease-out}
+.tape-tp button:last-child{border-right:0}
+.tape-tp button:hover{background:var(--raise);color:var(--t1)}
+.tape-tp button[aria-pressed="true"]{background:var(--t1);color:var(--bg)}
+.tape-tp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tape-tc{font:400 15px/1 var(--mono);color:var(--t1);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tape-tc small{font-size:10px;color:var(--t3);margin-left:8px;letter-spacing:0}
+.tape-st{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:500 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.tape-st i{width:4px;height:4px;background:var(--edge)}
+.tape-st.live i{background:var(--acct)}
+.tape-scrub{position:relative;height:28px;margin:0 16px;cursor:ew-resize;touch-action:none}
+.tape-scrub::before{content:"";position:absolute;left:0;right:0;top:13px;height:1px;background:var(--line2)}
+.tape-fill{position:absolute;left:0;top:13px;height:1px;background:var(--t1);width:0}
+.tape-tick{position:absolute;top:8px;width:2px;margin-left:-1px;height:11px;background:var(--acct)}
+.tape-knob{position:absolute;top:7px;width:7px;height:13px;margin-left:-3.5px;background:var(--t1);border-radius:1px;left:0}
+.tape-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);margin-top:8px}
+.tape-stats div{background:var(--bg);padding:10px 16px;min-width:0}
+.tape-stats div:first-child{border-bottom-left-radius:var(--r4)}
+.tape-stats b{display:block;font:500 11px/1.4 var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.tape-stats span{display:block;margin-top:5px;font:400 12px/1.3 var(--mono);color:var(--t1);text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tape-idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:106px;overflow-y:auto}
+.tape-idx:empty{display:none}
+.tape-idx li{border-bottom:1px solid var(--hair)}
+.tape-idx li:last-child{border-bottom:0}
+.tape-idx button{width:100%;display:grid;grid-template-columns:44px 84px minmax(0,1fr);gap:12px;align-items:center;min-height:34px;padding:4px 16px;border:0;background:transparent;text-align:left;cursor:pointer;font:400 13px/1.3 var(--sans);color:var(--t1);transition:background-color .12s ease-out}
+.tape-idx button:hover{background:var(--panel2)}
+.tape-idx button span{font:400 11px var(--mono);color:var(--t4)}
+.tape-idx li.future button{color:var(--t4)}
+.tape-idx li.at button{background:var(--panel)}
+.tape-show{display:inline-flex;margin-top:10px;border:0;border-bottom:1px solid var(--edge);padding:0 0 2px;background:none;color:var(--t1);font:500 11px var(--mono);letter-spacing:0;text-transform:none;cursor:pointer}
+.tape-show:hover{border-bottom-color:var(--acct)}
+details.fn p .tape-show{display:block;margin-top:10px}
+@media (max-width:640px){
+  .tape{margin-top:28px}
+  .tape-head,.tape-cmds,.tape-tp,.tape-leg{padding-left:12px;padding-right:12px}
+  .tape-stage,.tape-scrub{margin-left:12px;margin-right:12px}
+  .tape-stage{height:250px}
+  .tape-cmds .btn{height:30px;padding:0 10px;font-size:12px}
+  .tape-cmds .btn.primary{margin-left:0}
+  .tape-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tape-stats div{padding:10px 12px}
+  .tape-idx button{grid-template-columns:28px 70px minmax(0,1fr);gap:8px;padding:4px 12px}
+  .tape-st{margin-left:0;width:100%}
+}
+
+/* pages: a shorter fade than the language switch had; the detail texts under a view */
+body{transition-duration:.22s}main{transition-duration:.3s}
+.dtl{scroll-margin-top:calc(var(--top) + 1px)}
+.dtl .docs-body{margin-top:0}
+.card .pay{display:flex;flex-wrap:wrap;gap:8px}
+footer nav{flex-wrap:wrap}
+</style>
+<style>.why{max-width:62ch;font:400 16px/1.65 var(--sans);color:var(--t1)}.why-by{margin-top:12px!important;font:400 13px/1.5 var(--sans);color:var(--t3)}.stamp{display:block;font:400 12px/1.6 var(--sans);color:var(--t3)}.stamp a{color:inherit}.honest>div::before,.mxa .x,.mxa-fn>div::before,.faq summary::before,details.fn summary::before,.fn-tabs button::before,.dg>button::before,.docs-cards b::before,.card h3::before{display:none!important}.honest>div{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important}.mxa-fn>div{grid-template-columns:minmax(0,1fr)!important}.faq summary,details.fn summary{grid-template-columns:minmax(0,1fr) 12px!important}details.fn p{padding-left:16px!important}.faq details>p,.faq details>div{padding-left:0!important}.mxa text{font-size:9px!important}footer nav~.stamp{max-width:1240px;margin:0 auto;padding:8px 24px 16px}@media (max-width:720px){.honest>div{grid-template-columns:minmax(0,1fr)!important}.honest>div p{grid-column:1!important}footer nav~.stamp{padding:8px 16px 16px}}</style>
 <link rel="canonical" href="https://6kane1.github.io/DomainOS/scheduler.html">
 <link rel="alternate" hreflang="en" href="https://6kane1.github.io/DomainOS/scheduler.html">
 <link rel="alternate" hreflang="ru" href="https://6kane1.github.io/DomainOS/ru/scheduler.html">
@@ -21,7 +686,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Domain OS">
 <meta property="og:title" content="Domain OS Toolbox">
-<meta property="og:description" content="Domain OS Toolbox, a gaming app: priorities of the game's threads by its profile, lowered background threads while a game runs, thread rules, cores, cleanup. When the game closes, everything goes back.">
+<meta property="og:description" content="Domain OS Toolbox: 23 tools for the game in one window, how to use it, what to expect and what goes back by itself.">
 <meta property="og:url" content="https://6kane1.github.io/DomainOS/scheduler.html">
 <meta property="og:image" content="https://6kane1.github.io/DomainOS/img/og-en.png">
 <meta property="og:image:width" content="1200">
@@ -29,104 +694,384 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://6kane1.github.io/DomainOS/#site", "name": "Domain OS", "url": "https://6kane1.github.io/DomainOS/", "inLanguage": ["en", "ru"], "publisher": {"@id": "https://6kane1.github.io/DomainOS/#author"}}, {"@type": "Person", "@id": "https://6kane1.github.io/DomainOS/#author", "name": "6kane1", "url": "https://github.com/6kane1", "sameAs": ["https://github.com/6kane1"]}, {"@type": "SoftwareApplication", "name": "Domain OS", "softwareVersion": "2.4.0", "operatingSystem": "Windows 11 Pro 25H2, 26H2", "applicationCategory": "UtilitiesApplication", "url": "https://6kane1.github.io/DomainOS/", "downloadUrl": "https://github.com/6kane1/DomainOS/releases/tag/v2.4.0", "description": "A playbook for AME Wizard that prepares Windows 11 for games: every change is described, measured and can be undone.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@id": "https://6kane1.github.io/DomainOS/#author"}, "sameAs": ["https://github.com/6kane1/DomainOS", "https://discord.gg/wBGsV7WEpm"]}, {"@type": "SoftwareApplication", "name": "Domain OS Toolbox", "softwareVersion": "2.0.0", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "url": "https://6kane1.github.io/DomainOS/scheduler.html", "downloadUrl": "https://github.com/6kane1/DomainOS/releases/tag/v2.4.0", "description": "A gaming app: priorities of the game's threads by its profile, lowered background threads while a game runs, thread rules, cores, cleanup. When the game closes, everything goes back.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@id": "https://6kane1.github.io/DomainOS/#author"}, "sameAs": ["https://github.com/6kane1/DomainScheduler"]}]}</script>
-</head><body>
-<header class="top">
-  <div class="bar">
-    <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
-    <span class="status">TOOLBOX <b>2.0.0</b></span>
-    <nav class="nav" aria-label="Pages"><a href="index.html">Playbook</a><a href="scheduler.html" aria-current="page">Toolbox</a><a href="install.html">Install</a><a href="faq.html">FAQ</a><a href="undo.html">Undo</a><a href="results.html">Results</a><a href="changelog.html">Versions</a><a class="svcnav" href="support.html">Services</a></nav>
-    <a class="dc" href="https://discord.gg/wBGsV7WEpm" rel="noopener" aria-label="Our Discord server"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0L8.8 4a16.5 16.5 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.8 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a11.9 11.9 0 0 0 10.8 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.5-4.3-.8-8.1-3.2-11.4zM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg><span>Discord</span></a>
-    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
-    <a class="lang" href="ru/scheduler.html" hreflang="ru" lang="ru">RU</a>
-    <a class="btn main small" href="#download">Download</a>
-  </div>
-  <div class="subnav"><div class="wrap"><span>ON THIS PAGE</span><a href="#new">What's new in 2.0.0</a><a href="#expect">What to expect</a><a href="#how">How to use</a><a href="#features">What it does</a><a href="#overclock">GPU overclocking</a><a href="#advanced">Advanced users</a><a href="#safety">Safety</a><a href="#download">Download</a></div></div>
-  <i class="progress" aria-hidden="true"></i>
-</header>
-<main>
+</head>
+<body>
 
-<div class="hero"><div class="wrap">
-  <div>
-    <p class="kicker">Domain OS Toolbox</p>
-    <h1>Tools for the game in one window</h1>
-    <p class="lead">Toolbox is the gaming app Domain OS installs. It is a list of tools with a detail panel. Two optimizers work while a game runs: Game threads sets the priorities of the game's threads, System threads lowers threads of Windows and background programs. We promise no FPS gain. When the game closes, everything goes back as it was.</p>
-    <div class="actions">
-      <a class="btn main" href="#download">Download 2.0.0</a>
-      <a class="btn" href="#how">How to use it</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<span class="brand-ver" aria-hidden="true">2.4.0</span></a>
+  <nav class="main" aria-label="Site pages"><a href="index.html">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html" aria-current="true">Toolbox</a><a href="support.html">Services</a><a href="docs.html">Documentation</a></nav>
+  <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button><a class="langbtn" id="lang" href="ru/scheduler.html" hreflang="ru" aria-label="Русский язык">RU</a>
+  <a class="btn primary small" href="download.html">Download 2.4.0</a>
+  <details class="menu"><summary>Menu</summary><div><a href="index.html">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html" aria-current="true">Toolbox</a><a href="support.html">Services</a><a href="docs.html">Documentation</a><a href="download.html">Download 2.4.0</a></div></details>
+</div></header>
+
+<main id="top">
+<div class="page" id="toolbox" data-title="Toolbox">
+<section class="hero pagehead"><div class="wrap"><span class="lbl crumb">Domain OS 2.4.0</span><h1>Tools for the game in one window</h1><p class="lead">Toolbox is the gaming app Domain OS installs. It is a list of tools with a detail panel. Two optimizers work while a game runs: Game threads sets the priorities of the game's threads, System threads lowers threads of Windows and background programs. We promise no FPS gain. When the game closes, everything goes back as it was.</p><div class="actions"><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.4.0/DomainOS-Toolbox-2.0.0.exe">Download Toolbox 2.0.0, 7.3 MB</a><a class="btn" href="docs.html#toolbox-how">More about Toolbox</a></div><p class="facts">Nothing injected into the game. Everything goes back by itself.</p></div></section>
+<section class="block"><div class="wrap sec">
+  <div class="rail"><h2>A list and a detail panel</h2><p>Sections on the left, the tools in the middle, the details of the chosen tool on the right.</p></div>
+  <div class="body">
+  <div class="look">
+    <figure class="wide"><img src="img/toolbox-rules-en.webp" width="1440" height="900" alt="The Toolbox window: the list of tools and the detail panel of Thread rules" loading="lazy"><figcaption>The list of tools and the details of Thread rules</figcaption></figure>
+    <figure><img src="img/toolbox-list-en.webp" width="1440" height="900" alt="The Toolbox window: the list of tools by section" loading="lazy"><figcaption>The list of tools</figcaption></figure>
+    <figure><img src="img/toolbox-threads-en.webp" width="1440" height="900" alt="The Toolbox window: the details of the Game threads tool" loading="lazy"><figcaption>Game threads</figcaption></figure>
+    <figure><img src="img/toolbox-profile-en.webp" width="1440" height="900" alt="The Toolbox window: the details of the Game profile tool" loading="lazy"><figcaption>Game profile</figcaption></figure>
+  </div>
+  </div>
+</div></section>
+<section class="block dtl" id="how"><div class="wrap sec">
+  <div class="rail"><h2>How to use it</h2></div>
+  <div class="body">
+  <ol class="steps">
+    <li><h3>Turn on Game threads</h3><p>The optimizer sets the priorities of the game's threads by the rules of its profile and picks up new threads every 2 seconds.</p></li>
+    <li><h3>Turn on System threads</h3><p>Lowers threads of Windows and background programs while a game runs. It asks for your consent before the first start.</p></li>
+    <li><h3>Play</h3><p>Both optimizers can also be switched from the tray window. When the game closes, everything goes back as it was.</p></li>
+  </ol>
+  </div>
+</div></section>
+<section class="block dtl" id="features"><div class="wrap sec">
+  <div class="rail"><h2>All tools</h2>
+  <p>23 tools in six sections. Pick a section and press any row: it says what the tool does.</p></div>
+  <div class="body">
+  <div class="fnbox reveal" id="fnbox">
+    <p class="fn-test"><b>Everything has to be tested on your own PC.</b> Computers differ: what helps on one processor does nothing on another. Change one setting at a time and compare with a DomainSchedTest measurement, the same number of runs before and after.</p>
+    <div class="fn-grid">
+      <div class="fn-tabs" role="tablist" aria-label="Tool sections" aria-orientation="vertical"><button type="button" role="tab" id="ft0" aria-controls="fp0" aria-selected="true">Optimization<small>4</small></button><button type="button" role="tab" id="ft1" aria-controls="fp1" aria-selected="false" tabindex="-1">Cores<small>6</small></button><button type="button" role="tab" id="ft2" aria-controls="fp2" aria-selected="false" tabindex="-1">Cleanup<small>6</small></button><button type="button" role="tab" id="ft3" aria-controls="fp3" aria-selected="false" tabindex="-1">System<small>4</small></button><button type="button" role="tab" id="ft4" aria-controls="fp4" aria-selected="false" tabindex="-1">Profiles<small>1</small></button><button type="button" role="tab" id="ft5" aria-controls="fp5" aria-selected="false" tabindex="-1">Journal<small>2</small></button></div>
+      <div class="fn-panels"><div class="fn-panel on" role="tabpanel" id="fp0" aria-labelledby="ft0"><details class="fn" open><summary>Game threads</summary><p>Priorities of the game's threads by the rules of its profile. New threads are picked up every 2 seconds. Works while a game of the list runs. When the game closes, everything goes back as it was.</p></details><details class="fn"><summary>System threads</summary><p>Lowers threads of Windows and background programs while a game runs. It asks for your consent before the first start: the desktop and overlays can respond slower while you play. Logon, security and anti-cheat processes are never touched. When the game closes, everything goes back. Off by default.</p></details><details class="fn"><summary>Game profile</summary><p>The process part of the game's profile: process class, disk priority, memory priority, power saving, priority boost. cs2.exe ships with a factory profile, any game can be added.</p></details><details class="fn"><summary>Thread rules</summary><p>The rules can be edited. A rule has: find by thread name or by module, a pattern, and a priority named as in Windows: Time critical, Highest, Above normal, Normal, Below normal, Lowest, Idle. The first rule that fits wins, top-down. A rule can be added, edited, switched off and deleted, and the whole list can be reset to the factory one.</p></details></div><div class="fn-panel" role="tabpanel" id="fp1" aria-labelledby="ft1" hidden><p class="fn-note">Every tool of this section is off by default.</p><details class="fn"><summary>Game mask</summary><p>Cores Windows prefers for the game.</p></details><details class="fn"><summary>Process affinity</summary><p>Cores the game cannot leave. Hard affinity: set when the game starts and every 2 seconds, put back when the game closes.</p></details><details class="fn"><summary>Programs</summary><p>Own cores for single programs.</p></details><details class="fn"><summary>Interrupts</summary><p>Which core a device is served on.</p></details><details class="fn"><summary>Core reserve</summary><p>Windows keeps reserved cores free of ordinary programs. Works after a reboot; only the non-game cores can be reserved.</p></details><details class="fn"><summary>CPU topology</summary><p>Cores, threads and caches of this processor.</p></details></div><div class="fn-panel" role="tabpanel" id="fp2" aria-labelledby="ft2" hidden><p class="fn-note">Only by a button and never while a game runs. Files a running program holds are left; fresh files are not touched.</p><details class="fn"><summary>Update cache</summary><p>Packages that are already installed.</p></details><details class="fn"><summary>Temporary files</summary><p>Temp of the user and of Windows.</p></details><details class="fn"><summary>Error reports</summary><p>Reports and dumps older than 7 days.</p></details><details class="fn"><summary>Program caches</summary><p>Discord, Steam, browsers.</p></details><details class="fn"><summary>Shader caches</summary><p>Built again at the first start of a game.</p></details><details class="fn"><summary>Recycle bin</summary><p>Every drive.</p></details></div><div class="fn-panel" role="tabpanel" id="fp3" aria-labelledby="ft3" hidden><details class="fn"><summary>Power plan</summary><p>The Windows power scheme.</p></details><details class="fn"><summary>Graphics card</summary><p>Overclock: clocks of the core and the memory, profiles. You use it at your own risk: wrong values make the card unstable.</p></details><details class="fn"><summary>System changes</summary><p>Windows settings, each with a way back.</p></details><details class="fn"><summary>Autostart</summary><p>Autostart entries can be switched off and deleted. Deleted entries can be restored.</p></details></div><div class="fn-panel" role="tabpanel" id="fp4" aria-labelledby="ft4" hidden><details class="fn"><summary>Profiles</summary><p>Snapshots of the Toolbox settings, to a file and back.</p></details></div><div class="fn-panel" role="tabpanel" id="fp5" aria-labelledby="ft5" hidden><details class="fn"><summary>Action journal</summary><p>A record of what the program did.</p></details><details class="fn"><summary>Put everything back</summary><p>Puts back everything the optimizers changed in running programs and switches both optimizers off.</p></details></div></div>
     </div>
-    <p class="meta">nothing injected into the game<i>/</i>everything goes back by itself</p>
   </div>
-  <figure class="shot"><div class="frame"><img src="img/toolbox-rules-en.webp" width="1440" height="900" alt="The Toolbox window: the list of tools and the detail panel of Thread rules"></div><figcaption><span class="chip">Toolbox 2.0.0</span>The list of tools and the details of Thread rules</figcaption></figure>
-</div></div>
-
-<div class="cpustrip"><div class="wrap">
-  <div class="cpumap"><div class="cap">Processor map · diagram<span class="r leg"><span><i class="lg-game"></i>game</span><span><i class="lg-bg"></i>background</span><span><i class="lg-irq"></i>interrupts</span></span></div><div class="cores" role="img" aria-label="Diagram: the game on cores 0–7, interrupts on cores 12 and 14"><div class="c g"><div class="b"><i style="height:78%"></i></div><span>00</span></div><div class="c g"><div class="b"><i style="height:64%"></i></div><span>01</span></div><div class="c g"><div class="b"><i style="height:82%"></i></div><span>02</span></div><div class="c g"><div class="b"><i style="height:71%"></i></div><span>03</span></div><div class="c g"><div class="b"><i style="height:88%"></i></div><span>04</span></div><div class="c g"><div class="b"><i style="height:59%"></i></div><span>05</span></div><div class="c g"><div class="b"><i style="height:74%"></i></div><span>06</span></div><div class="c g"><div class="b"><i style="height:69%"></i></div><span>07</span></div><div class="c "><div class="b"><i style="height:22%"></i></div><span>08</span></div><div class="c "><div class="b"><i style="height:8%"></i></div><span>09</span></div><div class="c "><div class="b"><i style="height:14%"></i></div><span>10</span></div><div class="c "><div class="b"><i style="height:6%"></i></div><span>11</span></div><div class="c q"><div class="b"><i style="height:46%"></i></div><span>12</span></div><div class="c "><div class="b"><i style="height:9%"></i></div><span>13</span></div><div class="c q"><div class="b"><i style="height:38%"></i></div><span>14</span></div><div class="c "><div class="b"><i style="height:5%"></i></div><span>15</span></div></div></div>
-  <div class="facts"><span>a list of tools</span><span>thread rules</span><span>everything goes back</span><span>anti-cheats keep working</span></div>
-</div></div>
-
-<section id="new"><div class="wrap">
-  <div class="sh"><div class="label"><span class="n">01</span><span class="acc">▍</span>What's new</div><h2>What's new in Toolbox 2.0.0</h2><p>Playbook 2.4.0 installs this version: the main points in short, the full list under the button. The Windows changes of playbook 2.4.0 are <a href="index.html#docs/versions-new">on the main page</a>.</p></div>
-  <div class="newgrid one"><div class="p newp"><div class="cap"><span class="acc">▍</span>Toolbox 2.0.0</div><ul class="keyl"><li><strong>A list of tools</strong> with a detail panel: 23 tools, 6 sections</li><li><strong>Two optimizers</strong> with their own switches, a tray window</li><li><strong>A game profile</strong> and editable thread rules</li><li><strong>The Cores section:</strong> everything is off by default</li></ul></div></div><details class="more allmore"><summary><span>All changes (7)</span><i aria-hidden="true"></i></summary><div class="newgrid morecols one"><div class="morecol"><div class="cap"><span class="acc">▍</span>Toolbox 2.0.0</div><ul class="plain"><li><strong>2.0.0: the window is now a list of tools with a detail panel.</strong> 23 tools in six sections: Optimization, Cores, Cleanup, System, Profiles, Journal.</li><li><strong>Two optimizers with their own switches.</strong> Game threads sets the priorities of the game's threads by the rules of its profile. System threads lowers threads of Windows and background programs; it is off by default and asks for your consent before the first start.</li><li><strong>A game profile and editable thread rules.</strong> cs2.exe ships with a factory profile, any game can be added.</li><li><strong>The Cores section.</strong> Game mask, process affinity, programs, interrupts, core reserve, CPU topology. Everything is off by default.</li><li><strong>Cleanup</strong> only by a button, <strong>a new overclock window</strong>, <strong>Autostart</strong>, <strong>profiles</strong> of the settings, <strong>the Action journal</strong>, a tray window, a new icon.</li><li><strong>Measured on the author's PC</strong> (Ryzen 7 7800X3D, CS2, three runs of 30 s each): rules by thread name against the dynamic mode of 1.17.x that kept moving the game's threads between cores: 12 hitches against 24, the longest frame 7.8 ms against 14–18 ms. This is one PC, other machines differ; we promise no FPS gain.</li><li>The System threads optimizer showed no gain on that PC and is off by default.</li></ul></div></div></details>
-</div></section>
-
-<section id="expect"><div class="wrap">
-  <div class="sh"><div class="label"><span class="n">02</span><span class="acc">▍</span>What to expect</div><h2>What to expect</h2><p>Honestly, so nobody is disappointed.</p></div>
-  <div class="notes"><div class="p"><span class="ix">01</span><p><strong>We promise no FPS gain.</strong> Computers differ: what helps on one processor does nothing on another. Check on your own PC with a measurement, the same number of runs before and after.</p></div><div class="p"><span class="ix">02</span><p><strong>It doesn't help on every PC.</strong> If the graphics card is the limit, there may be no difference. That's normal. The app hasn't been tested on laptops yet.</p></div><div class="p"><span class="ix">03</span><p><strong>It does not work with every game.</strong> Games under a kernel anti-cheat (Vanguard — Valorant; EasyAntiCheat — for example Fortnite, Apex Legends, Rust; BattlEye — for example Rainbow Six Siege, PUBG and others) are never opened by Toolbox. Security and anti-cheat processes are never touched.</p></div><div class="p"><span class="ix">04</span><p><strong>The background is lowered with your consent.</strong> System threads asks for your consent before the first start: the desktop and overlays can respond slower while you play.</p></div></div>
-</div></section>
-
-<section id="how"><div class="wrap">
-  <div class="sh"><div class="label"><span class="n">03</span><span class="acc">▍</span>How to use</div><h2>How to use it</h2><p>Three steps. The Domain OS Toolbox shortcut is on your desktop, and the app starts with Windows.</p></div>
-  <ol class="steps"><li><span class="p"><b>Turn on Game threads.</b> The optimizer sets the priorities of the game's threads by the rules of its profile and picks up new threads every 2 seconds.</span></li><li><span class="p"><b>Turn on System threads.</b> Lowers threads of Windows and background programs while a game runs. It asks for your consent before the first start.</span></li><li><span class="p"><b>Play.</b> Both optimizers can also be switched from the tray window. When the game closes, everything goes back as it was.</span></li></ol>
-  <div class="cards shots">
-    <figure class="shot"><div class="frame"><img src="img/toolbox-list-en.webp" width="1440" height="900" alt="The Toolbox window: the list of tools by section" loading="lazy"></div><figcaption><span class="chip">01</span>The list of tools</figcaption></figure>
-    <figure class="shot"><div class="frame"><img src="img/toolbox-threads-en.webp" width="1440" height="900" alt="The Toolbox window: the details of the Game threads tool" loading="lazy"></div><figcaption><span class="chip">02</span>Game threads</figcaption></figure>
-    <figure class="shot"><div class="frame"><img src="img/toolbox-profile-en.webp" width="1440" height="900" alt="The Toolbox window: the details of the Game profile tool" loading="lazy"></div><figcaption><span class="chip">03</span>Game profile</figcaption></figure>
   </div>
 </div></section>
-
-<section id="features"><div class="wrap">
-  <div class="sh"><div class="label"><span class="n">04</span><span class="acc">▍</span>Tools</div><h2>What the app does</h2><p>23 tools in six sections. The optimizers work while a game of the list runs; when the game closes, everything goes back as it was. Every tool of the Cores section is off by default.</p></div>
-  <div class="cards"><div class="p card"><div class="hd"><span class="ix">01</span><h3>Optimization</h3><span class="chip">4</span></div><ul class="plain"><li><b>Game threads.</b> Priorities of the game's threads by the rules of its profile. New threads are picked up every 2 seconds.</li><li><b>System threads.</b> Lowers threads of Windows and background programs while a game runs. Off by default; it asks for your consent before the first start.</li><li><b>Game profile.</b> Process class, disk priority, memory priority, power saving, priority boost. cs2.exe ships with a factory profile, any game can be added.</li><li><b>Thread rules.</b> The rules can be edited: find by thread name or by module, a pattern, a priority named as in Windows (Time critical, Highest, Above normal, Normal, Below normal, Lowest, Idle). The first rule that fits wins. A rule can be added, edited, switched off and deleted, and the list can be reset to the factory one.</li></ul></div><div class="p card"><div class="hd"><span class="ix">02</span><h3>Cores</h3><span class="chip">6</span></div><ul class="plain"><li><b>Game mask.</b> Cores Windows prefers for the game.</li><li><b>Process affinity.</b> Cores the game cannot leave. Hard affinity: set when the game starts and every 2 seconds, put back when the game closes.</li><li><b>Programs.</b> Own cores for single programs.</li><li><b>Interrupts.</b> Which core a device is served on.</li><li><b>Core reserve.</b> Windows keeps reserved cores free of ordinary programs. Works after a reboot; only the non-game cores can be reserved.</li><li><b>CPU topology.</b> Cores, threads and caches of this processor.</li></ul></div><div class="p card"><div class="hd"><span class="ix">03</span><h3>Cleanup</h3><span class="chip">6</span></div><ul class="plain"><li><b>Update cache.</b> Packages that are already installed.</li><li><b>Temporary files.</b> Temp of the user and of Windows.</li><li><b>Error reports.</b> Reports and dumps older than 7 days.</li><li><b>Program caches.</b> Discord, Steam, browsers.</li><li><b>Shader caches.</b> Built again at the first start of a game.</li><li><b>Recycle bin.</b> Every drive. Cleanup runs only by a button and never while a game runs; files a running program holds are left, fresh files are not touched.</li></ul></div><div class="p card"><div class="hd"><span class="ix">04</span><h3>System</h3><span class="chip">4</span></div><ul class="plain"><li><b>Power plan.</b> The Windows power scheme.</li><li><b>Graphics card.</b> Overclock: clocks of the core and the memory, profiles.</li><li><b>System changes.</b> Windows settings, each with a way back.</li><li><b>Autostart.</b> Autostart entries can be switched off and deleted. Deleted entries can be restored.</li></ul></div><div class="p card"><div class="hd"><span class="ix">05</span><h3>Profiles</h3><span class="chip">1</span></div><ul class="plain"><li><b>Profiles.</b> Snapshots of the Toolbox settings, to a file and back.</li></ul></div><div class="p card"><div class="hd"><span class="ix">06</span><h3>Journal</h3><span class="chip">2</span></div><ul class="plain"><li><b>Action journal.</b> A record of what the program did.</li><li><b>Put everything back.</b> Puts back everything the optimizers changed in running programs and switches both optimizers off.</li></ul></div></div>
+<section class="block dtl" id="expect"><div class="wrap sec">
+  <div class="rail"><h2>What Toolbox does not do, and what it puts back</h2></div>
+  <div class="body">
+  <div class="honest">
+    <div><h3>We promise no FPS gain</h3><p>Computers differ: check on your own PC with a measurement, the same number of runs before and after.</p></div>
+    <div><h3>It works while a game runs</h3><p>The optimizers start for a game of the list. cs2.exe ships with a factory profile, any game can be added.</p></div>
+    <div><h3>The background is lowered with your consent</h3><p>System threads asks for your consent before the first start: the desktop and overlays can respond slower while you play.</p></div>
+    <div><h3>Everything goes back</h3><p>When the game closes, everything goes back as it was. "Put everything back" in the journal does it at once.</p></div>
+  </div>
+  </div>
 </div></section>
-
-<section id="overclock" class="dz"><div class="wrap">
-  <div class="sh"><div class="label"><span class="n">05</span><span class="acc">▍</span>Overclocking</div><h2>Graphics card overclocking</h2><p>The Graphics card tool in the System section. An advanced function, you use it at your own risk.</p></div>
-  <ol class="steps"><li><span class="p">Open the <b>Graphics card</b> tool: clocks of the core and the memory, profiles.</span></li><li><span class="p">Apply a profile and check it in a game.</span></li></ol>
-  <div class="p warnbox">
-    <div class="cap">At your own risk</div>
+<section class="block dtl" id="file"><div class="wrap sec">
+  <div class="rail"><h2>Download Toolbox</h2><p>With the Domain OS playbook it installs by itself.</p></div>
+  <div class="body">
+  <div class="file">
+    <div class="file-top"><strong>DomainOS-Toolbox-2.0.0.exe</strong><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.4.0/DomainOS-Toolbox-2.0.0.exe">Download Toolbox, 7.3 MB</a></div>
+    <dl><dt>System</dt><dd>Windows 10 and 11, 64-bit</dd><dt>Install</dt><dd>Not needed, run as administrator. With the Domain OS playbook it installs by itself.</dd><dt>SHA-256</dt><dd><span class="hash">a5c7f8d539cd65216a6ee70a1e11321e93331f874a40e309e1c97c36a256686e</span></dd></dl>
+  </div>
+  </div>
+</div></section>
+<section class="block dtl" id="new"><div class="wrap sec"><div class="rail"><h2>What's new in Toolbox 2.0.0</h2></div><div class="body"><div class="docs-body"><p>Playbook 2.4.0 installs this version: the main points in short, the full list under the button. The Windows changes of playbook 2.4.0 are <a href="docs.html#versions-new">on the versions page</a>.</p>
+  Toolbox 2.0.0<ul><li><strong>A list of tools</strong> with a detail panel: 23 tools, 6 sections</li><li><strong>Two optimizers</strong> with their own switches, a tray window</li><li><strong>A game profile</strong> and editable thread rules</li><li><strong>The Cores section:</strong> everything is off by default</li></ul><details><summary>All changes (7)<i></i></summary>Toolbox 2.0.0<ul><li><strong>2.0.0: the window is now a list of tools with a detail panel.</strong> 23 tools in six sections: Optimization, Cores, Cleanup, System, Profiles, Journal.</li><li><strong>Two optimizers with their own switches.</strong> Game threads sets the priorities of the game's threads by the rules of its profile. System threads lowers threads of Windows and background programs; it is off by default and asks for your consent before the first start.</li><li><strong>A game profile and editable thread rules.</strong> cs2.exe ships with a factory profile, any game can be added.</li><li><strong>The Cores section.</strong> Game mask, process affinity, programs, interrupts, core reserve, CPU topology. Everything is off by default.</li><li><strong>Cleanup</strong> only by a button, <strong>a new overclock window</strong>, <strong>Autostart</strong>, <strong>profiles</strong> of the settings, <strong>the Action journal</strong>, a tray window, a new icon.</li><li><strong>Measured on the author's PC</strong> (Ryzen 7 7800X3D, CS2, three runs of 30 s each): rules by thread name against the dynamic mode of 1.17.x that kept moving the game's threads between cores: 12 hitches against 24, the longest frame 7.8 ms against 14–18 ms. This is one PC, other machines differ; we promise no FPS gain.</li><li>The System threads optimizer showed no gain on that PC and is off by default.</li></ul></details></div></div></div></section>
+<section class="block dtl" id="overclock"><div class="wrap sec"><div class="rail"><h2>Graphics card overclocking</h2></div><div class="body"><div class="docs-body"><p>The Graphics card tool in the System section. An advanced function, you use it at your own risk.</p>
+  <ol><li>Open the <b>Graphics card</b> tool: clocks of the core and the memory, profiles.</li><li>Apply a profile and check it in a game.</li></ol>
+    At your own risk
     <p><strong>Crash guard:</strong> if a blue screen or sudden power-off happened after an overclock, the profile is not applied at the next start.</p>
-    <p>Wrong values make the card unstable.</p>
-  </div>
-</div></section>
-
-<section id="advanced" class="dz"><div class="wrap">
-  <div class="sh"><div class="label"><span class="n">06</span><span class="acc">▍</span>Advanced users</div><h2>For advanced users</h2><p>The Cores and System sections.</p></div>
-  <div class="notes"><div class="p"><span class="ix">01</span><p>The game mask, process affinity, own cores for programs, device interrupts, the core reserve, the power plan and the graphics card. Regular users don't need to change them; every tool of the Cores section is off by default.</p></div><div class="p"><span class="ix">02</span><p><strong>Toolbox has no switches that turn off Windows protection.</strong> So games with anti-cheat work as usual.</p></div></div>
-</div></section>
-
-<section id="safety"><div class="wrap">
-  <div class="sh"><div class="label"><span class="n">07</span><span class="acc">▍</span>Safety</div><h2>Safety</h2><p>The app works like any normal program.</p></div>
-  <div class="cards"><div class="p card"><div class="hd"><span class="ix">01</span><h3>No drivers</h3></div><p>Only standard Windows features, no drivers of its own.</p></div><div class="p card"><div class="hd"><span class="ix">02</span><h3>Stays out of the game</h3></div><p>Injects nothing into the game and doesn't touch its memory.</p></div><div class="p card"><div class="hd"><span class="ix">03</span><h3>Open source</h3></div><p>The source of DomainScheduler, the core of the app, is on GitHub.</p></div></div>
-</div></section>
-
-<section id="download"><div class="wrap">
-  <div class="sh"><div class="label"><span class="n">08</span><span class="acc">▍</span>Download</div><h2>Download</h2><p>If you install the Domain OS playbook, you don't need this separately: it installs Toolbox and puts a shortcut on the desktop.</p></div>
-  <div class="p dl">
-    <div class="head"><span class="blip" aria-hidden="true"></span><span class="fn">DOMAINOS-TOOLBOX-2.0.0.EXE</span><span class="chip on">in playbook 2.4.0</span></div>
-    <div class="body">
-      <dl>
-        <dt>file</dt><dd><span class="nw">DomainOS-Toolbox-2.0.0.exe</span> · 7.3 MB</dd>
-        <dt>sha-256</dt><dd class="hash">a5c7f8d539cd65216a6ee70a1e11321e93331f874a40e309e1c97c36a256686e</dd>
-        <dt>check</dt><dd class="prompt">Get-FileHash .\DomainOS-Toolbox-2.0.0.exe</dd>
-        <dt>system</dt><dd>Windows 10 and 11, 64-bit</dd>
-        <dt>install</dt><dd>not needed, run as administrator</dd>
-      </dl>
-      <div class="actions"><a class="btn main" href="https://github.com/6kane1/DomainOS/releases/download/v2.4.0/DomainOS-Toolbox-2.0.0.exe">Download Toolbox <span class="k">2.0.0</span></a><a class="btn" href="https://github.com/6kane1/DomainOS/tree/main/toolbox">Source code</a></div>
-    </div>
-  </div>
-  <style>.secv{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.secv>div{padding:14px 16px;background:var(--bg);line-height:1.55;font-size:13px;min-width:0}.secv>div>b:first-child{display:block;margin-bottom:6px}.secv .ucode{overflow-x:auto;margin:8px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--field);font:400 11px/1.6 var(--mono);color:var(--t1)}</style><div class="cap" style="margin-top:22px"><span class="acc">▍</span>Security and verification</div><div class="secv"><div><b>The file is built from the published source</b>Both files are built on GitHub's machines from this repository and get a signed build attestation. The GitHub CLI check names the workflow and the exact commit; a file changed by a single byte fails:<pre class="ucode">gh attestation verify DomainOS-Toolbox-2.0.0.exe -R 6kane1/DomainOS</pre></div><div><b>Every change is tested on Windows</b>Before a release CI installs the playbook on a clean Windows, runs Check Domain OS, undoes it and compares every setting: <a href="https://github.com/6kane1/DomainOS/actions/workflows/tests.yml">the tests on GitHub</a>.</div><div><b>Threat model and architecture</b>What we protect, against what, and which risks remain: <a href="https://github.com/6kane1/DomainOS/blob/main/THREATMODEL.md">THREATMODEL.md</a>. How it is built: <a href="https://github.com/6kane1/DomainOS/blob/main/ARCHITECTURE.md">ARCHITECTURE.md</a>.</div></div>
-</div></section>
+    <p>Wrong values make the card unstable.</p></div></div></div></section>
+<section class="block dtl" id="advanced"><div class="wrap sec"><div class="rail"><h2>For advanced users</h2></div><div class="body"><div class="docs-body"><p>The Cores and System sections.</p>
+  <p>The game mask, process affinity, own cores for programs, device interrupts, the core reserve, the power plan and the graphics card. Regular users don't need to change them; every tool of the Cores section is off by default.</p><p><strong>Toolbox has no switches that turn off Windows protection.</strong> So games with anti-cheat work as usual.</p></div></div></div></section>
+<section class="block dtl" id="safety"><div class="wrap sec"><div class="rail"><h2>Safety</h2></div><div class="body"><div class="docs-body"><p>The app works like any normal program.</p>
+  <h3>No drivers</h3><p>Only standard Windows features, no drivers of its own.</p><h3>Stays out of the game</h3><p>Injects nothing into the game and doesn't touch its memory.</p><h3>Open source</h3><p>The source of DomainScheduler, the core of the app, is on GitHub.</p></div></div></div></section>
+</div>
 </main>
-<footer><div class="wrap"><span>DOMAIN OS TOOLBOX 2.0.0</span><a href="index.html">Domain OS playbook</a><a href="guides.html">Guides</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="ru/scheduler.html" hreflang="ru">Русский</a><span>Anti-cheat developers have not confirmed compatibility. Use at your own risk.</span><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span></div></footer>
-<script src="site.js?v=240"></script>
-</body></html>
+<canvas id="pix" aria-hidden="true"></canvas>
+
+<footer><div class="wrap">
+  <p>Domain OS 2.4.0. This version ships a rebuilt Toolbox 2.0.0. It passed the automatic checks and runs on a test machine and was measured on one gaming PC, but it is new: real PCs differ, report what breaks. Team: 6kane1, author and developer, and Zero Unflesh, co-owner of Domain OS.</p>
+  <nav aria-label="Links"><a href="scheduler.html">Domain OS Toolbox</a><a href="guides.html">Guides</a><a href="faq.html">FAQ</a><a href="undo.html">Undo</a><a href="results.html">Results</a><a href="changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm">Discord</a><a href="ru/scheduler.html">Русский</a></nav>
+<span class="stamp">Page updated 2026-12-03. <a href="https://github.com/6kane1/DomainOS">Source code</a>, <a href="changelog.html">changes</a></span></div></footer>
+
+<script>
+// the function reference: groups on the left, rows on the right; the box itself arrives when it is scrolled to
+(function(){ const box=document.getElementById('fnbox'); if(!box) return; const tabs=[...box.querySelectorAll('[role=tab]')];
+  function pick(t,focus){ tabs.forEach(o=>{ const on=o===t, p=document.getElementById(o.getAttribute('aria-controls')); o.setAttribute('aria-selected',on); o.tabIndex=on?0:-1; p.hidden=!on; requestAnimationFrame(()=>p.classList.toggle('on',on)); }); if(focus) t.focus(); }
+  tabs.forEach((t,i)=>{ t.addEventListener('click',()=>pick(t)); t.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); const f=(e.key==='ArrowDown'||e.key==='ArrowRight')?1:tabs.length-1; pick(tabs[(i+f)%tabs.length],true); } }); });
+  new IntersectionObserver((es,o)=>{ if(es[0].isIntersecting){ box.classList.add('in'); o.disconnect(); } },{threshold:.15}).observe(box);
+})();
+// the theme switch. The browser keeps a snapshot of the old theme (a picture, cheap to draw) and shows the new theme
+// through a circle that grows from the centre; glass cubes fly over it. Nothing on the page itself animates meanwhile.
+(function(){ const btn=document.getElementById('theme'), cv=document.getElementById('pix'), root=document.documentElement; if(!btn) return;
+  const label=()=>{ const dark=root.dataset.theme==='dark'; btn.setAttribute('aria-pressed',dark); btn.querySelector('span').textContent=dark?'Light theme':'Dark theme'; };
+  const apply=dark=>{ root.dataset.theme=dark?'dark':'light'; try{ localStorage.setItem('dos-ref-theme',dark?'dark':'light'); }catch(e){} label(); };
+  label(); let busy=false, gl=null;
+  const eo=t=>1-Math.pow(1-t,3), eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, clamp=t=>t<=0?0:t>=1?1:t;
+  const IN=520, HOLD=160, WAVE=620, OUT=900, TOTAL=IN+HOLD+WAVE+OUT, pct=ms=>(ms/TOTAL*100).toFixed(2)+'%';
+  // the snapshot animations use the same clock as the cubes
+  const st=document.createElement('style'); st.textContent=
+    '@keyframes vt-old{0%{filter:blur(0)}'+pct(IN)+'{filter:blur(5px)}100%{filter:blur(5px)}}'+
+    '@keyframes vt-new{0%,'+pct(IN+HOLD)+'{clip-path:circle(0 at 50% 50%)}'+pct(IN+HOLD+WAVE*.5)+'{clip-path:circle(46% at 50% 50%)}'+pct(IN+HOLD+WAVE+OUT*.3)+',100%{clip-path:circle(125% at 50% 50%)}}'+
+    ':root.vt-theme::view-transition-old(root),:root.vt-theme::view-transition-new(root){animation-duration:'+TOTAL+'ms}';
+  document.head.appendChild(st);
+  function rgbAt(x,y){ for(const el of document.elementsFromPoint(x,y)){ if(el===cv||el.id==='pix3d') continue; const m=getComputedStyle(el).backgroundColor.match(/[\d.]+/g); if(m&&(m.length<4||+m[3]>.5)) return [+m[0],+m[1],+m[2]]; }
+    const m=getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g); return [+m[0],+m[1],+m[2]]; }
+  function sample(){ const W=innerWidth,H=innerHeight, cell=Math.max(34,Math.round(Math.max(W,H)/30)), cols=Math.ceil(W/cell), rows=Math.ceil(H/cell), cx=W/2, cy=H/2, far=Math.hypot(cx,cy), blocks=[];
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const x=c*cell+cell/2, y=r*cell+cell/2, dx=x-cx, dy=y-cy, d=Math.hypot(dx,dy)/far, a=Math.atan2(dy,dx)+(Math.random()-.5)*.5;
+      blocks.push({x,y,d,rgb:rgbAt(Math.min(W-1,x),Math.min(H-1,y)),ux:Math.cos(a),uy:Math.sin(a),fly:(.3+Math.random()*.8)*far*.75,j:Math.random()*.08,
+        lift:120+Math.random()*520, sx:(Math.random()-.5)*7, sy:(Math.random()-.5)*7, sz:(Math.random()-.5)*4, tx:(Math.random()-.5)*.3, ty:(Math.random()-.5)*.3}); }
+    return {W,H,cell,blocks}; }
+  function setup3d(S){
+    if(!gl){ const c=document.createElement('canvas'); c.id='pix3d'; c.setAttribute('aria-hidden','true'); c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:200;pointer-events:none;display:none'; document.body.appendChild(c);
+      const renderer=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,powerPreference:'high-performance'}); gl={c,renderer,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(36,1,1,6000)};
+      gl.scene.add(new THREE.AmbientLight(0xffffff,.62)); const sun=new THREE.DirectionalLight(0xffffff,.45); sun.position.set(0,0,1); gl.scene.add(sun);
+      const side=new THREE.DirectionalLight(0xF4B6CB,.55); side.position.set(-1,1,.5); gl.scene.add(side); }
+    const {W,H,cell,blocks}=S, {renderer,scene,cam}=gl;
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25)); renderer.setSize(W,H,false);                                   // one device pixel per pixel: these are big flat faces
+    cam.aspect=W/H; const dist=H/(2*Math.tan(cam.fov*Math.PI/360)); cam.position.set(0,0,dist); cam.far=dist*3; cam.updateProjectionMatrix();
+    if(gl.mesh){ scene.remove(gl.mesh); gl.mesh.geometry.dispose(); gl.mesh.material.dispose(); }
+    const geo=new THREE.BoxGeometry(cell-3,cell-3,cell*.55), alpha=new THREE.InstancedBufferAttribute(new Float32Array(blocks.length),1); alpha.setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aAlpha',alpha);
+    const mat=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,depthWrite:false});
+    mat.onBeforeCompile=sh=>{ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aAlpha;\nvarying float vAlpha;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAlpha=aAlpha;');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vAlpha;').replace('#include <dithering_fragment>','#include <dithering_fragment>\ngl_FragColor.a*=vAlpha;'); };
+    const mesh=gl.mesh=new THREE.InstancedMesh(geo,mat,blocks.length); mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled=false;
+    const col=new THREE.Color(); blocks.forEach((b,i)=>{ col.setRGB((b.rgb[0]*.8+244*.2)/255,(b.rgb[1]*.8+182*.2)/255,(b.rgb[2]*.8+203*.2)/255); mesh.setColorAt(i,col); }); mesh.instanceColor.needsUpdate=true; scene.add(mesh);
+    const o=new THREE.Object3D();
+    const draw=t=>{ for(let i=0;i<blocks.length;i++){ const b=blocks[i];
+        const kin=eo(clamp((t-(b.d+b.j)*IN*.62)/(IN*.38))), kout=eio(clamp((t-(IN+HOLD)-(b.d+b.j)*WAVE)/OUT));
+        const sc=kin<=0?0:(kout>0?Math.max(0,1-Math.pow(kout,3)*.6):kin);
+        alpha.array[i]=kout<=0?.34*kin:(kout<.2?.34+(kout/.2)*.14:.48*(1-Math.pow((kout-.2)/.8,1.6)));
+        o.position.set(b.x-W/2+b.ux*b.fly*kout, H/2-b.y-b.uy*b.fly*kout, -cell/2+b.lift*kout);
+        o.rotation.set(b.sx*kout,b.sy*kout,b.sz*kout); o.scale.set(sc,sc,kout>0?sc:Math.max(.02,kin)); o.updateMatrix(); mesh.setMatrixAt(i,o.matrix); }
+      mesh.instanceMatrix.needsUpdate=true; alpha.needsUpdate=true; renderer.render(scene,cam); };
+    draw(0); renderer.compile(scene,cam);                                                    // the shader is ready before the first moving frame
+    return draw; }
+  function done(){ if(gl) gl.c.style.display='none'; cv.style.display='none'; window.DOS_PAUSE=false; busy=false; }
+  function run(draw,toDark,useVT){ let t0=0, switched=useVT;
+    const frame=now=>{ if(!t0) t0=now; const t=now-t0; if(!switched&&t>=IN+HOLD*.5){ apply(toDark); switched=true; } draw(t); if(t<TOTAL) requestAnimationFrame(frame); else done(); };
+    if(useVT){ root.classList.add('vt-theme'); let started=false; const go=()=>{ if(!started){ started=true; requestAnimationFrame(frame); } };
+      const vt=document.startViewTransition(()=>apply(toDark)); vt.ready.then(go,go); vt.finished.then(()=>root.classList.remove('vt-theme'),()=>{ root.classList.remove('vt-theme'); go(); }); }
+    else requestAnimationFrame(frame); }
+  function draw2d(S){ const {W,H,cell,blocks}=S; cv.width=W; cv.height=H; cv.style.display='block'; const g=cv.getContext('2d');
+    return t=>{ g.clearRect(0,0,W,H); for(const b of blocks){ const kin=eo(clamp((t-(b.d+b.j)*IN*.62)/(IN*.38))), kout=eio(clamp((t-(IN+HOLD)-(b.d+b.j)*WAVE)/OUT)); if(kin<=0||kout>=1) continue;
+        const sz=cell*(kout>0?1-kout*.85:.35+kin*.65)+(kout>0?0:.6), px=b.x+b.ux*b.fly*kout, py=b.y+b.uy*b.fly*kout;
+        g.globalAlpha=(kout>0?1-kout*kout:kin)*.42; g.fillStyle='rgb('+b.rgb.join(',')+')'; g.setTransform(Math.cos(b.sz*kout),Math.sin(b.sz*kout),-Math.sin(b.sz*kout),Math.cos(b.sz*kout),px,py); g.fillRect(-sz/2,-sz/2,sz,sz); }
+      g.setTransform(1,0,0,1,0,0); g.globalAlpha=1; }; }
+  btn.addEventListener('click',()=>{ if(busy) return; const toDark=root.dataset.theme!=='dark';
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ apply(toDark); return; }
+    busy=true; window.DOS_PAUSE=true; const S=sample(); let draw=null;
+    if(window.THREE){ try{ draw=setup3d(S); gl.c.style.display='block'; }catch(e){ gl=null; draw=null; } }
+    if(!draw) draw=draw2d(S);
+    run(draw,toDark,!!document.startViewTransition); });
+})();
+
+// the menu closes after a choice; the current section is marked in the top menu
+const menu=document.querySelector('details.menu'); menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.open=false));</script>
+<script>
+// between pages: a short fade (the new page fades in). The language switch keeps the place on the page.
+(function(){ var root=document.documentElement, b=document.getElementById('lang'), still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(location.protocol==='file:') document.querySelectorAll('a[href]').forEach(function(a){ var h=a.getAttribute('href'); if(/^(\.\.\/|ru\/|\.\/)$/.test(h)) a.setAttribute('href',h+'index.html'); });
+  if(root.classList.contains('lang-in')) requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.remove('lang-in'); }); });
+  document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('a[href]');
+    if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')) return;
+    var u; try{ u=new URL(a.href,location.href); }catch(x){ return; }
+    var local=u.protocol===location.protocol&&u.host===location.host&&/(\/|\.html)$/.test(u.pathname);
+    if(!local||(u.pathname===location.pathname&&u.hash)) return;
+    if(a===b&&location.hash) u.hash=location.hash;
+    e.preventDefault(); if(still){ location.href=u.href; return; }
+    try{ sessionStorage.setItem('dos-lang-anim','1'); }catch(x){}
+    root.classList.add('lang-out'); setTimeout(function(){ location.href=u.href; },230); });
+  addEventListener('pageshow',function(e){ if(e.persisted) root.classList.remove('lang-out','lang-in'); });
+})();
+</script>
+<script>// Motion layer: see motion.css. Everything is built at run time from what the page already has, so without this script
+// (or with prefers-reduced-motion) the page is the same page. No libraries, no outside requests.
+(function(){
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches, FINE=matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var ru=(document.documentElement.lang||'').indexOf('ru')===0, STAG=45;
+  var clamp=function(v,a,b){return v<a?a:v>b?b:v}, $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  // 1. terminal decoder: the text is "decoded" left to right; the length never changes, so nothing shifts (mono lines only)
+  var GLYPHS='01<>/\\|=+*#';
+  function decode(el,text,dur){ if(RM||!el){ if(el) el.textContent=text; return; } var t0=0; el._dec=(el._dec||0)+1; var my=el._dec;
+    function fr(now){ if(el._dec!==my) return; if(!t0) t0=now; var p=clamp((now-t0)/(dur||650),0,1), n=Math.floor(p*text.length), out=text.slice(0,n);
+      for(var i=n;i<text.length;i++) out+=text[i]===' '?' ':GLYPHS[(Math.random()*GLYPHS.length)|0];
+      el.textContent=p<1?out:text; if(p<1) requestAnimationFrame(fr); }
+    requestAnimationFrame(fr); }
+  function decodePage(pg){ if(!pg) return; $$('.crumb, .hero .facts',pg).forEach(function(el,i){ if(el.children.length) return; var t=el._txt||(el._txt=el.textContent); setTimeout(function(){ decode(el,t,650+t.length*6); },120+i*STAG*4); }); }
+  var pages=$$('.page'); decodePage(pages.filter(function(p){return !p.hidden})[0]);
+  if(window.MutationObserver) pages.forEach(function(p){ new MutationObserver(function(){ if(!p.hidden) decodePage(p); }).observe(p,{attributes:true,attributeFilter:['hidden']}); });
+  // 2. marquee: one thin line under the home hero, made of the facts already in the hero's sheet; it leans with the scroll speed
+  (function(){ var hero=$('#home .hero'), rows=$$('#home .info .meta-row'); if(!hero||!rows.length) return;
+    var half=rows.map(function(r,i){ return '<span>'+$('.k',r).textContent+'<b>'+$('.v',r).textContent+'</b></span><i'+(i===0?' class="a"':'')+'></i>'; }).join('');
+    var mq=document.createElement('div'); mq.className='mq'; mq.setAttribute('aria-hidden','true'); mq.innerHTML='<div class="mq-in"><div class="mq-track">'+half+(RM?'':half)+'</div></div>';
+    hero.parentNode.insertBefore(mq,hero.nextSibling); if(RM) return;
+    var inner=mq.firstChild, last=scrollY, skew=0, seen=false, raf=0;
+    function step(){ var dy=scrollY-last; last=scrollY; skew+=(clamp(dy*.25,-7,7)-skew)*.12; if(Math.abs(skew)<.01) skew=0;
+      inner.style.transform=skew?'skewX('+(-skew).toFixed(2)+'deg)':''; raf=seen&&!document.hidden?requestAnimationFrame(step):0; }
+    new IntersectionObserver(function(es){ seen=es[0].isIntersecting; mq.querySelector('.mq-track').style.animationPlayState=seen?'':'paused'; if(seen&&!raf) raf=requestAnimationFrame(step); }).observe(mq);
+    document.addEventListener('visibilitychange',function(){ if(seen&&!raf&&!document.hidden) raf=requestAnimationFrame(step); });
+  })();
+  // 3. magnetic button: the primary download buttons lean towards a mouse that is near (mouse only)
+  if(FINE&&!RM){ var mags=$$('a.btn.primary[href="download.html"], a.btn.primary[href*="/releases/download/"]'); mags.forEach(function(b){ b.classList.add('mag'); });
+    var pend=null; addEventListener('pointermove',function(e){ if(e.pointerType&&e.pointerType!=='mouse') return; pend=e; }, {passive:true});
+    (function loop(){ if(pend){ var e=pend; pend=null; mags.forEach(function(b){ if(!b.offsetParent){ return; } var was=b._m, r=b.getBoundingClientRect();
+        if(was){ r={left:r.left-was[0],top:r.top-was[1],width:r.width,height:r.height}; }
+        var cx=r.left+r.width/2, cy=r.top+r.height/2, dx=e.clientX-cx, dy=e.clientY-cy, near=Math.abs(dx)<r.width/2+46&&Math.abs(dy)<r.height/2+36;
+        if(near){ var x=clamp(dx*.22,-10,10), y=clamp(dy*.3,-7,7); b._m=[x,y]; b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; }
+        else if(was){ b._m=null; b.style.transform=''; } }); }
+      requestAnimationFrame(loop); })();
+    addEventListener('blur',function(){ mags.forEach(function(b){ b._m=null; b.style.transform=''; }); }); }
+  // 4. tilt + spotlight: the Toolbox screenshots and the service cards turn to the mouse, a soft light follows it (mouse only)
+  (function(){ var hosts=$$('#services .cards .card');
+    $$('#toolbox .look figure img').forEach(function(img){ var s=document.createElement('span'); s.className='tl'; img.parentNode.insertBefore(s,img); s.appendChild(img); hosts.push(s); });
+    hosts.forEach(function(h){ h.classList.add('tl'); }); if(!FINE||RM) return;
+    hosts.forEach(function(h){ var big=h.tagName==='SPAN', ax=big?5:9, ay=big?6:10;
+      h.addEventListener('pointermove',function(e){ if(e.pointerType&&e.pointerType!=='mouse') return; var r=h.getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+        h.classList.add('on'); h.style.transform='perspective(900px) rotateX('+((.5-py)*ax).toFixed(2)+'deg) rotateY('+((px-.5)*ay).toFixed(2)+'deg)';
+        h.style.setProperty('--mx',(px*100).toFixed(1)+'%'); h.style.setProperty('--my',(py*100).toFixed(1)+'%'); });
+      h.addEventListener('pointerleave',function(){ h.classList.remove('on'); h.style.transform=''; }); });
+  })();
+  // 5. optimizer toggle: a demo of the two switches on the Toolbox page; it controls nothing and says so
+  (function(){ var ol=$('#toolbox ol.steps'); if(!ol) return; var sec=ol.closest('.sec'), rail=sec&&$('.rail',sec), hs=$$('h3',ol); if(!rail||hs.length<2) return;
+    var T=ru?{l:'Демонстрация',off:'Выключено',on:'Работает',n:'Демонстрация переключателя. Ничего не включает.'}:{l:'Demo',off:'Off',on:'Working',n:'A demo of the switch. It turns nothing on.'};
+    var names=[ru?'Потоки игры':'Game threads', ru?'Потоки системы':'System threads'];
+    var box=document.createElement('div'); box.className='optdemo'; box.innerHTML='<span class="lbl">'+T.l+'</span>'+names.map(function(n,i){ return '<div class="optrow"><b id="optn'+i+'">'+n+'</b><button type="button" role="switch" aria-checked="false" aria-labelledby="optn'+i+'"><i aria-hidden="true"></i></button><span aria-live="polite">'+T.off+'</span></div>'; }).join('')+'<p>'+T.n+'</p>';
+    rail.appendChild(box);
+    $$('button',box).forEach(function(b){ b.addEventListener('click',function(){ var on=b.getAttribute('aria-checked')!=='true'; b.setAttribute('aria-checked',on); decode(b.nextElementSibling,on?T.on:T.off,420); }); });
+  })();
+  // 6. scroll scene with parallax: "How it looks" on the home page. The heading stays while the picture passes, the picture
+  //    and its caption move at different speeds (no cropping), a hairline at its side fills with the scroll progress.
+  // 7. stacked cards: the service plans on a phone (one column): each card sticks, the next one slides over it.
+  (function(){ var fig=$('#vid .look figure'), img=fig&&$('img',fig), rail=$('#vid .rail'), cards=$$('#services .cards .card'), grid=$('#services .cards');
+    if(grid){ grid.classList.add('stk'); cards.forEach(function(c,i){ c.style.setProperty('--si',i); }); }
+    if(!fig||!img) return; fig.classList.add('scn'); 
+    var clip=document.createElement('span'); clip.className='scn-clip'; img.parentNode.insertBefore(clip,img); clip.appendChild(img);
+    var line=document.createElement('span'); line.className='scn-rail'; line.setAttribute('aria-hidden','true'); line.innerHTML='<i></i>'; fig.appendChild(line);
+    if(RM) return; var cap=$('figcaption',fig), bar=line.firstChild, tick=false, one=matchMedia('(max-width:440px)');
+    function step(){ tick=false; var vh=innerHeight;
+      if(fig.offsetParent){ var r=clip.getBoundingClientRect(); line.style.height=r.height+'px';
+        if(r.bottom>0&&r.top<vh){ var p=clamp((vh-r.top)/(vh+r.height),0,1); clip.style.transform='translateY('+((.5-p)*28).toFixed(1)+'px)'; if(cap) cap.style.transform='translateY('+((.5-p)*-10).toFixed(1)+'px)'; bar.style.transform='scaleY('+clamp((vh-r.top)/(r.height+vh*.35),0,1).toFixed(3)+')'; } }
+      if(grid&&grid.offsetParent&&one.matches){ cards.forEach(function(c,i){ var nx=cards[i+1]; if(!nx){ c.style.transform=''; c.style.filter=''; return; }
+          var cr=c.getBoundingClientRect(), q=clamp(1-(nx.getBoundingClientRect().top-cr.top)/cr.height,0,1); c.style.transform='scale('+(1-q*.04).toFixed(3)+')'; c.style.filter=q?'brightness('+(1-q*.18).toFixed(2)+')':''; }); }
+      else if(grid&&cards[0].style.filter+cards[0].style.transform&&!one.matches&&!FINE) cards.forEach(function(c){ c.style.transform=''; c.style.filter=''; }); }
+    function ask(){ if(!tick){ tick=true; requestAnimationFrame(step); } }
+    addEventListener('scroll',ask,{passive:true}); addEventListener('resize',ask); addEventListener('hashchange',function(){ setTimeout(ask,60); setTimeout(ask,2600); }); img.addEventListener('load',ask); ask();
+  })();
+})();
+</script>
+<script>// The scheduler tape: see tape.css. An illustration of what the Toolbox tools are about, not a measurement.
+// Honest to the real program: "Game threads" sets priorities by rules and moves no thread between cores (the game's
+// traces get the accent colour and a priority mark, nothing migrates); the game mask is what moves the game's threads;
+// the interrupt command only shows the core a device is served on; the core reserve keeps ordinary programs off the
+// reserved (non-game) half. All four are off when the tape starts, as in the program. No counters that read as results.
+(function(){
+  var view=document.getElementById('toolbox'), wrap=view&&view.querySelector('.pagehead .wrap'); if(!wrap||!document.createElement('canvas').getContext) return;
+  var RM=matchMedia('(prefers-reduced-motion: reduce)').matches, ru=(document.documentElement.lang||'').indexOf('ru')===0;
+  var S=ru?{title:'Лента планировщика',note:'Иллюстрация, не замер с вашего ПК.',game:'Потоки игры',mask:'Маска игры',irq:'Прерывания: ядро 7',res:'Резерв ядер',undo:'Вернуть всё как было',
+      on:'Вкл',off:'Выкл',win:'Windows',core7:'Ядро 7',written:'Записан',irqK:'Прерывания',lg:'игра',ls:'система',li:'прерывания',win12:'окно 12 с',
+      p:{all:'все ядра',single:'один поток на ядро',noc0:'без ядра 0',noirq:'без ядра 7'},
+      e:{g1:'Потоки игры: включено',g0:'Потоки игры: выключено',m:'Маска игры: ',i1:'Прерывания: ядро 7',i0:'Прерывания: как в Windows',r1:'Резерв ядер: записан',r0:'Резерв ядер: снят'},
+      st:{rec:'Запись',pause:'Пауза',play:'Воспроизведение',rew:'Отмотка'},a:{start:'В начало ленты',rew:'Отмотать назад',play:'Пуск или пауза',end:'В конец ленты',head:'Положение головки ленты',cv:'Иллюстрация: 16 дорожек логических процессоров, потоки игры и системы во времени',of:' из '},show:'Показать на ленте'}
+    :{title:'Scheduler tape',note:'An illustration, not a measurement from your PC.',game:'Game threads',mask:'Game mask',irq:'Interrupts: core 7',res:'Core reserve',undo:'Put everything back',
+      on:'On',off:'Off',win:'Windows',core7:'Core 7',written:'Written',irqK:'Interrupts',lg:'game',ls:'system',li:'interrupts',win12:'window 12 s',
+      p:{all:'all cores',single:'one thread per core',noc0:'without core 0',noirq:'without core 7'},
+      e:{g1:'Game threads: on',g0:'Game threads: off',m:'Game mask: ',i1:'Interrupts: core 7',i0:'Interrupts: as Windows sets them',r1:'Core reserve: written',r0:'Core reserve: removed'},
+      st:{rec:'Recording',pause:'Paused',play:'Playing',rew:'Rewinding'},a:{start:'To the start of the tape',rew:'Rewind',play:'Play or pause',end:'To the end of the tape',head:'Position of the tape head',cv:'An illustration: 16 lanes of logical processors, game and system threads over time',of:' of '},show:'Show on the tape'};
+  var LANES=16, WIN=12, MIG=RM?0:.52, CAP=180, PRESETS=['all','single','noc0','noirq'];
+  var clamp=function(v,a,b){return v<a?a:v>b?b:v}, ease=function(t){return t>=1?1:1-Math.pow(2,-10*t)};
+  var tc=function(s){s=Math.max(0,s);var m=Math.floor(s/60),c=Math.floor(s%60),ms=Math.floor((s%1)*1000);return ('0'+m).slice(-2)+':'+('0'+c).slice(-2)+'.'+('00'+ms).slice(-3)};
+  var maskOf=function(p){var a=[];for(var i=0;i<LANES;i++)a.push(p==='all'?true:p==='single'?i%2===0:p==='noc0'?i>=2:i<14);return a};
+  // ---- markup ----
+  var ic={start:'<path d="M4 3v10M13 3.5L6.5 8l6.5 4.5z"/>',rew:'<path d="M8 3.5L2.5 8 8 12.5zM14 3.5L8.5 8l5.5 4.5z"/>',play:'<path d="M4 3l9 5-9 5z"/>',pause:'<path d="M5.5 3v10M10.5 3v10"/>',end:'<path d="M12 3v10M3 3.5L9.5 8 3 12.5z"/>'};
+  var svg=function(k){return '<svg viewBox="0 0 16 16" aria-hidden="true">'+ic[k]+'</svg>'};
+  var box=document.createElement('div'); box.className='tape'; box.id='tape';
+  box.innerHTML='<div class="tape-head"><span class="lbl">'+S.title+'</span><span class="tape-note">'+S.note+'</span></div>'
+   +'<div class="tape-cmds"><button class="btn small" type="button" data-c="game" aria-pressed="false"><i></i>'+S.game+'</button><button class="btn small" type="button" data-c="mask">'+S.mask+'</button><button class="btn small" type="button" data-c="irq" aria-pressed="false"><i></i>'+S.irq+'</button><button class="btn small" type="button" data-c="res" aria-pressed="false"><i></i>'+S.res+'</button><button class="btn primary small" type="button" data-c="undo">'+S.undo+'</button></div>'
+   +'<div class="tape-stage"><canvas role="img" aria-label="'+S.a.cv+'"></canvas></div><div class="tape-leg" aria-hidden="true"><span><i class="g"></i>'+S.lg+'</span><span><i></i>'+S.ls+'</span><span><i class="q"></i>'+S.li+'</span></div>'
+   +'<div class="tape-tp"><span class="tb"><button type="button" data-c="start" aria-label="'+S.a.start+'">'+svg('start')+'</button><button type="button" data-c="rew" aria-pressed="false" aria-label="'+S.a.rew+'">'+svg('rew')+'</button><button type="button" data-c="play" aria-pressed="false" aria-label="'+S.a.play+'">'+svg('pause')+'</button><button type="button" data-c="end" aria-label="'+S.a.end+'">'+svg('end')+'</button></span><span class="tape-tc">00:00.000<small>/ 00:00.000</small></span><span class="tape-st"><i></i><span></span></span></div>'
+   +'<div class="tape-scrub" role="slider" tabindex="0" aria-label="'+S.a.head+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="tape-fill"></span><span class="tape-ticks"></span><span class="tape-knob"></span></div>'
+   +'<div class="tape-stats"><div><b>'+S.game+'</b><span></span></div><div><b>'+S.mask+'</b><span></span></div><div><b>'+S.irqK+'</b><span></span></div><div><b>'+S.res+'</b><span></span></div></div><ol class="tape-idx"></ol>';
+  wrap.appendChild(box);
+  var q=function(s){return box.querySelector(s)}, cv=q('canvas'), ctx=cv.getContext('2d'), stage=q('.tape-stage'), scrub=q('.tape-scrub'), idx=q('.tape-idx'), stats=box.querySelectorAll('.tape-stats span');
+  // ---- the tape: events, and the state as a fold of the events up to a time ----
+  var T={t:0,head:0,mode:RM?'pause':'play',events:[],undo:false,id:1};
+  function stateAt(t){ var st={game:false,preset:'all',irq:null,reserve:false}; for(var i=0;i<T.events.length;i++){ var e=T.events[i]; if(e.t>t) break; st[e.k]=e.v; } st.mask=maskOf(st.preset); return st; }
+  var threads=[]; (function(){ for(var i=0;i<28;i++){ var g=i<9; threads.push({id:i,game:g,gi:i,si:i-9,home:g?(i*2+1)%LANES:(i*5+3)%LANES,off:((i%5)-2)*1.7,segs:[]}); } })();
+  function target(th,st){ var l=th.home;
+    if(th.game){ if(st.mask[l]) return l; var ok=[]; for(var i=0;i<LANES;i++) if(st.mask[i]) ok.push(i); return ok.length?ok[Math.floor(th.gi*ok.length/9)%ok.length]:l; }   // only the mask moves the game's threads
+    if(st.reserve&&l>=8) l=th.si%8;                                                                          // ordinary programs leave the reserved half
+    return l; }
+  function timelines(){ var st={game:false,preset:'all',irq:null,reserve:false}, cur=threads.map(function(t){t.segs=[];return t.home});
+    T.events.forEach(function(e){ st[e.k]=e.v; st.mask=maskOf(st.preset); threads.forEach(function(th,i){ var to=target(th,st); if(to!==cur[i]){ th.segs.push({t:e.t,from:cur[i],to:to}); cur[i]=to; } }); }); }
+  function laneAt(th,t){ var lane=th.home; for(var i=0;i<th.segs.length;i++){ var s=th.segs[i]; if(t<s.t) break; if(MIG<=0){ lane=s.to; continue; } var p=clamp((t-s.t)/MIG,0,1); lane=p>=1?s.to:s.from+(s.to-s.from)*ease(p); } return lane; }
+  var act=function(th,t){return .5+.34*Math.sin(t*(1.6+th.id*.07)+th.id*2.1)+.22*Math.sin(t*(4.3+th.id*.03)+th.id)};
+  // ---- canvas ----
+  var CW=0,CH=0,C={},dirty=true;
+  function colours(){ var cs=getComputedStyle(document.documentElement), v=function(n){return cs.getPropertyValue(n).trim()}; C={bg:v('--field'),hair:v('--hair'),line:v('--line2'),t1:v('--t1'),t3:v('--t3'),t4:v('--t4'),edge:v('--edge'),acc:v('--acct')}; dirty=true; }
+  function size(){ var r=stage.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2); CW=Math.max(1,stage.clientWidth); CH=Math.max(1,stage.clientHeight); cv.width=Math.round(CW*d); cv.height=Math.round(CH*d); ctx.setTransform(d,0,0,d,0,0); dirty=true; }
+  function draw(){ if(CW<10) return; var st=stateAt(T.t), small=CW<520, L=small?30:42, R=small?30:44, Tp=22, B=18, iw=CW-L-R, ih=CH-Tp-B, rowH=ih/LANES, t1=T.t, t0=T.t-WIN;
+    var xOf=function(t){return L+(t-t0)/WIN*iw}, yOf=function(l){return Tp+l*rowH+rowH/2}, mono='9px "JetBrains Mono",monospace';
+    ctx.clearRect(0,0,CW,CH); ctx.lineWidth=1; ctx.font=mono;
+    for(var i=0;i<LANES;i++){ var y=Tp+i*rowH; if(!st.mask[i]){ ctx.fillStyle=C.hair; ctx.fillRect(L,y,iw,rowH); }
+      ctx.strokeStyle=C.hair; ctx.beginPath(); ctx.moveTo(L,Math.round(y)+.5); ctx.lineTo(L+iw,Math.round(y)+.5); ctx.stroke();
+      ctx.fillStyle=st.mask[i]?C.t3:C.t4; ctx.fillText('T'+('0'+i).slice(-2),small?4:8,y+rowH/2+3); }
+    ctx.strokeStyle=C.hair; ctx.beginPath(); ctx.moveTo(L,Tp+ih+.5); ctx.lineTo(L+iw,Tp+ih+.5); ctx.stroke();
+    for(var s=Math.ceil(t0);s<=Math.floor(t1);s++){ if(s%2||s<0) continue; var x=Math.round(xOf(s))+.5; ctx.strokeStyle=C.hair; ctx.beginPath(); ctx.moveTo(x,Tp); ctx.lineTo(x,Tp+ih); ctx.stroke(); }
+    if(st.reserve){ var y0=Tp+8*rowH+2, y1=Tp+16*rowH-2; ctx.strokeStyle=C.t1; ctx.beginPath(); ctx.moveTo(L-5.5,y0); ctx.lineTo(L-5.5,y1); ctx.moveTo(L-5.5,y0); ctx.lineTo(L-2,y0); ctx.moveTo(L-5.5,y1); ctx.lineTo(L-2,y1); ctx.stroke(); }
+    if(st.irq!==null){ var yi=Math.round(yOf(st.irq))+.5; ctx.setLineDash([3,4]); ctx.strokeStyle=C.t1; ctx.beginPath(); ctx.moveTo(L,yi); ctx.lineTo(L+iw,yi); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle=C.t1; ctx.fillText('IRQ',L+iw+(small?5:14),yi+3); }
+    var gev=T.events.filter(function(e){return e.k==='game'}), hotAt=function(t){ var v=false; for(var i=0;i<gev.length;i++){ if(gev[i].t>t) break; v=gev[i].v; } return v; };
+    threads.forEach(function(th){ var hot=th.game&&st.game, was=null, px0=0, py0=0; ctx.lineWidth=1.5;
+      // the accent starts where "Game threads" was switched on, not earlier on the tape
+      for(var x=L;x<=L+iw;x+=4){ var time=t0+(x-L)/iw*WIN, y=yOf(laneAt(th,time))+th.off, h=th.game&&hotAt(time);
+        if(h!==was){ if(was!==null){ ctx.lineTo(x,y); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(x,y); ctx.strokeStyle=h?C.acc:th.game?C.t1:C.t4; ctx.globalAlpha=h?.95:th.game?.7:.55; was=h; } else ctx.lineTo(x,y); }
+      ctx.stroke();
+      for(var x2=L;x2<=L+iw;x2+=8){ var tm=t0+(x2-L)/iw*WIN; if(act(th,tm)>.62){ var h2=th.game&&hotAt(tm); ctx.fillStyle=h2?C.acc:th.game?C.t1:C.t3; ctx.globalAlpha=h2?.8:.4; ctx.fillRect(x2-2,yOf(laneAt(th,tm))+th.off-1.8,4,3.6); } }
+      ctx.globalAlpha=1; ctx.lineWidth=1;
+      if(hot){ var yy=yOf(laneAt(th,t1))+th.off, px=L+iw+5; ctx.fillStyle=C.acc; ctx.beginPath(); ctx.moveTo(px,yy+2.5); ctx.lineTo(px+3,yy-2.5); ctx.lineTo(px+6,yy+2.5); ctx.closePath(); ctx.fill(); } });   // the priority mark
+    T.events.forEach(function(e,i){ if(e.t<t0-.2||e.t>t1+.2) return; var x=Math.round(xOf(e.t))+.5; ctx.setLineDash([2,4]); ctx.strokeStyle=C.acc; ctx.globalAlpha=.6; ctx.beginPath(); ctx.moveTo(x,Tp-6); ctx.lineTo(x,Tp+ih); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1; ctx.fillStyle=C.acc; ctx.fillText('E'+('0'+(i+1)).slice(-2),x+3,Tp-8); });
+    var hx=Math.round(L+iw)+.5; ctx.strokeStyle=C.t1; ctx.beginPath(); ctx.moveTo(hx,Tp-10); ctx.lineTo(hx,Tp+ih); ctx.stroke(); ctx.fillStyle=C.t1; ctx.fillRect(hx-3,Tp-14,6,4);
+    ctx.fillStyle=C.t4; ctx.fillText('T00–T15 · '+S.win12,L,CH-5); }
+  // ---- controls in step with the tape ----
+  var sig='';
+  function sync(){ var st=stateAt(T.t), s=[T.t.toFixed(2),T.head.toFixed(2),T.mode,st.game,st.preset,st.irq,st.reserve,T.events.length].join('|'); if(s===sig) return; sig=s;
+    var tcEl=q('.tape-tc'); tcEl.firstChild.nodeValue=tc(T.t); tcEl.lastChild.textContent='/ '+tc(T.head);
+    var atHead=T.t>=T.head-.001, lab=T.mode==='rew'?S.st.rew:T.mode==='play'?(atHead?S.st.rec:S.st.play):S.st.pause, stEl=q('.tape-st'); stEl.lastChild.textContent=lab; stEl.classList.toggle('live',T.mode!=='pause');
+    var pb=q('[data-c=play]'); pb.setAttribute('aria-pressed',T.mode==='play'); pb.innerHTML=svg(T.mode==='play'?'pause':'play'); q('[data-c=rew]').setAttribute('aria-pressed',T.mode==='rew');
+    q('[data-c=game]').setAttribute('aria-pressed',st.game); q('[data-c=irq]').setAttribute('aria-pressed',st.irq!==null); q('[data-c=res]').setAttribute('aria-pressed',st.reserve); q('[data-c=undo]').disabled=!T.events.length;
+    stats[0].textContent=st.game?S.on:S.off; stats[1].textContent=S.p[st.preset]; stats[2].textContent=st.irq===null?S.win:S.core7; stats[3].textContent=st.reserve?S.written:S.off;
+    var pct=T.head>0?clamp(T.t/T.head*100,0,100):0; q('.tape-knob').style.left=pct+'%'; q('.tape-fill').style.width=pct+'%'; scrub.setAttribute('aria-valuenow',Math.round(pct)); scrub.setAttribute('aria-valuetext',tc(T.t)+S.a.of+tc(T.head));
+    q('.tape-ticks').innerHTML=T.head>0?T.events.map(function(e){return '<span class="tape-tick" style="left:'+clamp(e.t/T.head*100,0,100)+'%"></span>'}).join(''):'';
+    [].forEach.call(idx.children,function(li){ var et=+li.dataset.t; li.classList.toggle('future',et>T.t+.001); li.classList.toggle('at',Math.abs(et-T.t)<.12); }); dirty=true; }
+  function index(){ idx.innerHTML=T.events.map(function(e,i){ return '<li data-t="'+e.t+'"><button type="button"><span>E'+('0'+(i+1)).slice(-2)+'</span><span>'+tc(e.t)+'</span>'+e.label+'</button></li>'; }).join(''); sig=''; }
+  function setMode(m){ T.mode=m; sig=''; wake(); }
+  function write(k,v,label){ if(T.t<T.head-.001){ T.events=T.events.filter(function(e){return e.t<=T.t+.001}); T.head=T.t; }      // a command in the past rewrites the future
+    T.events.push({id:T.id++,t:+T.t.toFixed(3),k:k,v:v,label:label}); T.undo=false; timelines(); index(); if(RM){ T.t+=.6; T.head=T.t; } wake(); }
+  var CMD={ play:function(){ setMode(T.mode==='play'?'pause':'play'); }, rew:function(){ T.undo=false; setMode(T.mode==='rew'?'pause':'rew'); if(RM){ T.t=clamp(T.t-2,0,T.head); T.mode='pause'; sig=''; } },
+    start:function(){ T.t=0; setMode('pause'); }, end:function(){ T.t=T.head; setMode('pause'); },
+    game:function(){ var v=!stateAt(T.t).game; write('game',v,v?S.e.g1:S.e.g0); },
+    mask:function(){ var p=PRESETS[(PRESETS.indexOf(stateAt(T.t).preset)+1)%PRESETS.length]; write('preset',p,S.e.m+S.p[p]); },
+    irq:function(){ var v=stateAt(T.t).irq===null?14:null; write('irq',v,v===null?S.e.i0:S.e.i1); },
+    res:function(){ var v=!stateAt(T.t).reserve; write('reserve',v,v?S.e.r1:S.e.r0); },
+    undo:function(){ if(!T.events.length) return; if(RM){ T.events=[]; T.t=0; T.head=0; timelines(); index(); wake(); return; } T.undo=true; if(T.t<=.01) T.t=T.head; setMode('rew'); } };
+  box.addEventListener('click',function(e){ var b=e.target.closest('[data-c]'), li=e.target.closest('.tape-idx li'); if(b&&CMD[b.dataset.c]) CMD[b.dataset.c](); else if(li){ T.t=+li.dataset.t; setMode('pause'); } });
+  var drag=false; function scrubTo(x){ var r=scrub.getBoundingClientRect(); T.t=clamp((x-r.left)/r.width,0,1)*T.head; T.mode='pause'; sig=''; wake(); }
+  scrub.addEventListener('pointerdown',function(e){ drag=true; scrub.setPointerCapture(e.pointerId); scrubTo(e.clientX); });
+  scrub.addEventListener('pointermove',function(e){ if(drag) scrubTo(e.clientX); });
+  scrub.addEventListener('pointerup',function(){ drag=false; }); scrub.addEventListener('pointercancel',function(){ drag=false; });
+  scrub.addEventListener('keydown',function(e){ var k=e.key, step=e.shiftKey?2:.25, nt=null;        // keys work only while the head has the focus
+    if(k==='ArrowLeft') nt=T.t-step; else if(k==='ArrowRight') nt=T.t+step; else if(k==='Home') nt=0; else if(k==='End') nt=T.head; else if(k===' '){ e.preventDefault(); CMD.play(); return; } else return;
+    e.preventDefault(); T.t=clamp(nt,0,T.head); T.mode='pause'; sig=''; wake(); });
+  // ---- the loop runs only while the tape is on screen and the tab is visible ----
+  var raf=0,last=0,seen=false;
+  function frame(now){ raf=0; if(!last) last=now; var dt=Math.min((now-last)/1000,.05); last=now;
+    if(T.mode==='play'){ T.t+=dt; if(T.t>=T.head) T.head=T.t; if(T.head>CAP){ T.t=T.head; T.mode='pause'; } dirty=true; }
+    else if(T.mode==='rew'){ T.t-=dt*2.5; dirty=true; if(T.t<=0){ T.t=0; T.mode='pause'; if(T.undo){ T.undo=false; T.events=[]; T.head=0; T.id=1; timelines(); index(); } } }
+    sync(); if(dirty){ dirty=false; draw(); }
+    if(T.mode!=='pause') wake(); }
+  function wake(){ dirty=true; if(!raf&&seen&&!document.hidden) raf=requestAnimationFrame(frame); else if(!seen||document.hidden) last=0; }
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf=0; } last=0; }
+  new IntersectionObserver(function(es){ seen=es[0].isIntersecting; if(seen){ size(); wake(); } else stop(); }).observe(box);
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) stop(); else wake(); });
+  if(window.ResizeObserver) new ResizeObserver(function(){ size(); wake(); }).observe(stage);
+  if(window.MutationObserver) new MutationObserver(function(){ colours(); wake(); }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ wake(); });
+  colours(); timelines(); index(); sync();
+  // ---- "show on the tape": the matching places of the page point to the one tape ----
+  function show(cmd){ box.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'}); setTimeout(function(){ T.t=T.head; if(T.mode!=='play'&&!RM) T.mode='play';
+      if(cmd==='undo'&&!T.events.length){ CMD.game(); CMD.mask(); setTimeout(CMD.undo,RM?0:1500); } else CMD[cmd](); wake(); },RM?0:450); }
+  function link(host,cmd){ if(!host) return; var b=document.createElement('button'); b.type='button'; b.className='tape-show'; b.textContent=S.show; b.addEventListener('click',function(){ show(cmd); }); host.appendChild(b); }
+  var rows=view.querySelectorAll('#fp1 details.fn p'); link(rows[0],'mask'); link(rows[3],'irq'); link(rows[4],'res');   // rows: mask, affinity, programs, interrupts, reserve, topology
+  var hon=view.querySelectorAll('.honest > div'); if(hon.length) link(hon[hon.length-1].querySelector('p'),'undo');
+})();
+</script>
+</body>
+</html>

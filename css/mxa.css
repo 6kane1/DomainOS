@@ -1,0 +1,82 @@
+/* MMCSS × MXA. Visual language v6: hairlines, zinc greys, one rose accent.
+   All colors come from the site tokens, so the light theme works by itself.
+   Only transform/opacity are animated (plus cheap background-color on hover). */
+
+.mxa-cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+
+/* function rows: the site's numbered hairline pattern */
+.mxa-fn{border-top:1px solid var(--line);padding-top:10px;counter-reset:mf}
+.mxa-fn+.mxa-fn{margin-top:22px}
+.mxa-fn>.lbl{margin-bottom:4px}
+.mxa-fn>div{counter-increment:mf;display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 10px;
+  padding:12px 0;border-bottom:1px solid var(--hair);
+  transition:background-color .12s ease-out,transform .12s var(--out)}
+.mxa-fn>div::before{content:counter(mf,decimal-leading-zero);font:400 11px var(--mono);color:var(--t4);grid-row:1/3}
+.mxa-fn>div:hover{background:var(--panel2)}
+.mxa-fn h3{font:500 13px/1.3 var(--sans);color:var(--t1)}
+.mxa-fn p{margin-top:3px;font:400 12px/1.5 var(--sans);color:var(--t2)}
+
+/* the panel */
+.mxa{margin:0;position:relative;border:1px solid var(--line);border-radius:var(--r4);background:var(--field);overflow:hidden;--mxa-bad:#E5484D}
+:root[data-theme="light"] .mxa{--mxa-bad:#C62A2F}
+.mxa-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.mxa-t{margin-left:auto;font:400 11px var(--mono);color:var(--t3);font-variant-numeric:tabular-nums}
+.mxa-stage{position:relative;padding:14px}
+.mxa svg{display:block;width:100%;height:auto;position:relative}
+.mxa-tl{margin-top:12px;border-top:1px solid var(--hair);padding-top:12px;overflow-x:auto}
+.mxa-cap{padding:10px 14px;border-top:1px solid var(--line);min-height:3.4em;
+  font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
+
+/* svg text + hairlines */
+.mxa text{font:400 11px var(--mono);letter-spacing:0;fill:var(--t3)}
+.mxa .t-acc{fill:var(--acct)} .mxa .t-dim{fill:var(--t4)}
+.mxa .lane,.mxa .grid{stroke:var(--hair)}
+
+/* bars: scaleX + opacity only, transform-box makes SVG rects behave like blocks */
+.mxa .bar{transform-box:fill-box;transform-origin:left center;transition:transform .6s var(--out),opacity .6s var(--out)}
+.mxa .g-base{fill:var(--t5);transform:scaleX(.34)}
+.mxa .g-acc{fill:var(--acct);transform:scaleX(.34);opacity:0}
+.mxa[data-boost="1"] .g-acc{transform:scaleX(.92);opacity:1}
+.mxa[data-reg="1"][data-boost="0"] .g-acc{transform:scaleX(.5);opacity:.55}   /* the yield */
+.mxa .b-r{fill:var(--edge);transform:scaleX(.58);opacity:.8}
+.mxa .b-a{fill:var(--edge);transform:scaleX(.4);opacity:.8}
+.mxa .b-bg{fill:var(--t5);transform:scaleX(.62);opacity:.85}
+.mxa[data-boost="1"] .b-bg{transform:scaleX(.24);opacity:.35}
+
+/* the Games badge: scale + fade on registration */
+.mxa .badge{transform-box:fill-box;transform-origin:center;opacity:0;transform:scale(.6);
+  transition:transform .45s var(--out),opacity .45s var(--out)}
+.mxa .badge path{fill:none;stroke:var(--acct);stroke-width:1}
+.mxa[data-reg="1"] .badge{opacity:1;transform:scale(1)}
+
+/* timeline events */
+.mxa .m-acc{fill:var(--acct)}
+.mxa .pulse{fill:none;stroke:var(--acct);opacity:0;transform-box:fill-box;transform-origin:center}
+.mxa .cpu-base{fill:var(--t5);opacity:.5}
+.mxa .ev{opacity:.6;transition:opacity .25s ease-out}
+.mxa .ev.acc{fill:var(--acct)}
+.mxa .ev.tick{fill:var(--t3)}
+.mxa .ev.yld{fill:var(--acct);opacity:.3}
+.mxa .ev.hot{opacity:1}
+.mxa .ev.yld.hot{opacity:.55}
+.mxa .glitch-zone{fill:var(--mxa-bad);opacity:0;transition:opacity .4s var(--out)}
+.mxa .glitch-t{fill:var(--mxa-bad);opacity:0;transition:opacity .4s var(--out)}
+.mxa[data-glitch="1"] .glitch-zone{opacity:.16}
+.mxa[data-glitch="1"] .glitch-t{opacity:1}
+.mxa .cursor{stroke:var(--t1)} .mxa .cursor-head{fill:var(--t1)}
+
+/* cyclic keyframes: live only, never under reduced motion; paused with the button */
+@media (prefers-reduced-motion:no-preference){
+  .mxa[data-live="1"][data-reg="1"] .pulse{animation:mxa-pulse 2.4s var(--out) infinite}
+  .mxa[data-live="1"][data-glitch="1"] .glitch-t{animation:mxa-blink 1.6s ease-in-out infinite}
+  #priority[data-live="1"] .mxa-fn>div{animation:settle .6s var(--out) both}   /* reuse of the site's keyframe */
+  #priority[data-live="1"] .mxa-fn>div:nth-child(3){animation-delay:.08s}
+  #priority[data-live="1"] .mxa-fn>div:nth-child(4){animation-delay:.16s}
+}
+.mxa[data-paused="1"] .pulse,.mxa[data-paused="1"] .glitch-t{animation-play-state:paused}
+@keyframes mxa-pulse{0%{transform:scale(.4);opacity:.9}70%,100%{transform:scale(2.2);opacity:0}}
+@keyframes mxa-blink{0%,100%{opacity:1}50%{opacity:.55}}
+
+@media (max-width:900px){.mxa-cols{grid-template-columns:1fr}}
+@media (max-width:520px){.mxa-tl svg{min-width:420px}}
+@media (prefers-reduced-motion:reduce){.mxa *,.mxa-fn>div{transition:none!important;animation:none!important}}
