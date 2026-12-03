@@ -110,9 +110,12 @@ def card(f):
     # header: logo mark + caption
     lx, ly, ls = 56 * S, 48 * S, 34 * S
     mark = Image.new('RGBA', (ls, ls)); md = ImageDraw.Draw(mark)
-    md.polygon([(0, 0), (ls, 0), (0, ls)], fill=PINK + (255,)); md.polygon([(ls, 0), (ls, ls), (0, ls)], fill=SILVER + (255,))
-    mask = Image.new('L', (ls, ls), 0); ImageDraw.Draw(mask).polygon([(0, 0), (ls, 0), (ls, ls), (int(ls * .3), ls), (0, int(ls * .7))], fill=255)
-    im.paste(mark, (lx, ly), mask)
+    q = ls * .25; r = ls * .22; n = ls / 2           # the project mark: four squares on their corner, one filled
+    for k, (x, y) in enumerate([(n, n - q), (n + q, n), (n, n + q), (n - q, n)]):
+        md.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=FG + (255,))
+        if k:
+            v = r * .55; md.polygon([(x, y - v), (x + v, y), (x, y + v), (x - v, y)], fill=BG + (255,))
+    im.paste(mark, (lx, ly), mark)
     caps(lx + ls + 20 * S, ly + 4 * S, 'DOMAIN OS  ·  STATUS', SILVER, monoB)
     now = datetime.now(MSK)
     t = f'updated {now:%d.%m %H:%M} MSK · обновлено'
@@ -165,7 +168,8 @@ def main():
         open('status-card.png', 'wb').write(png); print(f); return
     me = discord('GET', '/users/@me')['id']
     mine = [m for m in discord('GET', f'/channels/{CHANNEL}/messages?limit=20') if m['author']['id'] == me]
-    payload = {'flags': 1 << 15, 'attachments': [{'id': 0, 'filename': 'status.png'}], 'components': [
+    payload = {'flags': 1 << 15, 'attachments': [{'id': 0, 'filename': 'status.png'}, {'id': 1, 'filename': 'status-banner.webp'}], 'components': [
+        {'type': 12, 'items': [{'media': {'url': 'attachment://status-banner.webp'}}]},
         {'type': 12, 'items': [{'media': {'url': 'attachment://status.png'}, 'description': 'Domain OS status'}]},
         {'type': 17, 'accent_color': 0xF4B6CB, 'components': [
             {'type': 10, 'content': '🇬🇧 This card updates itself every hour: version, members, website status.\n🇷🇺 Карточка обновляется сама каждый час: версия, участники, состояние сайта.'},
@@ -178,7 +182,8 @@ def main():
     raw = b''.join([f'--{b}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n'.encode(),
                     json.dumps(payload).encode(), b'\r\n',
                     f'--{b}\r\nContent-Disposition: form-data; name="files[0]"; filename="status.png"\r\nContent-Type: image/png\r\n\r\n'.encode(),
-                    png, f'\r\n--{b}--\r\n'.encode()])
+                    png, f'\r\n--{b}\r\nContent-Disposition: form-data; name="files[1]"; filename="status-banner.webp"\r\nContent-Type: image/webp\r\n\r\n'.encode(),
+                    open(os.path.join(HERE, 'banner.webp'), 'rb').read(), f'\r\n--{b}--\r\n'.encode()])
     ct = f'multipart/form-data; boundary={b}'
     if mine:
         discord('PATCH', f'/channels/{CHANNEL}/messages/{mine[-1]["id"]}', raw=raw, ctype=ct); print('edited', mine[-1]['id'], f)
