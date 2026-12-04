@@ -1,4 +1,4 @@
-MEYCIQDOnqbtVzCkFdSw1bm2kM3sh80uQcl2yiTvhC3ED2A9hgIhAL1MDBF2b7SUolvXmLKrSBhG0DOGpRUU2WG4RkiOYQ/D
+MEYCIQDIU6keTv/nfldNZV4iwHJ5dey8hlDX4dWkYf2fZpXapwIhAJXQA9qzRe5wvLBFlpEcGFAEPAJtrWvOBHiMP5CDBEo/
 {
  "toolbox": {
   "version": "1.16.1",
@@ -9,11 +9,11 @@ MEYCIQDOnqbtVzCkFdSw1bm2kM3sh80uQcl2yiTvhC3ED2A9hgIhAL1MDBF2b7SUolvXmLKrSBhG0DOG
   "notes_ru": "Toolbox 1.16.1: список изменений — на сайте."
  },
  "playbook": {
-  "version": "2.4.1",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.4.1/Domain-OS-2.4.1.apbx",
-  "sha256": "22c42b0a257fd126dfd95538866697c3e501158354ca98d46c7eb8ef96c896ea",
-  "size": 16893905,
-  "notes_en": "Domain OS 2.4.1 brings Toolbox 2.0.1. Install the playbook with AME Wizard over your Domain OS: it replaces the Toolbox program, your settings stay. See the changelog on the site.",
-  "notes_ru": "Domain OS 2.4.1 приносит Toolbox 2.0.1. Поставьте плейбук через AME Wizard поверх вашей Domain OS: он заменит программу Toolbox, настройки сохранятся. Список изменений на сайте."
+  "version": "2.4.2",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.4.2/Domain-OS-2.4.2.apbx",
+  "sha256": "620d78e6a7a2960ed7bfea9cbb336f256f40cb52eee0aadcdc0af9cdcb92d0ce",
+  "size": 16896353,
+  "notes_en": "Domain OS 2.4.2 brings Toolbox 2.0.2. Install the playbook with AME Wizard over your Domain OS: it replaces the Toolbox program, your settings stay. See the changelog on the site.",
+  "notes_ru": "Domain OS 2.4.2 приносит Toolbox 2.0.2. Поставьте плейбук через AME Wizard поверх вашей Domain OS: он заменит программу Toolbox, настройки сохранятся. Список изменений на сайте."
  }
 }
