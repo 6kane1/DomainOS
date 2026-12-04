@@ -304,6 +304,12 @@ if ((Test-Path (Join-Path (Get-DomainOSUserDir 'StartPins') 'saved.txt')) -and (
     Invoke-Restore $startScript 'Start menu pins'
 }
 
+# ---- device power saving (switched off by Set-DevicePower.ps1, since 2.4.6) ---------------------------------------
+$dpScript = Join-Path $PSScriptRoot 'Set-DevicePower.ps1'
+if ((Test-Path (Join-Path $undoDir 'devicepower.json')) -and (Test-Path $dpScript) -and $PSCmdlet.ShouldProcess('device power saving', 'put back')) {
+    Invoke-Restore $dpScript 'Device power saving'
+}
+
 # ---- the name of the Windows drive (changed by Set-DriveLabel.ps1, since 2.4.3) ----------------------------------
 $dlScript = Join-Path $PSScriptRoot 'Set-DriveLabel.ps1'
 if ((Test-Path (Join-Path $undoDir 'drivelabel.json')) -and (Test-Path $dlScript) -and $PSCmdlet.ShouldProcess('drive label', 'put back')) {

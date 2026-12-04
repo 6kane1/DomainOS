@@ -65,3 +65,31 @@ actions:
     wait: true
     weight: 1
     handleExitCodes: {'!0': Halt}
+
+  # ---- fewer background interruptions (since 2.4.6; sources: valleyofdoom/PC-Tuning, djdallmann/GamingPCSetup,
+  # Microsoft docs). Each one is an ordinary setting: saved with the others, Undo puts it back. None changes security.
+  # Automatic maintenance off: Windows no longer starts its batch of idle tasks (disk optimisation, cleanup,
+  # compatibility appraisal) while the PC waits, for example in a game menu. Deleted files are still trimmed at once by
+  # NTFS on SSDs; "Optimize drives" and Disk Cleanup can be run by hand.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance', value: 'MaintenanceDisabled', data: '1', type: REG_DWORD, errorAction: Log}
+  # Fault Tolerant Heap off: after repeated crashes Windows silently gives a program a slower "safe" heap (Microsoft
+  # docs). The shims already given are cleared by the step below. Not a security feature.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\FTH', value: 'Enabled', data: '0', type: REG_DWORD, errorAction: Log}
+  - !run: {exe: '%SystemRoot%\System32\rundll32.exe', args: 'fthsvc.dll,FthSysprepSpecialize', wait: true, weight: 1, handleExitCodes: {'!0': Log}}
+  # The Game Bar presence writer is started with every game even with Game Bar off; it is not needed by Game Mode.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter', value: 'ActivationType', data: '0', type: REG_DWORD, errorAction: Log}
+  # Network trace sessions that Windows keeps writing to files all the time (diagnostics only). The event logs,
+  # Defender's and the kernel's own sessions are not touched.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\NetCore', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\LwtNetLog', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\WiFiSession', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\RadioMgr', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
+  # Devices stay powered while the PC is in use: "Allow the computer to turn off this device to save power" off for
+  # every device that offers it (network card, USB hubs, input). Saved first; Undo switches exactly those back on.
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-DevicePower.ps1"'
+    exeDir: true
+    wait: true
+    weight: 1
+    handleExitCodes: {'!0': Halt}
