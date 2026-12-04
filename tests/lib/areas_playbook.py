@@ -366,7 +366,7 @@ RUN_UNDO = {
     'Set-Hypervisor.ps1': 'Set-Hypervisor.ps1', 'Set-TrkWks.ps1': None, 'Install-Runtimes.ps1': None,
     'Remove-OneDrive.ps1': 'OneDrive', 'Set-Wallpapers.ps1': 'Set-Wallpapers.ps1', 'Set-PowerPlan.ps1': 'Set-PowerPlan.ps1',
     'Remove-AppLeftovers.ps1': 'AppLeftovers', 'Set-StartPins.ps1': 'Set-StartPins.ps1', 'Set-Taskbar.ps1': 'Taskbar',
-    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
+    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', 'Set-Upkeep.ps1': 'Set-Upkeep.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
 }
 
 

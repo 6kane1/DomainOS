@@ -304,6 +304,12 @@ if ((Test-Path (Join-Path (Get-DomainOSUserDir 'StartPins') 'saved.txt')) -and (
     Invoke-Restore $startScript 'Start menu pins'
 }
 
+# ---- weekly upkeep task (Set-Upkeep.ps1, since 2.4.8) -----------------------------------------------------------------
+$upScript = Join-Path $PSScriptRoot 'Set-Upkeep.ps1'
+if ((Test-Path (Join-Path $undoDir 'upkeep.flag')) -and (Test-Path $upScript) -and $PSCmdlet.ShouldProcess('weekly upkeep task', 'remove')) {
+    Invoke-Restore $upScript 'Weekly upkeep task'
+}
+
 # ---- device power saving (switched off by Set-DevicePower.ps1, since 2.4.6) ---------------------------------------
 $dpScript = Join-Path $PSScriptRoot 'Set-DevicePower.ps1'
 if ((Test-Path (Join-Path $undoDir 'devicepower.json')) -and (Test-Path $dpScript) -and $PSCmdlet.ShouldProcess('device power saving', 'put back')) {

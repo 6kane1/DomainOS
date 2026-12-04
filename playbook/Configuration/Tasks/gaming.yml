@@ -72,6 +72,15 @@ actions:
   # compatibility appraisal) while the PC waits, for example in a game menu. Deleted files are still trimmed at once by
   # NTFS on SSDs; "Optimize drives" and Disk Cleanup can be run by hand.
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance', value: 'MaintenanceDisabled', data: '1', type: REG_DWORD, errorAction: Log}
+  # What ran inside maintenance and must not be lost (drive retrim, component cleanup, a Defender quick scan) runs once a
+  # week while the PC is idle, from Domain OS's own task (since 2.4.8). Undo deletes it.
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Upkeep.ps1"'
+    exeDir: true
+    wait: true
+    weight: 1
+    handleExitCodes: {'!0': Log}
   # Fault Tolerant Heap off: after repeated crashes Windows silently gives a program a slower "safe" heap (Microsoft
   # docs). The shims already given are cleared by the step below. Not a security feature.
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\FTH', value: 'Enabled', data: '0', type: REG_DWORD, errorAction: Log}
