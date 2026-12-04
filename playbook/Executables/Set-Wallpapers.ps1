@@ -198,7 +198,10 @@ New-Item -ItemType Directory -Force -Path $dir | Out-Null
 # The single picture of versions up to 2.1.0 would join the slideshow: it is replaced by the new set.
 Remove-Item -LiteralPath (Join-Path $dir 'DomainOS.png') -Force -ErrorAction SilentlyContinue
 # The dot matrix picture left the set in 2.3.11 (two soft wave pictures came instead): an earlier install's copy would stay in the slideshow.
-Remove-Item -LiteralPath (Join-Path $dir '04-dot-matrix.jpg') -Force -ErrorAction SilentlyContinue
+# Pictures of earlier sets (04-dot-matrix until 2.3.10, the ten of 2.3.11-2.4.4) leave the folder, so the slideshow shows only this set.
+foreach ($old in @('01-signal.jpg', '02-contours.jpg', '03-aurora.jpg', '04-soft-waves.jpg', '05-horizon.jpg', '06-iso-grid.jpg', '07-frame-time.jpg', '08-chrome-flow.jpg', '09-nebula.jpg', '10-tide.jpg', '04-dot-matrix.jpg')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $src $old))) { Remove-Item -LiteralPath (Join-Path $dir $old) -Force -ErrorAction SilentlyContinue }
+}
 foreach ($p in $pics) { Copy-Item -LiteralPath $p.FullName -Destination $dir -Force }
 Write-Log ("{0} pictures copied to {1}" -f $pics.Count, $dir)
 
