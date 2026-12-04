@@ -1,6 +1,6 @@
 {
- "version": "2.4.3",
- "generated": "2026-12-04T09:35:05Z",
+ "version": "2.4.4",
+ "generated": "2026-12-04T11:12:14Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -98,7 +98,7 @@
   "Tasks/updates.yml": "24E729B53454FEAE179ACD20F7B428E9F5F3D6E923D73A991D62BE04EF03F92D",
   "Tasks/gaming.yml": "9BBFF8D9AADAB1B7BB041DB6864D477D4D1E6C79A3B065382E6583BA53BCACB3",
   "Tasks/interface.yml": "177C237CDE7315004635A5E5DB1313647A59C3BBA7A56DCD28FC3C1C590EDE33",
-  "Tasks/software.yml": "1B9B8E3997F869D7F436C861C0A798DC8774459576878E87801310D1655275AA"
+  "Tasks/software.yml": "57FCB511447F0D7E7023260DF9C7A431F2754FE10C618F24F7DE6C7906C9B6CC"
  },
  "items": [
   {
@@ -2863,9 +2863,24 @@
    "args": "-Part WhatsNew"
   },
   {
+   "kind": "registryValue",
+   "file": "Tasks/software.yml",
+   "line": 48,
+   "option": "wallpaper",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKCU",
+   "path": "HKCU\\Control Panel\\Desktop",
+   "sub": "Control Panel\\Desktop",
+   "value": "JPEGImportQuality",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "100"
+  },
+  {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 47,
+   "line": 50,
    "option": "wallpaper",
    "builds": [],
    "check": "fail",
@@ -2876,7 +2891,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 60,
+   "line": 63,
    "option": "power-plan",
    "builds": [],
    "check": "fail",
@@ -2887,7 +2902,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 72,
+   "line": 75,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -2898,7 +2913,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 81,
+   "line": 84,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -2909,7 +2924,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 92,
+   "line": 95,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -2920,7 +2935,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 104,
+   "line": 107,
    "option": "taskbar-clean",
    "builds": [],
    "check": "fail",
