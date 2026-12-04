@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I/sqN0MUNqA/MKYeTzSxQTIrLxhvJ4yPwmHp9c/uRhM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Why CS2 stutters: every frame and every thread wait, measured | Domain OS</title>
+<meta name="description" content="The author's measurements on a Ryzen 7 7800X3D, checked in MXA: the graphics driver on one core, a mask without it, stutters at death and respawn, an FPS cap.">
+<meta name="theme-color" content="#08080A">
+<link rel="icon" href="img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="256x256" href="img/icon-256.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="fonts/GolosText-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/JetBrainsMono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("dos-ref-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="site.css?v=242">
+<style>.why{max-width:62ch;font:400 16px/1.65 var(--sans);color:var(--t1)}.why-by{margin-top:12px!important;font:400 13px/1.5 var(--sans);color:var(--t3)}.stamp{display:block;font:400 12px/1.6 var(--sans);color:var(--t3)}.stamp a{color:inherit}.honest>div::before,.mxa .x,.mxa-fn>div::before,.faq summary::before,details.fn summary::before,.fn-tabs button::before,.dg>button::before,.docs-cards b::before,.card h3::before{display:none!important}.honest>div{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important}.mxa-fn>div{grid-template-columns:minmax(0,1fr)!important}.faq summary,details.fn summary{grid-template-columns:minmax(0,1fr) 12px!important}details.fn p{padding-left:16px!important}.faq details>p,.faq details>div{padding-left:0!important}.mxa text{font-size:9px!important}footer nav~.stamp{max-width:1240px;margin:0 auto;padding:8px 24px 16px}@media (max-width:720px){.honest>div{grid-template-columns:minmax(0,1fr)!important}.honest>div p{grid-column:1!important}footer nav~.stamp{padding:8px 16px 16px}}</style>
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html">
+<link rel="alternate" hreflang="en" href="https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html">
+<link rel="alternate" hreflang="ru" href="https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html">
+<link rel="alternate" hreflang="x-default" href="https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Domain OS">
+<meta property="og:title" content="Why CS2 stutters: every frame and every thread wait, measured | Domain OS">
+<meta property="og:description" content="The author's measurements on a Ryzen 7 7800X3D, checked in MXA: the graphics driver on one core, a mask without it, stutters at death and respawn, an FPS cap.">
+<meta property="og:url" content="https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html">
+<meta property="og:image" content="https://6kane1.github.io/DomainOS/img/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+</head><body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">GUIDES</span>
+    <nav class="nav" aria-label="Pages"><a href="index.html">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html">Toolbox</a><a href="support.html">Services</a><a href="docs.html" aria-current="page">Documentation</a></nav>
+    <a class="dc" href="https://discord.gg/wBGsV7WEpm" rel="noopener" aria-label="Our Discord server"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0L8.8 4a16.5 16.5 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.8 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a11.9 11.9 0 0 0 10.8 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.5-4.3-.8-8.1-3.2-11.4zM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg><span>Discord</span></a>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="ru/guide-cs2-death-stutter.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="download.html">Download</a>
+  </div>
+  <div class="subnav"><div class="wrap"><span>ON THIS PAGE</span><a href="#guide">Guide</a></div></div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main>
+<style>
+/* undo / measure / changelog pages */
+.xp{max-width:78ch}
+table.gt{border-collapse:collapse;margin:10px 0 14px;font-size:14px}
+table.gt th,table.gt td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--hair, rgba(255,255,255,.08))}
+table.gt th{font-weight:600}
+.xp h3{margin:28px 0 8px;font-size:16px}
+.xp p,.xp li{line-height:1.6;font-size:14px}
+.xp ul,.xp ol{padding-left:1.2em;margin:6px 0 12px}
+.xp li{margin:4px 0}
+.xp li::marker{color:var(--t4)}
+.xp pre{overflow-x:auto;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--field);font:400 12px/1.6 var(--mono);color:var(--t1)}
+.xp .warn{padding:10px 12px;border:1px solid var(--line2);border-radius:4px;background:var(--field);margin:12px 0;font-size:13.5px}
+.ver{border-top:1px solid var(--line);padding:16px 0 8px;margin:0}
+.ver h3{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;font:400 16px var(--mono);letter-spacing:-.01em}
+.ver h3 small{font:400 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.ver .now{font:500 11px/1.2 var(--mono);letter-spacing:0;text-transform:none;padding:2px 5px;border:1px solid var(--edge);border-radius:4px;color:var(--t1)}
+.ver ul{margin:6px 0 0}
+</style><section class="sec" id="guide"><div class="wrap"><div class="sh"><h2>Why CS2 stutters: every frame and every thread wait, measured</h2><p>The author's measurements on a Ryzen 7 7800X3D, checked in MXA: the graphics driver on one core, a mask without it, stutters at death and respawn, an FPS cap.</p></div><div class="xp">
+<h3>Who measured and how</h3>
+<p>The author of the project ran a series of measurements on their own PC: Ryzen 7 7800X3D (8 cores, 16 logical CPUs, one die with 96 MB of cache), RTX 5060, Windows 11 26H2, Domain OS, CS2 in Deathmatch. Two independent tools were used:</p>
+<ul><li><b>MXA.</b> Its ReadyThread Wait Latency chart shows how long each thread waited for a free core, to the nanosecond. The author of the project checked everything against it by hand.</li>
+<li><b>DomainSchedTest.</b> Our tool reads the same Windows kernel events (context switches, ReadyThread, DPCs and interrupts) and computes the statistics: wait percentiles, causes, thread names, frames.</li></ul>
+<p>First we checked the tools against each other. Of 56 labelled values on the MXA chart, 54 matched SchedTest exactly. A live SchedTest recording and a Windows Performance Recorder recording of the same moment gave 4650 and 4665 waits, with no lost events.</p>
+<h3>What a thread wait is</h3>
+<p>A game thread wakes up and is ready to run, but the core is busy or asleep. The time from the ready signal to running is the wait. It is usually about 2 microseconds. Over 50 or 100 µs the thread is late and the frame may come out longer.</p>
+<h3>Finding 1: the long waits come from the graphics driver on one logical CPU</h3>
+<p>In 90 seconds of play, CS2 threads waited longer than 0.1 ms 730 to 915 times. Almost all of these waits were on logical CPU 14, and a DPC of the graphics driver nvlddmkm.sys was running there at that moment. Windows had put the graphics interrupts on that core, and the game kept landing under them.</p>
+<h3>Finding 2: a mask without that core removes the waits almost completely</h3>
+<p>Toolbox has a game mask: Windows offers the game only the chosen cores but does not forbid the others outright. We tried five variants.</p>
+<table class="gt"><tr><th>Mask</th><th>Waits over 0.1 ms</th><th>Result</th></tr><tr><td>No mask</td><td>730–915 per 90 s</td><td>the driver gets in the way</td></tr><tr><td>Without logical CPU 14</td><td>4 per 150 s</td><td>the best one</td></tr><tr><td>Without 14 and 15 (a whole core)</td><td>25 per 75 s</td><td>too tight for the game</td></tr><tr><td>Without 12 and 14</td><td>12 per 75 s</td><td>too tight</td></tr><tr><td>Without 12, 13, 14, 15</td><td>440 per 30 s, up to 0.58 ms</td><td>clearly worse</td></tr></table>
+<p>Why removing more cores is worse: CS2 has more than 15 active threads with the same priority. With fewer cores they wait for each other more often, and those waits are longer than the driver's. A hard affinity on top of the mask added nothing.</p>
+<h3>Finding 3: the waits were not the cause of the stutters</h3>
+<p>The waits dropped by a factor of hundreds, but FPS and stutters did not change: 678 to 731 FPS in the same conditions, and the game itself varied more between runs than the mask changed. 0.08 ms in one thread does not lengthen a frame of 1.4 ms: the work runs in parallel in other threads.</p>
+<h3>Finding 4: big stutters come in pairs exactly 0.6 seconds apart</h3>
+<p>We looked at every frame time in 62 runs of one day. Of 334 stutters longer than 5.5 ms, 306 had a partner 0.55 to 0.65 seconds away. If the stutters were random, about 15 would have one. The pairs were there with and without the mask and with and without an FPS cap, so settings are not their cause.</p>
+<p><b>The check.</b> An empty map without bots, 30 seconds: not one stutter, the longest frame 2.0 ms, zero waits over 0.1 ms. The same map with the kill command every 5 seconds: 8 stutters, exactly 4 pairs 1.0 second apart. The first, 4.0 to 4.9 ms, at the moment of death, the second, 6.7 to 7.1 ms, at respawn. Respawn is quicker in Deathmatch, hence pairs 0.6 seconds apart there. That part is our assumption: that death and respawn cause the stutters is proven, the respawn delay in DM was not measured separately.</p>
+<h3>Finding 5: a 500 FPS cap makes frames less even</h3>
+<table class="gt"><tr><th></th><th>500 FPS</th><th>500 FPS</th><th>No cap</th><th>No cap</th></tr><tr><td>FPS</td><td>496</td><td>497</td><td>764</td><td>693</td></tr><tr><td>Frames over 3 ms</td><td>125</td><td>73</td><td>12</td><td>23</td></tr><tr><td>Change between frames</td><td>0.48 ms</td><td>0.42 ms</td><td>0.15 ms</td><td>0.15 ms</td></tr></table>
+<p>On this PC both uncapped recordings are better on every number.</p>
+<h3>What it means</h3>
+<p>Driver waits can be removed with a mask, but the game may not become smoother. The big stutters in Deathmatch come from death and respawn inside CS2, and Windows cannot fix them. This is one PC, check on yours: the guide is on the <a href="measure.html">Measure</a> page.</p><h3>More guides</h3><ul><li><a href="guide-cs2-stutter.html">CS2 stutters and microstutters: what causes them and how to find yours</a></li><li><a href="guide-1-percent-low.html">1% low and 0.1% low FPS: what they mean and why average FPS misleads</a></li><li><a href="guide-dpc-latency.html">DPC latency and interrupts: how drivers get in a game's way</a></li><li><b><a href="guide-cs2-death-stutter.html">Why CS2 stutters: every frame and every thread wait, measured</a></b></li><li><a href="guide-thread-waits.html">What gets in the way of game threads: how we find it</a></li><li><a href="guide-fortnite-valorant.html">Fortnite and VALORANT in Toolbox 2.0.2: what was checked</a></li></ul></div></div></section></main>
+<footer><div class="wrap"><span>DOMAIN OS 2.4.2 · © 2026 · ALL RIGHTS RESERVED</span><a href="scheduler.html">Domain OS Toolbox</a><a href="guides.html">Guides</a><a href="faq.html">FAQ</a><a href="undo.html">Undo</a><a href="results.html">Results</a><a href="changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="ru/guide-cs2-death-stutter.html" hreflang="ru">Русский</a><span>This version ships a rebuilt Toolbox 2.0.2. It passed the automatic checks and runs on a test machine and was measured on one gaming PC, but it is new: real PCs differ, report what breaks.</span><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp">Page updated 2026-12-04. <a href="https://github.com/6kane1/DomainOS">Source code</a>, <a href="changelog.html">changes</a></span></div></footer>
+<script src="site.js?v=242"></script>
+</body></html>
