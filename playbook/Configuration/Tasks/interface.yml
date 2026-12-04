@@ -45,3 +45,18 @@ actions:
   # options" first. Same as Windows 10. Undo removes the switch and brings back the Windows 11 menu. Takes effect
   # after the restart at the end of the install.
   - !registryValue: {path: 'HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32', value: '', data: '', type: REG_SZ, errorAction: Log}
+
+  # The name "Domain OS" (since 2.4.3): winver ("This product is licensed under ... to:") shows Domain OS as the
+  # registered owner and organisation, and the Windows drive is named "Domain OS" in Explorer. Cosmetic only. The
+  # registry values are saved with every other value and Undo puts them back; the drive label is saved and put back
+  # by Set-DriveLabel.ps1.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion', value: 'RegisteredOwner', data: 'Domain OS', type: REG_SZ, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion', value: 'RegisteredOrganization', data: 'Domain OS', type: REG_SZ, errorAction: Log}
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-DriveLabel.ps1"'
+    runas: currentUserElevated
+    exeDir: true
+    wait: true
+    weight: 1
+    handleExitCodes: {'!0': Halt}

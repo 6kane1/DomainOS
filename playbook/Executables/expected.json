@@ -1,6 +1,6 @@
 {
- "version": "2.4.2",
- "generated": "2026-12-02T16:46:51Z",
+ "version": "2.4.3",
+ "generated": "2026-12-04T09:35:05Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -97,7 +97,7 @@
   "Tasks/services-extended.yml": "246BBF8F5827C75F2C4A98ECDCC7CD429641A9539A12CC68EB9B0C56A2C491A9",
   "Tasks/updates.yml": "24E729B53454FEAE179ACD20F7B428E9F5F3D6E923D73A991D62BE04EF03F92D",
   "Tasks/gaming.yml": "9BBFF8D9AADAB1B7BB041DB6864D477D4D1E6C79A3B065382E6583BA53BCACB3",
-  "Tasks/interface.yml": "981A8BAC5C48AC0ECC22091EE07E841283A6DB0FC8E26B99B6CF2224DAB15659",
+  "Tasks/interface.yml": "177C237CDE7315004635A5E5DB1313647A59C3BBA7A56DCD28FC3C1C590EDE33",
   "Tasks/software.yml": "1B9B8E3997F869D7F436C861C0A798DC8774459576878E87801310D1655275AA"
  },
  "items": [
@@ -2787,6 +2787,47 @@
    "type": "REG_SZ",
    "operation": "add",
    "data": ""
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 53,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+   "sub": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+   "value": "RegisteredOwner",
+   "type": "REG_SZ",
+   "operation": "add",
+   "data": "Domain OS"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 54,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+   "sub": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+   "value": "RegisteredOrganization",
+   "type": "REG_SZ",
+   "operation": "add",
+   "data": "Domain OS"
+  },
+  {
+   "kind": "run",
+   "file": "Tasks/interface.yml",
+   "line": 55,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "script": "Set-DriveLabel.ps1",
+   "args": ""
   },
   {
    "kind": "run",

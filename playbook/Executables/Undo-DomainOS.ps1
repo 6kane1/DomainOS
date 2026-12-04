@@ -304,6 +304,12 @@ if ((Test-Path (Join-Path (Get-DomainOSUserDir 'StartPins') 'saved.txt')) -and (
     Invoke-Restore $startScript 'Start menu pins'
 }
 
+# ---- the name of the Windows drive (changed by Set-DriveLabel.ps1, since 2.4.3) ----------------------------------
+$dlScript = Join-Path $PSScriptRoot 'Set-DriveLabel.ps1'
+if ((Test-Path (Join-Path $undoDir 'drivelabel.json')) -and (Test-Path $dlScript) -and $PSCmdlet.ShouldProcess('drive label', 'put back')) {
+    Invoke-Restore $dlScript 'Name of the Windows drive'
+}
+
 # ---- hypervisor launch type (changed by Set-Hypervisor.ps1 only when virtualization was off in firmware) ----
 $hvScript = Join-Path $PSScriptRoot 'Set-Hypervisor.ps1'
 if ((Test-Path (Join-Path $undoDir 'hypervisorlaunchtype.txt')) -and (Test-Path $hvScript) -and $PSCmdlet.ShouldProcess('hypervisorlaunchtype', 'put back')) {
