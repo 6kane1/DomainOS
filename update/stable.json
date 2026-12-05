@@ -1,18 +1,18 @@
 {
- "toolbox": {
-  "version": "1.16.1",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.3.1/DomainOS-Toolbox-1.16.1.exe",
-  "sha256": "753104594a458d48764776fdb2f32f65e0f7e624d597c44718e98ccb000495f6",
-  "size": 74619220,
-  "notes_en": "Toolbox 1.16.1: see the changelog on the site.",
-  "notes_ru": "Toolbox 1.16.1: список изменений — на сайте."
- },
- "playbook": {
-  "version": "2.4.2",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.4.2/Domain-OS-2.4.2.apbx",
-  "sha256": "620d78e6a7a2960ed7bfea9cbb336f256f40cb52eee0aadcdc0af9cdcb92d0ce",
-  "size": 16896353,
-  "notes_en": "Domain OS 2.4.2 brings Toolbox 2.0.2. Install the playbook with AME Wizard over your Domain OS: it replaces the Toolbox program, your settings stay. See the changelog on the site.",
-  "notes_ru": "Domain OS 2.4.2 приносит Toolbox 2.0.2. Поставьте плейбук через AME Wizard поверх вашей Domain OS: он заменит программу Toolbox, настройки сохранятся. Список изменений на сайте."
- }
+  "toolbox": {
+    "version": "0.0.0",
+    "url": "https://github.com/6kane1/DomainOS/releases/download/v2.3.1/DomainOS-Toolbox-1.16.1.exe",
+    "sha256": "753104594a458d48764776fdb2f32f65e0f7e624d597c44718e98ccb000495f6",
+    "size": 74619220,
+    "notes_en": "Toolbox 1.16.1: see the changelog on the site.",
+    "notes_ru": "Toolbox 1.16.1: список изменений — на сайте."
+  },
+  "playbook": {
+    "version": "2.4.2",
+    "url": "https://github.com/6kane1/DomainOS/releases/download/v2.4.2/Domain-OS-2.4.2.apbx",
+    "sha256": "620d78e6a7a2960ed7bfea9cbb336f256f40cb52eee0aadcdc0af9cdcb92d0ce",
+    "size": 16896353,
+    "notes_en": "Domain OS 2.4.2 brings Toolbox 2.0.2. Install the playbook with AME Wizard over your Domain OS: it replaces the Toolbox program, your settings stay. See the changelog on the site.",
+    "notes_ru": "Domain OS 2.4.2 приносит Toolbox 2.0.2. Поставьте плейбук через AME Wizard поверх вашей Domain OS: он заменит программу Toolbox, настройки сохранятся. Список изменений на сайте."
+  }
 }
