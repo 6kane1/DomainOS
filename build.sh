@@ -21,6 +21,9 @@ else
     EXE=${1:-toolbox/DomainScheduler.exe}
 fi
 if [ -f "$EXE" ]; then cp "$EXE" playbook/Executables/DomainScheduler.exe; else echo "DomainScheduler.exe not found: the playbook is built without it"; fi
+# Domain Dock (since 2.4.9): the dock-style taskbar, its own program; DOCK_EXE or the default build output.
+DOCK=${DOCK_EXE:-$HOME/threadPriority/DomainDock/out/DomainDock.exe}
+if [ -f "$DOCK" ]; then cp "$DOCK" playbook/Executables/DomainDock.exe; else echo "DomainDock.exe not found: the playbook is built without it"; fi
 # Checks before packing: every task file must parse as YAML (AME Wizard stops on the first error), a checkbox
 # page holds at most 4 options and a page description is 50-85 characters; <Title> and the newest entry of
 # Guide/whats-new.html name the version in playbook.conf.

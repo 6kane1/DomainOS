@@ -112,6 +112,15 @@ try {
             # The same shortcut on the desktop of every account (Public Desktop).
             New-Shortcut 'Domain OS Toolbox' $exe '' $about ([Environment]::GetFolderPath('CommonDesktopDirectory'))
             Write-Log "DomainScheduler installed, autostart task registered and read back ($exe)"
+            # Domain Dock (since 2.4.9): copied next to the Toolbox, NOT turned on (the user turns it on in Toolbox >
+            # Domain Dock). A running older dock is stopped first: its guard puts the Windows taskbar back at once.
+            $dockSrc = Join-Path $here 'DomainDock.exe'
+            if (Test-Path $dockSrc) {
+                Get-Process -Name 'DomainDock' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                Start-Sleep -Milliseconds 800
+                Copy-Item -LiteralPath $dockSrc -Destination (Join-Path $app 'DomainDock.exe') -Force
+                Write-Log "Domain Dock copied to $app (off until it is turned on in Toolbox)"
+            }
         }
         'Guide' {
             $guide = Join-Path $app 'Guide\New-DriverGuide.ps1'

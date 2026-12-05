@@ -338,6 +338,20 @@ if (-not $toolboxReset -and (Test-Path -LiteralPath $tbExe) -and $PSCmdlet.Shoul
     } catch { $failed++; Write-Log "FAILED Toolbox device revert: $($_.Exception.Message)" }
 }
 
+# ---- Domain Dock (since 2.4.9): close it, give back the Windows taskbar and Start menu, remove its autostart --------
+$dockExe = Join-Path $env:ProgramFiles 'Domain OS\DomainDock.exe'
+if ((Test-Path -LiteralPath $dockExe) -and $PSCmdlet.ShouldProcess('Domain Dock', 'close and give back the Windows taskbar')) {
+    try {
+        $p = Start-Process -FilePath $dockExe -ArgumentList '--restore' -PassThru -WindowStyle Hidden -ErrorAction Stop
+        if (-not $p.WaitForExit(15000)) { Write-Log 'Domain Dock --restore: no answer within 15 s' }
+        Get-Process -Name 'DomainDock' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue   # its guard restores too
+        foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
+            Remove-ItemProperty -Path "$root\Software\Microsoft\Windows\CurrentVersion\Run" -Name 'Domain Dock' -ErrorAction SilentlyContinue
+        }
+        $done++; Write-Log 'Domain Dock closed, the Windows taskbar and Start menu are back, its autostart removed.'
+    } catch { $failed++; Write-Log "FAILED Domain Dock: $($_.Exception.Message)" }
+}
+
 # ---- the tools ----------------------------------------------------------------------------------------------
 if ($RemoveTools -and $PSCmdlet.ShouldProcess('Domain OS app', 'remove autostart, shortcuts and Start menu folder')) {
     Unregister-ScheduledTask -TaskName 'DomainScheduler' -Confirm:$false
