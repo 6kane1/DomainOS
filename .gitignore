@@ -19,3 +19,4 @@ tools/psparse/bin/
 tools/psparse/obj/
 __pycache__/
 *.pyc
+playbook/Executables/DomainNet/

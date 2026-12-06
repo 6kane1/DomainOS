@@ -121,6 +121,31 @@ try {
                 Copy-Item -LiteralPath $dockSrc -Destination (Join-Path $app 'DomainDock.exe') -Force
                 Write-Log "Domain Dock copied to $app (off until it is turned on in Toolbox)"
             }
+            # Domain Net (since 2.4.12): Discord and YouTube without the provider's slowdown. Copied to Program Files\Domain OS\Net
+            # with a Start menu shortcut; it stays OFF and does not start with Windows until the user turns that on in it.
+            # A running older copy is closed first and its driver stopped (the driver file cannot be replaced while loaded).
+            $netSrc = Join-Path $here 'DomainNet'
+            if (Test-Path (Join-Path $netSrc 'DomainNet.exe')) {
+                $netDir = Join-Path $app 'Net'
+                $old = Join-Path $netDir 'domain-net.exe'
+                $hadRun = @(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue)
+                if ($hadRun.Count -gt 0) {
+                    $hadRun | Stop-Process -Force -ErrorAction SilentlyContinue
+                    $hadRun | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
+                    if (Test-Path $old) { $p = Start-Process -FilePath $old -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction SilentlyContinue; if ($p) { $null = $p.WaitForExit(20000) } }
+                    Write-Log "A running Domain Net was closed ($($hadRun.Count)) and its driver stopped"
+                }
+                New-Item -ItemType Directory -Path $netDir -Force | Out-Null
+                foreach ($f in Get-ChildItem -LiteralPath $netSrc -Recurse -File) {
+                    $rel = $f.FullName.Substring($netSrc.Length + 1); $dst = Join-Path $netDir $rel
+                    New-Item -ItemType Directory -Path (Split-Path -Parent $dst) -Force | Out-Null
+                    # the same file already there (a loaded driver keeps its file locked): nothing to copy
+                    if ((Test-Path -LiteralPath $dst) -and (Get-FileHash -LiteralPath $dst).Hash -eq (Get-FileHash -LiteralPath $f.FullName).Hash) { continue }
+                    Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
+                }
+                New-Shortcut 'Domain Net' (Join-Path $netDir 'DomainNet.exe') '' 'Discord and YouTube without the provider''s slowdown (off until you turn it on)'
+                Write-Log "Domain Net copied to $netDir (off, no autostart until it is turned on in Domain Net)"
+            }
         }
         'Guide' {
             $guide = Join-Path $app 'Guide\New-DriverGuide.ps1'

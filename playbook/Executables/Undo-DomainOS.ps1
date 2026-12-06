@@ -352,6 +352,23 @@ if ((Test-Path -LiteralPath $dockExe) -and $PSCmdlet.ShouldProcess('Domain Dock'
     } catch { $failed++; Write-Log "FAILED Domain Dock: $($_.Exception.Message)" }
 }
 
+# ---- Domain Net (since 2.4.12): close it, stop and unload its driver (WinDivert), remove its autostart -----------------
+$netDir = Join-Path $env:ProgramFiles 'Domain OS\Net'
+if ((Test-Path -LiteralPath (Join-Path $netDir 'DomainNet.exe')) -and $PSCmdlet.ShouldProcess('Domain Net', 'close, unload its driver, remove its autostart')) {
+    try {
+        Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 800
+        $cli = Join-Path $netDir 'domain-net.exe'
+        if (Test-Path -LiteralPath $cli) {
+            $p = Start-Process -FilePath $cli -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction Stop
+            if (-not $p.WaitForExit(20000)) { Write-Log 'Domain Net stop: no answer within 20 s' }
+        }
+        Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Net' -Confirm:$false -ErrorAction SilentlyContinue
+        if ($RemoveTools) { Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Domain OS\Net') -Recurse -Force -ErrorAction SilentlyContinue }
+        $done++; Write-Log 'Domain Net closed, its driver stopped, its autostart removed (it changes nothing else in Windows).'
+    } catch { $failed++; Write-Log "FAILED Domain Net: $($_.Exception.Message)" }
+}
+
 # ---- the tools ----------------------------------------------------------------------------------------------
 if ($RemoveTools -and $PSCmdlet.ShouldProcess('Domain OS app', 'remove autostart, shortcuts and Start menu folder')) {
     Unregister-ScheduledTask -TaskName 'DomainScheduler' -Confirm:$false
