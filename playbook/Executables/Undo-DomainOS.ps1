@@ -352,6 +352,32 @@ if ((Test-Path -LiteralPath $dockExe) -and $PSCmdlet.ShouldProcess('Domain Dock'
     } catch { $failed++; Write-Log "FAILED Domain Dock: $($_.Exception.Message)" }
 }
 
+# ---- "Windows Start menu off completely" (Toolbox, since 2.4.14): the Windows keys back ----------------------------
+# Toolbox turns both Windows keys into F24 with Windows' own key remapping (Scancode Map, entries 0xE05B0076 and
+# 0xE05C0076) and keeps the value the PC had before under HKLM\SOFTWARE\Domain OS\Toolbox\ScancodeMapBefore.
+$kbKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layout'; $tbKey = 'HKLM:\SOFTWARE\Domain OS\Toolbox'
+$map = (Get-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -ErrorAction SilentlyContinue).'Scancode Map'
+$remapOurs = @([uint32]3764060278, [uint32]3764125814)   # 0xE05B0076, 0xE05C0076 (a hex literal would be a negative Int32 in Windows PowerShell)
+$entries = @()
+if ($map -and $map.Length -ge 16) { $n = [BitConverter]::ToUInt32($map, 8); for ($i = 0; $i -lt $n - 1 -and 12 + $i * 4 + 4 -le $map.Length; $i++) { $entries += [BitConverter]::ToUInt32($map, 12 + $i * 4) } }
+if ((@($entries | Where-Object { $remapOurs -contains $_ }).Count -gt 0) -and $PSCmdlet.ShouldProcess('Windows keys', 'remove the Toolbox key remapping (Scancode Map)')) {
+    try {
+        $before = Get-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
+        if ($before -and $before.ScancodeMapBefore -is [byte[]]) { Set-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -Value ([byte[]]$before.ScancodeMapBefore) -Type Binary -ErrorAction Stop }
+        else {
+            $rest = @($entries | Where-Object { $remapOurs -notcontains $_ })
+            if ($rest.Count -eq 0) { Remove-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -ErrorAction Stop }
+            else {
+                $b = New-Object byte[] (12 + ($rest.Count + 1) * 4); [BitConverter]::GetBytes([uint32]($rest.Count + 1)).CopyTo($b, 8)
+                for ($i = 0; $i -lt $rest.Count; $i++) { [BitConverter]::GetBytes([uint32]$rest[$i]).CopyTo($b, 12 + $i * 4) }
+                Set-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -Value $b -Type Binary -ErrorAction Stop
+            }
+        }
+        Remove-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
+        $done++; Write-Log 'The Windows keys are back (Toolbox key remapping removed); it applies after the restart.'
+    } catch { $failed++; Write-Log "FAILED Windows keys (Scancode Map): $($_.Exception.Message)" }
+}
+
 # ---- Domain Net (since 2.4.12): close it, stop and unload its driver (WinDivert), remove its autostart -----------------
 $netDir = Join-Path $env:ProgramFiles 'Domain OS\Net'
 if ((Test-Path -LiteralPath (Join-Path $netDir 'DomainNet.exe')) -and $PSCmdlet.ShouldProcess('Domain Net', 'close, unload its driver, remove its autostart')) {
