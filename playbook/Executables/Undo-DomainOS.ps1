@@ -304,6 +304,12 @@ if ((Test-Path (Join-Path (Get-DomainOSUserDir 'StartPins') 'saved.txt')) -and (
     Invoke-Restore $startScript 'Start menu pins'
 }
 
+# ---- right-click menu entries (Set-ContextMenu.ps1, since 2.4.15) -------------------------------------------------
+$cmScript = Join-Path $PSScriptRoot 'Set-ContextMenu.ps1'
+if ((Test-Path (Join-Path $undoDir 'contextmenu.flag')) -and (Test-Path $cmScript) -and $PSCmdlet.ShouldProcess('right-click menu entries', 'remove')) {
+    Invoke-Restore $cmScript 'Right-click menu entries'
+}
+
 # ---- weekly upkeep task (Set-Upkeep.ps1, since 2.4.8) -----------------------------------------------------------------
 $upScript = Join-Path $PSScriptRoot 'Set-Upkeep.ps1'
 if ((Test-Path (Join-Path $undoDir 'upkeep.flag')) -and (Test-Path $upScript) -and $PSCmdlet.ShouldProcess('weekly upkeep task', 'remove')) {

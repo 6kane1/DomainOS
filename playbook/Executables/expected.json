@@ -1,6 +1,6 @@
 {
- "version": "2.4.14",
- "generated": "2026-12-06T07:12:30Z",
+ "version": "2.4.15",
+ "generated": "2026-12-07T14:34:33Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -97,7 +97,7 @@
   "Tasks/services-extended.yml": "246BBF8F5827C75F2C4A98ECDCC7CD429641A9539A12CC68EB9B0C56A2C491A9",
   "Tasks/updates.yml": "24E729B53454FEAE179ACD20F7B428E9F5F3D6E923D73A991D62BE04EF03F92D",
   "Tasks/gaming.yml": "96F72EE3DB570CC525518A0B617710EB1BDB08B7BD37BCBBC53297AB690E8D1A",
-  "Tasks/interface.yml": "177C237CDE7315004635A5E5DB1313647A59C3BBA7A56DCD28FC3C1C590EDE33",
+  "Tasks/interface.yml": "1DA92E3EFFFC85939A99C121006C714A26F7EE077A91EDC1E830ED018C9995EA",
   "Tasks/software.yml": "57FCB511447F0D7E7023260DF9C7A431F2754FE10C618F24F7DE6C7906C9B6CC"
  },
  "items": [
@@ -2927,9 +2927,20 @@
    "data": ""
   },
   {
+   "kind": "run",
+   "file": "Tasks/interface.yml",
+   "line": 52,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "script": "Set-ContextMenu.ps1",
+   "args": ""
+  },
+  {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 53,
+   "line": 65,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2944,7 +2955,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 54,
+   "line": 66,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2959,7 +2970,7 @@
   {
    "kind": "run",
    "file": "Tasks/interface.yml",
-   "line": 55,
+   "line": 67,
    "option": "",
    "builds": [],
    "check": "fail",

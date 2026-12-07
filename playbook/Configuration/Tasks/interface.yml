@@ -45,6 +45,18 @@ actions:
   # options" first. Same as Windows 10. Undo removes the switch and brings back the Windows 11 menu. Takes effect
   # after the restart at the end of the install.
   - !registryValue: {path: 'HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32', value: '', data: '', type: REG_SZ, errorAction: Log}
+  # Extra right-click entries (since 2.4.15, owner): files get "SHA-256 checksum" and "Unblock"; folders "Terminal here
+  # as administrator" and "Show or hide hidden files"; the desktop a "Domain OS" submenu (restart Explorer, close programs
+  # that do not respond, open Toolbox). Per user (HKCU\Software\Classes), keys named DomainOS.* only, no console window.
+  # Undo removes every key it added (Set-ContextMenu.ps1 -Restore).
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-ContextMenu.ps1"'
+    runas: currentUserElevated
+    exeDir: true
+    wait: true
+    weight: 1
+    handleExitCodes: {'!0': Halt}
 
   # The name "Domain OS" (since 2.4.3): winver ("This product is licensed under ... to:") shows Domain OS as the
   # registered owner and organisation, and the Windows drive is named "Domain OS" in Explorer. Cosmetic only. The
