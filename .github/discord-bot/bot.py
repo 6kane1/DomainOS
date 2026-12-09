@@ -622,8 +622,8 @@ FAQ = [
      '🇬🇧 **Game threads** must be on and the game must be in the list: cs2.exe ships with a factory profile, any other game is added in **Game profile**. Security and anti-cheat processes are never touched.\n'
      '🇷🇺 **Потоки игры** должны быть включены, а игра должна быть в списке: у cs2.exe заводской профиль, любую другую игру добавляют в **Профиле игры**. Процессы защиты и античитов программа не трогает.'),
     (['ноут', 'laptop', 'notebook', 'батаре', 'аккумул', 'battery'], '**Laptops** · **Ноутбуки**',
-     '🇬🇧 Laptop support is not confirmed yet — at your own risk. Keep the charger plugged in during the install.\n'
-     '🇷🇺 Поддержка ноутбуков пока не подтверждена — на свой риск. Во время установки держите ноутбук на зарядке.'),
+     '🇬🇧 Tested on two laptops: no power or performance problems. Keep the charger plugged in during the install.\n'
+     '🇷🇺 Проверено на двух ноутбуках: проблем с питанием и производительностью нет. Во время установки держите ноутбук на зарядке.'),
     (['обнов', 'апдейт', 'update', 'новая версия', 'new version', 'поверх', 'переустан'], '**Updates** · **Обновления**',
      '🇬🇧 Security updates keep coming; big feature updates are held on 26H2 (option). A new Domain OS version installs right over the old one in AME Wizard.\n'
      '🇷🇺 Обновления безопасности приходят как обычно; крупные обновления удерживаются на 26H2 (опция). Новая версия Domain OS ставится прямо поверх старой в AME Wizard.'),
