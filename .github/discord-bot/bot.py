@@ -32,7 +32,7 @@ SITE_BRANCH = os.environ.get('SITE_BRANCH', 'results-data')   # holds only resul
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, '..', 'discord-status', 'fonts')
 API = 'https://discord.com/api/v10'
-PINK = 0xF4B6CB
+PINK = 0xFFFFFF   # 09.12.2026: the accent bar is white (owner: Discord style of a technical service)
 DRY = '--dry' in sys.argv
 
 # limits for attachments (anyone can post them)
@@ -139,7 +139,28 @@ def clean(s, limit=None):
 
 T = lambda s: {'type': 10, 'content': s}
 SEP = {'type': 14, 'divider': True, 'spacing': 2}
-card = lambda comps: {'type': 17, 'accent_color': PINK, 'components': comps}
+_CYR = re.compile('[А-Яа-яЁё]')
+
+
+def en_only(text):
+    """09.12.2026 owner rule: Discord texts are English only, no flags. Drops every ' · '-separated part and every line
+    that has Russian in it, and the flag and decorative emoji; the FAQ keeps both languages for the website."""
+    out = []
+    for line in text.split('\n'):
+        if line.lstrip('-#> ').startswith('🇷🇺'): continue
+        parts = [x for x in line.split(' · ') if not _CYR.search(x)]
+        if not parts: continue
+        line = ' · '.join(parts)
+        for e in ('🇬🇧 ', '🇬🇧', '🤖 ', '🙋 ', '📄 ', '⌨️ '): line = line.replace(e, '')
+        out.append(line.rstrip())
+    return '\n'.join(out)
+
+
+def _en_comps(comps):
+    return [{**c, 'content': en_only(c['content'])} if isinstance(c, dict) and c.get('type') == 10 else c for c in comps]
+
+
+card = lambda comps: {'type': 17, 'accent_color': PINK, 'components': _en_comps(comps)}
 
 # ===================================================================================================================
 # results
@@ -672,8 +693,8 @@ def faq_reply(text):
     if not body:
         body = ('🇬🇧 Thanks! While you wait for a reply, please add: playbook and Toolbox versions, `winver`, CPU and GPU, what you did and what happened, and attach `%ProgramData%\\Domain OS\\Logs\\install.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.\n'
                 '🇷🇺 Спасибо! Пока ждёте ответа, добавьте: версии сборки и Toolbox, `winver`, процессор и видеокарту, что делали и что произошло, и приложите `%ProgramData%\\Domain OS\\Logs\\install.log` и `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.')
-    return [card([T('## 🤖 First answer · Первый ответ\n' + body[:3500]),
-                  T('-# 🇬🇧 An automatic answer from the FAQ — a person will look at your post too. · 🇷🇺 Автоматический ответ из частых вопросов — человек тоже посмотрит вашу тему.')])]
+    return [card([T('## Automatic answer\n' + en_only(body)[:3500]),
+                  T('-# From the FAQ. The owner will also look at your post.')])]
 
 
 OWNER = '528659324193734659'
@@ -682,6 +703,7 @@ OWNER_ROLE = '1572228603498864734'   # @Owner
 
 def say(tid, text, ref=None, ping_owner=False):
     """A plain message (so a mention really notifies), optionally a reply to a message."""
+    text = en_only(text)
     body = {'content': text[:1990], 'allowed_mentions': {'roles': [OWNER_ROLE] if ping_owner else [], 'parse': []}}
     if ref: body['message_reference'] = {'message_id': ref, 'fail_if_not_exists': False}
     if DRY: print('DRY say', tid, text[:200]); return None
@@ -701,19 +723,18 @@ def is_command(text):
 def handle_help(t):
     """A new help post: a FAQ answer when it is a basic question, otherwise the author is called."""
     starter = dc('GET', f'/channels/{t["id"]}/messages/{t["id"]}')
-    if is_command(starter.get('content') or ''):
-        return False                                   # the post starts with a command: only the command is answered
     text = (t.get('name') or '') + ' ' + (starter.get('content') or '')
     if faq_hits(text):
-        reply(t['id'], faq_reply(text) + [card([T(COMMANDS_HINT)])])
+        reply(t['id'], faq_reply(text))
     else:
-        say(t['id'], f'<@&{OWNER_ROLE}> 🙋 a new question needs a person · новый вопрос — нужен человек.\n'
-                     '🇬🇧 Thanks! The author will answer here. Meanwhile add: versions, `winver`, CPU/GPU and the two logs (`/logs`). · '
-                     '🇷🇺 Спасибо! Автор ответит здесь. Пока добавьте: версии, `winver`, процессор/видеокарту и два журнала (`/logs`).', ping_owner=True)
+        say(t['id'], f'<@&{OWNER_ROLE}> New question.\n'
+                     'The owner will answer here. Meanwhile add: playbook and Toolbox versions, `winver`, CPU and GPU, and attach '
+                     '`%ProgramData%\\Domain OS\\Logs\\install.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.', ping_owner=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# ! commands in help discussions
+# help discussions (09.12.2026: the text commands /human, /faq … were removed by the owner; answer_command and the
+# tables above are no longer called and stay only for the tests)
 CMD = {   # command → FAQ title (start), or a special action
     'about': 'What Domain OS is', 'download': 'Where to download', 'install': 'How to install', 'windows': 'Which Windows',
     'safe': 'Is it safe', 'toolbox': 'How to use Toolbox', 'nogame': 'Toolbox does not pick up', 'laptop': 'Laptops',
@@ -1078,7 +1099,6 @@ def pass_help(me):
         if t.get('owner_id') == me: continue
         try:
             # commands first: a reply to the starter command then counts as "answered", so no second "first answer"
-            done += commands_in(t, me)
             if not answered(t['id'], me) and handle_help(t) is not False: done += 1
         except Exception as e: print('help', t['id'], e)
     return done
