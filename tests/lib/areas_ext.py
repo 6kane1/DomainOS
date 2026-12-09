@@ -446,7 +446,8 @@ def area_J(R, ctx):
                 url = str(v.get('url', ''))
                 if not re.fullmatch(r'https://github\.com/6kane1/DomainOS/releases/download/[\w.\-]+/[\w.\-]+', url):
                     probs.append(f'{k}.url "{url}" is not a GitHub release download of 6kane1/DomainOS')
-                if v.get('version') and v['version'] not in url:
+                # "0.0.0" = this feed offers no Toolbox (the C# feed since 05.12.2026: the 1.16.1 release was removed)
+                if v.get('version') and v['version'] != '0.0.0' and v['version'] not in url:
                     probs.append(f'{k}: the url does not name version {v["version"]}')
                 if not re.fullmatch(r'[0-9a-f]{64}', str(v.get('sha256', ''))):
                     probs.append(f'{k}.sha256 is not 64 lower-case hex characters')
@@ -468,7 +469,8 @@ def area_J(R, ctx):
         def separate():
             a, b = json.load(open(cs, encoding='utf-8')), json.load(open(nat, encoding='utf-8'))
             ta, tb = a.get('toolbox') or {}, b.get('toolbox') or {}
-            assert str(ta.get('version', '')).startswith('1.16.'), f'stable.json offers Toolbox {ta.get("version")} to C# clients (must stay 1.16.x)'
+            # 1.16.x, or "0.0.0" = no Toolbox offered at all (since 05.12.2026, the 1.16.1 release was removed)
+            assert str(ta.get('version', '')).startswith('1.16.') or ta.get('version') == '0.0.0', f'stable.json offers Toolbox {ta.get("version")} to C# clients (must stay 1.16.x or 0.0.0)'
             assert ta.get('url') != tb.get('url') and ta.get('sha256') != tb.get('sha256'), 'stable.json and stable-native.json offer the same exe'
         R.run(J, 'update/stable.json (C# clients) never offers the native Toolbox of stable-native.json', separate)
 
