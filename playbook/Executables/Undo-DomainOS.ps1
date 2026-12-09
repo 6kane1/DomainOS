@@ -310,6 +310,12 @@ if ((Test-Path (Join-Path $undoDir 'contextmenu.flag')) -and (Test-Path $cmScrip
     Invoke-Restore $cmScript 'Right-click menu entries'
 }
 
+# ---- keep-after-updates task (Set-KeepAfterUpdates.ps1, since 2.4.17) -----------------------------------------------------
+$keepScript = Join-Path $PSScriptRoot 'Set-KeepAfterUpdates.ps1'
+if ((Test-Path (Join-Path $undoDir 'keep.flag')) -and (Test-Path $keepScript) -and $PSCmdlet.ShouldProcess('keep-after-updates task', 'remove')) {
+    Invoke-Restore $keepScript 'Keep after updates task'
+}
+
 # ---- weekly upkeep task (Set-Upkeep.ps1, since 2.4.8) -----------------------------------------------------------------
 $upScript = Join-Path $PSScriptRoot 'Set-Upkeep.ps1'
 if ((Test-Path (Join-Path $undoDir 'upkeep.flag')) -and (Test-Path $upScript) -and $PSCmdlet.ShouldProcess('weekly upkeep task', 'remove')) {

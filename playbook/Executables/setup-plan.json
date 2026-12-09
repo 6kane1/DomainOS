@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "2.4.16",
+ "version": "2.4.17",
  "builds": [
   "26200",
   "26300"
@@ -2237,8 +2237,20 @@
    "errorAction": "Log"
   },
   {
+   "kind": "run",
+   "src": "Tasks/interface.yml:34",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-KeepAfterUpdates.ps1\"",
+   "exeDir": "true",
+   "wait": "true",
+   "weight": "1",
+   "handleExitCodes": {
+    "!0": "Log"
+   }
+  },
+  {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:35",
+   "src": "Tasks/interface.yml:44",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
    "value": "ToastEnabled",
    "data": "0",
@@ -2248,7 +2260,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:42",
+   "src": "Tasks/interface.yml:51",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
    "value": "ConsentPromptBehaviorAdmin",
    "data": "0",
@@ -2258,7 +2270,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:45",
+   "src": "Tasks/interface.yml:54",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
    "value": "ConsentPromptBehaviorAdmin",
    "data": "3",
@@ -2268,7 +2280,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:48",
+   "src": "Tasks/interface.yml:57",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
    "value": "TaskbarEndTask",
    "data": "1",
@@ -2277,7 +2289,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:50",
+   "src": "Tasks/interface.yml:59",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
    "value": "DisplayParameters",
    "data": "1",
@@ -2286,7 +2298,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:55",
+   "src": "Tasks/interface.yml:64",
    "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
    "value": "",
    "data": "",
@@ -2295,7 +2307,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:60",
+   "src": "Tasks/interface.yml:69",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-ContextMenu.ps1\"",
    "runas": "currentUserElevated",
@@ -2308,7 +2320,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:73",
+   "src": "Tasks/interface.yml:82",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
    "value": "RegisteredOwner",
    "data": "Domain OS",
@@ -2317,7 +2329,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:74",
+   "src": "Tasks/interface.yml:83",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
    "value": "RegisteredOrganization",
    "data": "Domain OS",
@@ -2326,7 +2338,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:75",
+   "src": "Tasks/interface.yml:84",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-DriveLabel.ps1\"",
    "runas": "currentUserElevated",

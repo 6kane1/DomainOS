@@ -1,6 +1,6 @@
 {
- "version": "2.4.16",
- "generated": "2026-12-09T10:52:43Z",
+ "version": "2.4.17",
+ "generated": "2026-12-09T17:44:12Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -97,7 +97,7 @@
   "Tasks/services-extended.yml": "246BBF8F5827C75F2C4A98ECDCC7CD429641A9539A12CC68EB9B0C56A2C491A9",
   "Tasks/updates.yml": "24E729B53454FEAE179ACD20F7B428E9F5F3D6E923D73A991D62BE04EF03F92D",
   "Tasks/gaming.yml": "21E341FAEF56A83935726E3DCD340A0DB06DBD5C1C63DE591BC5D82620144605",
-  "Tasks/interface.yml": "C7538574C8B2441A9F0450B6E5F7F8DDB14BEDB7B4E2E7E1E42135E3411993B8",
+  "Tasks/interface.yml": "FC5B265CAB04B4BB1F1B763A6678A381477BE4230246C65BD36919A1C70D4A41",
   "Tasks/software.yml": "57FCB511447F0D7E7023260DF9C7A431F2754FE10C618F24F7DE6C7906C9B6CC"
  },
  "items": [
@@ -2912,9 +2912,20 @@
    "data": "0"
   },
   {
+   "kind": "run",
+   "file": "Tasks/interface.yml",
+   "line": 34,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "script": "Set-KeepAfterUpdates.ps1",
+   "args": ""
+  },
+  {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 35,
+   "line": 44,
    "option": "ui-no-notifications",
    "builds": [],
    "check": "fail",
@@ -2929,7 +2940,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 42,
+   "line": 51,
    "option": "uac-no-prompt",
    "builds": [],
    "check": "fail",
@@ -2944,7 +2955,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 45,
+   "line": 54,
    "option": "!uac-no-prompt",
    "builds": [],
    "check": "fail",
@@ -2959,7 +2970,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 48,
+   "line": 57,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2974,7 +2985,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 50,
+   "line": 59,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2989,7 +3000,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 55,
+   "line": 64,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3004,7 +3015,7 @@
   {
    "kind": "run",
    "file": "Tasks/interface.yml",
-   "line": 60,
+   "line": 69,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3015,7 +3026,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 73,
+   "line": 82,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3030,7 +3041,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 74,
+   "line": 83,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3045,7 +3056,7 @@
   {
    "kind": "run",
    "file": "Tasks/interface.yml",
-   "line": 75,
+   "line": 84,
    "option": "",
    "builds": [],
    "check": "fail",

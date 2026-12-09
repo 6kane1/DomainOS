@@ -51,6 +51,21 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.4.17", date: "2026-12-09",
+    groups: [
+      { en: "Windows updates", ru: "Обновления Windows", items: [
+        { en: "A Windows update could turn Cross Device Resume back on (it removed Windows' feature switch). A small Domain OS task now writes the same switch again at every start; nothing else. Undo removes it.",
+          ru: "Обновление Windows могло снова включить продолжение с телефона (CrossDeviceResume): оно удаляло переключатель функции. Теперь небольшая задача Domain OS при каждом запуске ПК записывает этот переключатель заново, больше ничего. Undo её удаляет." },
+      ] },
+      { en: "Toolbox 2.1.0 Test 72", ru: "Toolbox 2.1.0 Test 72", items: [
+        { en: "The ideal-processor hint is removed after measurements (frames were worse with it).",
+          ru: "Подсказка ideal processor убрана после замеров (с ней кадры были хуже)." },
+      ] },
+      { en: "Check Domain OS", ru: "Check Domain OS", items: [
+        { en: "The Weekly upkeep task is no longer reported as wrong: it runs as SYSTEM on purpose.",
+          ru: "Задача Weekly upkeep больше не считается ошибкой: она нарочно работает от SYSTEM." },
+      ] },
+    ] },
   { v: "2.4.16", date: "2026-12-09",
     groups: [
       { en: "Domain Dock is put aside", ru: "Domain Dock отложен", items: [

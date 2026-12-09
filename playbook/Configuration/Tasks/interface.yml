@@ -29,6 +29,15 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943', value: 'Variant', data: '0', type: REG_DWORD, errorAction: Log}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943', value: 'VariantPayload', data: '0', type: REG_DWORD, errorAction: Log}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943', value: 'VariantPayloadKind', data: '0', type: REG_DWORD, errorAction: Log}
+  # 2.4.17: a cumulative update (26300.10248) removed these 5 values on the owner's PC. A task writes the same 5 values
+  # again at every start (nothing else); Undo deletes the task.
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-KeepAfterUpdates.ps1"'
+    exeDir: true
+    wait: true
+    weight: 1
+    handleExitCodes: {'!0': Log}
 
   # Notifications off (Settings → System → Notifications, the main switch): no pop-ups and no sounds over a game.
   # Defender keeps protecting; its state stays visible in Windows Security. Turn the switch back on in Settings at any time.
