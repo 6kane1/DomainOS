@@ -1,8 +1,8 @@
-MEYCIQD2ZpvGLi9uHPyEkFc3R11rxaYnu/ScJQzVKwqTEEFWXgIhAOPp0hgCKn9upvZSqdVL62OgXC3bvjwPwJZtsG8yio20
+MEQCIASNqCxTB+Nf8R78v09tVPqCdQAQEUJOhChrZMwsVFqzAiANEamEoLqwZNgAZPT2wFy5JMnjpnl6DHjHBxGIvK3hSA==
 {
  "toolbox": {
   "version": "2.1.0",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.5.0/DomainOS-Toolbox-2.1.0.exe",
+  "url": "https://github.com/6kane1/DomainScheduler/releases/download/v2.1.0/DomainOS-Toolbox-2.1.0.exe",
   "sha256": "7addbfb1a3579fe205051dd91e13c75f5b6e9be24916fccaa6f2871628501d3d",
   "size": 8485888,
   "notes_en": "Toolbox 2.1.0: see the changelog on the site.",
