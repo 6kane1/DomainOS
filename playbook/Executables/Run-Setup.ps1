@@ -104,7 +104,7 @@ function Get-UserRoots {
     # (logged once: where the HKCU values go)
     # every real user profile: the loaded hives, the others loaded from NTUSER.DAT, and the Default profile
     $roots = @()
-    if ($WhatIf) { return @('HKEY_USERS\S-1-5-21-WHATIF') }
+    if ($WhatIf) { return @('HKEY_USERS\S-1-5-21-WHATIF-1001', 'HKEY_USERS\DOS_Default') }
     foreach ($n in [Microsoft.Win32.Registry]::Users.GetSubKeyNames()) {
         if ($n -match '^S-1-5-21-[\d-]+$') { $roots += "HKEY_USERS\$n" }
     }
@@ -141,20 +141,22 @@ function Get-Roots {
     }
     return $script:userRoots
 }
+# Returns the full paths one by one. (Not "return , @(...)": a foreach over the call would then get ONE item, the
+# array, and "$item" joins every user root with a space into one bogus key path - the bug of the first VMware run.)
 function Expand-Paths([string]$path) {
-    $hive, $sub = $path.Split('\', 2)
+    $hive, $sub = $path -split '\\', 2
     switch ($hive.ToUpper()) {
-        'HKLM' { return , @("HKEY_LOCAL_MACHINE\$sub") }
-        'HKEY_LOCAL_MACHINE' { return , @("HKEY_LOCAL_MACHINE\$sub") }
-        'HKCU' { return , @(Get-Roots | ForEach-Object { "$_\$sub" }) }
-        'HKEY_CURRENT_USER' { return , @(Get-Roots | ForEach-Object { "$_\$sub" }) }
+        'HKLM' { return "HKEY_LOCAL_MACHINE\$sub" }
+        'HKEY_LOCAL_MACHINE' { return "HKEY_LOCAL_MACHINE\$sub" }
+        'HKCU' { $out = @(); foreach ($r in Get-Roots) { $out += "$r\$sub" }; return $out }
+        'HKEY_CURRENT_USER' { $out = @(); foreach ($r in Get-Roots) { $out += "$r\$sub" }; return $out }
         default { throw "unknown hive $hive" }
     }
 }
 function Open-Base([string]$full) {
-    $hive, $sub = $full.Split('\', 2)
+    $hive, $sub = $full -split '\\', 2
     $base = if ($hive -eq 'HKEY_LOCAL_MACHINE') { [Microsoft.Win32.Registry]::LocalMachine } else { [Microsoft.Win32.Registry]::Users }
-    if ($hive -eq 'HKEY_USERS') { $user, $sub = $sub.Split('\', 2) ; return @($base, "$user\$sub") }
+    if ($hive -eq 'HKEY_USERS') { $user, $sub = $sub -split '\\', 2; return @($base, "$user\$sub") }
     return @($base, $sub)
 }
 function Set-RegValue([string]$full, [string]$name, [string]$type, $data) {
@@ -252,7 +254,7 @@ function Invoke-Action($a) {
             if ($dir -and (Test-Path -LiteralPath (Join-Path $dir $exe))) { $exe = Join-Path $dir $exe }
             $wait = -not ([string]$a.wait -eq 'false')
             $runas = [string]$a.runas
-            Write-Log "  run ($(if ($runas) { $runas } else { 'SYSTEM' })): $exe $arguments"
+            Write-Log "  run ($(if ($runas) { $runas } elseif ($Helper) { 'TrustedInstaller' } else { 'SYSTEM' })): $exe $arguments"
             if ($runas -eq 'currentUserElevated' -or $runas -eq 'currentUser') {
                 if ($WhatIf) { $code = 0 }
                 else {

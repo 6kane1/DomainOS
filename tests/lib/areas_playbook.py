@@ -634,6 +634,29 @@ def area_D(R, ctx):
         R.check(D, f'self-test: the analyzer finds {len(need) + 2} kinds of problems in a bad sample', [f'not found: {m}' for m in miss])
     except Exception as ex:
         R.add(D, 'self-test: the analyzer finds problems in a bad sample', FAIL, f'{ex}: {r.stdout[:300]} {r.stderr[:300]}')
+    # Domain OS Setup's runner, dry run with every option: each registry line names ONE key path (the first VMware run
+    # joined both user roots into one bogus path and wrote there without an error), HKCU goes to both roots.
+    runner = os.path.join(pb.exe, 'Run-Setup.ps1')
+    if os.path.exists(runner) and ctx.pwsh:
+        plan = json.load(open(os.path.join(pb.exe, 'setup-plan.json'), encoding='utf-8'))
+        opts = ','.join(o['name'] for pg in plan['pages'] for o in pg['options'])
+        data = os.path.join(ctx.tmp, 'setup-whatif')
+        os.makedirs(data, exist_ok=True)
+        r = subprocess.run([ctx.pwsh, '-NoProfile', '-File', runner, '-Options', opts, '-WhatIf'], capture_output=True, text=True,
+                           timeout=300, env=dict(ctx.env, ProgramData=data))
+        probs = []
+        lines = [l for l in r.stdout.splitlines() if '(WhatIf) set ' in l or '(WhatIf) delete ' in l or '(WhatIf) key ' in l]
+        for l in lines:
+            path = l.split('(WhatIf) ', 1)[1].split(' ', 1)[1]
+            if path.count('HKEY_') != 1:
+                probs.append(f'more than one key in one path: {l.strip()[:160]}')
+        cu = [l for l in lines if 'S-1-5-21-WHATIF-1001\\' in l]
+        de = [l for l in lines if 'DOS_Default\\' in l]
+        if not cu or len(cu) != len(de):
+            probs.append(f'HKCU lines: {len(cu)} for the account, {len(de)} for the Default profile (expected the same, more than 0)')
+        if r.returncode != 0 or 'Done:' not in r.stdout:
+            probs.append(f'dry run failed (exit {r.returncode}): {r.stdout[-300:]} {r.stderr[-300:]}')
+        R.check(D, f'Run-Setup.ps1 dry run: {len(lines)} registry steps, each one key path, HKCU for the account and the Default profile', probs[:8])
 
 
 # =================================================================================================================
