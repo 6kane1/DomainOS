@@ -74,7 +74,7 @@ table.gt th{font-weight:600}
 <p>The causes differ and so do the fixes. So: measure first, change things after.</p>
 <h3>How to find your cause</h3>
 <ul>
-<li><b>DomainSchedTest</b>: several runs in a row and one table with means and ranges. The guide is on the <a href="measure.html">Measure</a> page.</li></ul>
+<li><b>DomainSchedTest</b>, our benchmark tool: several runs in a row and one table with means and ranges. It is provided by the owner during tuning sessions; the rules of a fair comparison are on the <a href="measure.html">Measure</a> page.</li></ul>
 <p>Look at three numbers: <a href="guide-1-percent-low.html">1% low and 0.1% low</a>, the longest frame and the game threads' waits. If the waits are short but you still see stutters, the cause is the graphics card or the game, not Windows.</p>
 <h3>What Domain OS does, and what it does not</h3>
 <p>The Domain OS playbook removes what wakes up during a game and changes nothing without a description. Every change can be undone. Toolbox watches the game during the match: it gives the game's busiest threads cores that drivers and background programs do not use, while using almost no CPU itself.</p>
