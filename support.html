@@ -178,24 +178,24 @@ section.block{border-top:1px solid var(--line)}
 .runs button:hover{color:var(--t1)}
 .runs button[aria-pressed="true"]{background:var(--t1);color:var(--bg)}
 .scope-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 0}
-.readouts div{background:var(--bg);padding:14px 16px;min-width:0}
-.readouts dt{font:500 11px/1.4 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
-.readouts dd{margin:8px 0 0;font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.readouts dd small{font-size:11px;letter-spacing:0;color:var(--t3);margin-left:6px;text-transform:none}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#E4E6E9;border:1px solid #E4E6E9;margin:16px 0 0}
+.readouts div{background:#FFFFFF;padding:14px 16px;min-width:0}
+.readouts dt{font:500 11px/1.4 var(--mono);letter-spacing:0;color:#686E76;text-transform:none}
+.readouts dd{margin:8px 0 0;font:400 26px/1.1 var(--mono);color:#111418;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.readouts dd small{font-size:11px;letter-spacing:0;color:#686E76;margin-left:6px;text-transform:none}
 .readouts .live dd{font-size:20px;line-height:1.43}
-.plot{position:relative;border:1px solid var(--line);border-top:0;padding:16px 0 8px;touch-action:pan-y;margin-top:0!important}
+.plot{position:relative;background:#FFFFFF;color:#111418;border:1px solid #E4E6E9;border-top:0;padding:16px 12px 8px;touch-action:pan-y;margin-top:0!important}
 .plot svg{display:block;width:100%;height:auto;overflow:visible}
-.plot .axis{fill:var(--t3);font:400 11px var(--mono);letter-spacing:0}
-.plot .grid{stroke:var(--line)}
-.plot .trace{fill:none;stroke:var(--t1);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.plot .axis{fill:#A0A5AC;font:400 11px var(--mono);letter-spacing:0}
+.plot .grid{stroke:#E4E6E9}
+.plot .trace{fill:none;stroke:#111418;stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .plot .area{display:none}
-.plot .low{stroke:var(--edge);stroke-dasharray:4 4}
-.plot .lowt{fill:var(--t2)}
-.plot .spike{fill:var(--bg);stroke:var(--t1);stroke-width:1.5}
-.plot .spike-t{fill:var(--t1);font:400 11px var(--mono)}
-.plot .cursor{stroke:var(--acct)}
-.plot .dot{fill:var(--acct)}
+.plot .low{stroke:#686E76;stroke-dasharray:5 5}
+.plot .lowt{fill:#686E76}
+.plot .spike{fill:#FFFFFF;stroke:#111418;stroke-width:1.5}
+.plot .spike-t{fill:#111418;font:400 11px var(--mono)}
+.plot .cursor{stroke:#111418}
+.plot .dot{fill:#111418}
 @media (prefers-reduced-motion:no-preference){.plot .trace.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s ease-out forwards}}
 @keyframes draw{to{stroke-dashoffset:0}}
 
@@ -532,7 +532,7 @@ main{min-height:calc(100vh - var(--top) - 140px)}
   .pagehead{padding:36px 0 32px}
   .lead{font-size:15px}
   .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .plot{padding:12px 0 6px}
+  .plot{padding:12px 8px 6px 24px}
   .plot .axis,.plot .spike-t{font-size:24px}
   ol.steps li{grid-template-columns:28px minmax(0,1fr)}
   .honest>div{grid-template-columns:28px minmax(0,1fr)}

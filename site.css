@@ -787,3 +787,15 @@ footer .wrap > span:last-child,footer .wrap > span:nth-last-child(2){flex-basis:
 .leg i.lg-game{background:var(--t1)}.leg i.lg-bg{background:var(--edge)}.leg i.lg-irq{background:repeating-linear-gradient(0deg,var(--t3) 0 2px,transparent 2px 4px)}
 .cards.shots{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}
 @media (max-width:720px){.cards.shots{grid-template-columns:1fr}}
+
+/* hero chart = measurement datasheet (2026-12-10, the one chart style: white page, ink, one grey, no colours) */
+.dsheet{background:#FFFFFF;color:#111418;padding:12px 14px 10px;margin:14px 0 4px}
+.dsheet .chart{margin:8px 0 2px 34px;height:200px}
+.dsheet .chart svg{color:#111418}
+.dsheet .chart .yl{left:-34px;color:#A0A5AC;font:400 11px var(--mono)}
+.dsheet .chart .lowl{color:#686E76;font:400 11px var(--mono);transform:translateY(-140%)}
+.dsheet .chart .spk{width:7px;height:7px;border:1.5px solid #111418;border-radius:0;background:#FFFFFF}
+.dsheet .chart .spk b{left:9px;top:-7px;color:#111418;font:600 11px var(--mono)}
+.dsh{display:flex;gap:18px;font:600 11px/1.4 var(--mono);letter-spacing:0;color:#111418}
+.dsx{display:flex;justify-content:space-between;margin-left:34px;font:400 11px var(--mono);color:#686E76}
+@media (max-width:720px){.dsheet .chart{height:160px;margin-left:30px}.dsheet .chart .yl{left:-30px}.dsx{margin-left:30px}.dsh{gap:12px}}

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-h/AsUyaTZiD1U80vzY4Uc0Ia8TgYGcDO8j01X4+bp+M=' 'sha256-Xb32hOLLC6r5niSP1CmfBaHDEyWeWX9GOOFotEwB+ZM=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-EOKa6hWlybNN/QHgUiAQxxvTDixe/0yUtYiO1ul9R1A=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-h/AsUyaTZiD1U80vzY4Uc0Ia8TgYGcDO8j01X4+bp+M=' 'sha256-yje9hrZjJ8GAYttmkJuf1SpDT64V/4j8YEwgmWtfyG0=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-EOKa6hWlybNN/QHgUiAQxxvTDixe/0yUtYiO1ul9R1A=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Domain OS — плейбук Windows 11 и Toolbox для игр</title>
 <meta name="description" content="Плейбук для AME Wizard: Windows 11 25H2 и 26H2, собранная для игр. Защита остаётся, всё можно откатить.">
@@ -179,24 +179,24 @@ section.block{border-top:1px solid var(--line)}
 .runs button:hover{color:var(--t1)}
 .runs button[aria-pressed="true"]{background:var(--t1);color:var(--bg)}
 .scope-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 0}
-.readouts div{background:var(--bg);padding:14px 16px;min-width:0}
-.readouts dt{font:500 11px/1.4 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
-.readouts dd{margin:8px 0 0;font:400 26px/1.1 var(--mono);color:var(--t1);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.readouts dd small{font-size:11px;letter-spacing:0;color:var(--t3);margin-left:6px;text-transform:none}
+.readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#E4E6E9;border:1px solid #E4E6E9;margin:16px 0 0}
+.readouts div{background:#FFFFFF;padding:14px 16px;min-width:0}
+.readouts dt{font:500 11px/1.4 var(--mono);letter-spacing:0;color:#686E76;text-transform:none}
+.readouts dd{margin:8px 0 0;font:400 26px/1.1 var(--mono);color:#111418;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.readouts dd small{font-size:11px;letter-spacing:0;color:#686E76;margin-left:6px;text-transform:none}
 .readouts .live dd{font-size:20px;line-height:1.43}
-.plot{position:relative;border:1px solid var(--line);border-top:0;padding:16px 0 8px;touch-action:pan-y;margin-top:0!important}
+.plot{position:relative;background:#FFFFFF;color:#111418;border:1px solid #E4E6E9;border-top:0;padding:16px 12px 8px;touch-action:pan-y;margin-top:0!important}
 .plot svg{display:block;width:100%;height:auto;overflow:visible}
-.plot .axis{fill:var(--t3);font:400 11px var(--mono);letter-spacing:0}
-.plot .grid{stroke:var(--line)}
-.plot .trace{fill:none;stroke:var(--t1);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.plot .axis{fill:#A0A5AC;font:400 11px var(--mono);letter-spacing:0}
+.plot .grid{stroke:#E4E6E9}
+.plot .trace{fill:none;stroke:#111418;stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .plot .area{display:none}
-.plot .low{stroke:var(--edge);stroke-dasharray:4 4}
-.plot .lowt{fill:var(--t2)}
-.plot .spike{fill:var(--bg);stroke:var(--t1);stroke-width:1.5}
-.plot .spike-t{fill:var(--t1);font:400 11px var(--mono)}
-.plot .cursor{stroke:var(--acct)}
-.plot .dot{fill:var(--acct)}
+.plot .low{stroke:#686E76;stroke-dasharray:5 5}
+.plot .lowt{fill:#686E76}
+.plot .spike{fill:#FFFFFF;stroke:#111418;stroke-width:1.5}
+.plot .spike-t{fill:#111418;font:400 11px var(--mono)}
+.plot .cursor{stroke:#111418}
+.plot .dot{fill:#111418}
 @media (prefers-reduced-motion:no-preference){.plot .trace.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.4s ease-out forwards}}
 @keyframes draw{to{stroke-dashoffset:0}}
 
@@ -533,7 +533,7 @@ main{min-height:calc(100vh - var(--top) - 140px)}
   .pagehead{padding:36px 0 32px}
   .lead{font-size:15px}
   .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .plot{padding:12px 0 6px}
+  .plot{padding:12px 8px 6px 24px}
   .plot .axis,.plot .spike-t{font-size:24px}
   ol.steps li{grid-template-columns:28px minmax(0,1fr)}
   .honest>div{grid-template-columns:28px minmax(0,1fr)}
@@ -878,7 +878,7 @@ function draw(first){
   const val=i=>picked.includes(i)?r.max[i]:r.mean[i];
   let d=''; for(let i=0;i<n;i++) d+=(i?'L':'M')+x(i,n).toFixed(1)+' '+y(val(i)).toFixed(1);
   const lowMs=1000/r.low1;
-  let s=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".12"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>`;
+  let s=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
   for(const ms of [0,2,4,6,8,10]) s+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(ms)}" y2="${y(ms)}"/><text class="axis" x="${L-8}" y="${y(ms)+4}" text-anchor="end">${ms} мс</text>`;
   for(const sec of [0,10,20,30]) s+=`<text class="axis" x="${L+(W-L-R)*sec/30}" y="${H-6}" text-anchor="${sec===0?'start':sec===30?'end':'middle'}">${sec} с</text>`;
   s+=`<line class="low" x1="${L}" x2="${W-R}" y1="${y(lowMs)}" y2="${y(lowMs)}"/><text class="axis lowt" x="${W-R}" y="${y(lowMs)-7}" text-anchor="end">1% low ${Math.round(r.low1)} FPS</text>`;
