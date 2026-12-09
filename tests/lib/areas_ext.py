@@ -444,8 +444,9 @@ def area_J(R, ctx):
                 if not re.fullmatch(r'\d+\.\d+\.\d+(-test\d+(\.\d+)?)?', str(v.get('version', ''))):
                     probs.append(f'{k}.version "{v.get("version")}" is not a version')
                 url = str(v.get('url', ''))
-                if not re.fullmatch(r'https://github\.com/6kane1/DomainOS/releases/download/[\w.\-]+/[\w.\-]+', url):
-                    probs.append(f'{k}.url "{url}" is not a GitHub release download of 6kane1/DomainOS')
+                # 09.12.2026: the playbook from a 6kane1/DomainOS release, the Toolbox update file from 6kane1/DomainScheduler
+                if not re.fullmatch(r'https://github\.com/6kane1/(DomainOS|DomainScheduler)/releases/download/[\w.\-]+/[\w.\-]+', url):
+                    probs.append(f'{k}.url "{url}" is not a GitHub release download of 6kane1/DomainOS or 6kane1/DomainScheduler')
                 # "0.0.0" = this feed offers no Toolbox (the C# feed since 05.12.2026: the 1.16.1 release was removed)
                 if v.get('version') and v['version'] != '0.0.0' and v['version'] not in url:
                     probs.append(f'{k}: the url does not name version {v["version"]}')
