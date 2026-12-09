@@ -41,13 +41,12 @@ actions:
   - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Flags', data: '122', type: REG_SZ, errorAction: Log}
   - !registryValue: {path: 'HKCU\Control Panel\Accessibility\ToggleKeys', value: 'Flags', data: '58', type: REG_SZ, errorAction: Log}
 
-  # Processor time slices (Win32PrioritySeparation = 0x18 = 24): long, fixed quanta, the same length for the program
-  # in front and for background programs (no foreground boost of the quantum). Since 1.6.7. Measurements by
-  # Zero Unflesh found 0x18 together with Game Mode on to be the best combination, which is what Domain OS ships
-  # (Game Mode stays on). Our own A/B test on 2026-11-19 (one PC, CS2 on an empty map, same spot, variants alternated)
-  # found no measurable difference to 0x26 (Windows' own scheduling); 0x18 stays on those measurements. Undo restores
-  # the previous value.
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl', value: 'Win32PrioritySeparation', data: '24', type: REG_DWORD, errorAction: Log}
+  # Processor time slices (Win32PrioritySeparation = 0x26 = 38, since 2.4.16 on the owner's decision of 2026-12-09):
+  # short, variable quanta with the largest boost for the program in front (the game gets three times the quantum
+  # of background programs). 1.6.7-2.4.15 shipped 0x18 (long, fixed quanta, no foreground boost); the A/B test of
+  # 2026-11-19 (one PC, CS2 on an empty map) found no measurable difference between the two. Undo restores the
+  # previous value.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl', value: 'Win32PrioritySeparation', data: '38', type: REG_DWORD, errorAction: Log}
 
   # Hardware-accelerated GPU scheduling (Settings > Display > Graphics): the graphics card schedules its own work,
   # which takes some CPU work and latency off frame submission. Needs a WDDM 2.7+ driver and a GPU that supports it

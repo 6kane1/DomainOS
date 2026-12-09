@@ -264,7 +264,7 @@ def area_B(R, ctx):
     R.check(B, 'main.yml: edition check, state save and Undo tools run first and halt on failure', probs)
     R.check(B, 'no contradicting or duplicated actions for the same target under overlapping conditions', ame.check_contradictions(acts))
     R.check(B, 'owner rules: Defender, SmartScreen, VBS/HVCI, TPM, Secure Boot untouched; SysMain on; Game Mode on; '
-               'Win32PrioritySeparation 0x18; UAC no-prompt only behind uac-no-prompt', ame.check_forbidden(acts, pb.conf))
+               'Win32PrioritySeparation 0x26; UAC no-prompt only behind uac-no-prompt', ame.check_forbidden(acts, pb.conf))
     _B_selftests(R, ctx, acts, names, builds)
 
 
@@ -301,7 +301,7 @@ def _B_selftests(R, ctx, acts, names, builds):
         ("!service: {name: 'SysMain', operation: change, startup: 4}", 'SysMain'),
         ("!service: {name: 'WinDefend', operation: change, startup: 4}", 'WinDefend'),
         ("!service: {name: 'DiagTrack', operation: delete}", 'deleting service'),
-        ("!registryValue: {path: 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl', value: 'Win32PrioritySeparation', data: '38', type: REG_DWORD}", 'Win32PrioritySeparation'),
+        ("!registryValue: {path: 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl', value: 'Win32PrioritySeparation', data: '24', type: REG_DWORD}", 'Win32PrioritySeparation'),
         ("!registryValue: {path: 'HKCU\\Software\\Microsoft\\GameBar', value: 'AutoGameModeEnabled', data: '0', type: REG_DWORD}", 'Game Mode'),
         ("!registryValue: {path: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', value: 'ConsentPromptBehaviorAdmin', data: '0', type: REG_DWORD}", 'uac-no-prompt'),
         ("!registryValue: {path: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', value: 'EnableLUA', data: '0', type: REG_DWORD}", 'EnableLUA'),

@@ -51,6 +51,23 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.4.16", date: "2026-12-09",
+    groups: [
+      { en: "Domain Dock is put aside", ru: "Domain Dock отложен", items: [
+        { en: "The dock is no longer installed. Where it was turned on, it is taken off: the Windows taskbar and Start come back as they were, the Windows keys work again after the restart.",
+          ru: "Док больше не устанавливается. Где он был включён, он снимается: панель задач и Пуск Windows возвращаются как были, клавиши Windows снова работают после перезагрузки." },
+      ] },
+      { en: "Windows", ru: "Windows", items: [
+        { en: "Cross Device Resume no longer starts by itself (Windows' own feature switch; it ran even with the setting off).",
+          ru: "Продолжение с телефона (CrossDeviceResume) больше не запускается само (переключатель функции самой Windows; раньше он работал даже при выключенной настройке)." },
+        { en: "Processor time slices: Win32PrioritySeparation 0x26 (short, variable, the game in front gets three times the background slice) instead of 0x18.",
+          ru: "Кванты процессора: Win32PrioritySeparation 0x26 (короткие, переменные, игра на переднем плане получает втрое больше фона) вместо 0x18." },
+      ] },
+      { en: "Toolbox 2.1.0 Test 70", ru: "Toolbox 2.1.0 Test 70", items: [
+        { en: "System threads is removed. Game threads lowers browsers, Discord, Steam, messengers and music while the game runs (switch in Game threads, on).",
+          ru: "Системные потоки убраны. Игровые потоки понижают браузеры, Discord, Steam, мессенджеры и музыку, пока идёт игра (переключатель в Игровых потоках, включён)." },
+      ] },
+    ] },
   { v: "2.4.15", date: "2026-12-07",
     groups: [
       { en: "Right-click menu", ru: "Меню правой кнопки", items: [

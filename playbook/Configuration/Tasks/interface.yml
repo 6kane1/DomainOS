@@ -21,6 +21,14 @@ actions:
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'IsEnabled', data: '0', type: REG_DWORD, errorAction: Log}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration', value: 'IsResumeAllowed', data: '0', type: REG_DWORD, errorAction: Log}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration', value: 'IsOneDriveResumeAllowed', data: '0', type: REG_DWORD, errorAction: Log}
+  # 2.4.16 (owner's PC: CrossDeviceResume.exe still ran with the values above): the shell (sihost) starts the process
+  # whatever these preferences say. Windows' own feature switch for it (the one ViVeTool sets for feature 56517033)
+  # keeps it from starting; Undo deletes the values (Windows' default comes back). Applies after a restart.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943', value: 'EnabledState', data: '1', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943', value: 'EnabledStateOptions', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943', value: 'Variant', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943', value: 'VariantPayload', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943', value: 'VariantPayloadKind', data: '0', type: REG_DWORD, errorAction: Log}
 
   # Notifications off (Settings → System → Notifications, the main switch): no pop-ups and no sounds over a game.
   # Defender keeps protecting; its state stays visible in Windows Security. Turn the switch back on in Settings at any time.
