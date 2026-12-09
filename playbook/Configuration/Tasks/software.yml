@@ -43,6 +43,9 @@ actions:
   # The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account.
   # Ordinary settings (no policy is set): the user can change both in Settings at any time; the earlier look is saved
   # and "Undo Domain OS" puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow.
+  # Windows re-encodes every JPEG wallpaper at 85 % quality by default, which shows as blocks and bands on dark
+  # gradients. 100 keeps the picture as it is (since 2.4.4). An ordinary setting: saved with the others, Undo puts it back.
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'JPEGImportQuality', data: '100', type: REG_DWORD, option: 'wallpaper', errorAction: Log}
   - !writeStatus: {status: 'Setting the Domain OS wallpapers', option: 'wallpaper'}
   - !run:
     exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'

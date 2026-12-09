@@ -46,7 +46,7 @@ try {
         'Tools' {
             $tools = Join-Path $app 'Tools'
             New-Item -ItemType Directory -Force -Path $tools | Out-Null
-            Copy-Item -Path (Join-Path $here 'DomainOS-Common.ps1'), (Join-Path $here 'Install-Runtimes.ps1'), (Join-Path $here 'Restore-Updates.ps1'), (Join-Path $here 'Undo-DomainOS.ps1'), (Join-Path $here 'Undo-AsSystem.ps1'), (Join-Path $here 'Set-PowerPlan.ps1'), (Join-Path $here 'Set-StartPins.ps1'), (Join-Path $here 'Set-Hypervisor.ps1'), (Join-Path $here 'Set-Wallpapers.ps1'), (Join-Path $here 'Remove-AppLeftovers.ps1'), (Join-Path $here 'Check-DomainOS.ps1') -Destination $tools -Force
+            Copy-Item -Path (Join-Path $here 'DomainOS-Common.ps1'), (Join-Path $here 'Install-Runtimes.ps1'), (Join-Path $here 'Restore-Updates.ps1'), (Join-Path $here 'Undo-DomainOS.ps1'), (Join-Path $here 'Undo-AsSystem.ps1'), (Join-Path $here 'Set-PowerPlan.ps1'), (Join-Path $here 'Set-StartPins.ps1'), (Join-Path $here 'Set-Hypervisor.ps1'), (Join-Path $here 'Set-DriveLabel.ps1'), (Join-Path $here 'Set-DevicePower.ps1'), (Join-Path $here 'Set-Upkeep.ps1'), (Join-Path $here 'Set-KeepAfterUpdates.ps1'), (Join-Path $here 'Set-Wallpapers.ps1'), (Join-Path $here 'Remove-AppLeftovers.ps1'), (Join-Path $here 'Check-DomainOS.ps1'), (Join-Path $here 'Set-ContextMenu.ps1'), (Join-Path $here 'DomainOS-Menu.ps1') -Destination $tools -Force
             if (-not (Test-Path -LiteralPath (Join-Path $here 'expected.json'))) { throw 'expected.json is not in the playbook (built without tools/gen-expected.py)' }
             Copy-Item -LiteralPath (Join-Path $here 'expected.json') -Destination $tools -Force
             # What Undo may restore: the registry values, services and tasks of the task files (and of earlier versions).
@@ -112,6 +112,73 @@ try {
             # The same shortcut on the desktop of every account (Public Desktop).
             New-Shortcut 'Domain OS Toolbox' $exe '' $about ([Environment]::GetFolderPath('CommonDesktopDirectory'))
             Write-Log "DomainScheduler installed, autostart task registered and read back ($exe)"
+            # Domain Dock (2.4.9-2.4.15) is put aside since 2.4.16 (owner 2026-12-09): no longer installed. A dock an earlier
+            # version set up is taken off: its own --restore (the Windows taskbar and Start back as they were), stopped,
+            # its autostart value (every account) and logon task removed, DomainDock.exe deleted. The Windows-key
+            # remapping of Toolbox ("Windows Start menu off completely") is put back by the block below.
+            $dockExe = Join-Path $app 'DomainDock.exe'
+            if (Test-Path -LiteralPath $dockExe) {
+                try {
+                    $p = Start-Process -FilePath $dockExe -ArgumentList '--restore' -PassThru -WindowStyle Hidden -ErrorAction Stop
+                    if (-not $p.WaitForExit(15000)) { Write-Log 'Domain Dock --restore: no answer within 15 s' }
+                } catch { Write-Log "Domain Dock --restore: $($_.Exception.Message)" }
+                Get-Process -Name 'DomainDock' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue   # its guard restores too
+                Start-Sleep -Milliseconds 800
+                Remove-Item -LiteralPath $dockExe -Force -ErrorAction SilentlyContinue
+                Write-Log 'Domain Dock taken off: the Windows taskbar and Start are back, DomainDock.exe removed.'
+            }
+            foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
+                Remove-ItemProperty -Path "$root\Software\Microsoft\Windows\CurrentVersion\Run" -Name 'Domain Dock' -ErrorAction SilentlyContinue
+            }
+            Get-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Dock' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
+            # "Windows Start menu off completely" (Toolbox, for the dock): both Windows keys were remapped to F24 with Windows'
+            # own Scancode Map; the PC's own value is kept in HKLM\SOFTWARE\Domain OS\Toolbox\ScancodeMapBefore. Put back here
+            # (the same rule as Undo); the keys return after the restart that ends the install.
+            $kbKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layout'; $tbKey = 'HKLM:\SOFTWARE\Domain OS\Toolbox'
+            $map = (Get-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -ErrorAction SilentlyContinue).'Scancode Map'
+            $remapOurs = @([uint32]3764060278, [uint32]3764125814)   # 0xE05B0076, 0xE05C0076
+            $entries = @()
+            if ($map -and $map.Length -ge 16) { $n = [BitConverter]::ToUInt32($map, 8); for ($i = 0; $i -lt $n - 1 -and 12 + $i * 4 + 4 -le $map.Length; $i++) { $entries += [BitConverter]::ToUInt32($map, 12 + $i * 4) } }
+            if (@($entries | Where-Object { $remapOurs -contains $_ }).Count -gt 0) {
+                $before = Get-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
+                if ($before -and $before.ScancodeMapBefore -is [byte[]]) { Set-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -Value ([byte[]]$before.ScancodeMapBefore) -Type Binary }
+                else {
+                    $rest = @($entries | Where-Object { $remapOurs -notcontains $_ })
+                    if ($rest.Count -eq 0) { Remove-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' }
+                    else {
+                        $b = New-Object byte[] (12 + ($rest.Count + 1) * 4); [BitConverter]::GetBytes([uint32]($rest.Count + 1)).CopyTo($b, 8)
+                        for ($i = 0; $i -lt $rest.Count; $i++) { [BitConverter]::GetBytes([uint32]$rest[$i]).CopyTo($b, 12 + $i * 4) }
+                        Set-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -Value $b -Type Binary
+                    }
+                }
+                Remove-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
+                Write-Log 'Windows keys: the Toolbox key remapping is put back (the keys work again after the restart).'
+            }
+            # Domain Net (since 2.4.12): Discord and YouTube without the provider's slowdown. Copied to Program Files\Domain OS\Net
+            # with a Start menu shortcut; it stays OFF and does not start with Windows until the user turns that on in it.
+            # A running older copy is closed first and its driver stopped (the driver file cannot be replaced while loaded).
+            $netSrc = Join-Path $here 'DomainNet'
+            if (Test-Path (Join-Path $netSrc 'DomainNet.exe')) {
+                $netDir = Join-Path $app 'Net'
+                $old = Join-Path $netDir 'domain-net.exe'
+                $hadRun = @(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue)
+                if ($hadRun.Count -gt 0) {
+                    $hadRun | Stop-Process -Force -ErrorAction SilentlyContinue
+                    $hadRun | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
+                    if (Test-Path $old) { $p = Start-Process -FilePath $old -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction SilentlyContinue; if ($p) { $null = $p.WaitForExit(20000) } }
+                    Write-Log "A running Domain Net was closed ($($hadRun.Count)) and its driver stopped"
+                }
+                New-Item -ItemType Directory -Path $netDir -Force | Out-Null
+                foreach ($f in Get-ChildItem -LiteralPath $netSrc -Recurse -File) {
+                    $rel = $f.FullName.Substring($netSrc.Length + 1); $dst = Join-Path $netDir $rel
+                    New-Item -ItemType Directory -Path (Split-Path -Parent $dst) -Force | Out-Null
+                    # the same file already there (a loaded driver keeps its file locked): nothing to copy
+                    if ((Test-Path -LiteralPath $dst) -and (Get-FileHash -LiteralPath $dst).Hash -eq (Get-FileHash -LiteralPath $f.FullName).Hash) { continue }
+                    Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
+                }
+                New-Shortcut 'Domain Net' (Join-Path $netDir 'DomainNet.exe') '' 'Discord and YouTube without the provider''s slowdown (off until you turn it on)'
+                Write-Log "Domain Net copied to $netDir (off, no autostart until it is turned on in Domain Net)"
+            }
         }
         'Guide' {
             $guide = Join-Path $app 'Guide\New-DriverGuide.ps1'

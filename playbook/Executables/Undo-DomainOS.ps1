@@ -304,6 +304,36 @@ if ((Test-Path (Join-Path (Get-DomainOSUserDir 'StartPins') 'saved.txt')) -and (
     Invoke-Restore $startScript 'Start menu pins'
 }
 
+# ---- right-click menu entries (Set-ContextMenu.ps1, since 2.4.15) -------------------------------------------------
+$cmScript = Join-Path $PSScriptRoot 'Set-ContextMenu.ps1'
+if ((Test-Path (Join-Path $undoDir 'contextmenu.flag')) -and (Test-Path $cmScript) -and $PSCmdlet.ShouldProcess('right-click menu entries', 'remove')) {
+    Invoke-Restore $cmScript 'Right-click menu entries'
+}
+
+# ---- keep-after-updates task (Set-KeepAfterUpdates.ps1, since 2.4.17) -----------------------------------------------------
+$keepScript = Join-Path $PSScriptRoot 'Set-KeepAfterUpdates.ps1'
+if ((Test-Path (Join-Path $undoDir 'keep.flag')) -and (Test-Path $keepScript) -and $PSCmdlet.ShouldProcess('keep-after-updates task', 'remove')) {
+    Invoke-Restore $keepScript 'Keep after updates task'
+}
+
+# ---- weekly upkeep task (Set-Upkeep.ps1, since 2.4.8) -----------------------------------------------------------------
+$upScript = Join-Path $PSScriptRoot 'Set-Upkeep.ps1'
+if ((Test-Path (Join-Path $undoDir 'upkeep.flag')) -and (Test-Path $upScript) -and $PSCmdlet.ShouldProcess('weekly upkeep task', 'remove')) {
+    Invoke-Restore $upScript 'Weekly upkeep task'
+}
+
+# ---- device power saving (switched off by Set-DevicePower.ps1, since 2.4.6) ---------------------------------------
+$dpScript = Join-Path $PSScriptRoot 'Set-DevicePower.ps1'
+if ((Test-Path (Join-Path $undoDir 'devicepower.json')) -and (Test-Path $dpScript) -and $PSCmdlet.ShouldProcess('device power saving', 'put back')) {
+    Invoke-Restore $dpScript 'Device power saving'
+}
+
+# ---- the name of the Windows drive (changed by Set-DriveLabel.ps1, since 2.4.3) ----------------------------------
+$dlScript = Join-Path $PSScriptRoot 'Set-DriveLabel.ps1'
+if ((Test-Path (Join-Path $undoDir 'drivelabel.json')) -and (Test-Path $dlScript) -and $PSCmdlet.ShouldProcess('drive label', 'put back')) {
+    Invoke-Restore $dlScript 'Name of the Windows drive'
+}
+
 # ---- hypervisor launch type (changed by Set-Hypervisor.ps1 only when virtualization was off in firmware) ----
 $hvScript = Join-Path $PSScriptRoot 'Set-Hypervisor.ps1'
 if ((Test-Path (Join-Path $undoDir 'hypervisorlaunchtype.txt')) -and (Test-Path $hvScript) -and $PSCmdlet.ShouldProcess('hypervisorlaunchtype', 'put back')) {
@@ -318,6 +348,69 @@ if (-not $toolboxReset -and (Test-Path -LiteralPath $tbExe) -and $PSCmdlet.Shoul
         if ($p.WaitForExit(60000)) { $done++; Write-Log 'Toolbox: device changes reverted (they apply after the restart).' }
         else { $failed++; Write-Log 'FAILED Toolbox device revert: no answer within 60 s' }
     } catch { $failed++; Write-Log "FAILED Toolbox device revert: $($_.Exception.Message)" }
+}
+
+# ---- Domain Dock (since 2.4.9): close it, give back the Windows taskbar and Start menu, remove its autostart --------
+$dockExe = Join-Path $env:ProgramFiles 'Domain OS\DomainDock.exe'
+if ((Test-Path -LiteralPath $dockExe) -and $PSCmdlet.ShouldProcess('Domain Dock', 'close and give back the Windows taskbar')) {
+    try {
+        $p = Start-Process -FilePath $dockExe -ArgumentList '--restore' -PassThru -WindowStyle Hidden -ErrorAction Stop
+        if (-not $p.WaitForExit(15000)) { Write-Log 'Domain Dock --restore: no answer within 15 s' }
+        Get-Process -Name 'DomainDock' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue   # its guard restores too
+        foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
+            Remove-ItemProperty -Path "$root\Software\Microsoft\Windows\CurrentVersion\Run" -Name 'Domain Dock' -ErrorAction SilentlyContinue
+        }
+        $done++; Write-Log 'Domain Dock closed, the Windows taskbar and Start menu are back, its autostart removed.'
+    } catch { $failed++; Write-Log "FAILED Domain Dock: $($_.Exception.Message)" }
+}
+
+# ---- "Windows Start menu off completely" (Toolbox, since 2.4.14): the Windows keys back ----------------------------
+# Toolbox turns both Windows keys into F24 with Windows' own key remapping (Scancode Map, entries 0xE05B0076 and
+# 0xE05C0076) and keeps the value the PC had before under HKLM\SOFTWARE\Domain OS\Toolbox\ScancodeMapBefore.
+$kbKey = 'HKLM:\SYSTEM\CurrentControlSet\Control\Keyboard Layout'; $tbKey = 'HKLM:\SOFTWARE\Domain OS\Toolbox'
+$map = (Get-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -ErrorAction SilentlyContinue).'Scancode Map'
+$remapOurs = @([uint32]3764060278, [uint32]3764125814)   # 0xE05B0076, 0xE05C0076 (a hex literal would be a negative Int32 in Windows PowerShell)
+$entries = @()
+if ($map -and $map.Length -ge 16) { $n = [BitConverter]::ToUInt32($map, 8); for ($i = 0; $i -lt $n - 1 -and 12 + $i * 4 + 4 -le $map.Length; $i++) { $entries += [BitConverter]::ToUInt32($map, 12 + $i * 4) } }
+if ((@($entries | Where-Object { $remapOurs -contains $_ }).Count -gt 0) -and $PSCmdlet.ShouldProcess('Windows keys', 'remove the Toolbox key remapping (Scancode Map)')) {
+    try {
+        $before = Get-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
+        if ($before -and $before.ScancodeMapBefore -is [byte[]]) { Set-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -Value ([byte[]]$before.ScancodeMapBefore) -Type Binary -ErrorAction Stop }
+        else {
+            $rest = @($entries | Where-Object { $remapOurs -notcontains $_ })
+            if ($rest.Count -eq 0) { Remove-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -ErrorAction Stop }
+            else {
+                $b = New-Object byte[] (12 + ($rest.Count + 1) * 4); [BitConverter]::GetBytes([uint32]($rest.Count + 1)).CopyTo($b, 8)
+                for ($i = 0; $i -lt $rest.Count; $i++) { [BitConverter]::GetBytes([uint32]$rest[$i]).CopyTo($b, 12 + $i * 4) }
+                Set-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -Value $b -Type Binary -ErrorAction Stop
+            }
+        }
+        Remove-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
+        $done++; Write-Log 'The Windows keys are back (Toolbox key remapping removed); it applies after the restart.'
+    } catch { $failed++; Write-Log "FAILED Windows keys (Scancode Map): $($_.Exception.Message)" }
+}
+
+# ---- Domain Net (since 2.4.12): close it, stop and unload its driver (WinDivert), remove its autostart -----------------
+$netDir = Join-Path $env:ProgramFiles 'Domain OS\Net'
+if ((Test-Path -LiteralPath (Join-Path $netDir 'DomainNet.exe')) -and $PSCmdlet.ShouldProcess('Domain Net', 'close, unload its driver, remove its autostart')) {
+    try {
+        Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 800
+        $cli = Join-Path $netDir 'domain-net.exe'
+        if (Test-Path -LiteralPath $cli) {
+            $p = Start-Process -FilePath $cli -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction Stop
+            if (-not $p.WaitForExit(20000)) { Write-Log 'Domain Net stop: no answer within 20 s' }
+        }
+        Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Net' -Confirm:$false -ErrorAction SilentlyContinue
+        if ($RemoveTools) { Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Domain OS\Net') -Recurse -Force -ErrorAction SilentlyContinue }
+        $done++; Write-Log 'Domain Net closed, its driver stopped, its autostart removed (it changes nothing else in Windows).'
+    } catch { $failed++; Write-Log "FAILED Domain Net: $($_.Exception.Message)" }
+}
+
+# ---- Domain OS Setup: its after-restart task (if the check never ran) and its record --------------------------------
+if ($PSCmdlet.ShouldProcess('Domain OS Setup', 'remove its after-restart task and record')) {
+    Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain OS Setup check' -Confirm:$false -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Setup' -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 # ---- the tools ----------------------------------------------------------------------------------------------

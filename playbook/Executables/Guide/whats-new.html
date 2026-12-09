@@ -51,6 +51,47 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.0", date: "2026-12-09",
+    groups: [
+      { en: "Windows", ru: "Windows", items: [
+        { en: "Checked on Windows 11 26H2 build 26300.10248 (the update of December 2026).",
+          ru: "Проверено на Windows 11 26H2 сборки 26300.10248 (обновление декабря 2026)." },
+        { en: "Fewer background interruptions: automatic maintenance, Fault Tolerant Heap, the Game Bar presence writer and four network trace sessions are off, and devices are no longer powered down while the PC is in use.",
+          ru: "Меньше фоновых прерываний: выключены автоматическое обслуживание, Fault Tolerant Heap, запись присутствия Game Bar и четыре сетевые трассировки, устройства больше не засыпают, пока ПК работает." },
+        { en: "Weekly upkeep task: with automatic maintenance off, drive retrim, cleanup of old update files and a Defender quick scan run once a week while the PC is idle (Sundays 03:00, or later if the PC was off).",
+          ru: "Еженедельное обслуживание: при выключенном автоматическом обслуживании раз в неделю, пока ПК простаивает, выполняются оптимизация дисков, очистка старых файлов обновлений и быстрая проверка Защитником (воскресенье 03:00 или позже, если ПК был выключен)." },
+        { en: "Cross Device Resume (continuing on the PC what you did on the phone) no longer starts by itself: Windows' own feature switch. A Windows update can remove that switch, so a small task writes it again at every start; nothing else.",
+          ru: "Продолжение с телефона (CrossDeviceResume) больше не запускается само: переключатель функции самой Windows. Обновление Windows может удалить этот переключатель, поэтому небольшая задача записывает его заново при каждом запуске; больше ничего." },
+        { en: "Processor time slices: Win32PrioritySeparation 0x26 (short, variable, the game in front gets three times the background slice) instead of 0x18.",
+          ru: "Кванты процессора: Win32PrioritySeparation 0x26 (короткие, переменные, игра на переднем плане получает втрое больше фона) вместо 0x18." },
+        { en: "The name Domain OS: winver shows Domain OS as the registered owner and organisation, and the Windows drive is named \"Domain OS\" in Explorer.",
+          ru: "Имя Domain OS: winver показывает Domain OS владельцем и организацией, а системный диск называется «Domain OS» в проводнике." },
+      ] },
+      { en: "Right-click menu", ru: "Меню правой кнопки", items: [
+        { en: "The full menu opens at once. Files: SHA-256 checksum (copied to the clipboard) and Unblock. Folders: Terminal here as administrator, Show or hide hidden files. Desktop: a Domain OS submenu (restart Explorer, close programs that do not respond, open Toolbox).",
+          ru: "Полное меню открывается сразу. У файлов: контрольная сумма SHA-256 (копируется в буфер) и «Разблокировать». У папок: «Терминал здесь от администратора», «Показать или скрыть скрытые файлы». На рабочем столе подменю Domain OS (перезапустить проводник, закрыть зависшие программы, открыть Toolbox)." },
+      ] },
+      { en: "Look", ru: "Вид", items: [
+        { en: "New wallpapers: 14 pictures in 4K, soft light and fine lines; Windows no longer re-encodes them at 85 % quality.",
+          ru: "Новые обои: 14 картинок в 4K, мягкий свет и тонкие линии; Windows больше не пережимает их до 85 % качества." },
+      ] },
+      { en: "Domain Net (new)", ru: "Domain Net (новое)", items: [
+        { en: "Discord, Discord voice and YouTube without the internet provider's slowdown. Start > Domain OS > Domain Net, then Pick and turn on: it finds a working way for your network by itself. Off until you turn it on.",
+          ru: "Discord, голос Discord и YouTube без замедления провайдером. Пуск > Domain OS > Domain Net, затем «Подобрать и включить»: программа сама находит рабочий способ для вашей сети. Выключена, пока вы её не включите." },
+      ] },
+      { en: "Toolbox 2.1.0", ru: "Toolbox 2.1.0", items: [
+        { en: "New tool NVIDIA driver: the driver's 3D settings like NVIDIA Profile Inspector, with a backup first, Restore backup and .nip import and export.",
+          ru: "Новый инструмент «Драйвер NVIDIA»: 3D-настройки драйвера как в NVIDIA Profile Inspector, с копией перед записью, «Восстановить копию», импортом и экспортом .nip." },
+        { en: "Background programs are never lowered: System threads is removed, Game threads changes only the game's own threads.",
+          ru: "Фоновые программы больше не понижаются: «Системные потоки» убраны, «Игровые потоки» меняют только потоки самой игры." },
+        { en: "Domain Dock is not part of the release. Where a test build had turned it on, it is taken off: the Windows taskbar and Start come back, the Windows keys after the restart.",
+          ru: "Domain Dock в выпуск не входит. Где тестовая сборка его включала, он снимается: панель задач и Пуск Windows возвращаются, клавиши Windows после перезагрузки." },
+      ] },
+      { en: "Check Domain OS and Undo", ru: "Check Domain OS и откат", items: [
+        { en: "Check knows the new tasks (they run as SYSTEM on purpose); Undo removes the new tasks and right-click entries and gives everything back as before.",
+          ru: "Проверка знает новые задачи (они нарочно работают от SYSTEM); откат удаляет новые задачи и пункты меню и возвращает всё как было." },
+      ] },
+    ] },
   { v: "2.4.2", date: "2026-12-04",
     groups: [
       { en: "Toolbox 2.0.2", ru: "Toolbox 2.0.2", items: [

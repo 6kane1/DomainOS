@@ -41,13 +41,12 @@ actions:
   - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Flags', data: '122', type: REG_SZ, errorAction: Log}
   - !registryValue: {path: 'HKCU\Control Panel\Accessibility\ToggleKeys', value: 'Flags', data: '58', type: REG_SZ, errorAction: Log}
 
-  # Processor time slices (Win32PrioritySeparation = 0x18 = 24): long, fixed quanta, the same length for the program
-  # in front and for background programs (no foreground boost of the quantum). Since 1.6.7. Measurements by
-  # Zero Unflesh found 0x18 together with Game Mode on to be the best combination, which is what Domain OS ships
-  # (Game Mode stays on). Our own A/B test on 2026-11-19 (one PC, CS2 on an empty map, same spot, variants alternated)
-  # found no measurable difference to 0x26 (Windows' own scheduling); 0x18 stays on those measurements. Undo restores
-  # the previous value.
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl', value: 'Win32PrioritySeparation', data: '24', type: REG_DWORD, errorAction: Log}
+  # Processor time slices (Win32PrioritySeparation = 0x26 = 38, since 2.4.16 on the owner's decision of 2026-12-09):
+  # short, variable quanta with the largest boost for the program in front (the game gets three times the quantum
+  # of background programs). 1.6.7-2.4.15 shipped 0x18 (long, fixed quanta, no foreground boost); the A/B test of
+  # 2026-11-19 (one PC, CS2 on an empty map) found no measurable difference between the two. Undo restores the
+  # previous value.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl', value: 'Win32PrioritySeparation', data: '38', type: REG_DWORD, errorAction: Log}
 
   # Hardware-accelerated GPU scheduling (Settings > Display > Graphics): the graphics card schedules its own work,
   # which takes some CPU work and latency off frame submission. Needs a WDDM 2.7+ driver and a GPU that supports it
@@ -61,6 +60,43 @@ actions:
   - !run:
     exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
     args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Hypervisor.ps1" -Restore'
+    exeDir: true
+    wait: true
+    weight: 1
+    handleExitCodes: {'!0': Halt}
+
+  # ---- fewer background interruptions (since 2.4.6; sources: valleyofdoom/PC-Tuning, djdallmann/GamingPCSetup,
+  # Microsoft docs). Each one is an ordinary setting: saved with the others, Undo puts it back. None changes security.
+  # Automatic maintenance off: Windows no longer starts its batch of idle tasks (disk optimisation, cleanup,
+  # compatibility appraisal) while the PC waits, for example in a game menu. Deleted files are still trimmed at once by
+  # NTFS on SSDs; "Optimize drives" and Disk Cleanup can be run by hand.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance', value: 'MaintenanceDisabled', data: '1', type: REG_DWORD, errorAction: Log}
+  # What ran inside maintenance and must not be lost (drive retrim, component cleanup, a Defender quick scan) runs once a
+  # week while the PC is idle, from Domain OS's own task (since 2.4.8). Undo deletes it.
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Upkeep.ps1"'
+    exeDir: true
+    wait: true
+    weight: 1
+    handleExitCodes: {'!0': Log}
+  # Fault Tolerant Heap off: after repeated crashes Windows silently gives a program a slower "safe" heap (Microsoft
+  # docs). The shims already given are cleared by the step below. Not a security feature.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\FTH', value: 'Enabled', data: '0', type: REG_DWORD, errorAction: Log}
+  - !run: {exe: '%SystemRoot%\System32\rundll32.exe', args: 'fthsvc.dll,FthSysprepSpecialize', wait: true, weight: 1, handleExitCodes: {'!0': Log}}
+  # The Game Bar presence writer is started with every game even with Game Bar off; it is not needed by Game Mode.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter', value: 'ActivationType', data: '0', type: REG_DWORD, errorAction: Log}
+  # Network trace sessions that Windows keeps writing to files all the time (diagnostics only). The event logs,
+  # Defender's and the kernel's own sessions are not touched.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\NetCore', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\LwtNetLog', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\WiFiSession', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\RadioMgr', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
+  # Devices stay powered while the PC is in use: "Allow the computer to turn off this device to save power" off for
+  # every device that offers it (network card, USB hubs, input). Saved first; Undo switches exactly those back on.
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-DevicePower.ps1"'
     exeDir: true
     wait: true
     weight: 1

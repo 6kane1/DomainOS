@@ -264,7 +264,7 @@ def area_B(R, ctx):
     R.check(B, 'main.yml: edition check, state save and Undo tools run first and halt on failure', probs)
     R.check(B, 'no contradicting or duplicated actions for the same target under overlapping conditions', ame.check_contradictions(acts))
     R.check(B, 'owner rules: Defender, SmartScreen, VBS/HVCI, TPM, Secure Boot untouched; SysMain on; Game Mode on; '
-               'Win32PrioritySeparation 0x18; UAC no-prompt only behind uac-no-prompt', ame.check_forbidden(acts, pb.conf))
+               'Win32PrioritySeparation 0x26; UAC no-prompt only behind uac-no-prompt', ame.check_forbidden(acts, pb.conf))
     _B_selftests(R, ctx, acts, names, builds)
 
 
@@ -301,7 +301,7 @@ def _B_selftests(R, ctx, acts, names, builds):
         ("!service: {name: 'SysMain', operation: change, startup: 4}", 'SysMain'),
         ("!service: {name: 'WinDefend', operation: change, startup: 4}", 'WinDefend'),
         ("!service: {name: 'DiagTrack', operation: delete}", 'deleting service'),
-        ("!registryValue: {path: 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl', value: 'Win32PrioritySeparation', data: '38', type: REG_DWORD}", 'Win32PrioritySeparation'),
+        ("!registryValue: {path: 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl', value: 'Win32PrioritySeparation', data: '24', type: REG_DWORD}", 'Win32PrioritySeparation'),
         ("!registryValue: {path: 'HKCU\\Software\\Microsoft\\GameBar', value: 'AutoGameModeEnabled', data: '0', type: REG_DWORD}", 'Game Mode'),
         ("!registryValue: {path: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', value: 'ConsentPromptBehaviorAdmin', data: '0', type: REG_DWORD}", 'uac-no-prompt'),
         ("!registryValue: {path: 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System', value: 'EnableLUA', data: '0', type: REG_DWORD}", 'EnableLUA'),
@@ -366,7 +366,7 @@ RUN_UNDO = {
     'Set-Hypervisor.ps1': 'Set-Hypervisor.ps1', 'Set-TrkWks.ps1': None, 'Install-Runtimes.ps1': None,
     'Remove-OneDrive.ps1': 'OneDrive', 'Set-Wallpapers.ps1': 'Set-Wallpapers.ps1', 'Set-PowerPlan.ps1': 'Set-PowerPlan.ps1',
     'Remove-AppLeftovers.ps1': 'AppLeftovers', 'Set-StartPins.ps1': 'Set-StartPins.ps1', 'Set-Taskbar.ps1': 'Taskbar',
-    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate',
+    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', 'Set-Upkeep.ps1': 'Set-Upkeep.ps1', 'Set-KeepAfterUpdates.ps1': 'Set-KeepAfterUpdates.ps1', 'Set-ContextMenu.ps1': 'Set-ContextMenu.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
 }
 
 
@@ -588,6 +588,8 @@ def area_D(R, ctx):
     probs = []
     for f in files:
         b = os.path.basename(f)
+        if b == 'Run-Setup.ps1':
+            continue  # the entry point of Domain OS Setup (DomainOS-Setup.exe starts it), not of AME Wizard
         if b not in alltext.replace(open(f, encoding='utf-8-sig', errors='replace').read(), ''):
             probs.append(f'{rel(ctx, f)} is not used by any task file or script')
     R.check(D, 'every script is used by a task file or another script', probs)
@@ -605,7 +607,7 @@ def area_D(R, ctx):
     for f in files:
         t = open(f, encoding='utf-8-sig').read()
         if re.search(r'ConvertFrom-Json', t) and re.search(r"DomainOSData|ProgramData", t) and 'Test-DomainOSFile' not in t \
-                and os.path.basename(f) not in ('DomainOS-Common.ps1', 'Check-DomainOS.ps1'):
+                and os.path.basename(f) not in ('DomainOS-Common.ps1', 'Check-DomainOS.ps1', 'Run-Setup.ps1'):  # Run-Setup reads only setup-plan.json next to itself
             probs.append(f'{rel(ctx, f)} reads JSON from the data folder without Test-DomainOSFile')
         for c in st[f]['commands']:
             if re.search(r'reg(\.exe)?["\']?\s+import', c['text'], re.I):
@@ -632,6 +634,29 @@ def area_D(R, ctx):
         R.check(D, f'self-test: the analyzer finds {len(need) + 2} kinds of problems in a bad sample', [f'not found: {m}' for m in miss])
     except Exception as ex:
         R.add(D, 'self-test: the analyzer finds problems in a bad sample', FAIL, f'{ex}: {r.stdout[:300]} {r.stderr[:300]}')
+    # Domain OS Setup's runner, dry run with every option: each registry line names ONE key path (the first VMware run
+    # joined both user roots into one bogus path and wrote there without an error), HKCU goes to both roots.
+    runner = os.path.join(pb.exe, 'Run-Setup.ps1')
+    if os.path.exists(runner) and ctx.pwsh:
+        plan = json.load(open(os.path.join(pb.exe, 'setup-plan.json'), encoding='utf-8'))
+        opts = ','.join(o['name'] for pg in plan['pages'] for o in pg['options'])
+        data = os.path.join(ctx.tmp, 'setup-whatif')
+        os.makedirs(data, exist_ok=True)
+        r = subprocess.run([ctx.pwsh, '-NoProfile', '-File', runner, '-Options', opts, '-WhatIf'], capture_output=True, text=True,
+                           timeout=300, env=dict(ctx.env, ProgramData=data))
+        probs = []
+        lines = [l for l in r.stdout.splitlines() if '(WhatIf) set ' in l or '(WhatIf) delete ' in l or '(WhatIf) key ' in l]
+        for l in lines:
+            path = l.split('(WhatIf) ', 1)[1].split(' ', 1)[1]
+            if path.count('HKEY_') != 1:
+                probs.append(f'more than one key in one path: {l.strip()[:160]}')
+        cu = [l for l in lines if 'S-1-5-21-WHATIF-1001\\' in l]
+        de = [l for l in lines if 'DOS_Default\\' in l]
+        if not cu or len(cu) != len(de):
+            probs.append(f'HKCU lines: {len(cu)} for the account, {len(de)} for the Default profile (expected the same, more than 0)')
+        if r.returncode != 0 or 'Done:' not in r.stdout:
+            probs.append(f'dry run failed (exit {r.returncode}): {r.stdout[-300:]} {r.stderr[-300:]}')
+        R.check(D, f'Run-Setup.ps1 dry run: {len(lines)} registry steps, each one key path, HKCU for the account and the Default profile', probs[:8])
 
 
 # =================================================================================================================

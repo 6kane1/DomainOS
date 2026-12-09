@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Domain OS Setup: one exe with the playbook inside. Run from anywhere after the playbook build (../build.sh writes
+# setup-plan.json and expected.json). Output: setup/out/DomainOS-Setup-<version>.exe
+# The window reuses the Toolbox's look: toolbox/app/src/theme.cpp, chrome.cpp, json.h, Dear ImGui, the fonts.
+set -euo pipefail
+cd "$(dirname "$0")"
+ROOT=$(cd .. && pwd)
+export PATH="$HOME/sdk/llvm-mingw-20260922-ucrt-ubuntu-22.04-x86_64/bin:$PATH"
+VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$ROOT/playbook/playbook.conf" | head -1)
+IFS=. read -r V1 V2 V3 <<< "$VER"
+OUT=out; OBJ=out/obj; mkdir -p "$OBJ"
+python3 "$ROOT/tools/gen-setup.py" >/dev/null
+python3 tools-pack.py "$ROOT" "$OBJ/payload.bin"
+TB=$ROOT/toolbox/app
+CXX="x86_64-w64-mingw32-clang++ -std=c++20 -O2 -Wall -Wno-unused-parameter -municode -DUNICODE -D_UNICODE -DNOMINMAX -D_WIN32_WINNT=0x0A00 -DIMGUI_DEFINE_MATH_OPERATORS -I$TB/src -I$TB/third_party/imgui -I$TB/third_party/imgui/backends"
+SRCS="$TB/third_party/imgui/imgui.cpp $TB/third_party/imgui/imgui_draw.cpp $TB/third_party/imgui/imgui_tables.cpp $TB/third_party/imgui/imgui_widgets.cpp
+$TB/third_party/imgui/backends/imgui_impl_dx11.cpp $TB/third_party/imgui/backends/imgui_impl_win32.cpp $TB/src/theme.cpp $TB/src/chrome.cpp src/setup.cpp"
+OBJS=()
+for f in $SRCS; do
+  o="$OBJ/$(basename "${f%.cpp}").o"
+  if [ ! -f "$o" ] || [ "$f" -nt "$o" ] || [ "$(basename "$f")" = setup.cpp ]; then $CXX -c "$f" -o "$o" & fi
+  OBJS+=("$o")
+done
+wait
+x86_64-w64-mingw32-windres -I res -DDOS_V1=$V1 -DDOS_V2=$V2 -DDOS_V3=$V3 "-DDOS_VERSION_STR=\\\"$VER\\\"" "-DPAYLOAD_FILE=\\\"$(pwd)/$OBJ/payload.bin\\\"" res/setup.rc -O coff -o "$OBJ/setup.res.o"
+x86_64-w64-mingw32-clang++ -mwindows -municode -static -s "${OBJS[@]}" "$OBJ/setup.res.o" \
+  -ld3d11 -ldxgi -ld3dcompiler -ldwmapi -luser32 -lgdi32 -lshell32 -lole32 -luuid -limm32 -ladvapi32 -lwinhttp -lbcrypt -lshcore \
+  -o "$OUT/DomainOS-Setup-$VER.exe"
+echo "$OUT/DomainOS-Setup-$VER.exe $(du -h "$OUT/DomainOS-Setup-$VER.exe" | cut -f1) sha256 $(sha256sum "$OUT/DomainOS-Setup-$VER.exe" | cut -c1-16)"

@@ -1,0 +1,86 @@
+# The Toolbox lab test: builds the Toolbox and the stand-in game from this repository, then runs the game with the
+# Toolbox and without it on a Windows machine of GitHub (lab/Run-Lab.ps1). Nobody plays; no graphics card is needed.
+# What it can show: what the Toolbox does to a processor-bound game (priorities, preferred cores, the wait probe, its
+# own load). What it cannot: a game bound by the graphics card, real drivers, the owner's processor.
+name: Toolbox lab test
+
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: "Rounds (each: every variant once)"
+        required: false
+        default: "3"
+      seconds:
+        description: "Seconds per run"
+        required: false
+        default: "40"
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/native-toolchain
+        with:
+          cross: "true"
+      - name: Build the Toolbox and the stand-in game
+        working-directory: toolbox
+        run: |
+          set -euo pipefail
+          export PATH="$CARGO_HOME/bin:$MINGW:$PATH"
+          ./build.sh --no-test
+          rustc -O --edition 2021 --target x86_64-pc-windows-gnullvm -C linker=x86_64-w64-mingw32-clang -o out/dosgame.exe lab/dosgame.rs
+          sha256sum out/DomainScheduler.exe out/dosgame.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lab-binaries
+          path: |
+            toolbox/out/DomainScheduler.exe
+            toolbox/out/dosgame.exe
+            toolbox/lab/Run-Lab.ps1
+          retention-days: 3
+
+  run:
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lab-binaries
+          path: lab
+      - name: Run the lab test
+        shell: pwsh
+        env:
+          ROUNDS: ${{ inputs.rounds }}
+          SECONDS_PER_RUN: ${{ inputs.seconds }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:GITHUB_WORKSPACE 'lab'
+          Get-ChildItem -Recurse $root | ForEach-Object { $_.FullName }
+          $tb = (Get-ChildItem -Recurse $root -Filter DomainScheduler.exe | Select-Object -First 1).FullName
+          $game = (Get-ChildItem -Recurse $root -Filter dosgame.exe | Select-Object -First 1).FullName
+          $script = (Get-ChildItem -Recurse $root -Filter Run-Lab.ps1 | Select-Object -First 1).FullName
+          & $script -Toolbox $tb -Game $game -Out (Join-Path $env:GITHUB_WORKSPACE 'lab-out') -Rounds ([int]$env:ROUNDS) -Seconds ([int]$env:SECONDS_PER_RUN)
+      - name: The Toolbox log
+        if: always()
+        shell: pwsh
+        run: |
+          $f = Join-Path $env:ProgramData 'Domain OS Toolbox\log.txt'
+          if (Test-Path $f) { Copy-Item $f (Join-Path $env:GITHUB_WORKSPACE 'lab-out\toolbox-log.txt') -ErrorAction SilentlyContinue; Get-Content $f -Tail 80 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lab-results
+          path: lab-out
+          retention-days: 14
