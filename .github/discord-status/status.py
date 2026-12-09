@@ -177,7 +177,7 @@ def main():
                 {'type': 2, 'style': 5, 'label': 'Website · Сайт', 'url': SITE},
                 {'type': 2, 'style': 5, 'label': 'Install guide', 'url': SITE + 'install.html'},
                 {'type': 2, 'style': 5, 'label': 'Инструкция (RU)', 'url': SITE + 'ru/install.html'},
-                {'type': 2, 'style': 5, 'label': 'GitHub', 'url': f'https://github.com/{REPO}/releases/latest'}]}]}]}
+                {'type': 2, 'style': 5, 'label': 'Download', 'url': SITE + 'download.html'}]}]}]}
     b = uuid.uuid4().hex
     raw = b''.join([f'--{b}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n'.encode(),
                     json.dumps(payload).encode(), b'\r\n',
