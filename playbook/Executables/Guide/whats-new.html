@@ -51,161 +51,45 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
-  { v: "2.4.17", date: "2026-12-09",
+  { v: "2.5.0", date: "2026-12-09",
     groups: [
-      { en: "Windows updates", ru: "Обновления Windows", items: [
-        { en: "A Windows update could turn Cross Device Resume back on (it removed Windows' feature switch). A small Domain OS task now writes the same switch again at every start; nothing else. Undo removes it.",
-          ru: "Обновление Windows могло снова включить продолжение с телефона (CrossDeviceResume): оно удаляло переключатель функции. Теперь небольшая задача Domain OS при каждом запуске ПК записывает этот переключатель заново, больше ничего. Undo её удаляет." },
-      ] },
-      { en: "Toolbox 2.1.0 Test 72", ru: "Toolbox 2.1.0 Test 72", items: [
-        { en: "The ideal-processor hint is removed after measurements (frames were worse with it).",
-          ru: "Подсказка ideal processor убрана после замеров (с ней кадры были хуже)." },
-      ] },
-      { en: "Check Domain OS", ru: "Check Domain OS", items: [
-        { en: "The Weekly upkeep task is no longer reported as wrong: it runs as SYSTEM on purpose.",
-          ru: "Задача Weekly upkeep больше не считается ошибкой: она нарочно работает от SYSTEM." },
-      ] },
-    ] },
-  { v: "2.4.16", date: "2026-12-09",
-    groups: [
-      { en: "Domain Dock is put aside", ru: "Domain Dock отложен", items: [
-        { en: "The dock is no longer installed. Where it was turned on, it is taken off: the Windows taskbar and Start come back as they were, the Windows keys work again after the restart.",
-          ru: "Док больше не устанавливается. Где он был включён, он снимается: панель задач и Пуск Windows возвращаются как были, клавиши Windows снова работают после перезагрузки." },
-      ] },
       { en: "Windows", ru: "Windows", items: [
-        { en: "Cross Device Resume no longer starts by itself (Windows' own feature switch; it ran even with the setting off).",
-          ru: "Продолжение с телефона (CrossDeviceResume) больше не запускается само (переключатель функции самой Windows; раньше он работал даже при выключенной настройке)." },
+        { en: "Checked on Windows 11 26H2 build 26300.10248 (the update of December 2026).",
+          ru: "Проверено на Windows 11 26H2 сборки 26300.10248 (обновление декабря 2026)." },
+        { en: "Fewer background interruptions: automatic maintenance, Fault Tolerant Heap, the Game Bar presence writer and four network trace sessions are off, and devices are no longer powered down while the PC is in use.",
+          ru: "Меньше фоновых прерываний: выключены автоматическое обслуживание, Fault Tolerant Heap, запись присутствия Game Bar и четыре сетевые трассировки, устройства больше не засыпают, пока ПК работает." },
+        { en: "Weekly upkeep task: with automatic maintenance off, drive retrim, cleanup of old update files and a Defender quick scan run once a week while the PC is idle (Sundays 03:00, or later if the PC was off).",
+          ru: "Еженедельное обслуживание: при выключенном автоматическом обслуживании раз в неделю, пока ПК простаивает, выполняются оптимизация дисков, очистка старых файлов обновлений и быстрая проверка Защитником (воскресенье 03:00 или позже, если ПК был выключен)." },
+        { en: "Cross Device Resume (continuing on the PC what you did on the phone) no longer starts by itself: Windows' own feature switch. A Windows update can remove that switch, so a small task writes it again at every start; nothing else.",
+          ru: "Продолжение с телефона (CrossDeviceResume) больше не запускается само: переключатель функции самой Windows. Обновление Windows может удалить этот переключатель, поэтому небольшая задача записывает его заново при каждом запуске; больше ничего." },
         { en: "Processor time slices: Win32PrioritySeparation 0x26 (short, variable, the game in front gets three times the background slice) instead of 0x18.",
           ru: "Кванты процессора: Win32PrioritySeparation 0x26 (короткие, переменные, игра на переднем плане получает втрое больше фона) вместо 0x18." },
+        { en: "The name Domain OS: winver shows Domain OS as the registered owner and organisation, and the Windows drive is named \"Domain OS\" in Explorer.",
+          ru: "Имя Domain OS: winver показывает Domain OS владельцем и организацией, а системный диск называется «Domain OS» в проводнике." },
       ] },
-      { en: "Toolbox 2.1.0 Test 70", ru: "Toolbox 2.1.0 Test 70", items: [
-        { en: "System threads is removed. Game threads lowers browsers, Discord, Steam, messengers and music while the game runs (switch in Game threads, on).",
-          ru: "Системные потоки убраны. Игровые потоки понижают браузеры, Discord, Steam, мессенджеры и музыку, пока идёт игра (переключатель в Игровых потоках, включён)." },
-      ] },
-    ] },
-  { v: "2.4.15", date: "2026-12-07",
-    groups: [
       { en: "Right-click menu", ru: "Меню правой кнопки", items: [
-        { en: "Files: SHA-256 checksum (copied to the clipboard) and Unblock (removes the \"downloaded from the internet\" mark).",
-          ru: "Файлы: «Контрольная сумма SHA-256» (копируется в буфер) и «Разблокировать» (снимает отметку «скачан из интернета»)." },
-        { en: "Folders: Terminal here as administrator, Show or hide hidden files.",
-          ru: "Папки: «Терминал здесь от администратора», «Показать или скрыть скрытые файлы»." },
-        { en: "Desktop: a Domain OS submenu with Restart Explorer, Close programs that do not respond (only those Windows marks \"Not responding\") and Open Toolbox. Undo removes every entry.",
-          ru: "Рабочий стол: подменю Domain OS: «Перезапустить Проводник», «Закрыть зависшие программы» (только те, что Windows отмечает «Не отвечает») и «Открыть Toolbox». Откат убирает все пункты." },
+        { en: "The full menu opens at once. Files: SHA-256 checksum (copied to the clipboard) and Unblock. Folders: Terminal here as administrator, Show or hide hidden files. Desktop: a Domain OS submenu (restart Explorer, close programs that do not respond, open Toolbox).",
+          ru: "Полное меню открывается сразу. У файлов: контрольная сумма SHA-256 (копируется в буфер) и «Разблокировать». У папок: «Терминал здесь от администратора», «Показать или скрыть скрытые файлы». На рабочем столе подменю Domain OS (перезапустить проводник, закрыть зависшие программы, открыть Toolbox)." },
       ] },
-      { en: "Domain Dock", ru: "Domain Dock", items: [
-        { en: "New Start inside the dock: press Win and a column of each program's things rises over its icon (games, recent files, windows, the player, power); search and commands on top; many programs fit (the rest go to \"More\").",
-          ru: "Новый Пуск внутри дока: по Win над каждой иконкой поднимается столбик её вещей (игры, недавние файлы, окна, плеер, питание); поиск и команды сверху; помещается много программ (остальные уходят в «Ещё»)." },
-        { en: "The top bar shows the song that is really playing and keeps up with song changes; tray icons in the older format (Spotify) show again.",
-          ru: "Верхняя панель показывает песню, которая реально играет, и успевает за сменой песен; значки трея в старом формате (Spotify) снова видны." },
+      { en: "Look", ru: "Вид", items: [
+        { en: "New wallpapers: 14 pictures in 4K, soft light and fine lines; Windows no longer re-encodes them at 85 % quality.",
+          ru: "Новые обои: 14 картинок в 4K, мягкий свет и тонкие линии; Windows больше не пережимает их до 85 % качества." },
       ] },
-    ] },
-  { v: "2.4.14", date: "2026-12-06",
-    groups: [
-      { en: "Domain Dock", ru: "Domain Dock", items: [
-        { en: "New switch on the Domain Dock page: Windows Start menu off completely. Windows' own key remapping turns the Windows key into a key only Domain OS uses, so the Windows Start can never open from the keyboard; Win+<key> and Win+L keep working. Needs a restart; the same switch or Undo Domain OS gives the key back.",
-          ru: "Новый переключатель на странице Domain Dock: «Полностью отключить Пуск Windows». Собственное переназначение клавиш Windows делает из клавиши Windows клавишу, которую понимает только Domain OS, поэтому «Пуск» Windows больше не откроется с клавиатуры; Win+клавиша и Win+L работают. Нужна перезагрузка; тот же переключатель или Undo Domain OS возвращают клавишу." },
+      { en: "Domain Net (new)", ru: "Domain Net (новое)", items: [
+        { en: "Discord, Discord voice and YouTube without the internet provider's slowdown. Start > Domain OS > Domain Net, then Pick and turn on: it finds a working way for your network by itself. Off until you turn it on.",
+          ru: "Discord, голос Discord и YouTube без замедления провайдером. Пуск > Domain OS > Domain Net, затем «Подобрать и включить»: программа сама находит рабочий способ для вашей сети. Выключена, пока вы её не включите." },
       ] },
-      { en: "Domain Net", ru: "Domain Net", items: [
-        { en: "Domain Net 0.2.2: one title bar (Windows' frame no longer shows above the window's own).",
-          ru: "Domain Net 0.2.2: одна строка заголовка (рамка Windows больше не появляется над собственной)." },
+      { en: "Toolbox 2.1.0", ru: "Toolbox 2.1.0", items: [
+        { en: "New tool NVIDIA driver: the driver's 3D settings like NVIDIA Profile Inspector, with a backup first, Restore backup and .nip import and export.",
+          ru: "Новый инструмент «Драйвер NVIDIA»: 3D-настройки драйвера как в NVIDIA Profile Inspector, с копией перед записью, «Восстановить копию», импортом и экспортом .nip." },
+        { en: "Background programs are never lowered: System threads is removed, Game threads changes only the game's own threads.",
+          ru: "Фоновые программы больше не понижаются: «Системные потоки» убраны, «Игровые потоки» меняют только потоки самой игры." },
+        { en: "Domain Dock is not part of the release. Where a test build had turned it on, it is taken off: the Windows taskbar and Start come back, the Windows keys after the restart.",
+          ru: "Domain Dock в выпуск не входит. Где тестовая сборка его включала, он снимается: панель задач и Пуск Windows возвращаются, клавиши Windows после перезагрузки." },
       ] },
-    ] },
-  { v: "2.4.13", date: "2026-12-06",
-    groups: [
-      { en: "Domain Dock", ru: "Domain Dock", items: [
-        { en: "The Windows Start menu no longer comes up on the Windows key, also over windows that run as administrator; Start search finds programs by file name (cmd, powershell, regedit) and runs commands like Win+R.",
-          ru: "Пуск Windows больше не открывается по клавише Windows, и поверх окон, запущенных от администратора; поиск в Пуске находит программы по имени файла (cmd, powershell, regedit) и выполняет команды, как Win+R." },
-      ] },
-      { en: "Domain Net", ru: "Domain Net", items: [
-        { en: "Domain Net 0.2.1: no more checks starting over and over; a game booster or VPN connecting is no longer taken for a new network.",
-          ru: "Domain Net 0.2.1: проверки больше не запускаются снова и снова; подключение ускорителя или VPN больше не считается новой сетью." },
-      ] },
-    ] },
-  { v: "2.4.12", date: "2026-12-06",
-    groups: [
-      { en: "Domain Net", ru: "Domain Net", items: [
-        { en: "New: Domain Net, Discord, Discord voice and YouTube without the internet provider's slowdown. Start > Domain OS > Domain Net, then Pick and turn on: it finds a working way for your network by itself. It is off until you turn it on and runs in the tray.",
-          ru: "Новое: Domain Net, Discord, голос Discord и YouTube без замедления у провайдера. Пуск > Domain OS > Domain Net, затем «Подобрать и включить»: он сам найдёт рабочий способ для вашей сети. Выключен, пока вы его не включите, работает в трее." },
-      ] },
-      { en: "Domain Dock", ru: "Domain Dock", items: [
-        { en: "Start, the dock and the top bar come out together, also over a full-screen game; pins of Store apps stay after a restart; the dock uses much less CPU when idle.",
-          ru: "Пуск, док и верхняя панель выезжают вместе, и поверх полноэкранной игры тоже; закрепления приложений из Store не пропадают после перезагрузки; док почти не грузит процессор в простое." },
-      ] },
-    ] },
-  { v: "2.4.11", date: "2026-12-05",
-    groups: [
-      { en: "Domain Dock", ru: "Domain Dock", items: [
-        { en: "The Windows taskbar no longer flashes; right-click menus in the Domain OS style; programs appear and leave smoothly, with their current icons (Windows apps too); a clicked icon shrinks back smoothly.",
-          ru: "Панель задач Windows больше не мелькает; меню правой кнопки в стиле Domain OS; программы появляются и исчезают плавно и с текущими значками (и программы Windows); значок после щелчка плавно уменьшается." },
-        { en: "Start menu: the apps of Windows' All apps list, sorted by name or by use, no Web tab; tray: close a program, opens only on its own monitor; the Domain OS logo in the top bar; smaller dock possible.",
-          ru: "«Пуск»: приложения из списка «Все приложения» Windows, сортировка по имени или по использованию, без вкладки «Веб»; трей: закрыть программу, открывается только на своём мониторе; логотип Domain OS в верхней строке; док можно сделать меньше." },
-      ] },
-    ] },
-  { v: "2.4.10", date: "2026-12-05",
-    groups: [
-      { en: "Domain Dock", ru: "Domain Dock", items: [
-        { en: "The taskbars of every monitor are hidden and stay hidden; desktop icons are put back where they were; the top bar is on every monitor; sharper icons; the tray button opens a panel with the programs of the tray.",
-          ru: "Скрываются панели задач на всех мониторах и больше не появляются сами; ярлыки рабочего стола возвращаются на место; верхняя строка на каждом мониторе; чёткие значки; кнопка трея открывает панель с программами из трея." },
-        { en: "Start menu: Run as administrator (right click, Ctrl+Shift+Enter), open file location, pin to Start or the dock, uninstall, lock, account menu, search in your folders, an adjustable size (smaller by default).",
-          ru: "Меню «Пуск»: запуск от имени администратора (правая кнопка, Ctrl+Shift+Enter), расположение файла, закрепление в меню и доке, удаление программы, блокировка, меню учётной записи, поиск по вашим папкам, настраиваемый размер (по умолчанию меньше)." },
-      ] },
-    ] },
-  { v: "2.4.9", date: "2026-12-05",
-    groups: [
-      { en: "New", ru: "Новое", items: [
-        { en: "Domain Dock: a dock with your programs, the Domain OS Start menu (opened by the Windows key) and a thin top bar instead of the Windows taskbar. It is installed but off: turn it on in the Domain OS app, tool Domain Dock. \"Bring back the Windows taskbar\" there and Undo Domain OS return the Windows taskbar and Start menu exactly as they were.",
-          ru: "Domain Dock: док с вашими программами, меню «Пуск» Domain OS (по клавише Windows) и тонкая верхняя строка вместо панели задач Windows. Он установлен, но выключен: включается в приложении Domain OS, инструмент Domain Dock. Кнопка «Вернуть панель задач Windows» там и Undo Domain OS возвращают панель задач и меню «Пуск» Windows ровно как было." },
-      ] },
-      { en: "Look", ru: "Внешний вид", items: [
-        { en: "The Domain OS name on the wallpapers is back where it was on the earlier set, above the taskbar; the pictures have new file names so Windows does not keep showing old cached copies.",
-          ru: "Надпись Domain OS на обоях снова там же, где на прежнем наборе, над панелью задач; у картинок новые имена файлов, чтобы Windows не показывала старые копии из кэша." },
-      ] },
-    ] },
-  { v: "2.4.8", date: "2026-12-04",
-    groups: [
-      { en: "Windows", ru: "Windows", items: [
-        { en: "Weekly upkeep task: with automatic maintenance off, drive retrim, cleanup of old update files and a Defender quick scan now run once a week while the PC is idle (Sundays 03:00, or later if the PC was off). Undo removes the task.",
-          ru: "Еженедельное обслуживание: раз автоматическое обслуживание выключено, TRIM дисков, очистка старых файлов обновлений и быстрая проверка Defender теперь запускаются раз в неделю, пока ПК простаивает (воскресенье 03:00 или позже, если ПК был выключен). Undo удаляет задачу." },
-      ] },
-    ] },
-  { v: "2.4.7", date: "2026-12-04",
-    groups: [
-      { en: "Look", ru: "Внешний вид", items: [
-        { en: "The Domain OS name on the wallpapers sits higher, clear of the taskbar on any scale and of the crop on ultrawide and 16:10 monitors.",
-          ru: "Надпись Domain OS на обоях поднята выше: её не закрывает панель задач при любом масштабе и не обрезают ультраширокие и 16:10 мониторы." },
-      ] },
-    ] },
-  { v: "2.4.6", date: "2026-12-04",
-    groups: [
-      { en: "Windows", ru: "Windows", items: [
-        { en: "Fewer background interruptions: automatic maintenance, Fault Tolerant Heap, the Game Bar presence writer and four network trace sessions are off, and devices are no longer powered down while the PC is in use. Undo puts everything back.",
-          ru: "Меньше фоновых помех: выключены автоматическое обслуживание, Fault Tolerant Heap, процесс присутствия Game Bar и четыре сетевые трассировки, а устройства больше не засыпают, пока ПК работает. Undo возвращает всё." },
-      ] },
-    ] },
-  { v: "2.4.5", date: "2026-12-04",
-    groups: [
-      { en: "Windows", ru: "Windows", items: [
-        { en: "New wallpapers: 14 pictures in 4K, soft light and fine lines. The earlier ten are removed from the slideshow folder; Undo still gives back your own wallpaper.",
-          ru: "Новые обои: 14 картинок в 4K, мягкий свет и тонкие линии. Прежние десять убраны из папки слайд-шоу; Undo по-прежнему возвращает ваши собственные обои." },
-      ] },
-    ] },
-  { v: "2.4.4", date: "2026-12-04",
-    groups: [
-      { en: "Windows", ru: "Windows", items: [
-        { en: "Wallpapers stay sharp: Windows no longer re-encodes them at 85 % quality (blocks and bands on dark gradients).",
-          ru: "Обои остаются чёткими: Windows больше не пережимает их до 85 % качества (квадраты и полосы на тёмных градиентах)." },
-      ] },
-    ] },
-  { v: "2.4.3", date: "2026-12-04",
-    groups: [
-      { en: "Windows", ru: "Windows", items: [
-        { en: "The name Domain OS: winver shows Domain OS as the registered owner and organisation, and the Windows drive is named \"Domain OS\" in Explorer. Undo puts the earlier names back.",
-          ru: "Имя Domain OS: winver показывает Domain OS как владельца и организацию, а диск с Windows в Проводнике называется «Domain OS». Отмена возвращает прежние имена." },
-      ] },
-      { en: "Toolbox 2.1.0 (test)", ru: "Toolbox 2.1.0 (тест)", items: [
-        { en: "New tool \"NVIDIA driver\": the driver's 3D settings like NVIDIA Profile Inspector, with a backup first, Restore backup and .nip import and export.",
-          ru: "Новый инструмент «Драйвер NVIDIA»: 3D-настройки драйвера как в NVIDIA Profile Inspector, сначала копия, «Вернуть как было», импорт и экспорт .nip." },
+      { en: "Check Domain OS and Undo", ru: "Check Domain OS и откат", items: [
+        { en: "Check knows the new tasks (they run as SYSTEM on purpose); Undo removes the new tasks and right-click entries and gives everything back as before.",
+          ru: "Проверка знает новые задачи (они нарочно работают от SYSTEM); откат удаляет новые задачи и пункты меню и возвращает всё как было." },
       ] },
     ] },
   { v: "2.4.2", date: "2026-12-04",
