@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-RG423D0TPuLQ2OaKqpmJ3Um1kC/wWIK6UQzEsbx+f6c=' 'sha256-jsK1I7uzAPvx5dx0O07hUTIp/x3sM5+sZ5vzpa6y6cs=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-EOKa6hWlybNN/QHgUiAQxxvTDixe/0yUtYiO1ul9R1A=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-RG423D0TPuLQ2OaKqpmJ3Um1kC/wWIK6UQzEsbx+f6c=' 'sha256-jsK1I7uzAPvx5dx0O07hUTIp/x3sM5+sZ5vzpa6y6cs=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-NZqEjcb192Qx5+AHFnIbFExqz7HtwdUH0sHWlHF53Jk=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Domain OS documentation</title>
 <meta name="description" content="Domain OS documentation with search: install, changes, Toolbox, Undo, measurements, questions, versions.">
@@ -868,16 +868,7 @@ const menu=document.querySelector('details.menu'); menu.querySelectorAll('a').fo
     new IntersectionObserver(function(es){ seen=es[0].isIntersecting; mq.querySelector('.mq-track').style.animationPlayState=seen?'':'paused'; if(seen&&!raf) raf=requestAnimationFrame(step); }).observe(mq);
     document.addEventListener('visibilitychange',function(){ if(seen&&!raf&&!document.hidden) raf=requestAnimationFrame(step); });
   })();
-  // 3. magnetic button: the primary download buttons lean towards a mouse that is near (mouse only)
-  if(FINE&&!RM){ var mags=$$('a.btn.primary[href="download.html"], a.btn.primary[href*="/releases/download/"]'); mags.forEach(function(b){ b.classList.add('mag'); });
-    var pend=null; addEventListener('pointermove',function(e){ if(e.pointerType&&e.pointerType!=='mouse') return; pend=e; }, {passive:true});
-    (function loop(){ if(pend){ var e=pend; pend=null; mags.forEach(function(b){ if(!b.offsetParent){ return; } var was=b._m, r=b.getBoundingClientRect();
-        if(was){ r={left:r.left-was[0],top:r.top-was[1],width:r.width,height:r.height}; }
-        var cx=r.left+r.width/2, cy=r.top+r.height/2, dx=e.clientX-cx, dy=e.clientY-cy, near=Math.abs(dx)<r.width/2+46&&Math.abs(dy)<r.height/2+36;
-        if(near){ var x=clamp(dx*.22,-10,10), y=clamp(dy*.3,-7,7); b._m=[x,y]; b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'; }
-        else if(was){ b._m=null; b.style.transform=''; } }); }
-      requestAnimationFrame(loop); })();
-    addEventListener('blur',function(){ mags.forEach(function(b){ b._m=null; b.style.transform=''; }); }); }
+  // 3. (removed 10.12.2026 by the owner: no magnetic download buttons)
   // 4. tilt + spotlight: the Toolbox screenshots and the service cards turn to the mouse, a soft light follows it (mouse only)
   (function(){ var hosts=$$('#services .cards .card');
     $$('#toolbox .look figure img').forEach(function(img){ var s=document.createElement('span'); s.className='tl'; img.parentNode.insertBefore(s,img); s.appendChild(img); hosts.push(s); });
