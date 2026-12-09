@@ -588,6 +588,8 @@ def area_D(R, ctx):
     probs = []
     for f in files:
         b = os.path.basename(f)
+        if b == 'Run-Setup.ps1':
+            continue  # the entry point of Domain OS Setup (DomainOS-Setup.exe starts it), not of AME Wizard
         if b not in alltext.replace(open(f, encoding='utf-8-sig', errors='replace').read(), ''):
             probs.append(f'{rel(ctx, f)} is not used by any task file or script')
     R.check(D, 'every script is used by a task file or another script', probs)
@@ -605,7 +607,7 @@ def area_D(R, ctx):
     for f in files:
         t = open(f, encoding='utf-8-sig').read()
         if re.search(r'ConvertFrom-Json', t) and re.search(r"DomainOSData|ProgramData", t) and 'Test-DomainOSFile' not in t \
-                and os.path.basename(f) not in ('DomainOS-Common.ps1', 'Check-DomainOS.ps1'):
+                and os.path.basename(f) not in ('DomainOS-Common.ps1', 'Check-DomainOS.ps1', 'Run-Setup.ps1'):  # Run-Setup reads only setup-plan.json next to itself
             probs.append(f'{rel(ctx, f)} reads JSON from the data folder without Test-DomainOSFile')
         for c in st[f]['commands']:
             if re.search(r'reg(\.exe)?["\']?\s+import', c['text'], re.I):

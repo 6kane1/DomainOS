@@ -69,6 +69,7 @@ fi
 # The expected-state manifest for Check-DomainOS.ps1 (playbook/Executables/expected.json), generated from the task
 # files; it also fails the build when Tasks/options.yml and the options of playbook.conf differ.
 python3 tools/gen-expected.py || { echo "expected.json could not be generated: nothing was built"; exit 1; }
+python3 tools/gen-setup.py || { echo "setup-plan.json could not be generated: nothing was built"; exit 1; }
 # The whole test suite (tests/run-all.py: playbook, scripts in a sandbox, Undo, pages, Toolbox, bot, site): any
 # failure stops the build. After packing, the archive itself is checked (area I); a broken archive is deleted.
 if [ "$SKIP_TESTS" = 1 ]; then

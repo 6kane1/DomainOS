@@ -224,6 +224,9 @@ AME Wizard will say that the playbook is not verified: verification is issued by
 
 Downloads are checked with SHA-256: `Get-FileHash .\Domain-OS-2.4.16.apbx` in PowerShell must match the value on the website and in the release notes.
 
+## Domain OS Setup (in development)
+Our own installer instead of AME Wizard (owner's decision of 09.12.2026): the user installs Windows, runs Domain OS Setup, ticks the options on one page, and the playbook applies itself; after the restart Check Domain OS runs by itself. `tools/gen-setup.py` turns `main.yml` and its task files into `playbook/Executables/setup-plan.json` at build time, and `playbook/Executables/Run-Setup.ps1` runs that plan with AME Wizard's semantics (HKCU values for every user profile and the Default profile, services through their Start value, scripts without `runas` as SYSTEM, `errorAction` Halt / Log / Ignore, `handleExitCodes`). Defender is not touched and does not need to be switched off. Not released yet.
+
 ## Team
 
 - **6kane1** — author and developer of Domain OS.

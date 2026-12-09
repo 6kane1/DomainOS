@@ -224,6 +224,9 @@ AME Wizard сообщит, что плейбук не верифицирован
 
 Скачанные файлы проверяются по SHA-256: `Get-FileHash .\Domain-OS-2.4.16.apbx` в PowerShell должен совпасть со значением на сайте и в описании релиза.
 
+## Domain OS Setup (в разработке)
+Собственный установщик вместо AME Wizard (решение владельца от 09.12.2026): пользователь ставит Windows, запускает Domain OS Setup, отмечает опции на одной странице, и плейбук применяется сам; после перезагрузки сама запускается проверка Check Domain OS. `tools/gen-setup.py` при сборке превращает `main.yml` и его файлы задач в `playbook/Executables/setup-plan.json`, а `playbook/Executables/Run-Setup.ps1` выполняет этот план так же, как AME Wizard (значения HKCU для всех профилей и профиля по умолчанию, службы через параметр Start, скрипты без `runas` от SYSTEM, `errorAction` Halt / Log / Ignore, `handleExitCodes`). Defender не трогается, выключать его не нужно. Пока не выпущен.
+
 ## Команда
 
 - **6kane1** — автор и разработчик Domain OS.
