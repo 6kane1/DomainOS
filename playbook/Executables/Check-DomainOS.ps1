@@ -21,6 +21,7 @@
                     Report on screen and as a text file on the desktop ("Domain OS check <date>.txt").
     -Quick          (with no mode switch) leaves out the two slow health checks, DISM and sfc.
     -NoPause        does not wait for Enter at the end.
+    -Json <file>    also writes every result as JSON to that file (Domain OS Setup shows it after the restart).
 
   Statuses: PASS (as expected), INFO (for your information), SKIP (not on this PC / not chosen / cannot be decided),
   WARN (worth a look, not a Domain OS failure), FAIL (differs from what Domain OS set, or broken).
@@ -29,7 +30,7 @@
   Windows PowerShell 5.1 syntax only.
 #>
 [CmdletBinding()]
-param([switch]$AfterInstall, [switch]$Quick, [switch]$NoPause)
+param([switch]$AfterInstall, [switch]$Quick, [switch]$NoPause, [string]$Json = '')
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -858,6 +859,16 @@ foreach ($area in @($script:Results | ForEach-Object { $_.Area } | Select-Object
     $body.Add('')
 }
 if ($script:Notes.Count -gt 0) { $body.Add('== Notes'); foreach ($n in $script:Notes) { $body.Add($n) }; $body.Add('') }
+
+if ($Json) {
+    # For Domain OS Setup: the counts and every result, as data (the text report stays as it is).
+    try {
+        $doc = [ordered]@{ version = $(if ($manifest) { [string]$manifest.version } else { '' }); started = $started.ToString('s')
+            count = [ordered]@{ FAIL = $count.FAIL; WARN = $count.WARN; PASS = $count.PASS; SKIP = $count.SKIP; INFO = $count.INFO }
+            results = @($script:Results | ForEach-Object { [ordered]@{ status = $_.Status; area = $_.Area; what = $_.What; expected = $_.Expected; actual = $_.Actual; advice = $_.Advice } }) }
+        [IO.File]::WriteAllText($Json, ($doc | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding $false))
+    } catch { Write-Host "The JSON report could not be written: $($_.Exception.Message)" }
+}
 
 if ($AfterInstall) {
     # One line per problem on the console (AME Wizard keeps it in its log), the full list in check.log.

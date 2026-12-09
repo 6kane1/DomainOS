@@ -21,9 +21,7 @@ else
     EXE=${1:-toolbox/DomainScheduler.exe}
 fi
 if [ -f "$EXE" ]; then cp "$EXE" playbook/Executables/DomainScheduler.exe; else echo "DomainScheduler.exe not found: the playbook is built without it"; fi
-# Domain Dock (since 2.4.9): the dock-style taskbar, its own program; DOCK_EXE or the default build output.
-DOCK=${DOCK_EXE:-$HOME/threadPriority/DomainDock/out/DomainDock.exe}
-if [ -f "$DOCK" ]; then cp "$DOCK" playbook/Executables/DomainDock.exe; else echo "DomainDock.exe not found: the playbook is built without it"; fi
+# Domain Dock is put aside since 2.4.16 (owner 2026-12-09): not shipped; Install-DomainOS.ps1 only takes an old one off.
 # Domain Net (since 2.4.12): Discord / YouTube without the provider's slowdown, its own program (DomainNet.exe, the
 # console domain-net.exe, the unmodified WinDivert 2.2.2 driver and the licences); DOMAINNET_DIR or the default build output.
 NET=${DOMAINNET_DIR:-$HOME/threadPriority/DomainNet/out}

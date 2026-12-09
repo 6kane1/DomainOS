@@ -29,6 +29,7 @@ KNOWN = {'writeStatus', 'run', 'task', 'registryValue', 'registryKey', 'service'
 def pages():
     conf = ET.parse(os.path.join(ge.PLAYBOOK, 'playbook.conf')).getroot()
     version = (conf.findtext('Version') or '').strip()
+    pages.builds = [b.text.strip() for b in conf.iter('string') if b.text and b.text.strip().isdigit()]
     out = []
     for page in conf.iter('CheckboxPage'):
         opts = []
@@ -76,7 +77,7 @@ def main():
         for e in ge.errors:
             print('gen-setup:', e, file=sys.stderr)
         sys.exit(1)
-    doc = {'format': 1, 'version': version, 'pages': pgs, 'actions': plan}
+    doc = {'format': 1, 'version': version, 'builds': pages.builds, 'pages': pgs, 'actions': plan}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
         f.write('\n')
