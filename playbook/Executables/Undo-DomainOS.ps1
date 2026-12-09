@@ -401,6 +401,12 @@ if ((Test-Path -LiteralPath (Join-Path $netDir 'DomainNet.exe')) -and $PSCmdlet.
     } catch { $failed++; Write-Log "FAILED Domain Net: $($_.Exception.Message)" }
 }
 
+# ---- Domain OS Setup: its after-restart task (if the check never ran) and its record --------------------------------
+if ($PSCmdlet.ShouldProcess('Domain OS Setup', 'remove its after-restart task and record')) {
+    Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain OS Setup check' -Confirm:$false -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Setup' -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 # ---- the tools ----------------------------------------------------------------------------------------------
 if ($RemoveTools -and $PSCmdlet.ShouldProcess('Domain OS app', 'remove autostart, shortcuts and Start menu folder')) {
     Unregister-ScheduledTask -TaskName 'DomainScheduler' -Confirm:$false

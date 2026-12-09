@@ -23,6 +23,7 @@
 #include <shlobj.h>
 #include <winhttp.h>
 #include <sddl.h>
+#include <tlhelp32.h>
 
 #include <algorithm>
 #include <atomic>
@@ -309,7 +310,7 @@ std::set<std::string> g_builds;
 struct Option {
 	std::string name, text;
 	int page = 0;
-	bool on = false;
+	bool on = false, isNew = false;
 	int steps = 0;
 	std::vector<std::string> apps;
 };
@@ -421,6 +422,21 @@ std::string AreaTr(const std::string& en)
 }
 
 std::string g_build;   // CurrentBuild of this PC
+std::string g_installed;   // the Domain OS version applied last on this PC (history.log), "" = none
+/// -1, 0, 1 like strcmp, numerically per part ("2.4.9" < "2.4.16").
+int CompareVer(const std::string& a, const std::string& b)
+{
+	size_t i = 0, j = 0;
+	while (i < a.size() || j < b.size())
+	{
+		long x = 0, y = 0;
+		while (i < a.size() && a[i] != '.') x = x * 10 + (isdigit((unsigned char)a[i]) ? a[i] - '0' : 0), i++;
+		while (j < b.size() && b[j] != '.') y = y * 10 + (isdigit((unsigned char)b[j]) ? b[j] - '0' : 0), j++;
+		if (x != y) return x < y ? -1 : 1;
+		i++, j++;
+	}
+	return 0;
+}
 bool OnSet(const std::string& n)
 {
 	for (const Option& o : g_opts)
@@ -472,9 +488,17 @@ bool LoadPlan()
 			if (r == ERROR_NO_MORE_ITEMS) break;
 			if (r != ERROR_SUCCESS) continue;
 			hasEarlier = true;
-			if (type == REG_SZ && !wcscmp(data, L"1")) earlier.insert(U(name));
+			if ((type == REG_DWORD && dl >= 4 && *(const DWORD*)data == 1) || (type == REG_SZ && !wcscmp(data, L"1"))) earlier.insert(U(name));
 		}
 		RegCloseKey(k);
+	}
+	// The options the last Domain OS Setup offered: an option not among them is new in this version.
+	std::set<std::string> offered;
+	{
+		wchar_t buf[8192];
+		DWORD size = sizeof buf;
+		if (RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"OfferedOptions", RRF_RT_REG_MULTI_SZ, nullptr, buf, &size) == ERROR_SUCCESS)
+			for (const wchar_t* q = buf; *q; q += wcslen(q) + 1) offered.insert(U(q));
 	}
 	int pi = 0;
 	for (const json::Value& page : g_plan["pages"].Arr())
@@ -485,7 +509,8 @@ bool LoadPlan()
 			op.name = o["name"].Str();
 			op.text = o["text"].Str();
 			op.page = pi;
-			op.on = hasEarlier ? earlier.count(op.name) > 0 : o["default"].Bool(true);
+			op.isNew = hasEarlier && !offered.empty() && !offered.count(op.name);
+			op.on = hasEarlier && !op.isNew ? earlier.count(op.name) > 0 : o["default"].Bool(true);
 			g_opts.push_back(op);
 		}
 		pi++;
@@ -730,10 +755,25 @@ void RunChecks()
 			applied = t.size() >= 3 && t[2] == "applied";
 			if (applied && t.size() >= 4) ver = t[3];
 		}
-		r.desc = applied ? Fmt(Tr("Стоит %s, будет обновлена до %s", "%s is installed, it will be updated to %s"), ver.c_str(), g_version.c_str())
-		                 : Tr("Новая установка", "A new install");
+		g_installed = applied ? ver : "";
+		int cmp = applied ? CompareVer(ver, g_version) : -1;
+		r.desc = !applied ? Tr("Новая установка", "A new install")
+		         : cmp < 0 ? Fmt(Tr("Стоит %s, обновится до %s", "%s is installed, it will be updated to %s"), ver.c_str(), g_version.c_str())
+		         : cmp == 0 ? Fmt(Tr("Стоит та же версия %s: установка заново", "The same version %s is installed: a reinstall"), ver.c_str())
+		                    : Fmt(Tr("Стоит более новая %s", "A newer %s is installed"), ver.c_str());
 		r.state = applied ? ver : Tr("нет", "none");
-		r.detail = applied ? Tr("Установка поверх: прошлые настройки Domain OS заменятся настройками этой версии, сохранённое для отката состояние останется прежним (до первой установки).",
+		if (applied) r.facts = {{Tr("Стоит", "Installed"), ver}, {Tr("Будет", "Will be"), g_version}, {Tr("Опции", "Options"), Tr("как в прошлый раз", "as last time")}};
+		bool newer = applied && cmp > 0;
+		if (newer)
+		{
+			r.level = 2;
+			r.state = Tr("новее", "newer");
+			r.facts = {{Tr("Стоит", "Installed"), ver}, {Tr("Этот установщик", "This Setup"), g_version}};
+			r.fix = Tr("Скачайте последнюю версию Domain OS Setup с сайта.", "Download the latest Domain OS Setup from the site.");
+		}
+		r.detail = newer ? Tr("На этом ПК стоит более новая версия Domain OS, чем в этом установщике. Старая версия поверх новой может вернуть то, что новая уже исправила.",
+		                      "This PC has a newer Domain OS than this Setup carries. An older version over a newer one can bring back what the newer one fixed.")
+		         : applied ? Tr("Установка поверх: прошлые настройки Domain OS заменятся настройками этой версии, сохранённое для отката состояние останется прежним (до первой установки).",
 		                        "An update: the settings of the earlier version are replaced by this one; the state saved for Undo stays the one from before the first install.")
 		                   : Tr("Перед первым изменением сохранится всё, что Domain OS может тронуть. Undo Domain OS в меню Пуск вернёт это.",
 		                        "Everything Domain OS may touch is saved before the first change. Undo Domain OS in Start puts it back.");
@@ -836,13 +876,23 @@ std::wstring UserSid()
 
 const wchar_t* kAfterTask = L"\\Domain OS\\Domain OS Setup check";
 
-/// The one-shot logon task that brings this window back after the restart (Check Domain OS).
-bool RegisterAfterTask(std::string& err)
+/// This exe in %ProgramFiles%\Domain OS\Setup (administrators only): the after-restart task starts it from there, and
+/// Run-Setup.ps1 uses it to run steps as TrustedInstaller (a copy in Downloads could be swapped by the user's programs).
+std::wstring CopySelf()
 {
 	wchar_t self[MAX_PATH];
 	GetModuleFileNameW(nullptr, self, MAX_PATH);
 	std::wstring exe = AppDir() + L"\\Setup\\DomainOS-Setup.exe";
-	if (_wcsicmp(self, exe.c_str()) != 0 && !CopyFileW(self, exe.c_str(), FALSE)) { err = "could not copy Setup to Program Files"; return false; }
+	MakeDirs(AppDir() + L"\\Setup");
+	if (_wcsicmp(self, exe.c_str()) != 0 && !CopyFileW(self, exe.c_str(), FALSE)) return L"";
+	return exe;
+}
+
+/// The one-shot logon task that brings this window back after the restart (Check Domain OS).
+bool RegisterAfterTask(std::string& err)
+{
+	std::wstring exe = CopySelf();
+	if (exe.empty()) { err = "could not copy Setup to Program Files"; return false; }
 	std::wstring sid = UserSid();
 	if (sid.empty()) { err = "no user SID"; return false; }
 	std::wstring xml = L"<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n"
@@ -881,7 +931,9 @@ void InstallThread(std::string options)
 	DeleteFileW(ProgressFile().c_str());
 	std::wstring exeDir = PayloadDir() + L"\\Executables";
 	HANDLE proc = nullptr;
-	int started = Run(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + exeDir + L"\\Run-Setup.ps1\" -Options \"" + W(options) + L"\"", exeDir, false, &proc);
+	std::wstring helper = CopySelf();
+	int started = Run(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + exeDir + L"\\Run-Setup.ps1\" -Options \"" + W(options) +
+	                                    L"\" -Helper \"" + helper + L"\" -UserSid \"" + UserSid() + L"\"", exeDir, false, &proc);
 	{
 		std::lock_guard<std::mutex> l(g_mx);
 		g_installStage = "run";
@@ -911,6 +963,24 @@ void InstallThread(std::string options)
 			if (g_prog.error.empty())
 				g_prog.error = g_prog.state.empty() ? Fmt("Windows PowerShell 5.1 did not run the installer (exit code %lu): nothing was changed", (unsigned long)code)
 				                                    : Fmt("Run-Setup.ps1 ended with exit code %lu", (unsigned long)code);
+		}
+	}
+	if (ok)
+	{
+		std::wstring multi;
+		for (const Option& o : g_opts) multi += W(o.name) + L'\0';
+		multi += L'\0';
+		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"OfferedOptions", REG_MULTI_SZ, multi.data(), (DWORD)(multi.size() * sizeof(wchar_t)));
+		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"Version", REG_SZ, W(g_version).c_str(), (DWORD)((g_version.size() + 1) * sizeof(wchar_t)));
+		WIN32_FIND_DATAW f;
+		HANDLE h = FindFirstFileW((AppDir() + L"\\Setup\\*").c_str(), &f);
+		if (h != INVALID_HANDLE_VALUE)
+		{
+			do
+				if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && wcscmp(f.cFileName, L".") && wcscmp(f.cFileName, L"..") && W(g_version) != f.cFileName)
+					DeleteTree(AppDir() + L"\\Setup\\" + f.cFileName);
+			while (FindNextFileW(h, &f));
+			FindClose(h);
 		}
 	}
 	if (ok && !RegisterAfterTask(err))
@@ -956,6 +1026,31 @@ bool Restart()
 // ================================================================================================================
 // after the restart: Check Domain OS
 // ================================================================================================================
+/// Runs a program without a window, its output (stdout and stderr) into a file; waits; returns the exit code.
+int RunToFile(const std::wstring& exe, const std::wstring& args, const std::wstring& dir, const std::wstring& outFile)
+{
+	SECURITY_ATTRIBUTES sa{sizeof sa, nullptr, TRUE};
+	HANDLE out = CreateFileW(outFile.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	if (out == INVALID_HANDLE_VALUE) return Run(exe, args, dir, true);
+	std::wstring cmd = L"\"" + exe + L"\" " + args;
+	STARTUPINFOW si{sizeof si};
+	si.dwFlags = STARTF_USESTDHANDLES;
+	si.hStdOutput = out;
+	si.hStdError = out;
+	si.hStdInput = nullptr;
+	PROCESS_INFORMATION pi{};
+	BOOL ok = CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, dir.empty() ? nullptr : dir.c_str(), &si, &pi);
+	CloseHandle(out);
+	if (!ok) return -1;
+	CloseHandle(pi.hThread);
+	WaitForSingleObject(pi.hProcess, INFINITE);
+	DWORD code = 0;
+	GetExitCodeProcess(pi.hProcess, &code);
+	CloseHandle(pi.hProcess);
+	return (int)code;
+}
+std::wstring CheckLiveFile() { return DataDir() + L"\\Setup\\check-live.txt"; }
+
 void AfterThread()
 {
 	Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Delete /TN \"") + kAfterTask + L"\" /F", L"", true);
@@ -966,7 +1061,8 @@ void AfterThread()
 	if (GetFileAttributesW(check.c_str()) == INVALID_FILE_ATTRIBUTES) err = Tr("Check Domain OS не найден: Domain OS не установлена до конца.", "Check Domain OS is not there: Domain OS was not installed completely.");
 	else
 	{
-		Run(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause -Json \"" + out + L"\"", AppDir() + L"\\Tools", true);
+		MakeDirs(DataDir() + L"\\Setup");
+		RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause -Json \"" + out + L"\"", AppDir() + L"\\Tools", CheckLiveFile());
 		std::string text;
 		json::Value v;
 		if (ReadAll(out, text)) v = json::Parse(text);
@@ -986,6 +1082,133 @@ void AfterThread()
 	std::lock_guard<std::mutex> l(g_mx);
 	g_afterError = err;
 	g_afterRunning = false;
+}
+
+// ================================================================================================================
+// --ti "<dir>" -- <command line>: runs the command as TrustedInstaller and returns its exit code (AME's way: the token
+// of the TrustedInstaller service, taken while impersonating SYSTEM). Only from an elevated process.
+// ================================================================================================================
+constexpr int kTiFailed = (int)0x80000001;
+
+bool EnablePriv(const wchar_t* name)
+{
+	HANDLE t;
+	if (!OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &t)) return false;
+	TOKEN_PRIVILEGES tp{1};
+	bool ok = LookupPrivilegeValueW(nullptr, name, &tp.Privileges[0].Luid);
+	tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+	ok = ok && AdjustTokenPrivileges(t, FALSE, &tp, 0, nullptr, nullptr) && GetLastError() == ERROR_SUCCESS;
+	CloseHandle(t);
+	return ok;
+}
+DWORD FindProcess(const wchar_t* exe)
+{
+	DWORD pid = 0;
+	HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+	if (snap == INVALID_HANDLE_VALUE) return 0;
+	PROCESSENTRY32W e{sizeof e};
+	for (BOOL ok = Process32FirstW(snap, &e); ok; ok = Process32NextW(snap, &e))
+		if (!_wcsicmp(e.szExeFile, exe)) { pid = e.th32ProcessID; break; }
+	CloseHandle(snap);
+	return pid;
+}
+HANDLE DupToken(DWORD pid, TOKEN_TYPE type)
+{
+	HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid), t = nullptr, d = nullptr;
+	if (!p) return nullptr;
+	if (OpenProcessToken(p, TOKEN_DUPLICATE | TOKEN_QUERY, &t))
+	{
+		DuplicateTokenEx(t, MAXIMUM_ALLOWED, nullptr, SecurityImpersonation, type, &d);
+		CloseHandle(t);
+	}
+	CloseHandle(p);
+	return d;
+}
+DWORD StartTrustedInstaller()
+{
+	SC_HANDLE scm = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
+	if (!scm) return 0;
+	SC_HANDLE svc = OpenServiceW(scm, L"TrustedInstaller", SERVICE_START | SERVICE_QUERY_STATUS);
+	DWORD pid = 0;
+	if (svc)
+	{
+		for (int i = 0; i < 100 && !pid; i++)
+		{
+			SERVICE_STATUS_PROCESS st{};
+			DWORD n = 0;
+			if (!QueryServiceStatusEx(svc, SC_STATUS_PROCESS_INFO, (LPBYTE)&st, sizeof st, &n)) break;
+			if (st.dwCurrentState == SERVICE_RUNNING) pid = st.dwProcessId;
+			else
+			{
+				if (st.dwCurrentState == SERVICE_STOPPED) StartServiceW(svc, 0, nullptr);
+				Sleep(100);
+			}
+		}
+		CloseServiceHandle(svc);
+	}
+	CloseServiceHandle(scm);
+	return pid;
+}
+int TiMain(const wchar_t* cmd)
+{
+	const wchar_t* p = wcsstr(cmd, L"--ti");
+	p += 4;
+	while (*p == L' ') p++;
+	std::wstring dir;
+	if (*p == L'"')
+	{
+		const wchar_t* e = wcschr(p + 1, L'"');
+		if (!e) return kTiFailed;
+		dir.assign(p + 1, e);
+		p = e + 1;
+	}
+	const wchar_t* sep = wcsstr(p, L" -- ");
+	if (!sep) return kTiFailed;
+	std::wstring line = sep + 4;
+	EnablePriv(SE_DEBUG_NAME);
+	EnablePriv(SE_IMPERSONATE_NAME);
+	HANDLE sys = DupToken(FindProcess(L"winlogon.exe"), TokenImpersonation);
+	if (!sys || !SetThreadToken(nullptr, sys)) return kTiFailed;
+	int code = kTiFailed;
+	DWORD tiPid = StartTrustedInstaller();
+	HANDLE ti = tiPid ? DupToken(tiPid, TokenPrimary) : nullptr;
+	if (ti)
+	{
+		STARTUPINFOW si{sizeof si};
+		PROCESS_INFORMATION pi{};
+		LPWCH env = GetEnvironmentStringsW();
+		BOOL ok = CreateProcessWithTokenW(ti, 0, nullptr, line.data(), CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT, env, dir.empty() ? nullptr : dir.c_str(), &si, &pi);
+		if (!ok)
+		{
+			// The secondary logon service may be off: CreateProcessAsUser needs SeAssignPrimaryToken, which SYSTEM has.
+			HANDLE t = nullptr;
+			if (OpenThreadToken(GetCurrentThread(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, FALSE, &t))
+			{
+				TOKEN_PRIVILEGES tp{1};
+				LookupPrivilegeValueW(nullptr, SE_ASSIGNPRIMARYTOKEN_NAME, &tp.Privileges[0].Luid);
+				tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+				AdjustTokenPrivileges(t, FALSE, &tp, 0, nullptr, nullptr);
+				LookupPrivilegeValueW(nullptr, SE_INCREASE_QUOTA_NAME, &tp.Privileges[0].Luid);
+				AdjustTokenPrivileges(t, FALSE, &tp, 0, nullptr, nullptr);
+				CloseHandle(t);
+			}
+			ok = CreateProcessAsUserW(ti, nullptr, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT, env, dir.empty() ? nullptr : dir.c_str(), &si, &pi);
+		}
+		FreeEnvironmentStringsW(env);
+		if (ok)
+		{
+			CloseHandle(pi.hThread);
+			WaitForSingleObject(pi.hProcess, INFINITE);
+			DWORD c = 0;
+			GetExitCodeProcess(pi.hProcess, &c);
+			CloseHandle(pi.hProcess);
+			code = (int)c;
+		}
+		CloseHandle(ti);
+	}
+	RevertToSelf();
+	CloseHandle(sys);
+	return code;
 }
 
 // ================================================================================================================
@@ -1374,8 +1597,9 @@ void PageOptions()
 	for (auto& o : g_opts) on += o.on;
 	Frame(1, 1, Fmt(Tr("опций: %d · включено: %d", "options: %d · on: %d"), (int)g_opts.size(), on), Tr("готово к установке", "ready to install"));
 	float bt;
+	std::string upd = g_installed.empty() ? "" : Fmt(Tr("обновление с %s до %s · ", "update from %s to %s · "), g_installed.c_str(), g_version.c_str());
 	float y = Header(Tr("02 — выбор", "02 — options"), Tr("Что сделать", "What to do"),
-	                 Fmt(Tr("опций: %d · включено: %d · около 5–10 мин", "options: %d · on: %d · about 5–10 min"), (int)g_opts.size(), on), &bt);
+	                 upd + Fmt(Tr("опций: %d · включено: %d · около 5–10 мин", "options: %d · on: %d · about 5–10 min"), (int)g_opts.size(), on), &bt);
 	float l, right = g_L.c1.x - S(24);
 	if (Button("install", right, bt, Tr("Установить", "Install"), true, true, &l, Fmt("%d/%d", on, (int)g_opts.size()))) StartInstall();
 	if (Button("back", l - S(12), bt, Tr("Назад", "Back"), false, true, &l)) g_page = Page::Checks;
@@ -1391,7 +1615,7 @@ void PageOptions()
 		if (Hit(Fmt("o%d", i).c_str(), a, ImVec2(ta.x, b.y), &hov)) g_selOpt = i;
 		RowFrame(a, b, i == g_selOpt, hov || hovT);
 		std::string title = t ? Tr(t->titleRu, t->titleEn) : o.text, desc = t ? Tr(t->descRu, t->descEn) : "";
-		std::string mark = t && t->markRu ? Tr(t->markRu, t->markEn) : "";
+		std::string mark = o.isNew ? Tr("новое", "new") : t && t->markRu ? Tr(t->markRu, t->markEn) : "";
 		RowText(a, rh, i + 1, title, desc, !o.on, mark, a.x + (colSec - g_L.c0.x) - S(16));
 		float my = a.y + (rh - Px(ui::Face::Mono, 10.5f)) / 2;
 		int pg = std::min(o.page, 5);
@@ -1596,9 +1820,33 @@ void PageAfter()
 	y = TableHead(y, {{"№", g_L.c0.x + S(24)}, {Tr("раздел", "area"), g_L.c0.x + S(68)}, {Tr("итог", "result"), g_L.c1.x - S(200)}});
 	if (running)
 	{
-		float x = g_L.c0.x + S(24);
-		Text(ImVec2(x, y + S(24)), ui::Face::Ui, ui::Weight::Normal, 14, C("Dim"),
-		     Tr("Check Domain OS сверяет каждое изменение и состояние Windows. Ничего не меняет.", "Check Domain OS compares every change and the state of Windows. It changes nothing."));
+		static ULONGLONG readAt = 0;
+		static std::vector<std::string> live;
+		if (GetTickCount64() - readAt > 500)
+		{
+			readAt = GetTickCount64();
+			live = LogLines(ReadTail(CheckLiveFile(), 8000), 400);
+		}
+		std::vector<std::string> sections;
+		for (const std::string& l : live)
+			if (l.rfind("== ", 0) == 0) sections.push_back(l.substr(3));
+		float rh = S(50);
+		List("live", y, (int)sections.size(), rh, [&](int i, ImVec2 a, ImVec2 b) {
+			bool now = i + 1 == (int)sections.size();
+			RowFrame(a, b, now, false);
+			RowText(a, rh, i + 1, AreaTr(sections[i]), "", false);
+			State(ImVec2(b.x - S(200), a.y + (rh - Px(ui::Face::Mono, 10.5f)) / 2), now ? "run" : "ok", now ? Tr("идёт", "running") : Tr("готово", "done"));
+		});
+		float dy = DetailsTop();
+		dy = DetTitle(dy, Tr("ход проверки", "progress"), Tr("Сверяем изменения", "Comparing the changes"), "", 0);
+		dy = DetPara(dy, Tr("Check Domain OS сверяет каждое изменение и состояние Windows. Ничего не меняет.", "Check Domain OS compares every change and the state of Windows. It changes nothing."), "Dim");
+		dy = DetGroup(dy, "");
+		size_t from = live.size() > 18 ? live.size() - 18 : 0;
+		for (size_t i = from; i < live.size(); i++)
+		{
+			if (dy > g_L.H - g_L.status - S(30)) break;
+			dy = DetMono(dy, live[i], i + 1 == live.size() ? "AccentText" : live[i].rfind("== ", 0) == 0 ? "Text" : "Faint") - S(2);
+		}
 		return;
 	}
 	if (!err.empty())
@@ -1736,7 +1984,17 @@ void Render()
 	g_ctx->OMSetRenderTargets(1, &g_rtv, nullptr);
 	g_ctx->ClearRenderTargetView(g_rtv, clear);
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-	g_swap->Present(1, 0);
+	HRESULT hr = g_swap->Present(1, 0);
+	if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
+	{
+		ImGui_ImplDX11_Shutdown();
+		ReleaseRtv();
+		if (g_swap) g_swap->Release();
+		if (g_ctx) g_ctx->Release();
+		if (g_dev) g_dev->Release();
+		g_swap = nullptr, g_ctx = nullptr, g_dev = nullptr;
+		if (CreateDevice()) ImGui_ImplDX11_Init(g_dev, g_ctx);
+	}
 }
 
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
@@ -1798,6 +2056,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 {
+	if (!wcsncmp(cmd, L"--ti", 4)) return TiMain(cmd);
 	g_ru = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN;
 	if (wcsstr(cmd, L"--lang en")) g_ru = false;
 	if (wcsstr(cmd, L"--lang ru")) g_ru = true;

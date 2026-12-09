@@ -551,6 +551,15 @@ function Test-DomainOSTasks {
     if ($list.Count -eq 0) { Add-Result 'INFO' $area '\Domain OS\ holds no task' '' 'the one-time pages (driver guide, What''s new) were shown or expired after 14 days' }
     foreach ($t in $list) {
         $what = "\Domain OS\$($t.TaskName)"
+        if ($t.TaskName -eq 'Weekly upkeep') {
+            # Set-Upkeep.ps1: SYSTEM by design (defrag, component cleanup, a Defender scan need it), cmd.exe, no window.
+            $uid = [string]$t.Principal.UserId
+            $sys = $uid -eq 'S-1-5-18' -or $uid -eq 'SYSTEM' -or $uid -like '*\SYSTEM'
+            if ($sys) { Add-Result 'PASS' $area $what 'SYSTEM (by design)' 'as expected' }
+            else { Add-Result 'FAIL' $area $what 'SYSTEM (by design)' "runs for '$uid'" '' 'Apply the playbook again: it registers this task again.' }
+            continue
+        }
+        if ($t.TaskName -eq 'Domain OS Setup check') { Add-Result 'INFO' $area $what '' 'Domain OS Setup: opens the check once after the restart, then removes itself'; continue }
         $gid = [string]$t.Principal.GroupId; $gsid = ''
         try { $gsid = (New-Object Security.Principal.NTAccount($gid)).Translate([Security.Principal.SecurityIdentifier]).Value } catch { try { $gsid = (New-Object Security.Principal.SecurityIdentifier($gid)).Value } catch { } }
         $act = $t.Actions[0]

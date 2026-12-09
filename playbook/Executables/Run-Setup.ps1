@@ -9,15 +9,16 @@
   AME semantics kept (from AME's engine, trusted-uninstaller-cli 0.8.4):
     registryValue  add (default) or delete; HKCU = every user profile (loaded ones, the others loaded from their
                    NTUSER.DAT for the moment, and the Default profile new accounts are made from); REG_DWORD as an
-                   unsigned 32-bit number; a refused HKLM write is done again as SYSTEM.
+                   unsigned 32-bit number; a refused HKLM write is done again as TrustedInstaller (reg.exe).
     registryKey    delete (AME's default) or add; delete takes the whole subtree; a missing key is no error.
     service        change = the Start value under Services\<name> (only when the service exists); stop.
     scheduledTask  disable / enable / delete; a missing task is no error.
     appx           remove (default) every package whose family or name matches, for every user, and its provisioned
                    copy (new accounts do not get it back).
-    run            runas currentUserElevated: here, as this process; the default (AME: TrustedInstaller): as SYSTEM
-                   through a one-shot scheduled task; exeDir: started from the Executables folder; wait (default true);
-                   handleExitCodes ('!0', '0', '>=1', '<0' ...) -> Halt / Log / Error.
+    run            runas currentUserElevated: here, as this process; the default: as TrustedInstaller, like AME (through
+                   DomainOS-Setup.exe --ti, given as -Helper; without it as SYSTEM through a one-shot scheduled task);
+                   exeDir: started from the Executables folder; wait (default true); handleExitCodes ('!0', '0', '>=1',
+                   '<0' ...) -> Halt stops the install whatever errorAction says (AME does the same), Log / Error.
     option / builds  'name' only when that option is ticked, '!name' only when it is not; builds = Windows builds.
     errorAction    Halt stops the install (nothing after it runs); Log and Notify log it and go on; Ignore goes on.
   Progress and the result go to %ProgramData%\Domain OS\Setup\progress.json for the window; every step to
@@ -26,6 +27,8 @@
 param(
     [string]$Options = '',
     [string]$Plan = '',
+    [string]$Helper = '',
+    [string]$UserSid = '',
     [switch]$WhatIf
 )
 $ErrorActionPreference = 'Stop'
@@ -67,10 +70,17 @@ function Test-Applies($a) {
 $weights = @{ registryValue = 1; registryKey = 1; service = 4; scheduledTask = 1; appx = 30; run = 5; writeStatus = 0 }
 function Get-Weight($a) { if ($a.weight) { return [int]$a.weight } return [int]$weights[[string]$a.kind] }
 
-# ---- running as SYSTEM (AME runs its default "runas" as TrustedInstaller; SYSTEM has the same rights on what the
-# playbook touches, and our scripts were written for it: Undo-AsSystem.ps1 does the same) ------------------------------
+# ---- running as TrustedInstaller (AME's default "runas"): DomainOS-Setup.exe --ti takes the token of the
+# TrustedInstaller service, as AME does; some keys (WindowsRuntime\ActivatableClassId, a few autologgers) refuse SYSTEM.
+# Without the helper: SYSTEM through a one-shot scheduled task. --------------------------------------------------------
 function Invoke-AsSystem([string]$exe, [string]$arguments, [string]$dir, [int]$timeoutS = 1800) {
-    if ($WhatIf) { Write-Log "  (WhatIf) as SYSTEM: $exe $arguments"; return 0 }
+    if ($WhatIf) { Write-Log "  (WhatIf) as TrustedInstaller: $exe $arguments"; return 0 }
+    if ($Helper -and (Test-Path -LiteralPath $Helper)) {
+        $line = '--ti "{0}" -- "{1}" {2}' -f $dir, $exe, $arguments
+        $p = Start-Process -FilePath $Helper -ArgumentList $line -Wait -PassThru -WindowStyle Hidden
+        if ($p.ExitCode -eq -2147483647) { throw 'TrustedInstaller could not be started' }
+        return [int]$p.ExitCode
+    }
     $name = 'DomainOS-Setup-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
     $act = if ($dir) { New-ScheduledTaskAction -Execute $exe -Argument $arguments -WorkingDirectory $dir } else { New-ScheduledTaskAction -Execute $exe -Argument $arguments }
     $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Seconds $timeoutS)
@@ -91,12 +101,15 @@ function Invoke-AsSystem([string]$exe, [string]$arguments, [string]$dir, [int]$t
 # ---- registry ------------------------------------------------------------------------------------------------------
 $script:loaded = @()
 function Get-UserRoots {
+    # (logged once: where the HKCU values go)
     # every real user profile: the loaded hives, the others loaded from NTUSER.DAT, and the Default profile
     $roots = @()
     if ($WhatIf) { return @('HKEY_USERS\S-1-5-21-WHATIF') }
-    foreach ($k in Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue) {
-        if ($k.PSChildName -match '^S-1-5-21-[\d-]+$') { $roots += "HKEY_USERS\$($k.PSChildName)" }
+    foreach ($n in [Microsoft.Win32.Registry]::Users.GetSubKeyNames()) {
+        if ($n -match '^S-1-5-21-[\d-]+$') { $roots += "HKEY_USERS\$n" }
     }
+    # The account that started Setup must be there (its hive is loaded while it is signed in).
+    if ($UserSid -and -not ($roots -contains "HKEY_USERS\$UserSid")) { throw "the registry of the signed-in account ($UserSid) is not loaded" }
     if (-not $WhatIf) {
         foreach ($p in Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList' -ErrorAction SilentlyContinue) {
             $sid = $p.PSChildName
@@ -120,13 +133,21 @@ function Unload-Hives {
     foreach ($h in $script:loaded) { & reg.exe unload $h 2>$null | Out-Null }
     $script:loaded = @()
 }
+function Get-Roots {
+    if (-not $script:userRoots) {
+        $script:userRoots = @(Get-UserRoots)
+        Write-Log "  HKCU values go to: $($script:userRoots -join ', ')"
+        if ($script:userRoots.Count -eq 0) { throw 'no user registry found for the HKCU values' }
+    }
+    return $script:userRoots
+}
 function Expand-Paths([string]$path) {
     $hive, $sub = $path.Split('\', 2)
     switch ($hive.ToUpper()) {
         'HKLM' { return , @("HKEY_LOCAL_MACHINE\$sub") }
         'HKEY_LOCAL_MACHINE' { return , @("HKEY_LOCAL_MACHINE\$sub") }
-        'HKCU' { if (-not $script:userRoots) { $script:userRoots = Get-UserRoots }; return , @($script:userRoots | ForEach-Object { "$_\$sub" }) }
-        'HKEY_CURRENT_USER' { if (-not $script:userRoots) { $script:userRoots = Get-UserRoots }; return , @($script:userRoots | ForEach-Object { "$_\$sub" }) }
+        'HKCU' { return , @(Get-Roots | ForEach-Object { "$_\$sub" }) }
+        'HKEY_CURRENT_USER' { return , @(Get-Roots | ForEach-Object { "$_\$sub" }) }
         default { throw "unknown hive $hive" }
     }
 }
@@ -150,8 +171,12 @@ function Set-RegValue([string]$full, [string]$name, [string]$type, $data) {
     try {
         $k = $base.CreateSubKey($sub)
         try { $k.SetValue($name, $v, [Microsoft.Win32.RegistryValueKind]$kind) } finally { $k.Close() }
-    } catch [System.UnauthorizedAccessException], [System.Security.SecurityException] {
-        if (-not $full.StartsWith('HKEY_LOCAL_MACHINE')) { throw }
+    } catch {
+        # PowerShell wraps .NET errors (MethodInvocationException): the cause is the innermost exception.
+        $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }
+        $denied = $e -is [System.UnauthorizedAccessException] -or $e -is [System.Security.SecurityException]
+        if (-not $denied -or -not $full.StartsWith('HKEY_LOCAL_MACHINE')) { throw }
+        Write-Log "  $full [$name]: refused for administrators, written as TrustedInstaller"
         $regType = $type.ToUpper(); $regData = [string]$data
         $code = Invoke-AsSystem (Join-Path $env:SystemRoot 'System32\reg.exe') ('add "HKLM\{0}" /v "{1}" /t {2} /d "{3}" /f' -f $full.Substring(19), $name, $regType, $regData) ''
         if ($code -ne 0) { throw "access denied, and as SYSTEM reg.exe ended with $code" }
@@ -246,7 +271,8 @@ function Invoke-Action($a) {
                 foreach ($k in $h.PSObject.Properties.Name) {
                     if (Test-ExitCode $k $code) {
                         $what = [string]$h.$k
-                        if ($what -eq 'Halt' -or $what -eq 'Error') { throw "exit code $code" }
+                        if ($what -eq 'Halt') { throw "HALT: exit code $code" }
+                        if ($what -eq 'Error') { throw "exit code $code" }
                         Write-Log "  exit code $code ($what)"; break
                     }
                 }
@@ -278,6 +304,7 @@ try {
         catch {
             $ea = if ($a.errorAction) { [string]$a.errorAction } elseif ($a.kind -eq 'scheduledTask' -or ($a.kind -eq 'service' -and ($a.operation -eq 'stop' -or $a.operation -eq 'start'))) { 'Log' } else { 'Notify' }
             $msg = "$($a.src) ($($a.kind)): $($_.Exception.Message)"
+            if ($_.Exception.Message.StartsWith('HALT: ')) { $ea = 'Halt' }
             if ($ea -eq 'Halt') { $halted = $true; $script:progress.state = 'halted'; $script:progress.error = $msg; Write-Log "HALT $msg"; break }
             if ($ea -ne 'Ignore') { $script:progress.warnings++; Write-Log "WARN $msg" }
         }
