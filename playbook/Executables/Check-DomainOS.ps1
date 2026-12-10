@@ -418,17 +418,6 @@ function Test-ExpectedState {
             if ($r.TimedOut) { Add-Result 'WARN' $sarea 'Active power plan' $plan 'powercfg did not answer' (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) }
             elseif ($r.Output -match $plan) { Add-Result 'PASS' $sarea 'Active power plan' 'Domain OS' 'Domain OS' (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) }
             else { Add-Result 'FAIL' $sarea 'Active power plan' "Domain OS ($plan)" ($r.Output.Trim() -replace '\s+', ' ') (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) 'Settings > System > Power, or run the playbook again.' }
-            # Plugged-in idle thresholds of the Domain OS plan (since 2.5.4): IDLEPROMOTE / IDLEDEMOTE 100 / 100.
-            # powercfg output is localized: the AC and DC indexes are the last two hex values, in that order.
-            foreach ($q in @(@('7b224883-b3cc-4d79-819f-8374152cbe7c', 'Processor idle promote threshold (IDLEPROMOTE, plugged in)'),
-                             @('4b92d758-5a24-4851-a470-815d78aee119', 'Processor idle demote threshold (IDLEDEMOTE, plugged in)'))) {
-                $t = Invoke-Tool (Join-Path $env:SystemRoot 'System32\powercfg.exe') "/qh $plan 54533251-82be-4824-96c1-47b60b740d00 $($q[0])" 20 $null
-                $hex = [regex]::Matches([string]$t.Output, '0x([0-9a-fA-F]{8})')
-                if ($t.TimedOut -or $hex.Count -lt 2) { Add-Result 'SKIP' $sarea $q[1] '100' 'not readable (plan or setting not on this PC)' (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')); continue }
-                $v = [Convert]::ToInt32($hex[$hex.Count - 2].Groups[1].Value, 16)
-                if ($v -eq 100) { Add-Result 'PASS' $sarea $q[1] '100' "$v" (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) }
-                else { Add-Result 'WARN' $sarea $q[1] '100' "$v" (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) 'Changed after the install (Balanced has 60 / 40). Run the playbook again to rebuild the plan.' }
-            }
         }
         if ($script:Selected.Contains('hibernate-off')) {
             $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Control\Power' 'HibernateEnabled'

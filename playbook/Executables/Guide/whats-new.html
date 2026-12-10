@@ -51,6 +51,13 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.5", date: "2026-12-11",
+    groups: [
+      { en: "Power plan", ru: "План питания", items: [
+        { en: "Shallow idle from 2.5.4 removed: no measurable effect. Long DPC thresholds stay. The Domain OS plan is rebuilt from Balanced on every install, so a PC that had 2.5.4 gets Balanced's idle values (60 / 40) back automatically.",
+          ru: "Неглубокий простой из 2.5.4 убран: измеримого эффекта нет. Пороги длинных DPC остаются. План Domain OS при каждой установке собирается заново из «Сбалансированного», поэтому на ПК с 2.5.4 значения простоя «Сбалансированного» (60 / 40) возвращаются сами." },
+      ] },
+    ] },
   { v: "2.5.4", date: "2026-12-11",
     groups: [
       { en: "Gaming settings", ru: "Игровые настройки", items: [

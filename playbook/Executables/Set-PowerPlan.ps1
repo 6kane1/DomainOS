@@ -1,19 +1,15 @@
 ﻿<#
   Domain OS — the "Domain OS" power plan.
 
-  What it is: a copy of Windows' own Balanced plan with six plugged-in (AC) settings changed and nothing else:
+  What it is: a copy of Windows' own Balanced plan with four plugged-in (AC) settings changed and nothing else:
     - USB selective suspend off: USB hubs, mouse, keyboard, headset and USB audio never go to sleep;
     - PCI Express link state power management (ASPM) off: the graphics card, NVMe drive and network card stay
       fully awake on their PCIe link;
     - the display is never turned off (a convenience, not a performance setting: no screen saver timeout in long
       loading screens or while watching; on an OLED monitor set a timeout in Settings > System > Power if you want);
-    - the disk is never turned off;
-    - processor idle promote and demote thresholds 100 / 100 instead of Balanced's 60 / 40 (since 2.5.4, the owner's
-      decision of 2026-12-11): a core goes one idle state (C-state) deeper only after a whole idle-check window fully
-      idle, so busy cores and cores that sleep briefly between game frames stay in the shallow state. This is not
-      "idle disable": IDLEDISABLE stays 0 and idle cores still reach the deep state.
-  Core parking, boost, the other processor values and every other setting stay exactly as in Balanced, which is what
-  AMD and Intel tune their processors for. On battery a laptop behaves as with Balanced (DC values untouched).
+    - the disk is never turned off.
+  Processor settings, core parking, boost and every other value stay exactly as in Balanced, which is what AMD and
+  Intel tune their processors for. On battery a laptop behaves as with Balanced.
 
   Usage (asks for administrator rights when needed):
     .\Set-PowerPlan.ps1            create or refresh the plan and make it active
@@ -27,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 $Plan = 'beff29ce-3f07-4f91-88d1-8ca5023c6112'          # fixed, so a newer version updates the same plan
 $Balanced = '381b4222-f694-41f0-9685-ff5bb260df2e'
 $Name = 'Domain OS'
-$About = 'Balanced with USB selective suspend and PCIe link power saving off, display and disk never turned off, processor idle promote/demote 100/100. Plugged-in values only.'
+$About = 'Balanced with USB selective suspend and PCIe link power saving off, display and disk never turned off. Plugged-in values only.'
 
 . (Join-Path $PSScriptRoot 'DomainOS-Common.ps1')
 if (Start-DomainOSElevated $MyInvocation.MyCommand.Path $PSBoundParameters) { exit 0 }
@@ -77,16 +73,7 @@ try {
         # The display is never turned off.
         @('7516b95f-f776-4464-8c53-06167f40cc99', '3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e', 0, 'Turn off display: never'),
         # The disk is never turned off.
-        @('0012ee47-9041-4b5d-9b77-535fba8b1442', '6738e2c4-e8a5-4a42-b16a-e040e769756e', 0, 'Turn off hard disk: never'),
-        # Processor idle promote / demote threshold (IDLEPROMOTE / IDLEDEMOTE) 100 / 100 instead of Balanced's 60 / 40
-        # (since 2.5.4, owner 2026-12-11). amdppm / intelppm (SelectPreferredIdleState) compare the idle share of each
-        # idle-check window with them: one C-state deeper only after a whole window fully idle, one shallower as soon as
-        # a window was not fully idle. Busy cores and cores that sleep briefly between game frames keep the fast-wake
-        # state; idle cores still go deep. Not IDLEDISABLE (that stays 0: cores that never sleep lose boost headroom).
-        # Measured with CS2 on a Ryzen 7 7800X3D together with the long-DPC thresholds of gaming.yml: frame times
-        # unchanged within noise.
-        @('54533251-82be-4824-96c1-47b60b740d00', '7b224883-b3cc-4d79-819f-8374152cbe7c', 100, 'Processor idle promote threshold: 100 %'),
-        @('54533251-82be-4824-96c1-47b60b740d00', '4b92d758-5a24-4851-a470-815d78aee119', 100, 'Processor idle demote threshold: 100 %')
+        @('0012ee47-9041-4b5d-9b77-535fba8b1442', '6738e2c4-e8a5-4a42-b16a-e040e769756e', 0, 'Turn off hard disk: never')
     )
 
     $ok = 0; $skipped = 0

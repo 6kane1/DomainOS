@@ -501,18 +501,19 @@ def area_C(R, ctx):
          f'guard counts task-file items: {guard_on_tasks}')
 
     _C_full_removal(R, ctx)
-    _C_dpc_idle_254(R, ctx, items, allow)
+    _C_dpc_254_idle_255(R, ctx, items, allow)
 
 
-# 2.5.4 (owner 2026-12-11, measured on a Ryzen 7 7800X3D): long DPC thresholds in gaming.yml, idle promote / demote in
-# the Domain OS power plan. Exact numbers, always applied (no option), covered by Save-State / Undo / Check.
+# 2.5.4 (owner 2026-12-11, measured on a Ryzen 7 7800X3D): long DPC thresholds in gaming.yml. Exact numbers, always
+# applied (no option), covered by Save-State / Undo / Check. 2.5.4 also set idle promote / demote 100 / 100 in the
+# Domain OS power plan; 2.5.5 removed it (owner 2026-12-11: no measurable effect), the test asserts it stays gone.
 DPC_KERNEL = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Kernel'
 DPC_VALUES = {'LongDpcRuntimeThreshold': '50', 'LongDpcQueueThreshold': '2'}
-IDLE_SUB = '54533251-82be-4824-96c1-47b60b740d00'
+IDLE_DISABLE = '5d76a2ca-e8c0-402f-a133-2158492d58ad'
 IDLE_VALUES = {'7b224883-b3cc-4d79-819f-8374152cbe7c': 'IDLEPROMOTE', '4b92d758-5a24-4851-a470-815d78aee119': 'IDLEDEMOTE'}
 
 
-def _C_dpc_idle_254(R, ctx, items, allow):
+def _C_dpc_254_idle_255(R, ctx, items, allow):
     pb = ctx.pb
     have = {(i['kind'], i['path'], i['name']) for i in items}
     probs = []
@@ -541,30 +542,46 @@ def _C_dpc_idle_254(R, ctx, items, allow):
     R.check(C, '2.5.4: LongDpcRuntimeThreshold 50 / LongDpcQueueThreshold 2 in gaming.yml, saved before the change, on the Undo allow-list, in expected.json', probs)
 
     rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
-    pp, un, chk = rd('Set-PowerPlan.ps1'), rd('Undo-DomainOS.ps1'), rd('Check-DomainOS.ps1')
+    pp, un = rd('Set-PowerPlan.ps1'), rd('Undo-DomainOS.ps1')
     code = '\n'.join(l for l in pp.split('\n') if not l.lstrip().startswith('#'))
     probs = []
     m = re.search(r'\$settings = @\(([\s\S]*?)\n\s*\)\n', code)
     rows = re.findall(r"@\('([0-9a-f-]{36})', '([0-9a-f-]{36})', (\d+), '[^']*'\)", m.group(1)) if m else []
-    got = {(sub, setting): int(v) for sub, setting, v in rows}
-    for setting, alias in IDLE_VALUES.items():
-        if got.get((IDLE_SUB, setting)) != 100:
-            probs.append(f'Set-PowerPlan.ps1: {alias} ({setting}) must be 100 in the $settings list, is {got.get((IDLE_SUB, setting))}')
-        if not re.search(r'setacvalueindex \$Plan \$\(\$s\[0\]\) \$\(\$s\[1\]\) \$\(\$s\[2\]\)', code):
-            probs.append('Set-PowerPlan.ps1: the $settings loop no longer writes AC values with /setacvalueindex')
-        if setting not in chk:
-            probs.append(f'Check-DomainOS.ps1 does not check {alias} ({setting}) of the Domain OS plan')
-    if len(rows) != 6:
-        probs.append(f'Set-PowerPlan.ps1: {len(rows)} settings in $settings, expected 6 (4 up to 2.5.3 + IDLEPROMOTE / IDLEDEMOTE)')
-    for bad in ('setdcvalueindex', '5d76a2ca-e8c0-402f-a133-2158492d58ad'):
-        if bad.lower() in code.lower():
-            probs.append(f'Set-PowerPlan.ps1 contains {bad}: DC values and idle disable stay as in Balanced')
-    # Undo: the plan is deleted and the previous one made active again, so the plan values need no own undo
+    if len(rows) != 4:
+        probs.append(f'Set-PowerPlan.ps1: {len(rows)} settings in $settings, expected 4 (the 2.5.4 idle thresholds were removed in 2.5.5)')
+    if not re.search(r'setacvalueindex \$Plan \$\(\$s\[0\]\) \$\(\$s\[1\]\) \$\(\$s\[2\]\)', code):
+        probs.append('Set-PowerPlan.ps1: the $settings loop no longer writes AC values with /setacvalueindex')
+    if 'setdcvalueindex' in code.lower():
+        probs.append('Set-PowerPlan.ps1 contains setdcvalueindex: DC values stay as in Balanced')
+    # Undo / update: the plan is rebuilt from Balanced on every install and deleted on -Restore, so a 2.5.4 plan with
+    # idle thresholds 100 / 100 gets Balanced's values back on the next install, and Undo needs no own code for them
     if '/duplicatescheme $Balanced $Plan' not in code or '/delete $Plan' not in code:
         probs.append('Set-PowerPlan.ps1: the plan is no longer rebuilt from Balanced / deleted on -Restore')
     if not re.search(r"Join-Path \$PSScriptRoot 'Set-PowerPlan\.ps1'[\s\S]{0,400}Invoke-Restore \$planScript", un):
         probs.append('Undo-DomainOS.ps1 no longer runs Set-PowerPlan.ps1 -Restore')
-    R.check(C, '2.5.4: IDLEPROMOTE / IDLEDEMOTE 100 / 100 (AC only) in the Domain OS plan, checked by Check, undone by deleting the plan', probs)
+    # 2.5.5 (owner 2026-12-11): no idle promote / demote / idle disable anywhere in what the playbook runs or checks
+    # as its own state. Check-DomainOS.ps1 may only read IDLEDISABLE of the active plan (third-party leftovers).
+    for root, _, files in os.walk(pb.root):
+        for fn in files:
+            if not fn.lower().endswith(('.ps1', '.psm1', '.yml', '.yaml', '.cmd', '.bat', '.reg', '.json', '.conf', '.xml')):
+                continue
+            fp = os.path.join(root, fn)
+            try:
+                txt = open(fp, encoding='utf-8-sig').read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            for n, line in enumerate(txt.split('\n'), 1):
+                low = line.lower()
+                for tok in list(IDLE_VALUES) + ['idlepromote', 'idledemote']:
+                    if tok in low:
+                        probs.append(f'{os.path.relpath(fp, pb.root)}:{n}: {IDLE_VALUES.get(tok, tok.upper())} is referenced (removed in 2.5.5)')
+                for tok in (IDLE_DISABLE, 'idledisable'):
+                    if tok in low and fn != 'Check-DomainOS.ps1':
+                        probs.append(f'{os.path.relpath(fp, pb.root)}:{n}: IDLEDISABLE is referenced (the playbook never sets it)')
+    idl = [l for l in rd('Check-DomainOS.ps1').split('\n') if 'idledisable' in l.lower()]
+    if len(idl) != 1 or "@('IDLEDISABLE'" not in idl[0]:
+        probs.append(f'Check-DomainOS.ps1: {len(idl)} lines name IDLEDISABLE, expected only the read-only leftover check')
+    R.check(C, '2.5.5: IDLEPROMOTE / IDLEDEMOTE / IDLEDISABLE not set by the playbook; Domain OS plan = Balanced + 4 AC settings, rebuilt on install, deleted by Undo', probs)
 
 
 CLEANUP_TASK = 'Domain OS cleanup after Undo'
