@@ -22,6 +22,8 @@
   could not be prepared, the playbook has no pictures, the current desktop could not be read and saved (then nothing is
   changed), or the desktop or lock screen picture could not be set. A lock screen picture that cannot be copied for
   Undo is only logged (Undo then gives the lock screen back to Windows Spotlight or the earlier setting).
+  Lock screen on Undo (since 2.5.3): Windows Spotlight comes back unless the main saved state shows Spotlight was off
+  before Domain OS (then the saved picture is set again); see the -Restore part below.
   -Restore puts back what was saved (used by "Undo Domain OS"). Saved files are used only when Domain OS wrote
   them (owner SYSTEM / Administrators / TrustedInstaller); the saved slideshow settings are written value by value
   and only under HKCU\Control Panel\Personalization\Desktop Slideshow. Exit code 1 when something was not put back
@@ -173,16 +175,50 @@ if ($Restore) {
         Write-Log 'Desktop: the earlier wallpaper is back'
     } catch { $bad++; Write-Log "Desktop wallpaper could not be put back: $($_.Exception.Message)" }
     Remove-Item -LiteralPath $themeFile -Force -ErrorAction SilentlyContinue
+    # Lock screen (fixed in 2.5.3). What it showed before Domain OS is decided by the main saved state (Undo\state.json,
+    # written before the playbook's first change): apps.yml sets RotatingLockScreenEnabled = 0 BEFORE this script
+    # saves its own copy, so the copy in this script's state says "no Spotlight" on every PC; and lock.jpg is then
+    # only a still of the Spotlight picture of that day. Versions up to 2.5.2 set that still as a fixed picture and
+    # wrote 0 back, which left the lock screen on "Picture" for good.
+    #   - Spotlight was off before (the value was there and 0): the user had a picture or a slideshow, so the saved
+    #     picture is set again and the values are written as they were.
+    #   - otherwise (1, not there = the Windows default, or not known): Windows Spotlight comes back. The lock screen
+    #     first gets Windows' own default picture (C:\Windows\Web\Screen\img100.jpg, so no Domain OS picture stays while
+    #     Spotlight loads its first one), then the two values are written as they were before Domain OS (1, or removed
+    #     when they were not there); Spotlight takes over at the next sign-in or restart.
     try {
-        $lockCopy = Join-Path $undo 'lock.jpg'
-        if (Test-DomainOSFile $lockCopy) { Set-LockImage $lockCopy; Write-Log 'Lock screen: the earlier picture is back' }
-        # Only the two values this script changes, as numbers.
-        foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') {
-            if (-not ($s.cdm.PSObject.Properties.Name -contains $n)) { continue }
-            $v = $s.cdm.$n
-            if ($null -eq $v) { Remove-ItemProperty -Path $cdm -Name $n -ErrorAction SilentlyContinue }
-            else { Set-ItemProperty -Path $cdm -Name $n -Value ([int]$v) -Type DWord }
+        $orig = @{}
+        foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') { $orig[$n] = 'unknown' }
+        foreach ($f in 'state.json', 'state.original.json') {
+            $main = Join-Path $data "Undo\$f"
+            if (-not (Test-DomainOSFile $main)) { continue }
+            try {
+                $ms = Get-Content -LiteralPath $main -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+                foreach ($n in @($orig.Keys)) {
+                    $rec = @($ms.registry | Where-Object { $_.path -eq 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' -and $_.name -eq $n -and -not $_.unreadable })[0]
+                    if ($rec) { $orig[$n] = $(if ($rec.exists) { [int]$rec.data } else { $null }) }
+                }
+                break
+            } catch { Write-Log "The main saved state could not be read for the lock screen: $($_.Exception.Message)" }
         }
+        $spotlight = -not ($orig['RotatingLockScreenEnabled'] -is [int] -and $orig['RotatingLockScreenEnabled'] -eq 0)
+        $lockCopy = Join-Path $undo 'lock.jpg'
+        if (-not $spotlight -and (Test-DomainOSFile $lockCopy)) { Set-LockImage $lockCopy; Write-Log 'Lock screen: the earlier picture is back' }
+        if ($spotlight) {
+            $default = Join-Path $env:SystemRoot 'Web\Screen\img100.jpg'
+            if (Test-Path -LiteralPath $default) {
+                try { Set-LockImage $default } catch { Write-Log "Lock screen: Windows' default picture could not be set first ($($_.Exception.Message)); Spotlight replaces the picture anyway" }
+            }
+        }
+        # (New-Item only when the key is missing: -Force on an existing registry key would recreate it empty)
+        if (-not (Test-Path -LiteralPath $cdm)) { New-Item -Path $cdm -Force -ErrorAction SilentlyContinue | Out-Null }
+        foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') {
+            $v = $orig[$n]
+            if ($v -is [string]) { $v = $(if ($spotlight) { 1 } else { 0 }) }          # not known: Spotlight on, or as the picture mode needs
+            if ($null -eq $v) { Remove-ItemProperty -Path $cdm -Name $n -ErrorAction SilentlyContinue }
+            else { Set-ItemProperty -Path $cdm -Name $n -Value ([int]$v) -Type DWord -ErrorAction Stop }
+        }
+        if ($spotlight) { Write-Log 'Lock screen: Windows Spotlight is back (the Windows default; it shows its pictures after the next sign-in or restart)' }
     } catch { $bad++; Write-Log "Lock screen could not be put back: $($_.Exception.Message)" }
     if ($bad -gt 0) { Write-Log 'Something was not put back: the saved wallpaper state is kept for the next Undo'; exit 1 }
     Rename-Item -LiteralPath $stateFile -NewName ('state-restored-{0:yyyyMMdd-HHmmss}.json' -f (Get-Date)) -ErrorAction SilentlyContinue
@@ -315,7 +351,7 @@ MTSM=DABJDKT
 # 4. lock screen: one picture (a file named lock*.* if there is one, otherwise the first)
 $lock = @($pics | Where-Object { $_.BaseName -like 'lock*' })[0]; if (-not $lock) { $lock = $pics[0] }
 try {
-    New-Item -Path $cdm -Force -ErrorAction SilentlyContinue | Out-Null
+    if (-not (Test-Path -LiteralPath $cdm)) { New-Item -Path $cdm -Force -ErrorAction SilentlyContinue | Out-Null }
     Set-ItemProperty -Path $cdm -Name 'RotatingLockScreenEnabled' -Value 0 -Type DWord
     Set-ItemProperty -Path $cdm -Name 'RotatingLockScreenOverlayEnabled' -Value 0 -Type DWord
     Set-LockImage (Join-Path $dir $lock.Name)

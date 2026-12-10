@@ -18,6 +18,8 @@
                     installed version, FAILED lines of the last install, Domain OS errors in the event logs, and a
                     "Windows health" section (DISM CheckHealth, sfc /verifyonly, devices with a driver problem, pending
                     restart, Windows Update, disks, unexpected shutdowns, recent errors, free space).
+                    After a complete "Undo Domain OS" (2.5.3+) the Domain OS folders and tools are gone (or their removal
+                    is pending until the next start): that is reported as INFO, not as a failure.
                     Report on screen and as a text file on the desktop ("Domain OS check <date>.txt").
     -Quick          (with no mode switch) leaves out the two slow health checks, DISM and sfc.
     -NoPause        does not wait for Enter at the end.
@@ -130,6 +132,12 @@ if (Test-Path -LiteralPath $historyFile) {
         elseif ($t.Count -ge 3 -and $t[2] -like 'undo*') { $history = [pscustomobject]@{ State = 'undone'; Version = (($t | Select-Object -Skip 3) -join ' '); When = "$($t[0]) $($t[1])" } }
     }
 }
+
+# Since 2.5.3 a complete Undo removes Domain OS itself: ProgramData\Domain OS and Program Files\Domain OS are deleted
+# by the one-shot SYSTEM task "Domain OS cleanup after Undo" (right after Undo, the rest at the next start). Neither a
+# missing data folder nor missing tools is a failure then.
+$cleanupPending = $false
+try { $cleanupPending = [bool](Get-ScheduledTask -TaskPath '\' -TaskName 'Domain OS cleanup after Undo' -ErrorAction Stop) } catch { }
 
 # The recorded options.
 $script:OptionsKnown = $false
@@ -439,7 +447,10 @@ function Test-ExpectedState {
 function Test-DataFolder {
     $area = 'Domain OS data folder'
     $d = $DomainOSData
-    if (-not (Test-Path -LiteralPath $d)) { Add-Result 'FAIL' $area $d 'there' 'not there' '' 'Apply the playbook: it creates the folder with its protection.'; return }
+    if (-not (Test-Path -LiteralPath $d)) {
+        if ($history.State -ne 'applied') { Add-Result 'INFO' $area $d '' 'not there: Domain OS is not applied on this PC (never, or removed by Undo Domain OS)'; return }
+        Add-Result 'FAIL' $area $d 'there' 'not there' '' 'Apply the playbook: it creates the folder with its protection.'; return
+    }
     $root = Get-Item -LiteralPath $d -Force
     if (-not $root.PSIsContainer -or ($root.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Add-Result 'FAIL' $area $d 'a folder' 'a link or a file' '' 'Remove it and apply the playbook again.'; return }
     $owner = Get-DomainOSOwner $d
@@ -499,7 +510,10 @@ function Test-UndoReadiness {
     # Tools
     foreach ($f in 'Undo-DomainOS.ps1', 'Undo-AsSystem.ps1', 'DomainOS-Common.ps1', 'Check-DomainOS.ps1', 'expected.json', 'undo-allowlist.txt') {
         $p = Join-Path $toolsDir $f
-        if (-not (Test-Path -LiteralPath $p)) { Add-Result 'FAIL' $area "tool $f" "in $toolsDir" 'not there' '' 'Apply the playbook again: it installs the tools first, before any change.' }
+        if (-not (Test-Path -LiteralPath $p)) {
+            if (-not $applied) { Add-Result 'INFO' $area "tool $f" '' "not in $toolsDir (Domain OS is not applied, or was removed by Undo)" }
+            else { Add-Result 'FAIL' $area "tool $f" "in $toolsDir" 'not there' '' 'Apply the playbook again: it installs the tools first, before any change.' }
+        }
         elseif (-not (Test-DomainOSFile $p)) { Add-Result 'FAIL' $area "tool $f" 'trusted owner' 'refused (see the notes)' '' 'Apply the playbook again.' }
         else { Add-Result 'PASS' $area "tool $f" 'there, trusted owner' (Get-DomainOSOwner $p) }
     }
@@ -563,6 +577,7 @@ function Test-DomainOSTasks {
             else { Add-Result 'FAIL' $area $what 'SYSTEM (by design)' "runs for '$uid'" '' 'Apply the playbook again: it registers this task again.' }
             continue
         }
+        if ($t.TaskName -eq 'Domain Net') { continue }   # reported below as a Domain Net leftover
         if ($t.TaskName -eq 'Domain OS Setup check') { Add-Result 'INFO' $area $what '' 'Domain OS Setup: opens the check once after the restart, then removes itself'; continue }
         $gid = [string]$t.Principal.GroupId; $gsid = ''
         try { $gsid = (New-Object Security.Principal.NTAccount($gid)).Translate([Security.Principal.SecurityIdentifier]).Value } catch { try { $gsid = (New-Object Security.Principal.SecurityIdentifier($gid)).Value } catch { } }
@@ -574,6 +589,12 @@ function Test-DomainOSTasks {
         if ($problems.Count -eq 0) { Add-Result 'PASS' $area $what 'Users, normal rights, conhost --headless' 'as expected' }
         else { Add-Result 'FAIL' $area $what 'Users, normal rights, conhost --headless' ($problems -join '; ') '' 'Apply the playbook again: it registers these tasks again.' }
     }
+    # Domain Net (2.4.12-2.5.2) is no longer part of Domain OS: the install / an update removes it (Remove-DomainOSNet).
+    $netLeft = @((Join-Path $env:ProgramFiles 'Domain OS\Net'), (Join-Path $env:ProgramData 'Domain OS\Net'), (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS\Domain Net.lnk') | Where-Object { Test-Path -LiteralPath $_ })
+    if (@($list | Where-Object { $_.TaskName -eq 'Domain Net' }).Count) { $netLeft += '\Domain OS\Domain Net (task)' }
+    if (@(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue).Count) { $netLeft += 'a running DomainNet / domain-net process' }
+    if ($netLeft.Count) { Add-Result 'WARN' $area 'Domain Net left over' 'not there (removed since 2.5.3)' ($netLeft -join '; ') '' 'Apply the playbook again (an install or update removes Domain Net), or run Undo Domain OS; a file still in use goes after a restart.' }
+    else { Add-Result 'PASS' $area 'Domain Net (no longer part of Domain OS)' 'not there' 'not there' }
     foreach ($n in 'Domain OS Undo (SYSTEM, one-shot)', 'Domain OS start Explorer', 'Domain OS Start pins cleanup') {
         $t = $null; try { $t = Get-ScheduledTask -TaskPath '\' -TaskName $n -ErrorAction Stop } catch { }
         if ($t) { Add-Result 'WARN' $area "left-over task \$n" 'not there' 'there' '' 'A one-time helper that should have removed itself: delete it in Task Scheduler.' }
@@ -604,8 +625,12 @@ function Test-InstallRecord {
         }
         'undone' { Add-Result 'INFO' $area 'Domain OS was undone' '' "$($history.When): $($history.Version)" }
         'undo-incomplete' { Add-Result 'WARN' $area 'Undo did not finish' 'all items put back' "$($history.When): $($history.Version)" '' 'Restart and run Undo Domain OS again (the saved state is kept); see %ProgramData%\Domain OS\Logs\undo.log. The playbook changes are not compared until Undo has finished or the playbook is applied again.' }
-        default { Add-Result 'INFO' $area 'history.log' '' 'no install recorded' }
+        default {
+            if (-not (Test-Path -LiteralPath $DomainOSData)) { Add-Result 'INFO' $area 'Domain OS on this PC' '' 'not there: never applied, or removed by Undo Domain OS' }
+            else { Add-Result 'INFO' $area 'history.log' '' 'no install recorded' }
+        }
     }
+    if ($cleanupPending) { Add-Result 'INFO' $area 'Removal of the Domain OS folders after Undo' '' 'pending: the task "Domain OS cleanup after Undo" deletes them at the next start of Windows, then removes itself' }
     if ($script:OptionsKnown) { Add-Result 'INFO' $area 'Options chosen at the install' '' $(if ($script:Selected.Count) { (@($script:Selected) | Sort-Object) -join ', ' } else { 'none' }) }
     elseif ($history.State -eq 'applied') { Add-Result 'WARN' $area 'Options chosen at the install' 'recorded in HKLM\SOFTWARE\Domain OS\Options' 'not recorded' '' 'Installed by an earlier version: apply the playbook again so everything can be checked.' }
     # FAILED lines of the last install (install.log, from the last "[Edition]" line on)

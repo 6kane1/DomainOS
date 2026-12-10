@@ -493,3 +493,67 @@ function Register-DomainOSOpenAtLogon([string]$TaskName, [string]$Page, [string]
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -DeleteExpiredTaskAfter (New-TimeSpan -Days 1) -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
     Register-ScheduledTask -TaskName $TaskName -TaskPath '\Domain OS\' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
 }
+
+# ---- Domain Net (2.4.12-2.5.2, postponed and taken out of Domain OS in 2.5.3) ------------------------------------
+# Takes an installed Domain Net off the PC: used by Install-DomainOS.ps1 -Part Tools on every install/update and by
+# Undo. Idempotent (nothing there = nothing done) and never throws; each step goes to $Log. Steps: close DomainNet /
+# domain-net, "domain-net.exe stop" (unloads its WinDivert driver), then stop and delete a driver service that is still
+# registered FROM Domain Net's own folder (only a service whose file lies in Program Files\Domain OS\Net: never a driver
+# of Windows or of another program), remove the task \Domain OS\Domain Net and the Start menu shortcut, delete
+# Program Files\Domain OS\Net and ProgramData\Domain OS\Net (a locked file is deleted at the next restart,
+# MoveFileEx delay-until-reboot). Returns the number of problems (0 = gone or never there).
+function Remove-DomainOSNet([scriptblock]$Log) {
+    $problems = 0
+    $ErrorActionPreference = 'Continue'   # sc.exe writes to stderr; the callers run with 'Stop'
+    $say = { param($t) if ($Log) { & $Log $t } }
+    try {
+        $netDir = Join-Path $env:ProgramFiles 'Domain OS\Net'
+        $netData = Join-Path $env:ProgramData 'Domain OS\Net'
+        $task = Get-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Net' -ErrorAction SilentlyContinue
+        $link = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS\Domain Net.lnk'
+        $procs = @(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue)
+        if (-not ((Test-Path -LiteralPath $netDir) -or (Test-Path -LiteralPath $netData) -or $task -or (Test-Path -LiteralPath $link) -or $procs.Count)) { return 0 }
+        & $say 'Domain Net found: it is no longer part of Domain OS (2.5.3) and is removed'
+        if ($procs.Count) {
+            $procs | Stop-Process -Force -ErrorAction SilentlyContinue
+            $procs | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
+            & $say "Domain Net: $($procs.Count) running process(es) closed"
+        }
+        $cli = Join-Path $netDir 'domain-net.exe'
+        if (Test-Path -LiteralPath $cli) {
+            try {
+                $p = Start-Process -FilePath $cli -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction Stop
+                if ($p -and -not $p.WaitForExit(20000)) { & $say 'Domain Net: "domain-net stop" gave no answer within 20 s' } else { & $say 'Domain Net: "domain-net stop" ran (driver unloaded)' }
+            } catch { & $say "Domain Net: domain-net stop could not run ($($_.Exception.Message))" }
+        }
+        $sc = Join-Path $env:SystemRoot 'System32\sc.exe'
+        foreach ($svc in @(Get-ChildItem -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services' -ErrorAction SilentlyContinue)) {
+            $img = [string](Get-ItemProperty -LiteralPath $svc.PSPath -Name 'ImagePath' -ErrorAction SilentlyContinue).ImagePath
+            if ($img -and $img.IndexOf($netDir + '\', [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                & $sc stop $svc.PSChildName 2>&1 | Out-Null
+                & $sc delete $svc.PSChildName 2>&1 | Out-Null
+                & $say "Domain Net: its driver service $($svc.PSChildName) stopped and deleted"
+            }
+        }
+        if ($task) { Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Net' -Confirm:$false -ErrorAction SilentlyContinue; & $say 'Domain Net: task \Domain OS\Domain Net removed' }
+        if (Test-Path -LiteralPath $link) { Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue; & $say 'Domain Net: Start menu shortcut removed' }
+        foreach ($d in $netDir, $netData) {
+            if (-not (Test-Path -LiteralPath $d)) { continue }
+            $item = Get-Item -LiteralPath $d -Force
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { [IO.Directory]::Delete($d); & $say "Domain Net: link $d removed (its target is left alone)"; continue }
+            Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue
+            if (-not (Test-Path -LiteralPath $d)) { & $say "Domain Net: $d deleted"; continue }
+            # Still there: a file in use (a driver that did not unload). Deleted at the next restart.
+            try {
+                if (-not ('DomainOS.MoveFile' -as [type])) {
+                    Add-Type -ErrorAction Stop -Namespace DomainOS -Name MoveFile -MemberDefinition '[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool MoveFileEx(string from, string to, int flags);'
+                }
+                $left = @(Get-ChildItem -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending)
+                foreach ($x in $left) { [void][DomainOS.MoveFile]::MoveFileEx($x.FullName, [NullString]::Value, 4) }   # MOVEFILE_DELAY_UNTIL_REBOOT
+                [void][DomainOS.MoveFile]::MoveFileEx($d, [NullString]::Value, 4)
+                & $say "WARN Domain Net: $d is in use; $($left.Count) item(s) are deleted at the next restart"
+            } catch { $problems++; & $say "WARN Domain Net: $d could not be deleted ($($_.Exception.Message)); delete it after a restart" }
+        }
+    } catch { $problems++; & $say "WARN Domain Net: removal stopped ($($_.Exception.Message))" }
+    return $problems
+}

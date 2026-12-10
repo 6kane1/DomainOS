@@ -362,7 +362,7 @@ KNOWN_UNCAPTURED_VALUES = {
 }
 # what each !run script changes and where Undo puts it back
 RUN_UNDO = {
-    'Test-Edition.ps1': None, 'Save-State.ps1': None, 'Install-DomainOS.ps1': 'RemoveTools', 'Restore-Defaults.ps1': None,
+    'Test-Edition.ps1': None, 'Save-State.ps1': None, 'Install-DomainOS.ps1': 'Register-DomainOSCleanup', 'Restore-Defaults.ps1': None,
     'Set-Hypervisor.ps1': 'Set-Hypervisor.ps1', 'Set-TrkWks.ps1': None, 'Install-Runtimes.ps1': None,
     'Remove-OneDrive.ps1': 'OneDrive', 'Set-Wallpapers.ps1': 'Set-Wallpapers.ps1', 'Set-PowerPlan.ps1': 'Set-PowerPlan.ps1',
     'Remove-AppLeftovers.ps1': 'AppLeftovers', 'Set-StartPins.ps1': 'Set-StartPins.ps1', 'Set-Taskbar.ps1': 'Taskbar',
@@ -499,6 +499,123 @@ def area_C(R, ctx):
          n_cur >= 50 and guard_on_tasks,
          f'allow-list: {len(allow)} entries, {len(ls) + len(lt) + len(lr)} from the legacy lists, {n_cur} from the task files; '
          f'guard counts task-file items: {guard_on_tasks}')
+
+    _C_full_removal(R, ctx)
+
+
+CLEANUP_TASK = 'Domain OS cleanup after Undo'
+
+
+def _C_full_removal(R, ctx):
+    """2.5.3: Undo removes everything Domain OS added (owner 2026-12-10), safely; the lock screen goes back to Spotlight."""
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    un, wp, inst, chk = rd('Undo-DomainOS.ps1'), rd('Set-Wallpapers.ps1'), rd('Install-DomainOS.ps1'), rd('Check-DomainOS.ps1')
+    code = '\n'.join(l for l in un.split('\n') if not l.lstrip().startswith('#'))
+    body = code[code.index('param('):]
+    probs = []
+    # -RemoveTools: still accepted, used nowhere (the removal is the default)
+    if not re.search(r'param\(\[switch\]\$RemoveTools\)', body):
+        probs.append('Undo-DomainOS.ps1 no longer accepts -RemoveTools (old Start menu shortcuts pass it)')
+    if len(re.findall(r'\$RemoveTools\b', body)) != 1:
+        probs.append('Undo-DomainOS.ps1 still makes something depend on -RemoveTools: the full removal must be the default')
+    for need, why in [
+        ("'--uninstall'", 'the Toolbox full reset'),
+        ("Unregister-ScheduledTask -TaskName 'DomainScheduler'", 'the Toolbox autostart task'),
+        ("'Domain OS Toolbox.lnk'", 'the Toolbox desktop shortcut'),
+        ("'Domain OS Setup check'", 'the Setup after-restart task'),
+        ("Remove-DomainOSNet", 'Domain Net (closed, driver unloaded, removed)'),
+        ("'Web\\Wallpaper\\Domain OS'", 'the wallpapers folder'),
+        ("Start Menu\\Programs\\Domain OS'", 'the Start menu folder'),
+        ("'HKLM:\\SOFTWARE\\Domain OS'", 'Domain OS\' own registry key'),
+        ("DeleteFolder('Domain OS'", 'the \\Domain OS\\ task folder'),
+        ("'Domain OS Toolbox')", 'ProgramData\\Domain OS Toolbox'),
+        ("(Join-Path $env:ProgramFiles 'Domain OS')", 'Program Files\\Domain OS'),
+        ("'Domain OS undo log.txt'", 'the log on the desktop'),
+        (f"'{CLEANUP_TASK}'", 'the one-shot cleanup task'),
+        ("-UserId 'S-1-5-18'", 'the cleanup task runs as SYSTEM'),
+        ('New-ScheduledTaskTrigger -AtStartup', 'what is in use goes at the next start'),
+        ('rd /s /q', 'rd /s does not follow links'),
+        ("ReparsePoint", 'a linked folder is never followed'),
+        ("'Undo\\state.json'", 'the cleanup stops when a new install saved a fresh state'),
+    ]:
+        if need not in body:
+            probs.append(f'Undo-DomainOS.ps1 does not contain {need} ({why})')
+    # the folders, the Start menu folder and the cleanup task only after a COMPLETE undo, and the log is saved first
+    m = re.search(r"if \(\$failed -eq 0 -and \$PSCmdlet\.ShouldProcess\('Domain OS', '([^']*)'\)\)", body)
+    if not m or 'Start Menu' not in body[m.start():m.start() + 1500]:
+        probs.append('Undo-DomainOS.ps1: the Start menu folder / tasks / registry key are not removed under "$failed -eq 0"')
+    tail = body[body.index("if (-not $WhatIfPreference) {\n    if ($failed -eq 0)"):] if "if (-not $WhatIfPreference) {\n    if ($failed -eq 0)" in body else ''
+    if not tail:
+        probs.append('Undo-DomainOS.ps1: the end block (if -not WhatIf / if failed -eq 0) was not found')
+    else:
+        i_copy, i_reg = tail.find("'Domain OS undo log.txt'"), tail.find('Register-DomainOSCleanup')
+        if i_copy < 0 or i_reg < 0 or i_copy > i_reg:
+            probs.append('Undo-DomainOS.ps1: the log must be copied to the desktop BEFORE the folders are scheduled for deletion')
+        if not re.search(r'if \(\$failed -eq 0\) \{\s*if \(-not \$deskLog\)[^\n]*\n\s*else \{\s*try \{ Register-DomainOSCleanup', tail):
+            probs.append('Undo-DomainOS.ps1: Register-DomainOSCleanup must run only when Failed is 0 and the log was saved')
+    if 'Unregister-ScheduledTask -TaskName ' + "'" + CLEANUP_TASK + "'" not in inst:
+        probs.append('Install-DomainOS.ps1 -Part Tools does not cancel a pending cleanup after Undo (a new install before the restart)')
+    if CLEANUP_TASK not in chk:
+        probs.append('Check-DomainOS.ps1 does not know the cleanup task (a removed Domain OS would look broken)')
+    R.check(C, 'Undo removes everything Domain OS added: Toolbox reset first, tasks, shortcuts, Domain Net, wallpapers, '
+               'Start menu, registry key, folders via a one-shot SYSTEM task only after a complete undo, log on the desktop', probs)
+    # lock screen: Spotlight back, decided by the main saved state, not by the copy Set-Wallpapers saved after apps.yml
+    probs = []
+    r = wp[wp.index('if ($Restore) {'):wp.index('# ======================================== Install')]
+    if "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" not in r or "Undo\\$f" not in r:
+        probs.append('Set-Wallpapers.ps1 -Restore does not read the Spotlight values from the main saved state (Undo\\state.json)')
+    if '$s.cdm' in r:
+        probs.append('Set-Wallpapers.ps1 -Restore still writes the Spotlight values it saved itself (they are 0 after apps.yml)')
+    if not re.search(r'if \(-not \$spotlight -and \(Test-DomainOSFile \$lockCopy\)\) \{ Set-LockImage \$lockCopy', r):
+        probs.append('Set-Wallpapers.ps1 -Restore sets the saved lock screen picture even when Spotlight was on (it would switch the lock screen to "Picture")')
+    if "Web\\Screen\\img100.jpg" not in r:
+        probs.append("Set-Wallpapers.ps1 -Restore does not put Windows' default lock screen picture back before Spotlight")
+    if re.search(r'New-Item -Path \$cdm -Force', wp.replace('if (-not (Test-Path -LiteralPath $cdm)) { New-Item -Path $cdm -Force', '')):
+        probs.append('Set-Wallpapers.ps1 uses New-Item -Force on the existing ContentDeliveryManager key (it recreates the key empty)')
+    R.check(C, 'Undo gives the lock screen back to Windows Spotlight (the Windows default) unless it was off before Domain OS', probs)
+    # the CI round trip checks it on a real Windows
+    rt = open(os.path.join(ctx.tests, 'ci', 'RoundTrip.ps1'), encoding='utf-8-sig').read()
+    probs = [f'tests/ci/RoundTrip.ps1 does not check {w}' for n, w in [
+        ("'Domain OS undo log.txt'", 'the log on the desktop'), (CLEANUP_TASK, 'the cleanup task'),
+        ("'Domain OS Toolbox'", 'ProgramData\\Domain OS Toolbox'), ('Windows Spotlight is back', 'the lock screen'),
+        ('RotatingLockScreenEnabled', 'the Spotlight values'), ("'HKLM\\SOFTWARE\\Domain OS'", 'the registry key')] if n not in rt]
+    R.check(C, 'the Windows CI round trip verifies the removal (folders gone or scheduled) and the lock screen values', probs)
+    # Domain Net: postponed and taken out in 2.5.3 (owner 2026-12-10); an update removes an installed one
+    probs = []
+    common = rd('DomainOS-Common.ps1')
+    build = open(os.path.join(ctx.repo, 'build.sh'), encoding='utf-8').read()
+    if re.search(r'cp [^\n]*DomainNet', build) or 'mkdir -p playbook/Executables/DomainNet' in build:
+        probs.append('build.sh still copies Domain Net into the playbook')
+    if os.path.isdir(os.path.join(pb.exe, 'DomainNet')):
+        probs.append('playbook/Executables/DomainNet exists: it would be packed into the apbx')
+    if "New-Shortcut 'Domain Net'" in inst or "Join-Path $here 'DomainNet'" in inst:
+        probs.append('Install-DomainOS.ps1 still installs Domain Net')
+    tools = inst[inst.index("'Tools' {"):inst.index("'Scheduler' {")]
+    if not re.search(r'try \{ \[void\]\(Remove-DomainOSNet', tools):
+        probs.append('Install-DomainOS.ps1 -Part Tools (runs on every install/update) does not remove Domain Net inside a try (it must never stop the install)')
+    m = re.search(r'function Remove-DomainOSNet\b[\s\S]*?\n\}', common)
+    fn = m.group(0) if m else ''
+    for need, why in [("'domain-net.exe'", 'domain-net stop unloads the driver'), ("'stop'", 'domain-net stop'),
+                      ("IndexOf($netDir + '\\'", 'only driver services from Domain Net\'s own folder are deleted'),
+                      ("-TaskName 'Domain Net'", 'its task'), ("Domain Net.lnk'", 'its Start menu shortcut'),
+                      ("'Domain OS\\Net'", 'its folders'), ('MoveFileEx', 'delete-on-reboot for a locked file'),
+                      ("$ErrorActionPreference = 'Continue'", 'sc.exe stderr must not stop it'), ('return 0', 'nothing to do when it is not there')]:
+        if need not in fn:
+            probs.append(f'DomainOS-Common.ps1 Remove-DomainOSNet does not contain {need} ({why})')
+    if 'Domain Net left over' not in chk:
+        probs.append('Check-DomainOS.ps1 does not warn about Domain Net leftovers')
+    R.check(C, 'Domain Net is no longer shipped; an install/update and Undo remove an installed one (never failing the install)', probs)
+    # READMEs describe it
+    probs = []
+    for f in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, f), encoding='utf-8').read()
+        for need in ('Domain OS undo log.txt', CLEANUP_TASK, 'Spotlight'):
+            if need not in txt:
+                probs.append(f'{f}: the Undo section does not mention "{need}"')
+        if 'RemoveTools' in txt and '-RemoveTools' in txt.split('Undo', 1)[-1] and 'no effect' not in txt and 'ничего не меняет' not in txt:
+            probs.append(f'{f}: still tells users to use -RemoveTools')
+    R.check(C, 'README.md / README.ru.md describe the full removal, the desktop log and the lock screen', probs)
 
 
 # =================================================================================================================
