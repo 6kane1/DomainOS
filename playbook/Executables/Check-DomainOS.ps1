@@ -555,7 +555,10 @@ function Test-DomainOSTasks {
             # Set-Upkeep.ps1 / Set-KeepAfterUpdates.ps1: SYSTEM by design (defrag, component cleanup, a Defender scan, HKLM
             # feature overrides need it), cmd.exe, no window.
             $uid = [string]$t.Principal.UserId
-            $sys = $uid -eq 'S-1-5-18' -or $uid -eq 'SYSTEM' -or $uid -like '*\SYSTEM'
+            # The account name is localized ('СИСТЕМА' on a Russian Windows): compare the SID.
+            $usid = ''
+            try { $usid = (New-Object Security.Principal.NTAccount($uid)).Translate([Security.Principal.SecurityIdentifier]).Value } catch { }
+            $sys = $uid -eq 'S-1-5-18' -or $usid -eq 'S-1-5-18' -or $uid -eq 'SYSTEM' -or $uid -like '*\SYSTEM'
             if ($sys) { Add-Result 'PASS' $area $what 'SYSTEM (by design)' 'as expected' }
             else { Add-Result 'FAIL' $area $what 'SYSTEM (by design)' "runs for '$uid'" '' 'Apply the playbook again: it registers this task again.' }
             continue
@@ -678,9 +681,10 @@ function Test-TweakLeftovers {
     foreach ($p in @(@('PERFBOOSTMODE', 'Processor boost mode', @(1, 2), 'On AMD every value other than 1 or 2 turns the CPU boost off in hardware (amdppm.sys).', 'powercfg /setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2'),
                      @('IDLEDISABLE', 'Processor idle disable', @(0), 'Cores never sleep: less power and heat budget for boost on the game cores.', 'powercfg /setacvalueindex scheme_current sub_processor IDLEDISABLE 0'))) {
         $t = Invoke-Tool $pc "/qh scheme_current sub_processor $($p[0])" 20 $null
-        $m = [regex]::Match([string]$t.Output, 'Current AC Power Setting Index:\s*0x([0-9a-fA-F]+)')
-        if (-not $m.Success) { Add-Result 'SKIP' $area "$($p[1]) (plugged in)" '' 'not readable'; continue }
-        $v = [Convert]::ToInt32($m.Groups[1].Value, 16)
+        # powercfg output is localized: the AC and DC indexes are the last two hex values of the block, in that order
+        $hex = [regex]::Matches([string]$t.Output, '0x([0-9a-fA-F]{8})')
+        if ($hex.Count -lt 2) { Add-Result 'SKIP' $area "$($p[1]) (plugged in)" '' 'not readable'; continue }
+        $v = [Convert]::ToInt32($hex[$hex.Count - 2].Groups[1].Value, 16)
         if ($p[2] -contains $v) { Add-Result 'PASS' $area "$($p[1]) (plugged in)" ($p[2] -join ' or ') "$v" }
         else { Add-Result 'WARN' $area "$($p[1]) (plugged in)" ($p[2] -join ' or ') "$v" '' "$($p[3]) Put back: $($p[4]); powercfg /setactive scheme_current" }
     }
