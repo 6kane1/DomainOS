@@ -616,6 +616,20 @@ def area_D(R, ctx):
     chk = os.path.join(pb.exe, 'Check-DomainOS.ps1')
     if not os.path.exists(chk):
         R.add(D, 'Check-DomainOS.ps1 (final check) analysed', SKIP, 'Executables/Check-DomainOS.ps1 is not there yet')
+    # 2.5.1: the third-party tweak section only reads: no registry, service, bcdedit or powercfg writes, and it runs
+    if os.path.exists(chk):
+        src = open(chk, encoding='utf-8-sig').read()
+        probs = []
+        i = src.find('function Test-TweakLeftovers')
+        if i < 0: probs.append('function Test-TweakLeftovers is missing')
+        else:
+            body = src[i:src.find('\nfunction ', i + 10)]
+            code = re.sub(r"'[^'\n]*'|\"(?:[^\"\n`]|`.)*\"", '""', body)   # strings (the advice texts) do not count
+            for w in ('Set-ItemProperty', 'New-ItemProperty', 'Remove-ItemProperty', 'Set-Service', 'Stop-Service', 'Start-Service',
+                      'Enable-MMAgent', 'Disable-MMAgent', 'Set-NetOffloadGlobalSetting', '/set', '/deletevalue', '/setacvalueindex', '.SetValue(', 'DeleteValue'):
+                if w in code: probs.append(f'writes: {w}')
+            if "Write-Section 'Third-party tweaks'" not in src or src.count('Test-TweakLeftovers') < 2: probs.append('the section is not called')
+        R.check(D, 'Check-DomainOS: the third-party tweak section is read-only and runs', probs)
     # self-test of the analyzer on a sample of bad code
     sample = os.path.join(ctx.tmp, 'bad-sample.ps1')
     with open(sample, 'w', encoding='utf-8') as fh:

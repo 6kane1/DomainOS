@@ -659,6 +659,84 @@ function Test-Defender {
     else { Add-Result 'WARN' 'Security' 'Tamper Protection' 'on' 'off' '' $how }
 }
 
+# ---- leftovers of third-party tweaks (2.5.1, from the binary research of 26300.10248: DomainOps/docs/ida) --------------
+# Read-only: nothing is changed. Every finding is a WARN or INFO with the command that puts the Windows value back.
+# Domain OS itself sets none of these values.
+function Test-TweakLeftovers {
+    $area = 'Third-party tweaks'
+    $mm = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
+    $r = Read-RegValue $hklm $mm 'NoLazyMode'
+    if ($r.Exists -and [int64]$r.Data -ne 0) { Add-Result 'WARN' $area 'MMCSS NoLazyMode' '0 or missing' "$($r.Data)" '' "Harmful: MMCSS stops detecting starved threads and drops its own threads to priority 1-7 every period. Put back: reg delete `"HKLM\$mm`" /v NoLazyMode /f" }
+    else { Add-Result 'PASS' $area 'MMCSS NoLazyMode' '0 or missing' $(if ($r.Exists) { "$($r.Data)" } else { 'missing' }) }
+    $r = Read-RegValue $hklm $mm 'SystemResponsiveness'
+    if ($r.Exists -and [int64]$r.Data -lt 10) { Add-Result 'INFO' $area 'MMCSS SystemResponsiveness' '10-100' "$($r.Data)" '' "Values below 10 are invalid: Windows uses 20 instead, so the tweak does nothing. Put back: reg add `"HKLM\$mm`" /v SystemResponsiveness /t REG_DWORD /d 20 /f" }
+    $k = 'SYSTEM\CurrentControlSet\Control\Session Manager\kernel'
+    $r = Read-RegValue $hklm $k 'ForceForegroundBoostDecay'
+    if ($r.Exists -and [int64]$r.Data -ne 0) { Add-Result 'WARN' $area 'ForceForegroundBoostDecay' '0 or missing' "$($r.Data)" '' "The game in front loses its lasting +2 priority boost. Put back: reg delete `"HKLM\$k`" /v ForceForegroundBoostDecay /f" }
+    # power: AC values of the active plan
+    $pc = Join-Path $env:SystemRoot 'System32\powercfg.exe'
+    foreach ($p in @(@('PERFBOOSTMODE', 'Processor boost mode', @(1, 2), 'On AMD every value other than 1 or 2 turns the CPU boost off in hardware (amdppm.sys).', 'powercfg /setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2'),
+                     @('IDLEDISABLE', 'Processor idle disable', @(0), 'Cores never sleep: less power and heat budget for boost on the game cores.', 'powercfg /setacvalueindex scheme_current sub_processor IDLEDISABLE 0'))) {
+        $t = Invoke-Tool $pc "/qh scheme_current sub_processor $($p[0])" 20 $null
+        $m = [regex]::Match([string]$t.Output, 'Current AC Power Setting Index:\s*0x([0-9a-fA-F]+)')
+        if (-not $m.Success) { Add-Result 'SKIP' $area "$($p[1]) (plugged in)" '' 'not readable'; continue }
+        $v = [Convert]::ToInt32($m.Groups[1].Value, 16)
+        if ($p[2] -contains $v) { Add-Result 'PASS' $area "$($p[1]) (plugged in)" ($p[2] -join ' or ') "$v" }
+        else { Add-Result 'WARN' $area "$($p[1]) (plugged in)" ($p[2] -join ' or ') "$v" '' "$($p[3]) Put back: $($p[4]); powercfg /setactive scheme_current" }
+    }
+    # memory
+    $svc = Get-Service SysMain -ErrorAction SilentlyContinue
+    if (-not $svc) { Add-Result 'WARN' $area 'SysMain service' 'Automatic, running' 'not installed' }
+    elseif ($svc.StartType -ne 'Automatic' -or $svc.Status -ne 'Running') { Add-Result 'WARN' $area 'SysMain service' 'Automatic, running' "$($svc.StartType), $($svc.Status)" '' 'Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Put back: services.msc > SysMain > Startup type Automatic > Start.' }
+    else { Add-Result 'PASS' $area 'SysMain service' 'Automatic, running' 'Automatic, running' }
+    try { $mc = (Get-MMAgent -ErrorAction Stop).MemoryCompression
+          if ($mc) { Add-Result 'PASS' $area 'Memory compression' 'on' 'on' } else { Add-Result 'WARN' $area 'Memory compression' 'on' 'off' '' 'Compressed pages are far cheaper than the page file on disk. Put back (PowerShell as administrator): Enable-MMAgent -MemoryCompression, then restart' } } catch { }
+    $pf = 'SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters'
+    $r = Read-RegValue $hklm $pf 'EnablePrefetcher'
+    if ($r.Exists -and [int64]$r.Data -ne 3) { Add-Result 'WARN' $area 'EnablePrefetcher' '3 or missing' "$($r.Data)" '' "Launch prefetch is reduced (bit 0 AppLaunch, bit 1 Activity). Put back: reg add `"HKLM\$pf`" /v EnablePrefetcher /t REG_DWORD /d 3 /f" }
+    $r = Read-RegValue $hklm $pf 'EnableSuperfetch'
+    if ($r.Exists -and ([int64]$r.Data -eq 0 -or [int64]$r.Data -gt 3)) { Add-Result 'WARN' $area 'EnableSuperfetch' '3 or missing' "$($r.Data)" '' "0 turns Superfetch off; above 3 the kernel rejects the whole prefetch block. Put back: reg add `"HKLM\$pf`" /v EnableSuperfetch /t REG_DWORD /d 3 /f" }
+    $mmk = 'SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management'
+    $r = Read-RegValue $hklm $mmk 'ClearPageFileAtShutdown'
+    if ($r.Exists -and [int64]$r.Data -ne 0) { Add-Result 'WARN' $area 'ClearPageFileAtShutdown' '0 or missing' "$($r.Data)" '' "Every shutdown zeroes the page file: slow shutdown and SSD writes, no gaming gain (keep it only if you set it for security). Put back: reg add `"HKLM\$mmk`" /v ClearPageFileAtShutdown /t REG_DWORD /d 0 /f" }
+    try {
+        $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+        $files = @(Get-CimInstance Win32_PageFileUsage -ErrorAction Stop)
+        if (-not $cs.AutomaticManagedPagefile -and $files.Count -eq 0) { Add-Result 'WARN' $area 'Page file' 'present (system managed)' 'none' '' 'Without a page file games can crash when memory runs out and no crash dumps are written. Put back: System properties > Advanced > Performance > Virtual memory > System managed size, then restart' }
+        else { Add-Result 'PASS' $area 'Page file' 'present' $(if ($cs.AutomaticManagedPagefile) { 'system managed' } else { "$($files.Count) file(s)" }) }
+    } catch { }
+    $cleaners = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(Intelligent standby list cleaner|ISLC|memreduct)$' } | ForEach-Object { $_.ProcessName } | Sort-Object -Unique)
+    $cleaners += @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { ($_.Actions | ForEach-Object { "$($_.Execute) $($_.Arguments)" }) -match 'EmptyStandbyList|ISLC|memreduct' } | ForEach-Object { "task $($_.TaskPath)$($_.TaskName)" })
+    if ($cleaners.Count) { Add-Result 'WARN' $area 'Memory cleaners' 'none' ($cleaners -join ', ') '' 'Purging the standby list drops the file cache (the game reads it from disk again) and emptying working sets trims the running game. Remove them or turn their auto-clean off.' }
+    else { Add-Result 'PASS' $area 'Memory cleaners' 'none' 'none' }
+    # network
+    $ifs = 'SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces'
+    try {
+        $kk = $hklm.OpenSubKey($ifs, $false)
+        if ($kk) { foreach ($g in $kk.GetSubKeyNames()) {
+            $r = Read-RegValue $hklm "$ifs\$g" 'TcpDelAckTicks'
+            if ($r.Exists -and [int64]$r.Data -eq 0) { Add-Result 'INFO' $area "TcpDelAckTicks = 0 ($g)" '1-6 or missing' '0' '' "0 is invalid: tcpip drops both TcpDelAckTicks and TcpAckFrequency for this interface, the tweak does nothing (and TCP does not matter for UDP games). Put back: reg delete `"HKLM\$ifs\$g`" /v TcpDelAckTicks /f" }
+        }; $kk.Close() }
+    } catch { }
+    $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Services\Ndis\Parameters' 'MaxNumRssCpus'
+    if ($r.Exists -and [int64]$r.Data -lt 2) { Add-Result 'WARN' $area 'MaxNumRssCpus' '2 or more, or missing' "$($r.Data)" '' 'All network receive work on one core. Put back: reg delete "HKLM\SYSTEM\CurrentControlSet\Services\Ndis\Parameters" /v MaxNumRssCpus /f, then restart' }
+    $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Services\AFD\Parameters' 'FastSendDatagramThreshold'
+    if ($r.Exists -and [int64]$r.Data -lt 1500) { Add-Result 'WARN' $area 'FastSendDatagramThreshold' 'missing (65536 on this Windows)' "$($r.Data)" '' 'Game packets bigger than this take the slow send path. Put back: reg delete "HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters" /v FastSendDatagramThreshold /f, then restart' }
+    try { $g = Get-NetOffloadGlobalSetting -ErrorAction Stop
+          if ($g.ReceiveSideScaling -ne 'Enabled') { Add-Result 'WARN' $area 'Receive-side scaling (global)' 'Enabled' "$($g.ReceiveSideScaling)" '' 'Put back (PowerShell as administrator): Set-NetOffloadGlobalSetting -ReceiveSideScaling Enabled' } } catch { }
+    # boot timer tweaks and TRIM
+    $t = Invoke-Tool (Join-Path $env:SystemRoot 'System32\bcdedit.exe') '/enum {current}' 20 $null
+    $bad = @('useplatformclock', 'useplatformtick', 'disabledynamictick', 'tscsyncpolicy') | Where-Object { [string]$t.Output -match "(?im)^\s*$_\s" }
+    if ($bad) { Add-Result 'WARN' $area 'Boot timer tweaks (bcdedit)' 'none' ($bad -join ', ') '' ("useplatformclock forces the slow HPET clock (about 1 us per read instead of tens of ns). Put back (as administrator): " + (($bad | ForEach-Object { "bcdedit /deletevalue $_" }) -join '; ') + ', then restart') }
+    elseif ($t.Output) { Add-Result 'PASS' $area 'Boot timer tweaks (bcdedit)' 'none' 'none' }
+    $t = Invoke-Tool (Join-Path $env:SystemRoot 'System32\fsutil.exe') 'behavior query DisableDeleteNotify' 20 $null
+    if ([string]$t.Output -match 'NTFS DisableDeleteNotify\s*=\s*1') { Add-Result 'WARN' $area 'SSD TRIM (NTFS)' 'on (DisableDeleteNotify = 0)' 'off' '' 'Without TRIM the SSD slows down over time and the weekly retrim does nothing. Put back (as administrator): fsutil behavior set DisableDeleteNotify NTFS 0' }
+    # NVIDIA driver age (the 24H2+ regression of older drivers)
+    try { foreach ($v in @(Get-CimInstance Win32_VideoController -ErrorAction Stop | Where-Object { $_.Name -match 'NVIDIA' })) {
+        $d = ($v.DriverVersion -replace '\.', ''); if ($d.Length -ge 5) { $nv = [double]('{0}.{1}' -f $d.Substring($d.Length - 5, 3), $d.Substring($d.Length - 2))
+            if ($nv -lt 581.94) { Add-Result 'INFO' $area "NVIDIA driver $nv" '581.94 or newer' "$nv" '' 'Older drivers lose FPS in some games on 24H2 and newer. Update from nvidia.com.' } } } } catch { }
+}
+
 function Test-WindowsHealth {
     $area = 'Windows health'
     if (-not $Quick) {
@@ -832,6 +910,8 @@ if ($AfterInstall) {
     Test-DomainOSTasks
     Write-Section 'Security'
     Test-Defender
+    Write-Section 'Third-party tweaks'
+    Test-TweakLeftovers
     Write-Section 'Windows health'
     Test-WindowsHealth
 }

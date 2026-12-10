@@ -1,6 +1,6 @@
 {
- "version": "2.5.0",
- "generated": "2026-12-09T18:33:06Z",
+ "version": "2.5.1",
+ "generated": "2026-12-10T10:42:45Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -96,7 +96,7 @@
   "Tasks/services.yml": "D1C2D4562DE77B44B02F6AD77DD532BB1B2702D0352CC801375CF93BADFC501F",
   "Tasks/services-extended.yml": "246BBF8F5827C75F2C4A98ECDCC7CD429641A9539A12CC68EB9B0C56A2C491A9",
   "Tasks/updates.yml": "24E729B53454FEAE179ACD20F7B428E9F5F3D6E923D73A991D62BE04EF03F92D",
-  "Tasks/gaming.yml": "21E341FAEF56A83935726E3DCD340A0DB06DBD5C1C63DE591BC5D82620144605",
+  "Tasks/gaming.yml": "5886F4980A63BBA34A0576ED4C6507E9FC39D6C4250A8D28F578765E7B1D2EF5",
   "Tasks/interface.yml": "FC5B265CAB04B4BB1F1B763A6678A381477BE4230246C65BD36919A1C70D4A41",
   "Tasks/software.yml": "57FCB511447F0D7E7023260DF9C7A431F2754FE10C618F24F7DE6C7906C9B6CC"
  },
@@ -2495,7 +2495,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 49,
+   "line": 50,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2510,7 +2510,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 55,
+   "line": 57,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2525,7 +2525,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 60,
+   "line": 62,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2536,7 +2536,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 73,
+   "line": 75,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2551,7 +2551,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 76,
+   "line": 78,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2562,7 +2562,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 85,
+   "line": 87,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2577,7 +2577,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 86,
+   "line": 88,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2588,7 +2588,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 88,
+   "line": 90,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2603,7 +2603,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 91,
+   "line": 93,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2618,7 +2618,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 92,
+   "line": 94,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2633,7 +2633,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 93,
+   "line": 95,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2648,7 +2648,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 94,
+   "line": 96,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2663,7 +2663,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 97,
+   "line": 99,
    "option": "",
    "builds": [],
    "check": "fail",
