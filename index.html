@@ -738,7 +738,14 @@ footer nav{flex-wrap:wrap}
       </div>
     </aside>
   </div>
-</div></section><section class="block" id="otzyvy"><style>
+</div></section><section class="block ingame" id="ingame"><style>
+.ingame figure{margin:0}
+.ingame video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#000;border:1px solid var(--line, rgba(255,255,255,.12));border-radius:6px}
+.ingame figcaption{margin-top:12px;font-size:14px;opacity:.7}
+.ingame .still{display:none;width:100%;aspect-ratio:16/9;height:auto;border-radius:6px}
+@media (prefers-reduced-motion:reduce){.ingame video{display:none}.ingame .still{display:block}}
+</style><div class="wrap sec"><div class="rail"><h2>CS2 on Domain OS</h2><p>Deathmatch on Mirage, recorded on the author&#39;s PC with the RivaTuner overlay on screen.</p><p class="sub scope-foot"><b>1280x960, MSAA 2x, Ryzen 7 7800X3D, RTX 5060.</b> One PC: your numbers will differ.</p></div><div class="body"><figure><video autoplay muted loop playsinline preload="metadata" poster="media/cs2-loop.jpg" aria-label="CS2 deathmatch gameplay with the RivaTuner overlay"><source src="media/cs2-loop.mp4" type="video/mp4"></video><img class="still" src="media/cs2-loop.jpg" alt="A CS2 frame with the RivaTuner overlay" loading="lazy"><figcaption>15 seconds, loops. Frame-time graph and FPS in the top left corner.</figcaption></figure></div></div></section>
+<section class="block" id="otzyvy"><style>
 .rvh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.rvh{grid-template-columns:1fr}}
 .rvh a.c{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;text-decoration:none;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
