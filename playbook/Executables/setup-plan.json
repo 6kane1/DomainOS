@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "2.5.3",
+ "version": "2.5.4",
  "builds": [
   "26200",
   "26300"
@@ -1972,8 +1972,26 @@
    "errorAction": "Log"
   },
   {
+   "kind": "registryValue",
+   "src": "Tasks/gaming.yml:68",
+   "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Kernel",
+   "value": "LongDpcRuntimeThreshold",
+   "data": "50",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/gaming.yml:69",
+   "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Kernel",
+   "value": "LongDpcQueueThreshold",
+   "data": "2",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
    "kind": "run",
-   "src": "Tasks/gaming.yml:62",
+   "src": "Tasks/gaming.yml:74",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Hypervisor.ps1\" -Restore",
    "exeDir": "true",
@@ -1985,7 +2003,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:75",
+   "src": "Tasks/gaming.yml:87",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance",
    "value": "MaintenanceDisabled",
    "data": "1",
@@ -1994,7 +2012,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/gaming.yml:78",
+   "src": "Tasks/gaming.yml:90",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Upkeep.ps1\"",
    "exeDir": "true",
@@ -2006,7 +2024,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:87",
+   "src": "Tasks/gaming.yml:99",
    "path": "HKLM\\SOFTWARE\\Microsoft\\FTH",
    "value": "Enabled",
    "data": "0",
@@ -2015,7 +2033,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/gaming.yml:88",
+   "src": "Tasks/gaming.yml:100",
    "exe": "%SystemRoot%\\System32\\rundll32.exe",
    "args": "fthsvc.dll,FthSysprepSpecialize",
    "wait": "true",
@@ -2026,7 +2044,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:90",
+   "src": "Tasks/gaming.yml:102",
    "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter",
    "value": "ActivationType",
    "data": "0",
@@ -2035,7 +2053,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:93",
+   "src": "Tasks/gaming.yml:105",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\NetCore",
    "value": "Start",
    "data": "0",
@@ -2044,7 +2062,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:94",
+   "src": "Tasks/gaming.yml:106",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\LwtNetLog",
    "value": "Start",
    "data": "0",
@@ -2053,7 +2071,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:95",
+   "src": "Tasks/gaming.yml:107",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WiFiSession",
    "value": "Start",
    "data": "0",
@@ -2062,7 +2080,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:96",
+   "src": "Tasks/gaming.yml:108",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\RadioMgr",
    "value": "Start",
    "data": "0",
@@ -2071,7 +2089,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/gaming.yml:99",
+   "src": "Tasks/gaming.yml:111",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-DevicePower.ps1\"",
    "exeDir": "true",

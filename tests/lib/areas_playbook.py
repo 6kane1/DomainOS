@@ -501,6 +501,70 @@ def area_C(R, ctx):
          f'guard counts task-file items: {guard_on_tasks}')
 
     _C_full_removal(R, ctx)
+    _C_dpc_idle_254(R, ctx, items, allow)
+
+
+# 2.5.4 (owner 2026-12-11, measured on a Ryzen 7 7800X3D): long DPC thresholds in gaming.yml, idle promote / demote in
+# the Domain OS power plan. Exact numbers, always applied (no option), covered by Save-State / Undo / Check.
+DPC_KERNEL = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Kernel'
+DPC_VALUES = {'LongDpcRuntimeThreshold': '50', 'LongDpcQueueThreshold': '2'}
+IDLE_SUB = '54533251-82be-4824-96c1-47b60b740d00'
+IDLE_VALUES = {'7b224883-b3cc-4d79-819f-8374152cbe7c': 'IDLEPROMOTE', '4b92d758-5a24-4851-a470-815d78aee119': 'IDLEDEMOTE'}
+
+
+def _C_dpc_idle_254(R, ctx, items, allow):
+    pb = ctx.pb
+    have = {(i['kind'], i['path'], i['name']) for i in items}
+    probs = []
+    for name, data in DPC_VALUES.items():
+        acts = [a for a in pb.actions() if a.tag == '!registryValue' and str(a.get('value')) == name]
+        if len(acts) != 1:
+            probs.append(f'{name}: {len(acts)} actions set it, expected exactly 1')
+            continue
+        a = acts[0]
+        if str(a.get('path')) != DPC_KERNEL or str(a.get('data')) != data or str(a.get('type')) != 'REG_DWORD':
+            probs.append(f'{a.where()}: {name} must be {DPC_KERNEL} REG_DWORD {data}, is {a.get("path")} {a.get("type")} {a.get("data")}')
+        if a.get('option') or a.get('builds') or str(a.get('operation', 'add')).lower() != 'add':
+            probs.append(f'{a.where()}: {name} must be applied always (no option / builds / delete)')
+        if not a.file.replace('\\', '/').endswith('Tasks/gaming.yml'):
+            probs.append(f'{a.where()}: {name} is expected in Tasks/gaming.yml')
+        if ('R', DPC_KERNEL, name) not in have:
+            probs.append(f'{name}: Save-State does not record it before the first change')
+        if f'R|{DPC_KERNEL}|{name}' not in allow:
+            probs.append(f'{name}: not in the Undo allow-list')
+    exp = json.load(open(os.path.join(pb.exe, 'expected.json'), encoding='utf-8'))
+    blob = json.dumps(exp)
+    for name, data in DPC_VALUES.items():
+        if not re.search(r'"value": "' + name + r'"[^{}]*"data": "' + data + r'"', blob) and \
+           not re.search(r'"data": "' + data + r'"[^{}]*"value": "' + name + r'"', blob):
+            probs.append(f'expected.json: {name} = {data} is not in the manifest Check-DomainOS.ps1 reads (run tools/gen-expected.py)')
+    R.check(C, '2.5.4: LongDpcRuntimeThreshold 50 / LongDpcQueueThreshold 2 in gaming.yml, saved before the change, on the Undo allow-list, in expected.json', probs)
+
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    pp, un, chk = rd('Set-PowerPlan.ps1'), rd('Undo-DomainOS.ps1'), rd('Check-DomainOS.ps1')
+    code = '\n'.join(l for l in pp.split('\n') if not l.lstrip().startswith('#'))
+    probs = []
+    m = re.search(r'\$settings = @\(([\s\S]*?)\n\s*\)\n', code)
+    rows = re.findall(r"@\('([0-9a-f-]{36})', '([0-9a-f-]{36})', (\d+), '[^']*'\)", m.group(1)) if m else []
+    got = {(sub, setting): int(v) for sub, setting, v in rows}
+    for setting, alias in IDLE_VALUES.items():
+        if got.get((IDLE_SUB, setting)) != 100:
+            probs.append(f'Set-PowerPlan.ps1: {alias} ({setting}) must be 100 in the $settings list, is {got.get((IDLE_SUB, setting))}')
+        if not re.search(r'setacvalueindex \$Plan \$\(\$s\[0\]\) \$\(\$s\[1\]\) \$\(\$s\[2\]\)', code):
+            probs.append('Set-PowerPlan.ps1: the $settings loop no longer writes AC values with /setacvalueindex')
+        if setting not in chk:
+            probs.append(f'Check-DomainOS.ps1 does not check {alias} ({setting}) of the Domain OS plan')
+    if len(rows) != 6:
+        probs.append(f'Set-PowerPlan.ps1: {len(rows)} settings in $settings, expected 6 (4 up to 2.5.3 + IDLEPROMOTE / IDLEDEMOTE)')
+    for bad in ('setdcvalueindex', '5d76a2ca-e8c0-402f-a133-2158492d58ad'):
+        if bad.lower() in code.lower():
+            probs.append(f'Set-PowerPlan.ps1 contains {bad}: DC values and idle disable stay as in Balanced')
+    # Undo: the plan is deleted and the previous one made active again, so the plan values need no own undo
+    if '/duplicatescheme $Balanced $Plan' not in code or '/delete $Plan' not in code:
+        probs.append('Set-PowerPlan.ps1: the plan is no longer rebuilt from Balanced / deleted on -Restore')
+    if not re.search(r"Join-Path \$PSScriptRoot 'Set-PowerPlan\.ps1'[\s\S]{0,400}Invoke-Restore \$planScript", un):
+        probs.append('Undo-DomainOS.ps1 no longer runs Set-PowerPlan.ps1 -Restore')
+    R.check(C, '2.5.4: IDLEPROMOTE / IDLEDEMOTE 100 / 100 (AC only) in the Domain OS plan, checked by Check, undone by deleting the plan', probs)
 
 
 CLEANUP_TASK = 'Domain OS cleanup after Undo'

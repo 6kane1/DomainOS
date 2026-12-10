@@ -108,6 +108,10 @@ Describe 'Undo-DomainOS.ps1' {
         $script:protTask = '\Microsoft\Windows\Maps\MapsUpdateTask'
         Set-DosRegValue $prio 'Win32PrioritySeparation' 'DWord' 24
         Set-DosRegValue $hags 'HwSchMode' 'DWord' 2
+        # 2.5.4: the long DPC thresholds, absent before Domain OS (Windows' built-in 100 / 3)
+        $script:kern = 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel'
+        Set-DosRegValue $script:kern 'LongDpcRuntimeThreshold' 'DWord' 50
+        Set-DosRegValue $script:kern 'LongDpcQueueThreshold' 'DWord' 2
         Set-DosRegValue 'HKLM\SOFTWARE\Evil' 'Run' 'String' 'now'
         Set-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WinDefend' 'Start' 'DWord' 2
         Set-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' 'DWord' 3
@@ -124,6 +128,8 @@ Describe 'Undo-DomainOS.ps1' {
             registry = @(
                 [ordered]@{ path = $prio; name = 'Win32PrioritySeparation'; exists = $true; kind = 'DWord'; data = 38 },
                 [ordered]@{ path = $hags; name = 'HwSchMode'; exists = $false; kind = ''; data = $null },
+                [ordered]@{ path = $script:kern; name = 'LongDpcRuntimeThreshold'; exists = $false; kind = ''; data = $null },
+                [ordered]@{ path = $script:kern; name = 'LongDpcQueueThreshold'; exists = $false; kind = ''; data = $null },
                 [ordered]@{ path = 'HKLM\SOFTWARE\Evil'; name = 'Run'; exists = $true; kind = 'String'; data = 'planted' },
                 [ordered]@{ path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; name = 'AllowTelemetry'; exists = $null; unreadable = $true },
                 [ordered]@{ path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; name = 'LimitDumpCollection'; exists = $true; kind = 'Weird'; data = 1 })
@@ -148,6 +154,9 @@ Describe 'Undo-DomainOS.ps1' {
         $prio = 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl'
         Get-DosRegValue $prio 'Win32PrioritySeparation' | Should -Be 38
         (Get-DosRegValues 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers').Contains('HwSchMode') | Should -BeFalse -Because 'a value that did not exist is removed'
+        $k = Get-DosRegValues $script:kern
+        $k.Contains('LongDpcRuntimeThreshold') | Should -BeFalse -Because 'the long DPC thresholds (2.5.4) were absent before: Undo deletes them'
+        $k.Contains('LongDpcQueueThreshold') | Should -BeFalse -Because 'the long DPC thresholds (2.5.4) were absent before: Undo deletes them'
         Get-DosRegValue 'HKLM\SOFTWARE\Evil' 'Run' | Should -Be 'now' -Because 'a value outside the allow-list is never written'
         Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WinDefend' 'Start' | Should -Be 2 -Because 'a service outside the allow-list is never changed'
         Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' | Should -Be 2

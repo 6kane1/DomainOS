@@ -56,6 +56,18 @@ actions:
   # 1 = off, 2 = on; a driver that reports HAGS only as experimental stays off even with 2.
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'HwSchMode', data: '2', type: REG_DWORD, errorAction: Log}
 
+  # Long DPC handling earlier (since 2.5.4, the owner's decision of 2026-12-11 after measurements on a Ryzen 7 7800X3D):
+  # LongDpcRuntimeThreshold = 50 (microseconds) and LongDpcQueueThreshold = 2 instead of the built-in 100 and 3 (values
+  # absent). The kernel reads them once at boot (KiLongDpcRuntimeThreshold / KiLongDpcQueueThreshold; lower values are
+  # raised to 50 and 2). When a queued DPC routine has a runtime history above the threshold, or the DPC queue is that
+  # deep, the CPU's DPC delegate thread takes the CPU slot and a thread that was waiting for that CPU is moved to
+  # another CPU instead of waiting behind the DPCs. Measured in CS2: other threads held up by GPU-driver DPCs 50-240
+  # times per run before, 0-1 after; ready-wait p99 on the CPU that takes the GPU DPCs 55-82 us before, 14-16 us
+  # after; frame times unchanged within noise. Takes effect after a restart. Undo puts the previous state back (values
+  # that were absent are deleted).
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel', value: 'LongDpcRuntimeThreshold', data: '50', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel', value: 'LongDpcQueueThreshold', data: '2', type: REG_DWORD, errorAction: Log}
+
   # Versions 1.5.7–1.6.0 set hypervisorlaunchtype off when virtualization was off in the BIOS. If virtualization is
   # switched on later, memory integrity / VBS would then silently not start, so the step is gone: the previous value
   # is put back here (the script does nothing when it never changed this PC).

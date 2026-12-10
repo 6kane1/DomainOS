@@ -51,6 +51,17 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.4", date: "2026-12-11",
+    groups: [
+      { en: "Gaming settings", ru: "Игровые настройки", items: [
+        { en: "Long DPC thresholds: LongDpcRuntimeThreshold 50 and LongDpcQueueThreshold 2 (Windows: 100 and 3). Fewer interruptions of other threads by long driver DPCs: a thread waiting for a CPU that runs a long DPC is moved to another CPU sooner. Works after a restart; Undo puts the previous state back.",
+          ru: "Пороги длинных DPC: LongDpcRuntimeThreshold 50 и LongDpcQueueThreshold 2 (в Windows 100 и 3). Меньше прерываний других потоков длинными DPC драйверов: поток, который ждёт процессор с длинным DPC, раньше переносится на другой процессор. Работает после перезагрузки; откат возвращает прежнее состояние." },
+      ] },
+      { en: "Power plan", ru: "План питания", items: [
+        { en: "Processor idle promote / demote thresholds 100 / 100 on AC (Balanced: 60 / 40). Cores that sleep briefly between game frames stay in the shallow idle state; a core goes deeper only after a whole idle-check window fully idle. Not idle disable: idle cores still sleep deep. Battery values unchanged.",
+          ru: "Пороги перехода в более глубокий и неглубокий простой процессора 100 / 100 от сети («Сбалансированный»: 60 / 40). Ядра, которые ненадолго засыпают между кадрами игры, остаются в неглубоком простое; глубже ядро уходит только после целого окна проверки полностью в простое. Это не отключение простоя: простаивающие ядра по-прежнему засыпают глубоко. Значения от батареи не меняются." },
+      ] },
+    ] },
   { v: "2.5.3", date: "2026-12-10",
     groups: [
       { en: "Domain Net", ru: "Domain Net", items: [
