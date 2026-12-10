@@ -374,7 +374,13 @@ $folders = @((Join-Path $env:ProgramFiles 'Domain OS'), $data, (Join-Path $env:P
 $until = (Get-Date).AddMinutes(3)
 while ((Get-Date) -lt $until -and @($folders | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0) { Start-Sleep -Seconds 3 }
 $left = @($folders | Where-Object { Test-Path -LiteralPath $_ })
-$ct = Get-ScheduledTask -TaskPath '\' -TaskName 'Domain OS cleanup after Undo' -ErrorAction SilentlyContinue
+# The task unregisters itself as its last step, just after the folders are gone: give it a moment.
+$until = (Get-Date).AddSeconds(60)
+do {
+    $ct = Get-ScheduledTask -TaskPath '\' -TaskName 'Domain OS cleanup after Undo' -ErrorAction SilentlyContinue
+    if (-not $ct -or $left.Count -gt 0) { break }
+    Start-Sleep -Seconds 2
+} while ((Get-Date) -lt $until)
 if ($left.Count -eq 0) {
     Write-Host 'The Domain OS folders are deleted.'
     if ($ct) { Fail 'the cleanup task did not remove itself after deleting the folders' }
