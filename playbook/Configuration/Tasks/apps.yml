@@ -31,6 +31,9 @@ actions:
   - !appx: {name: 'Microsoft.PCManager*', type: family, option: 'apps-basic'}                 # PC Manager ("cleaner", runs in the background)
   - !appx: {name: 'Microsoft.MicrosoftPCManager*', type: family, option: 'apps-basic'}
   - !appx: {name: 'Microsoft.M365Companions*', type: family, option: 'apps-basic'}            # Microsoft 365 companions (People/Files/Calendar, start with Windows)
+  # Quick Assist (remote help through a Microsoft account), since 2.5.7 removed always, whatever the options: scammers use
+  # it to take over PCs. For every account and for new accounts; Undo lists it, it comes back from the Microsoft Store.
+  - !appx: {name: 'MicrosoftCorporationII.QuickAssist*', type: family}
 
   # Removed apps stay removed after a feature update (for example 25H2 -> 26H2): Windows does not provision a package
   # again when its family is listed under Deprovisioned. Undo deletes these keys, so the Store can bring the apps back.
@@ -68,6 +71,7 @@ actions:
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.PCManager_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftPCManager_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.M365Companions_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe', operation: add, errorAction: Log}
 
   # Windows Update would bring Dev Home and the new Outlook back: these two keys are its to-do list for that (Cross
   # Device's entry stays since 2.2.7: the app is kept and updates through it). They are deleted, not saved: "Undo Domain OS" does not create them again (Windows writes them again with

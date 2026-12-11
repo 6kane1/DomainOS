@@ -40,22 +40,49 @@ actions:
     weight: 1
     handleExitCodes: {'!0': Halt}
 
-  # The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account.
-  # Ordinary settings (no policy is set): the user can change both in Settings at any time; the earlier look is saved
-  # and "Undo Domain OS" puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow.
+  # The Domain OS look (since 2.5.8 one choice: Domain OS Dark = theme-dark, Domain OS Light = theme-light, or theme-keep =
+  # nothing here; the colours are in interface.yml). For the installing account: a desktop slideshow (the 14 dark
+  # pictures, or their 14 light versions), the dark lock screen picture in both (Windows draws the lock clock and text in
+  # white), and the two themes "Domain OS Dark" / "Domain OS Light" in Settings > Personalization > Themes. Ordinary
+  # settings (no policy is set): the user can change both in Settings at any time; the earlier look is saved and "Undo
+  # Domain OS" puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow.
   # Windows re-encodes every JPEG wallpaper at 85 % quality by default, which shows as blocks and bands on dark
   # gradients. 100 keeps the picture as it is (since 2.4.4). An ordinary setting: saved with the others, Undo puts it back.
-  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'JPEGImportQuality', data: '100', type: REG_DWORD, option: 'wallpaper', errorAction: Log}
-  - !writeStatus: {status: 'Setting the Domain OS wallpapers', option: 'wallpaper'}
+  # Cosmetic since 2.5.8: a failure is logged and never stops the install (handleExitCodes Log; before, it halted).
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'JPEGImportQuality', data: '100', type: REG_DWORD, option: '!theme-keep', errorAction: Log}
+  - !writeStatus: {status: 'Setting the Domain OS wallpapers', option: '!theme-keep'}
   - !run:
     exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
-    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Wallpapers.ps1"'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Wallpapers.ps1" -Look Dark'
     runas: currentUserElevated
     exeDir: true
     wait: true
     weight: 2
-    option: 'wallpaper'
-    handleExitCodes: {'!0': Halt}
+    option: 'theme-dark'
+    handleExitCodes: {'!0': Log}
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Wallpapers.ps1" -Look Light'
+    runas: currentUserElevated
+    exeDir: true
+    wait: true
+    weight: 2
+    option: 'theme-light'
+    handleExitCodes: {'!0': Log}
+  # The rest of the look, the same in both themes (Set-Appearance.ps1, for the whole PC): the two themes in Start >
+  # Domain OS ("Dark theme", "Light theme": they open the .theme file, which switches the look without a reinstall), the
+  # system drive icon (Explorer DriveIcons key, only when no other program set one) and the Start folder icon
+  # (desktop.ini), the Domain OS support entry in Settings > System > About (OEMInformation) ONLY when the PC maker left
+  # it empty. Every earlier value is saved first (Undo\appearance.json); Undo puts it back. Cosmetic: never stops the install.
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Appearance.ps1"'
+    runas: currentUserElevated
+    exeDir: true
+    wait: true
+    weight: 1
+    option: '!theme-keep'
+    handleExitCodes: {'!0': Log}
 
   # The "Domain OS" power plan: a copy of Balanced with USB selective suspend and PCIe ASPM off, display and disk never
   # turned off (the display setting is a convenience, not a performance setting; OLED owners may want a timeout).

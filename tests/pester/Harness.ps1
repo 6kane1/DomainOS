@@ -176,6 +176,12 @@ function global:Remove-Item {
 # ---- scheduled tasks, services, apps, processes ------------------------------------------------------------------
 function global:Get-ScheduledTask {
     [CmdletBinding()] param([string]$TaskPath, [Parameter(Position = 0)][string]$TaskName)
+    if ($TaskPath -and -not $TaskName) {   # every task of a folder
+        $list = @($global:DosTasks.Keys | Where-Object { $_.StartsWith($TaskPath, [StringComparison]::OrdinalIgnoreCase) -and $_.Substring($TaskPath.Length) -notmatch '\\' })
+        if ($list.Count -eq 0) { Write-Error "No MSFT_ScheduledTask objects found with property 'TaskPath' equal to '$TaskPath'." -Category ObjectNotFound; return }
+        foreach ($f in $list) { [pscustomobject]@{ TaskPath = $TaskPath; TaskName = $f.Substring($TaskPath.Length); State = $global:DosTasks[$f].State; Actions = $global:DosTasks[$f].Actions; FullName = $f } }
+        return
+    }
     $full = if ($TaskPath) { $TaskPath + $TaskName } else { @($global:DosTasks.Keys | Where-Object { $_ -like "*\$TaskName" })[0] }
     if ($full -and $global:DosTasks.ContainsKey($full)) {
         $t = $global:DosTasks[$full]
@@ -193,11 +199,11 @@ function global:Enable-ScheduledTask { [CmdletBinding()] param([Parameter(ValueF
 function global:Disable-ScheduledTask { [CmdletBinding()] param([Parameter(ValueFromPipeline)]$InputObject) process { try { Set-DosTaskState $InputObject 'Disabled' } catch { Write-Error $_.Exception.Message } } }
 $global:DosActions = New-Object System.Collections.Generic.List[object]
 function global:New-ScheduledTaskAction { param([string]$Execute, [string]$Argument, [string]$WorkingDirectory) $a = [pscustomobject]@{ Execute = $Execute; Arguments = $Argument }; $global:DosActions.Add($a); $a }
-function global:New-ScheduledTaskTrigger { param([switch]$AtLogOn, [switch]$Once, $At) [pscustomobject]@{ AtLogOn = [bool]$AtLogOn; Delay = $null; EndBoundary = $null } }
+function global:New-ScheduledTaskTrigger { param([switch]$AtLogOn, [switch]$AtStartup, [switch]$Once, $At) [pscustomobject]@{ AtLogOn = [bool]$AtLogOn; AtStartup = [bool]$AtStartup; Delay = $null; EndBoundary = $null } }
 function global:New-ScheduledTaskPrincipal { param([string]$UserId, [string]$GroupId, [string]$LogonType, [string]$RunLevel) [pscustomobject]@{ UserId = $UserId; GroupId = $GroupId; LogonType = $LogonType; RunLevel = $RunLevel } }
 function global:New-ScheduledTaskSettingsSet { param([switch]$AllowStartIfOnBatteries, [switch]$DontStopIfGoingOnBatteries, $DeleteExpiredTaskAfter, $ExecutionTimeLimit) [pscustomobject]@{ ExecutionTimeLimit = $ExecutionTimeLimit } }
 function global:Register-ScheduledTask {
-    [CmdletBinding()] param([string]$TaskName, [string]$TaskPath = '\', $Action, $Trigger, $Principal, $Settings, [string]$Xml, [switch]$Force)
+    [CmdletBinding()] param([string]$TaskName, [string]$TaskPath = '\', $Action, $Trigger, $Principal, $Settings, [string]$Xml, [string]$Description, [switch]$Force)
     $acts = @($Action)
     if ($Xml) {
         $doc = [xml]$Xml       # throws on a malformed task XML
@@ -242,7 +248,7 @@ function Remove-DomainOSWriteAces($Item) { }
 $script:DomainOSAdminSids = $null
 # the account comes from the process token on Windows; here from the sandbox's variables
 function Get-DomainOSUser { return [pscustomobject]@{ Name = $env:USERNAME; Full = "$env:USERDOMAIN\$env:USERNAME"; Sid = 'S-1-5-21-1-2-3-1001' } }
-function Get-DomainOSUserFolder([string]$Which) { switch ($Which) { 'ApplicationData' { return $env:APPDATA } 'LocalApplicationData' { return $env:LOCALAPPDATA } default { throw "the folder $Which is not faked" } } }
+function Get-DomainOSUserFolder([string]$Which) { switch ($Which) { 'ApplicationData' { return $env:APPDATA } 'LocalApplicationData' { return $env:LOCALAPPDATA } 'Desktop' { return $env:DosUserDesktop } default { throw "the folder $Which is not faked" } } }
 function Get-DomainOSAdminSids { $s = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase); foreach ($x in @($DomainOSTrustedOwners) + @($global:DosAdminAccounts)) { if ($x) { [void]$s.Add($x) } }; return ,$s }
 '@
 $global:DosAdminAccounts = @('S-1-5-21-1-2-3-1001')   # the administrator account that installs
@@ -271,7 +277,8 @@ function global:New-DosSandbox {
         [IO.File]::WriteAllText($p, $t.Replace("[Environment]::GetFolderPath('CommonDesktopDirectory')", '$env:DosPublicDesktop'), (New-Object Text.UTF8Encoding($true)))
     }
     $env:DosPublicDesktop = Join-Path $root 'PublicDesktop'
-    New-Item -ItemType Directory -Force -Path $env:DosPublicDesktop | Out-Null
+    $env:DosUserDesktop = Join-Path $root 'Desktop'
+    New-Item -ItemType Directory -Force -Path $env:DosPublicDesktop, $env:DosUserDesktop | Out-Null
     $env:ProgramData = Join-Path $root 'ProgramData'
     $env:ProgramFiles = Join-Path $root 'ProgramFiles'
     $env:SystemRoot = if ($global:DosOnWindows) { $global:DosRealSystemRoot } else { Join-Path $root 'Windows' }
@@ -322,6 +329,7 @@ function global:New-Object {
 function global:Enable-DosSystemRunner {
     $global:DosOnStartTask = {
         param($name)
+        if ($name -ne 'Domain OS Undo (SYSTEM, one-shot)') { return }   # other tasks (the cleanup after Undo) are only recorded
         $t = $global:DosRegisteredTasks | Where-Object Name -eq $name | Select-Object -Last 1
         if (-not $t) { throw "task $name was not registered" }
         $arg = $t.Action.Arguments

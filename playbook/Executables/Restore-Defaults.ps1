@@ -1,5 +1,11 @@
 ﻿<#
   Domain OS — puts back items that earlier versions (1.5.0–1.6.6) changed and this version no longer touches.
+  Since 2.5.6 also the long DPC thresholds of 2.5.4–2.5.5, but only while they still hold the values Domain OS wrote
+  (50 / 2); a failure on those is logged and does not stop the install.
+  Since 2.5.7 also the services of the hardware options (svc-no-printer, svc-no-sharing, svc-no-sensors, cap-no-fax;
+  $DomainOSOptionServices in DomainOS-Common.ps1) whose option is NOT ticked in this install (HKLM\SOFTWARE\Domain OS\
+  Options, written by Tasks\options.yml just before this script): unticking an option gives the services back. A
+  service whose option is ticked is left to services.yml.
 
   The values come from %ProgramData%\Domain OS\Undo\state.json, written before the very first install: every
   service gets the start-up type it had, every task its enabled state, every registry value its data (or is
@@ -24,7 +30,19 @@ $log = Join-Path $data 'Logs\install.log'
 function Write-Log([string]$text) { Add-Content -Path $log -Value ('{0:yyyy-MM-dd HH:mm:ss}  [Defaults] {1}' -f (Get-Date), $text) -Encoding UTF8; Write-Host $text }
 function PsPath([string]$p) { $p -replace '^HKLM\\', 'Registry::HKEY_LOCAL_MACHINE\' -replace '^HKCU\\', 'Registry::HKEY_CURRENT_USER\' }
 
-$services = $DomainOSLegacyServices | Where-Object { $_ -ne 'TrkWks' }   # TrkWks: Set-TrkWks.ps1
+$services = @($DomainOSLegacyServices | Where-Object { $_ -ne 'TrkWks' })   # TrkWks: Set-TrkWks.ps1
+# The services of the hardware options (2.5.7): only those whose option is not ticked now. Options not readable (an
+# install without the record) = none ticked: the services are put back here and services.yml disables them again
+# afterwards when the option is in fact chosen.
+$ticked = @()
+try {
+    $ok = Get-Item -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Options' -ErrorAction Stop
+    $ticked = @($ok.GetValueNames() | Where-Object { [string]$ok.GetValue($_) -eq '1' })
+} catch { }
+foreach ($name in @($DomainOSOptionServices.Keys)) {
+    if ($ticked -contains $DomainOSOptionServices[$name]) { continue }
+    if ($services -notcontains $name) { $services += $name }
+}
 $tasks = $DomainOSLegacyTasks
 # Game Mode is no longer here: since 2.1.0 gaming.yml switches it on explicitly. Putting back the value saved before
 # the first install switched it off again on PCs where it had been off then. The wallpaper values of 1.4.0-2.1.0 are
@@ -63,6 +81,31 @@ foreach ($v in $values) {
     $r = $state.registry | Where-Object { $_.path -eq $v[0] -and $_.name -eq $v[1] } | Select-Object -First 1
     if (-not $r -or $r.unreadable) { continue }
     $path = PsPath $r.path
+    # Entries with a third element (the long DPC thresholds of 2.5.4-2.5.5): only while the value still holds the DWORD
+    # Domain OS wrote. Anything else (changed by the user, absent, unreadable) is left alone, and a failure is logged
+    # without stopping the install.
+    $guarded = @($v).Count -ge 3
+    if ($guarded) {
+        $now = $null; $kind = ''
+        try {
+            $k = Get-Item -LiteralPath $path -ErrorAction Stop
+            if ($k.GetValueNames() -contains $r.name) { $now = $k.GetValue($r.name); $kind = $k.GetValueKind($r.name).ToString() }
+        } catch { }
+        if ($null -eq $now) { continue }
+        if ($kind -ne 'DWord' -or [int64]$now -ne [int64]$v[2]) { Write-Log "registry $($r.path)\$($r.name) = $now is not the value Domain OS set ($($v[2])): left alone"; continue }
+        try {
+            if ($r.exists) {
+                if ($kinds -notcontains $r.kind) { throw "unexpected value type '$($r.kind)'" }
+                $data = switch ($r.kind) { 'MultiString' { [string[]]@($r.data) } 'Binary' { [byte[]]@($r.data) } 'DWord' { [int]$r.data } 'QWord' { [long]$r.data } default { [string]$r.data } }
+                New-ItemProperty -LiteralPath $path -Name $r.name -Value $data -PropertyType $r.kind -Force -ErrorAction Stop | Out-Null
+                $done++; Write-Log "registry $($r.path)\$($r.name) = $($r.data) (the value before Domain OS)"
+            } else {
+                Remove-ItemProperty -LiteralPath $path -Name $r.name -Force -ErrorAction Stop
+                $done++; Write-Log "registry $($r.path)\$($r.name) removed (Domain OS had set it to $($v[2]); it did not exist)"
+            }
+        } catch { Write-Log "Could not put back $($r.path)\$($r.name) (the install goes on): $($_.Exception.Message)" }
+        continue
+    }
     try {
         if ($r.exists) {
             if ($kinds -notcontains $r.kind) { throw "unexpected value type '$($r.kind)'" }

@@ -5,10 +5,16 @@ actions:
   # Diagnostic data: level 0 (since 2.2.6).
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', value: 'AllowTelemetry', data: '0', type: REG_DWORD, errorAction: Log}
   # The telemetry service and its push helper: background work and uploads with no use for the owner of the PC.
-  - !service: {name: 'DiagTrack', operation: stop, errorAction: Ignore}
+  # Disabled first, then stopped (since 2.5.6): a disabled service cannot be started again by a trigger in between.
   - !service: {name: 'DiagTrack', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'dmwappushservice', operation: stop, errorAction: Ignore}
+  - !service: {name: 'DiagTrack', operation: stop, errorAction: Ignore}
   - !service: {name: 'dmwappushservice', operation: change, startup: 4, errorAction: Ignore}
+  - !service: {name: 'dmwappushservice', operation: stop, errorAction: Ignore}
+  # The telemetry service's own trace session (autologger Diagtrack-Listener) is not started at boot any more: DiagTrack
+  # is disabled above, so the session only collects for nothing (since 2.5.7; README rule: only the sessions of services
+  # we switch off ourselves). Some autologger keys refuse writes even to SYSTEM: AME writes with TrustedInstaller
+  # rights, and a refusal is only logged. [check: warn] the final check warns instead of stopping the install.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\Diagtrack-Listener', value: 'Start', data: '0', type: REG_DWORD, errorAction: Log}
   # The rest of the documented "Data Collection and Preview Builds" policies that work on Home and Pro: no feedback
   # prompts, no device name in diagnostic data, no extra diagnostic logs or crash dumps collected for upload, no
   # OneSettings download of diagnostic configuration, no notification when the level changes.
@@ -35,6 +41,14 @@ actions:
   - !registryValue: {path: 'HKCU\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy', value: 'HasAccepted', data: '0', type: REG_DWORD, errorAction: Log}
   # Microsoft Edge: no optional diagnostic data (Edge policy DiagnosticData = 0, required only).
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'DiagnosticData', data: '0', type: REG_DWORD, errorAction: Log}
+  # Edge stays; its extras go (since 2.5.7, documented Edge policies): no first-run window, no shopping assistant, no
+  # recommendations and feature pop-ups, no sidebar (with Copilot). Edge's updater no longer puts the desktop
+  # shortcut back after an update.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'HideFirstRunExperience', data: '1', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'EdgeShoppingAssistantEnabled', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'ShowRecommendationsEnabled', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'HubsSidebarEnabled', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate', value: 'CreateDesktopShortcutDefault', data: '0', type: REG_DWORD, errorAction: Log}
 
   # Scheduled data collection. The compatibility appraiser is known for long disk and CPU bursts.
   - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser', operation: disable, errorAction: Ignore}
@@ -64,6 +78,9 @@ actions:
   # Activity history is not collected and not uploaded.
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'PublishUserActivities', data: '0', type: REG_DWORD, errorAction: Log}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'UploadUserActivities', data: '0', type: REG_DWORD, errorAction: Log}
+  # "Find my device" off (policy Experience/AllowFindMyDevice, since 2.5.7): no location reports of this PC to the
+  # Microsoft account. Of no use on a desktop.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\FindMyDevice', value: 'AllowFindMyDevice', data: '0', type: REG_DWORD, errorAction: Log}
   # Recall (snapshots of the screen) stays off.
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableAIDataAnalysis', data: '1', type: REG_DWORD, errorAction: Log}
   # Click to Do (AI actions on what is on the screen; it reads the screen in the background) stays off.
@@ -75,6 +92,20 @@ actions:
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement', value: 'ScoobeSystemSettingEnabled', data: '0', type: REG_DWORD, errorAction: Log}
   # Start menu search asks only the PC, not Bing.
   - !registryValue: {path: 'HKCU\Software\Policies\Microsoft\Windows\Explorer', value: 'DisableSearchBoxSuggestions', data: '1', type: REG_DWORD, errorAction: Log}
+  # Since 2.5.7: no "search highlights" (picture of the day, events) in Start search (policy Search/AllowSearchHighlights),
+  # no online tips and advertising cards in Settings (policy Settings/AllowOnlineTips).
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search', value: 'EnableDynamicContentInWSB', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'AllowOnlineTips', data: '0', type: REG_DWORD, errorAction: Log}
+  # Since 2.5.7: the Home page of Settings (Game Pass, Microsoft 365 and OneDrive cards) is hidden; Settings opens on
+  # System. Policy "Settings Page Visibility" (one value for the whole list; Domain OS sets no other page).
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'SettingsPageVisibility', data: 'hide:home', type: REG_SZ, errorAction: Log}
+  # Since 2.5.7: no account notifications in Start (Microsoft 365, OneDrive and backup reminders) and no OneDrive /
+  # Microsoft 365 advertising in Explorer (the switches in Settings > Personalization > Start and Explorer's Options).
+  # Per user: AME Wizard writes them into every account and the default profile, like the other HKCU values here.
+  # [check: warn] Windows rewrites some Explorer\Advanced values after sign-in on some builds: warn, do not stop.
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'Start_AccountNotifications', data: '0', type: REG_DWORD, errorAction: Log}
+  # [check: warn] (same as above)
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowSyncProviderNotifications', data: '0', type: REG_DWORD, errorAction: Log}
   # Widgets board (news feed process).
   # On some 26H2 builds this key is locked even for TrustedInstaller: then it is logged and the install goes on.
   # [check: warn] Check-DomainOS.ps1 reports a difference here as a warning, not as a failure, for that reason.

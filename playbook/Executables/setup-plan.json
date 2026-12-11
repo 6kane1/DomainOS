@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "2.5.0",
+ "version": "2.5.8",
  "builds": [
   "26200",
   "26300"
@@ -17,11 +17,6 @@
     {
      "name": "install-runtimes",
      "text": "Install Visual C++, DirectX runtime and 7-Zip",
-     "default": true
-    },
-    {
-     "name": "wallpaper",
-     "text": "Domain OS wallpapers (desktop slideshow + lock screen)",
      "default": true
     }
    ]
@@ -42,16 +37,43 @@
    ]
   },
   {
-   "description": "Windows defaults: taskbar, theme, notifications and administrator prompts.",
+   "description": "How Windows looks: Domain OS Dark, Domain OS Light or as it is now.",
+   "options": [
+    {
+     "name": "theme-dark",
+     "text": "Domain OS Dark: dark mode, graphite accent, wallpapers",
+     "default": true,
+     "was": [
+      "wallpaper",
+      "ui-dark"
+     ]
+    },
+    {
+     "name": "theme-light",
+     "text": "Domain OS Light: light mode, black title bars, light wallpapers",
+     "default": false,
+     "was": [
+      "wallpaper",
+      "!ui-dark"
+     ]
+    },
+    {
+     "name": "theme-keep",
+     "text": "Keep the Windows look (no colours, wallpapers or icons)",
+     "default": false,
+     "was": [
+      "!wallpaper"
+     ]
+    }
+   ],
+   "radio": true
+  },
+  {
+   "description": "Windows defaults: taskbar, notifications and administrator prompts.",
    "options": [
     {
      "name": "taskbar-clean",
      "text": "Clean taskbar: only the Start button, no pins",
-     "default": true
-    },
-    {
-     "name": "ui-dark",
-     "text": "Dark theme for Windows and apps",
      "default": true
     },
     {
@@ -97,6 +119,41 @@
     {
      "name": "svc-search",
      "text": "Switch off file indexing (file search gets slow)",
+     "default": false
+    }
+   ]
+  },
+  {
+   "description": "Hardware this PC does not have: each line switches its services off.",
+   "options": [
+    {
+     "name": "svc-no-printer",
+     "text": "No printer: printing and Print to PDF stop working",
+     "default": false
+    },
+    {
+     "name": "svc-no-sharing",
+     "text": "No file sharing from this PC (other PCs' shares still open)",
+     "default": false
+    },
+    {
+     "name": "svc-no-sensors",
+     "text": "No sensors, fingerprint, smart cards, location (and auto time zone)",
+     "default": false
+    }
+   ]
+  },
+  {
+   "description": "Windows parts for hardware this PC does not have. Settings can add them back.",
+   "options": [
+    {
+     "name": "cap-no-face",
+     "text": "No face sign-in: remove Hello face (PCs without an IR camera)",
+     "default": false
+    },
+    {
+     "name": "cap-no-fax",
+     "text": "No fax and scan: remove Fax and Scan (some scanners need it)",
      "default": false
     }
    ]
@@ -208,16 +265,6 @@
    "kind": "registryValue",
    "src": "Tasks/options.yml:15",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
-   "value": "wallpaper",
-   "data": "1",
-   "type": "REG_DWORD",
-   "option": "wallpaper",
-   "errorAction": "Halt"
-  },
-  {
-   "kind": "registryValue",
-   "src": "Tasks/options.yml:16",
-   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "updates-no-feature",
    "data": "1",
    "type": "REG_DWORD",
@@ -226,7 +273,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:17",
+   "src": "Tasks/options.yml:16",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "updates-no-drivers",
    "data": "1",
@@ -236,7 +283,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:18",
+   "src": "Tasks/options.yml:17",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "taskbar-clean",
    "data": "1",
@@ -246,17 +293,37 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:19",
+   "src": "Tasks/options.yml:18",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
-   "value": "ui-dark",
+   "value": "theme-dark",
    "data": "1",
    "type": "REG_DWORD",
-   "option": "ui-dark",
+   "option": "theme-dark",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:19",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "theme-light",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-light",
    "errorAction": "Halt"
   },
   {
    "kind": "registryValue",
    "src": "Tasks/options.yml:20",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "theme-keep",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-keep",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:21",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "ui-no-notifications",
    "data": "1",
@@ -266,7 +333,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:21",
+   "src": "Tasks/options.yml:22",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "uac-no-prompt",
    "data": "1",
@@ -276,7 +343,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:22",
+   "src": "Tasks/options.yml:23",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "apps-basic",
    "data": "1",
@@ -286,7 +353,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:23",
+   "src": "Tasks/options.yml:24",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "apps-onedrive",
    "data": "1",
@@ -296,7 +363,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:24",
+   "src": "Tasks/options.yml:25",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "apps-max",
    "data": "1",
@@ -306,7 +373,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:25",
+   "src": "Tasks/options.yml:26",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "svc-basic",
    "data": "1",
@@ -316,7 +383,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:26",
+   "src": "Tasks/options.yml:27",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "svc-search",
    "data": "1",
@@ -326,7 +393,57 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:27",
+   "src": "Tasks/options.yml:28",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "svc-no-printer",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "svc-no-printer",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:29",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "svc-no-sharing",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "svc-no-sharing",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:30",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "svc-no-sensors",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "svc-no-sensors",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:31",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "cap-no-face",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "cap-no-face",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:32",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "cap-no-fax",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "cap-no-fax",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:33",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "power-plan",
    "data": "1",
@@ -336,7 +453,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:28",
+   "src": "Tasks/options.yml:34",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "hibernate-off",
    "data": "1",
@@ -346,7 +463,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:29",
+   "src": "Tasks/options.yml:35",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "bg-apps",
    "data": "1",
@@ -559,43 +676,49 @@
    "option": "apps-basic"
   },
   {
+   "kind": "appx",
+   "src": "Tasks/apps.yml:36",
+   "name": "MicrosoftCorporationII.QuickAssist*",
+   "type": "family"
+  },
+  {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:40",
+   "src": "Tasks/apps.yml:43",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0",
    "operation": "delete",
    "errorAction": "Ignore"
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:41",
+   "src": "Tasks/apps.yml:44",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.Getstarted_8wekyb3d8bbwe",
    "operation": "delete",
    "errorAction": "Ignore"
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:42",
+   "src": "Tasks/apps.yml:45",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.549981C3F5F10_8wekyb3d8bbwe",
    "operation": "delete",
    "errorAction": "Ignore"
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:43",
+   "src": "Tasks/apps.yml:46",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.WindowsMaps_8wekyb3d8bbwe",
    "operation": "delete",
    "errorAction": "Ignore"
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:44",
+   "src": "Tasks/apps.yml:47",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftWindows.CrossDevice_cw5n1h2txyewy",
    "operation": "delete",
    "errorAction": "Ignore"
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:45",
+   "src": "Tasks/apps.yml:48",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\clipchamp.clipchamp_yxz26nhyzhsrt",
    "operation": "add",
    "option": "apps-basic",
@@ -603,7 +726,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:46",
+   "src": "Tasks/apps.yml:49",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.BingNews_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -611,7 +734,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:47",
+   "src": "Tasks/apps.yml:50",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.BingWeather_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -619,7 +742,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:48",
+   "src": "Tasks/apps.yml:51",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.BingSearch_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -627,7 +750,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:49",
+   "src": "Tasks/apps.yml:52",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -635,7 +758,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:50",
+   "src": "Tasks/apps.yml:53",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MSTeams_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -643,7 +766,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:51",
+   "src": "Tasks/apps.yml:54",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftTeams_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -651,7 +774,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:52",
+   "src": "Tasks/apps.yml:55",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.Copilot_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -659,7 +782,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:53",
+   "src": "Tasks/apps.yml:56",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.OutlookForWindows_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -667,7 +790,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:54",
+   "src": "Tasks/apps.yml:57",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.Windows.DevHome_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -675,7 +798,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:55",
+   "src": "Tasks/apps.yml:58",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -683,7 +806,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:56",
+   "src": "Tasks/apps.yml:59",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.GetHelp_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -691,7 +814,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:57",
+   "src": "Tasks/apps.yml:60",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -699,7 +822,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:58",
+   "src": "Tasks/apps.yml:61",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -707,7 +830,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:59",
+   "src": "Tasks/apps.yml:62",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.Todos_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -715,7 +838,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:60",
+   "src": "Tasks/apps.yml:63",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.ZuneVideo_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -723,7 +846,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:61",
+   "src": "Tasks/apps.yml:64",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\microsoft.windowscommunicationsapps_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -731,7 +854,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:62",
+   "src": "Tasks/apps.yml:65",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -739,7 +862,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:63",
+   "src": "Tasks/apps.yml:66",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.YourPhone_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -747,7 +870,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:64",
+   "src": "Tasks/apps.yml:67",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy",
    "operation": "add",
    "option": "apps-basic",
@@ -755,7 +878,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:65",
+   "src": "Tasks/apps.yml:68",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Disney.37853FC22B2CE_6rarf9sa4v8jt",
    "operation": "add",
    "option": "apps-basic",
@@ -763,7 +886,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:66",
+   "src": "Tasks/apps.yml:69",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\7EE7776C.LinkedInforWindows_w1wdnht996qgy",
    "operation": "add",
    "option": "apps-basic",
@@ -771,7 +894,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:67",
+   "src": "Tasks/apps.yml:70",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.Windows.AIHub_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -779,7 +902,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:68",
+   "src": "Tasks/apps.yml:71",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.PCManager_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -787,7 +910,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:69",
+   "src": "Tasks/apps.yml:72",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.MicrosoftPCManager_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -795,7 +918,7 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:70",
+   "src": "Tasks/apps.yml:73",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\Microsoft.M365Companions_8wekyb3d8bbwe",
    "operation": "add",
    "option": "apps-basic",
@@ -803,21 +926,28 @@
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:75",
+   "src": "Tasks/apps.yml:74",
+   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe",
+   "operation": "add",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryKey",
+   "src": "Tasks/apps.yml:79",
    "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\DevHomeUpdate",
    "option": "apps-basic",
    "errorAction": "Log"
   },
   {
    "kind": "registryKey",
-   "src": "Tasks/apps.yml:76",
+   "src": "Tasks/apps.yml:80",
    "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\OutlookUpdate",
    "option": "apps-basic",
    "errorAction": "Log"
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:81",
+   "src": "Tasks/apps.yml:85",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SilentInstalledAppsEnabled",
    "data": "0",
@@ -827,7 +957,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:82",
+   "src": "Tasks/apps.yml:86",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "PreInstalledAppsEnabled",
    "data": "0",
@@ -837,7 +967,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:83",
+   "src": "Tasks/apps.yml:87",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "PreInstalledAppsEverEnabled",
    "data": "0",
@@ -847,7 +977,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:84",
+   "src": "Tasks/apps.yml:88",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "OemPreInstalledAppsEnabled",
    "data": "0",
@@ -857,7 +987,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:85",
+   "src": "Tasks/apps.yml:89",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "ContentDeliveryAllowed",
    "data": "0",
@@ -867,7 +997,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:86",
+   "src": "Tasks/apps.yml:90",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "RotatingLockScreenEnabled",
    "data": "0",
@@ -877,7 +1007,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:87",
+   "src": "Tasks/apps.yml:91",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "RotatingLockScreenOverlayEnabled",
    "data": "0",
@@ -887,7 +1017,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:88",
+   "src": "Tasks/apps.yml:92",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SystemPaneSuggestionsEnabled",
    "data": "0",
@@ -897,7 +1027,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:89",
+   "src": "Tasks/apps.yml:93",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-310093Enabled",
    "data": "0",
@@ -907,7 +1037,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:90",
+   "src": "Tasks/apps.yml:94",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-310094Enabled",
    "data": "0",
@@ -917,7 +1047,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:91",
+   "src": "Tasks/apps.yml:95",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-338382Enabled",
    "data": "0",
@@ -927,7 +1057,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:92",
+   "src": "Tasks/apps.yml:96",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-338389Enabled",
    "data": "0",
@@ -937,7 +1067,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:93",
+   "src": "Tasks/apps.yml:97",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-338393Enabled",
    "data": "0",
@@ -947,7 +1077,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:94",
+   "src": "Tasks/apps.yml:98",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-353694Enabled",
    "data": "0",
@@ -957,7 +1087,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:95",
+   "src": "Tasks/apps.yml:99",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-353696Enabled",
    "data": "0",
@@ -967,7 +1097,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:96",
+   "src": "Tasks/apps.yml:100",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-88000325Enabled",
    "data": "0",
@@ -977,7 +1107,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/apps.yml:97",
+   "src": "Tasks/apps.yml:101",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
    "value": "SubscribedContent-88000326Enabled",
    "data": "0",
@@ -987,7 +1117,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/apps.yml:101",
+   "src": "Tasks/apps.yml:105",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Remove-OneDrive.ps1\"",
    "runas": "currentUserElevated",
@@ -1001,42 +1131,42 @@
   },
   {
    "kind": "appx",
-   "src": "Tasks/apps.yml:112",
+   "src": "Tasks/apps.yml:116",
    "name": "Microsoft.GamingApp*",
    "type": "family",
    "option": "apps-max"
   },
   {
    "kind": "appx",
-   "src": "Tasks/apps.yml:113",
+   "src": "Tasks/apps.yml:117",
    "name": "Microsoft.Windows.Photos*",
    "type": "family",
    "option": "apps-max"
   },
   {
    "kind": "appx",
-   "src": "Tasks/apps.yml:114",
+   "src": "Tasks/apps.yml:118",
    "name": "Microsoft.WindowsCamera*",
    "type": "family",
    "option": "apps-max"
   },
   {
    "kind": "appx",
-   "src": "Tasks/apps.yml:115",
+   "src": "Tasks/apps.yml:119",
    "name": "Microsoft.WindowsSoundRecorder*",
    "type": "family",
    "option": "apps-max"
   },
   {
    "kind": "appx",
-   "src": "Tasks/apps.yml:116",
+   "src": "Tasks/apps.yml:120",
    "name": "Microsoft.WindowsAlarms*",
    "type": "family",
    "option": "apps-max"
   },
   {
    "kind": "appx",
-   "src": "Tasks/apps.yml:117",
+   "src": "Tasks/apps.yml:121",
    "name": "Microsoft.MicrosoftStickyNotes*",
    "type": "family",
    "option": "apps-max"
@@ -1057,13 +1187,6 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/privacy.yml:8",
-   "name": "DiagTrack",
-   "operation": "stop",
-   "errorAction": "Ignore"
-  },
-  {
-   "kind": "service",
    "src": "Tasks/privacy.yml:9",
    "name": "DiagTrack",
    "operation": "change",
@@ -1073,7 +1196,7 @@
   {
    "kind": "service",
    "src": "Tasks/privacy.yml:10",
-   "name": "dmwappushservice",
+   "name": "DiagTrack",
    "operation": "stop",
    "errorAction": "Ignore"
   },
@@ -1086,8 +1209,24 @@
    "errorAction": "Ignore"
   },
   {
+   "kind": "service",
+   "src": "Tasks/privacy.yml:12",
+   "name": "dmwappushservice",
+   "operation": "stop",
+   "errorAction": "Ignore"
+  },
+  {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:15",
+   "src": "Tasks/privacy.yml:17",
+   "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener",
+   "value": "Start",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:21",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
    "value": "DoNotShowFeedbackNotifications",
    "data": "1",
@@ -1096,7 +1235,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:16",
+   "src": "Tasks/privacy.yml:22",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
    "value": "LimitDiagnosticLogCollection",
    "data": "1",
@@ -1105,7 +1244,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:17",
+   "src": "Tasks/privacy.yml:23",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
    "value": "LimitDumpCollection",
    "data": "1",
@@ -1114,7 +1253,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:18",
+   "src": "Tasks/privacy.yml:24",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
    "value": "DisableTelemetryOptInSettingsUx",
    "data": "1",
@@ -1123,7 +1262,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:21",
+   "src": "Tasks/privacy.yml:27",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows",
    "value": "CEIPEnable",
    "data": "0",
@@ -1132,7 +1271,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:22",
+   "src": "Tasks/privacy.yml:28",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
    "value": "DisableUAR",
    "data": "1",
@@ -1141,7 +1280,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:23",
+   "src": "Tasks/privacy.yml:29",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
    "value": "Disabled",
    "data": "1",
@@ -1150,7 +1289,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:24",
+   "src": "Tasks/privacy.yml:30",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\MRT",
    "value": "DontReportInfectionInformation",
    "data": "1",
@@ -1159,7 +1298,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:27",
+   "src": "Tasks/privacy.yml:33",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization",
    "value": "AllowInputPersonalization",
    "data": "0",
@@ -1168,7 +1307,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:28",
+   "src": "Tasks/privacy.yml:34",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\TextInput",
    "value": "AllowLinguisticDataCollection",
    "data": "0",
@@ -1177,7 +1316,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:29",
+   "src": "Tasks/privacy.yml:35",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
    "value": "PreventHandwritingErrorReports",
    "data": "1",
@@ -1186,7 +1325,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:30",
+   "src": "Tasks/privacy.yml:36",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC",
    "value": "PreventHandwritingDataSharing",
    "data": "1",
@@ -1195,7 +1334,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:31",
+   "src": "Tasks/privacy.yml:37",
    "path": "HKCU\\Software\\Microsoft\\Input\\TIPC",
    "value": "Enabled",
    "data": "0",
@@ -1204,7 +1343,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:32",
+   "src": "Tasks/privacy.yml:38",
    "path": "HKCU\\Software\\Microsoft\\InputPersonalization",
    "value": "RestrictImplicitInkCollection",
    "data": "1",
@@ -1213,7 +1352,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:33",
+   "src": "Tasks/privacy.yml:39",
    "path": "HKCU\\Software\\Microsoft\\InputPersonalization",
    "value": "RestrictImplicitTextCollection",
    "data": "1",
@@ -1222,7 +1361,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:34",
+   "src": "Tasks/privacy.yml:40",
    "path": "HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
    "value": "HarvestContacts",
    "data": "0",
@@ -1231,7 +1370,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:35",
+   "src": "Tasks/privacy.yml:41",
    "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
    "value": "HasAccepted",
    "data": "0",
@@ -1240,7 +1379,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:37",
+   "src": "Tasks/privacy.yml:43",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
    "value": "DiagnosticData",
    "data": "0",
@@ -1248,29 +1387,74 @@
    "errorAction": "Log"
   },
   {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:47",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "HideFirstRunExperience",
+   "data": "1",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:48",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "EdgeShoppingAssistantEnabled",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:49",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "ShowRecommendationsEnabled",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:50",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "HubsSidebarEnabled",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:51",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
+   "value": "CreateDesktopShortcutDefault",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
    "kind": "scheduledTask",
-   "src": "Tasks/privacy.yml:40",
+   "src": "Tasks/privacy.yml:54",
    "path": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
    "operation": "disable",
    "errorAction": "Ignore"
   },
   {
    "kind": "scheduledTask",
-   "src": "Tasks/privacy.yml:41",
+   "src": "Tasks/privacy.yml:55",
    "path": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser Exp",
    "operation": "disable",
    "errorAction": "Ignore"
   },
   {
    "kind": "scheduledTask",
-   "src": "Tasks/privacy.yml:43",
+   "src": "Tasks/privacy.yml:57",
    "path": "\\Microsoft\\Windows\\Application Experience\\MareBackup",
    "operation": "disable",
    "errorAction": "Ignore"
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:46",
+   "src": "Tasks/privacy.yml:60",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
    "value": "AITEnable",
    "data": "0",
@@ -1279,42 +1463,42 @@
   },
   {
    "kind": "scheduledTask",
-   "src": "Tasks/privacy.yml:47",
+   "src": "Tasks/privacy.yml:61",
    "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
    "operation": "disable",
    "errorAction": "Ignore"
   },
   {
    "kind": "scheduledTask",
-   "src": "Tasks/privacy.yml:48",
+   "src": "Tasks/privacy.yml:62",
    "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
    "operation": "disable",
    "errorAction": "Ignore"
   },
   {
    "kind": "scheduledTask",
-   "src": "Tasks/privacy.yml:49",
+   "src": "Tasks/privacy.yml:63",
    "path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
    "operation": "disable",
    "errorAction": "Ignore"
   },
   {
    "kind": "scheduledTask",
-   "src": "Tasks/privacy.yml:50",
+   "src": "Tasks/privacy.yml:64",
    "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient",
    "operation": "disable",
    "errorAction": "Ignore"
   },
   {
    "kind": "scheduledTask",
-   "src": "Tasks/privacy.yml:51",
+   "src": "Tasks/privacy.yml:65",
    "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload",
    "operation": "disable",
    "errorAction": "Ignore"
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:54",
+   "src": "Tasks/privacy.yml:68",
    "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile",
    "value": "DisableNotifications",
    "data": "1",
@@ -1323,7 +1507,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:55",
+   "src": "Tasks/privacy.yml:69",
    "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile",
    "value": "EnableFirewall",
    "data": "1",
@@ -1332,7 +1516,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:56",
+   "src": "Tasks/privacy.yml:70",
    "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile",
    "value": "DisableNotifications",
    "data": "1",
@@ -1341,7 +1525,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:57",
+   "src": "Tasks/privacy.yml:71",
    "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile",
    "value": "EnableFirewall",
    "data": "1",
@@ -1350,7 +1534,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:60",
+   "src": "Tasks/privacy.yml:74",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
    "value": "Enabled",
    "data": "0",
@@ -1359,7 +1543,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:61",
+   "src": "Tasks/privacy.yml:75",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
    "value": "TailoredExperiencesWithDiagnosticDataEnabled",
    "data": "0",
@@ -1368,7 +1552,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:63",
+   "src": "Tasks/privacy.yml:77",
    "path": "HKCU\\Software\\Microsoft\\Siuf\\Rules",
    "value": "NumberOfSIUFInPeriod",
    "data": "0",
@@ -1377,7 +1561,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:65",
+   "src": "Tasks/privacy.yml:79",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
    "value": "PublishUserActivities",
    "data": "0",
@@ -1386,7 +1570,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:66",
+   "src": "Tasks/privacy.yml:80",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
    "value": "UploadUserActivities",
    "data": "0",
@@ -1395,7 +1579,16 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:68",
+   "src": "Tasks/privacy.yml:83",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice",
+   "value": "AllowFindMyDevice",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:85",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
    "value": "DisableAIDataAnalysis",
    "data": "1",
@@ -1404,7 +1597,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:70",
+   "src": "Tasks/privacy.yml:87",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
    "value": "DisableClickToDo",
    "data": "1",
@@ -1413,7 +1606,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:71",
+   "src": "Tasks/privacy.yml:88",
    "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
    "value": "DisableClickToDo",
    "data": "1",
@@ -1422,7 +1615,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:74",
+   "src": "Tasks/privacy.yml:91",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
    "value": "Start_IrisRecommendations",
    "data": "0",
@@ -1431,7 +1624,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:75",
+   "src": "Tasks/privacy.yml:92",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
    "value": "ScoobeSystemSettingEnabled",
    "data": "0",
@@ -1440,7 +1633,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:77",
+   "src": "Tasks/privacy.yml:94",
    "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
    "value": "DisableSearchBoxSuggestions",
    "data": "1",
@@ -1449,7 +1642,52 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/privacy.yml:81",
+   "src": "Tasks/privacy.yml:97",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+   "value": "EnableDynamicContentInWSB",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:98",
+   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "value": "AllowOnlineTips",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:101",
+   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "value": "SettingsPageVisibility",
+   "data": "hide:home",
+   "type": "REG_SZ",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:106",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "value": "Start_AccountNotifications",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:108",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "value": "ShowSyncProviderNotifications",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/privacy.yml:112",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
    "value": "AllowNewsAndInterests",
    "data": "0",
@@ -1523,15 +1761,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:21",
-   "name": "WSearch",
-   "operation": "stop",
-   "option": "svc-search",
-   "errorAction": "Ignore"
-  },
-  {
-   "kind": "service",
-   "src": "Tasks/services.yml:22",
+   "src": "Tasks/services.yml:23",
    "name": "WSearch",
    "operation": "change",
    "startup": "4",
@@ -1539,8 +1769,16 @@
    "errorAction": "Ignore"
   },
   {
+   "kind": "service",
+   "src": "Tasks/services.yml:24",
+   "name": "WSearch",
+   "operation": "stop",
+   "option": "svc-search",
+   "errorAction": "Ignore"
+  },
+  {
    "kind": "run",
-   "src": "Tasks/services.yml:27",
+   "src": "Tasks/services.yml:29",
    "exe": "powercfg.exe",
    "args": "/hibernate off",
    "option": "hibernate-off",
@@ -1548,13 +1786,190 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/services.yml:30",
+   "src": "Tasks/services.yml:32",
    "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
    "value": "LetAppsRunInBackground",
    "data": "2",
    "type": "REG_DWORD",
    "option": "bg-apps",
    "errorAction": "Log"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:50",
+   "name": "Spooler",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-printer",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:51",
+   "name": "Spooler",
+   "operation": "stop",
+   "option": "svc-no-printer",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:52",
+   "name": "PrintNotify",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-printer",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:54",
+   "name": "PrintWorkflowUserSvc",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-printer",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:59",
+   "name": "LanmanServer",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sharing",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:60",
+   "name": "LanmanServer",
+   "operation": "stop",
+   "option": "svc-no-sharing",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:68",
+   "name": "WalletService",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:69",
+   "name": "SensorService",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:70",
+   "name": "SensrSvc",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:71",
+   "name": "SensorDataService",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:72",
+   "name": "SCardSvr",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:73",
+   "name": "ScDeviceEnum",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:74",
+   "name": "MapsBroker",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:75",
+   "name": "WbioSrvc",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:76",
+   "name": "lfsvc",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:78",
+   "name": "BcastDVRUserService",
+   "operation": "change",
+   "startup": "4",
+   "option": "svc-no-sensors",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "run",
+   "src": "Tasks/services.yml:85",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Capabilities.ps1\" -Group Face",
+   "exeDir": "true",
+   "wait": "true",
+   "weight": "5",
+   "option": "cap-no-face",
+   "handleExitCodes": {
+    "!0": "Log"
+   }
+  },
+  {
+   "kind": "service",
+   "src": "Tasks/services.yml:97",
+   "name": "Fax",
+   "operation": "change",
+   "startup": "4",
+   "option": "cap-no-fax",
+   "errorAction": "Ignore"
+  },
+  {
+   "kind": "run",
+   "src": "Tasks/services.yml:98",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Capabilities.ps1\" -Group FaxScan",
+   "exeDir": "true",
+   "wait": "true",
+   "weight": "5",
+   "option": "cap-no-fax",
+   "handleExitCodes": {
+    "!0": "Log"
+   }
   },
   {
    "kind": "service",
@@ -1805,6 +2220,15 @@
    "errorAction": "Log"
   },
   {
+   "kind": "registryValue",
+   "src": "Tasks/updates.yml:25",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+   "value": "DODownloadMode",
+   "data": "0",
+   "type": "REG_DWORD",
+   "errorAction": "Log"
+  },
+  {
    "kind": "writeStatus",
    "src": "main.yml:79",
    "status": "Gaming settings"
@@ -1955,7 +2379,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:49",
+   "src": "Tasks/gaming.yml:50",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
    "value": "Win32PrioritySeparation",
    "data": "38",
@@ -1964,7 +2388,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:55",
+   "src": "Tasks/gaming.yml:57",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
    "value": "HwSchMode",
    "data": "2",
@@ -1973,7 +2397,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/gaming.yml:60",
+   "src": "Tasks/gaming.yml:67",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Hypervisor.ps1\" -Restore",
    "exeDir": "true",
@@ -1985,7 +2409,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:73",
+   "src": "Tasks/gaming.yml:80",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance",
    "value": "MaintenanceDisabled",
    "data": "1",
@@ -1994,7 +2418,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/gaming.yml:76",
+   "src": "Tasks/gaming.yml:83",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Upkeep.ps1\"",
    "exeDir": "true",
@@ -2006,7 +2430,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:85",
+   "src": "Tasks/gaming.yml:92",
    "path": "HKLM\\SOFTWARE\\Microsoft\\FTH",
    "value": "Enabled",
    "data": "0",
@@ -2015,7 +2439,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/gaming.yml:86",
+   "src": "Tasks/gaming.yml:93",
    "exe": "%SystemRoot%\\System32\\rundll32.exe",
    "args": "fthsvc.dll,FthSysprepSpecialize",
    "wait": "true",
@@ -2026,7 +2450,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:88",
+   "src": "Tasks/gaming.yml:95",
    "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter",
    "value": "ActivationType",
    "data": "0",
@@ -2035,7 +2459,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:91",
+   "src": "Tasks/gaming.yml:98",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\NetCore",
    "value": "Start",
    "data": "0",
@@ -2044,7 +2468,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:92",
+   "src": "Tasks/gaming.yml:99",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\LwtNetLog",
    "value": "Start",
    "data": "0",
@@ -2053,7 +2477,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:93",
+   "src": "Tasks/gaming.yml:100",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\WiFiSession",
    "value": "Start",
    "data": "0",
@@ -2062,7 +2486,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/gaming.yml:94",
+   "src": "Tasks/gaming.yml:101",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\RadioMgr",
    "value": "Start",
    "data": "0",
@@ -2071,7 +2495,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/gaming.yml:97",
+   "src": "Tasks/gaming.yml:104",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-DevicePower.ps1\"",
    "exeDir": "true",
@@ -2146,27 +2570,227 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:17",
+   "src": "Tasks/interface.yml:30",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
    "value": "AppsUseLightTheme",
    "data": "0",
    "type": "REG_DWORD",
-   "option": "ui-dark",
+   "option": "theme-dark",
    "errorAction": "Log"
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:18",
+   "src": "Tasks/interface.yml:31",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
    "value": "SystemUsesLightTheme",
    "data": "0",
    "type": "REG_DWORD",
-   "option": "ui-dark",
+   "option": "theme-dark",
    "errorAction": "Log"
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:21",
+   "src": "Tasks/interface.yml:32",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "EnableTransparency",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:33",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "ColorPrevalence",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:34",
+   "path": "HKCU\\Control Panel\\Desktop",
+   "value": "AutoColorization",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:35",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentColorMenu",
+   "data": "4285951592",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:36",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "StartColorMenu",
+   "data": "4285951592",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:37",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentPalette",
+   "data": "F5F5F700A1A1AA00A1A1AA00686E76003F3F4600111418000B0B0C00686E7600",
+   "type": "REG_BINARY",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:38",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "AccentColor",
+   "data": "4285951592",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:39",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorizationColor",
+   "data": "3295178358",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:40",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorPrevalence",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:43",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "AppsUseLightTheme",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:44",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "SystemUsesLightTheme",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:45",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "EnableTransparency",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:46",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "ColorPrevalence",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:47",
+   "path": "HKCU\\Control Panel\\Desktop",
+   "value": "AutoColorization",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:48",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentColorMenu",
+   "data": "4279768081",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:49",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "StartColorMenu",
+   "data": "4279768081",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:50",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentPalette",
+   "data": "686E76003F3F46003F3F460011141800111418000B0B0C0008080A0011141800",
+   "type": "REG_BINARY",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:51",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "AccentColor",
+   "data": "4279768081",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:52",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorizationColor",
+   "data": "3289453592",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:53",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorPrevalence",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:56",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
    "value": "IsEnabled",
    "data": "0",
@@ -2175,7 +2799,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:22",
+   "src": "Tasks/interface.yml:57",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration",
    "value": "IsResumeAllowed",
    "data": "0",
@@ -2184,7 +2808,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:23",
+   "src": "Tasks/interface.yml:58",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration",
    "value": "IsOneDriveResumeAllowed",
    "data": "0",
@@ -2193,7 +2817,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:27",
+   "src": "Tasks/interface.yml:62",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "EnabledState",
    "data": "1",
@@ -2202,7 +2826,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:28",
+   "src": "Tasks/interface.yml:63",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "EnabledStateOptions",
    "data": "0",
@@ -2211,7 +2835,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:29",
+   "src": "Tasks/interface.yml:64",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "Variant",
    "data": "0",
@@ -2220,7 +2844,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:30",
+   "src": "Tasks/interface.yml:65",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "VariantPayload",
    "data": "0",
@@ -2229,7 +2853,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:31",
+   "src": "Tasks/interface.yml:66",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "VariantPayloadKind",
    "data": "0",
@@ -2238,7 +2862,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:34",
+   "src": "Tasks/interface.yml:69",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-KeepAfterUpdates.ps1\"",
    "exeDir": "true",
@@ -2250,7 +2874,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:44",
+   "src": "Tasks/interface.yml:79",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
    "value": "ToastEnabled",
    "data": "0",
@@ -2260,7 +2884,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:51",
+   "src": "Tasks/interface.yml:86",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
    "value": "ConsentPromptBehaviorAdmin",
    "data": "0",
@@ -2270,7 +2894,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:54",
+   "src": "Tasks/interface.yml:89",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
    "value": "ConsentPromptBehaviorAdmin",
    "data": "3",
@@ -2280,7 +2904,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:57",
+   "src": "Tasks/interface.yml:92",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
    "value": "TaskbarEndTask",
    "data": "1",
@@ -2289,7 +2913,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:59",
+   "src": "Tasks/interface.yml:94",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
    "value": "DisplayParameters",
    "data": "1",
@@ -2298,7 +2922,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:64",
+   "src": "Tasks/interface.yml:99",
    "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
    "value": "",
    "data": "",
@@ -2307,7 +2931,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:69",
+   "src": "Tasks/interface.yml:104",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-ContextMenu.ps1\"",
    "runas": "currentUserElevated",
@@ -2320,7 +2944,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:82",
+   "src": "Tasks/interface.yml:117",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
    "value": "RegisteredOwner",
    "data": "Domain OS",
@@ -2329,7 +2953,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:83",
+   "src": "Tasks/interface.yml:118",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
    "value": "RegisteredOrganization",
    "data": "Domain OS",
@@ -2338,7 +2962,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:84",
+   "src": "Tasks/interface.yml:119",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-DriveLabel.ps1\"",
    "runas": "currentUserElevated",
@@ -2405,43 +3029,71 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/software.yml:48",
+   "src": "Tasks/software.yml:52",
    "path": "HKCU\\Control Panel\\Desktop",
    "value": "JPEGImportQuality",
    "data": "100",
    "type": "REG_DWORD",
-   "option": "wallpaper",
+   "option": "!theme-keep",
    "errorAction": "Log"
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:49",
+   "src": "Tasks/software.yml:53",
    "status": "Setting the Domain OS wallpapers",
-   "option": "wallpaper"
+   "option": "!theme-keep"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:50",
+   "src": "Tasks/software.yml:54",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Wallpapers.ps1\"",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Wallpapers.ps1\" -Look Dark",
    "runas": "currentUserElevated",
    "exeDir": "true",
    "wait": "true",
    "weight": "2",
-   "option": "wallpaper",
+   "option": "theme-dark",
    "handleExitCodes": {
-    "!0": "Halt"
+    "!0": "Log"
+   }
+  },
+  {
+   "kind": "run",
+   "src": "Tasks/software.yml:63",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Wallpapers.ps1\" -Look Light",
+   "runas": "currentUserElevated",
+   "exeDir": "true",
+   "wait": "true",
+   "weight": "2",
+   "option": "theme-light",
+   "handleExitCodes": {
+    "!0": "Log"
+   }
+  },
+  {
+   "kind": "run",
+   "src": "Tasks/software.yml:77",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Appearance.ps1\"",
+   "runas": "currentUserElevated",
+   "exeDir": "true",
+   "wait": "true",
+   "weight": "1",
+   "option": "!theme-keep",
+   "handleExitCodes": {
+    "!0": "Log"
    }
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:62",
+   "src": "Tasks/software.yml:89",
    "status": "Creating the Domain OS power plan",
    "option": "power-plan"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:63",
+   "src": "Tasks/software.yml:90",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-PowerPlan.ps1\"",
    "exeDir": "true",
@@ -2454,13 +3106,13 @@
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:74",
+   "src": "Tasks/software.yml:101",
    "status": "Cleaning the Start menu of removed apps",
    "option": "apps-basic"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:75",
+   "src": "Tasks/software.yml:102",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Remove-AppLeftovers.ps1\"",
    "runas": "currentUserElevated",
@@ -2474,7 +3126,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:84",
+   "src": "Tasks/software.yml:111",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Remove-AppLeftovers.ps1\" -Max",
    "runas": "currentUserElevated",
@@ -2488,7 +3140,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:95",
+   "src": "Tasks/software.yml:122",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-StartPins.ps1\"",
    "runas": "currentUserElevated",
@@ -2502,7 +3154,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:107",
+   "src": "Tasks/software.yml:134",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Taskbar.ps1\"",
    "runas": "currentUserElevated",

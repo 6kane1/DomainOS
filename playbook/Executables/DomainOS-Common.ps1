@@ -37,11 +37,24 @@ $DomainOSLegacyServices = @(
     'wercplsupport', 'pla', 'Wecsvc',
     'OneSyncSvc', 'CloudIdSvc', 'CloudBackupRestoreSvc', 'CldFlt', 'fhsvc', 'DusmSvc', 'DSSvc', 'ShellHWDetection', 'svsvc', 'SEMgrSvc',
     'Ndu', 'bam', 'dam', 'AcpiPmi', 'acpipagr', 'acpitime', 'PRM', 'kdnic', 'intelpmt', 'Beep',
-    'RetailDemo', 'Fax', 'WMPNetworkSvc', 'wisvc', 'WpcMonSvc', 'PhoneSvc', 'RemoteRegistry',
-    'Spooler', 'PrintNotify', 'PrintWorkflowUserSvc', 'stisvc', 'usbprint', 'McpManagementService', 'PrintScanBrokerService',
+    'RetailDemo', 'WMPNetworkSvc', 'wisvc', 'WpcMonSvc', 'PhoneSvc', 'RemoteRegistry',
+    'stisvc', 'usbprint', 'McpManagementService', 'PrintScanBrokerService',
     'PrintDeviceConfigurationService', 'bthserv', 'BTAGService', 'BthAvctpSvc',
     'TrkWks'
 )
+# Services that an OPTION of this version disables (since 2.5.7, services.yml), with that option. Restore-Defaults.ps1
+# puts back the saved start type of each one whose option is NOT ticked in this install, so unticking an option on a
+# later install gives the service back (and a PC where 1.5.x switched off printing or fax gets them back, as before:
+# Spooler, PrintNotify, PrintWorkflowUserSvc and Fax were on the legacy list above until 2.5.6). When the option is
+# ticked the service is left to services.yml. tests/lib/areas_playbook.py checks this list against the task files.
+$DomainOSOptionServices = [ordered]@{
+    'Spooler' = 'svc-no-printer'; 'PrintNotify' = 'svc-no-printer'; 'PrintWorkflowUserSvc' = 'svc-no-printer'
+    'LanmanServer' = 'svc-no-sharing'
+    'WalletService' = 'svc-no-sensors'; 'SensorService' = 'svc-no-sensors'; 'SensrSvc' = 'svc-no-sensors'
+    'SensorDataService' = 'svc-no-sensors'; 'SCardSvr' = 'svc-no-sensors'; 'ScDeviceEnum' = 'svc-no-sensors'
+    'MapsBroker' = 'svc-no-sensors'; 'WbioSrvc' = 'svc-no-sensors'; 'lfsvc' = 'svc-no-sensors'; 'BcastDVRUserService' = 'svc-no-sensors'
+    'Fax' = 'cap-no-fax'
+}
 $DomainOSLegacyTasks = @(
     '\Microsoft\Windows\Flighting\OneSettings\RefreshCache',
     '\Microsoft\Windows\Sustainability\PowerGridForecastTask',
@@ -64,7 +77,12 @@ $DomainOSLegacyRegistry = @(
     # Versions 1.4.0-2.1.0 set the Domain OS wallpaper through these values.
     @('HKCU\Control Panel\Desktop', 'Wallpaper'),
     @('HKCU\Control Panel\Desktop', 'WallpaperStyle'),
-    @('HKCU\Control Panel\Desktop', 'TileWallpaper')
+    @('HKCU\Control Panel\Desktop', 'TileWallpaper'),
+    # Versions 2.5.4-2.5.5 set the long DPC thresholds (REG_DWORD 50 / 2), removed in 2.5.6. A third element is the
+    # DWORD Domain OS wrote: Restore-Defaults.ps1 puts such a value back only while it still holds exactly that data
+    # (a value the user changed since is left alone), and a failure there never stops the install.
+    @('HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel', 'LongDpcRuntimeThreshold', 50),
+    @('HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel', 'LongDpcQueueThreshold', 2)
 )
 
 # A message goes to the calling script's log when it has one (every Domain OS script defines Write-Log).
@@ -444,6 +462,59 @@ function Get-DomainOSUserDir([string]$Kind) {
     return $dir
 }
 
+# ---- the Domain OS look (2.5.8) -----------------------------------------------------------------------------------
+# The picture folders of the two themes (filled by Set-Wallpapers.ps1; separate folders: a slideshow folder does not
+# include subfolders) and the .theme text both themes are written with (Set-Wallpapers.ps1 for the account in
+# %LOCALAPPDATA%\Microsoft\Windows\Themes, Set-Appearance.ps1 for Start > Domain OS in Program Files\Domain OS\Themes).
+function Get-DomainOSWallpaperDir([ValidateSet('Dark', 'Light')][string]$Look) {
+    if ($Look -eq 'Dark') { return (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS') }
+    return (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS Light')
+}
+# Theme file format (learn.microsoft.com/windows/win32/controls/themesfileformat-overview): [Theme] DisplayName,
+# [Control Panel\Desktop] (required), [Slideshow] Interval / Shuffle / ImagesRootPath, [VisualStyles] (required)
+# Path / ColorStyle / Size / ColorizationColor (0xAARRGGBB) / Transparency, [MasterThemeSelector] MTSM=DABJDKT
+# (required). AutoColorization, SystemMode and AppMode are not on that page: they are the keys Windows 11's own
+# themes use (dark.theme: SystemMode=Dark, AppMode=Dark) for the accent source and dark / light mode.
+# Not part of a .theme (so not switched by it): the hand-written accent palette, the accent on title bars (DWM
+# ColorPrevalence) and, on Windows 11, possibly transparency; the install sets them (interface.yml), Undo puts them back.
+# The text is written as UTF-16 (Unicode), as Windows writes its own .theme files.
+function Get-DomainOSThemeText([ValidateSet('Dark', 'Light')][string]$Look, [string]$Folder, [string]$Picture) {
+    $mode = $Look
+    $color = if ($Look -eq 'Dark') { '0XC4686E76' } else { '0XC4111418' }
+    $transp = if ($Look -eq 'Dark') { 1 } else { 0 }
+    return @"
+; Domain OS $Look (Domain OS playbook). Opening this file switches Windows to this look; Settings > Personalization >
+; Themes lists it. Undo Domain OS removes it.
+[Theme]
+DisplayName=Domain OS $Look
+
+[Control Panel\Desktop]
+Wallpaper=$Picture
+TileWallpaper=0
+WallpaperStyle=10
+Pattern=
+
+[Slideshow]
+Interval=600000
+Shuffle=1
+ImagesRootPath=$Folder
+
+[VisualStyles]
+Path=%SystemRoot%\resources\Themes\Aero\Aero.msstyles
+ColorStyle=NormalColor
+Size=NormalSize
+AutoColorization=0
+ColorizationColor=$color
+Transparency=$transp
+SystemMode=$mode
+AppMode=$mode
+VisualStyleVersion=10
+
+[MasterThemeSelector]
+MTSM=DABJDKT
+"@
+}
+
 # ---- Explorer --------------------------------------------------------------------------------------------------
 # Ends Explorer of THIS session only and lets Windows start it again as the user (AutoRestartShell). It is never
 # started from an elevated process (that would give an elevated desktop): if it has not come back after 10 s, a
@@ -492,4 +563,68 @@ function Register-DomainOSOpenAtLogon([string]$TaskName, [string]$Page, [string]
     $principal = New-ScheduledTaskPrincipal -GroupId ((New-Object Security.Principal.SecurityIdentifier('S-1-5-32-545')).Translate([Security.Principal.NTAccount]).Value) -RunLevel Limited
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -DeleteExpiredTaskAfter (New-TimeSpan -Days 1) -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
     Register-ScheduledTask -TaskName $TaskName -TaskPath '\Domain OS\' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
+}
+
+# ---- Domain Net (2.4.12-2.5.2, postponed and taken out of Domain OS in 2.5.3) ------------------------------------
+# Takes an installed Domain Net off the PC: used by Install-DomainOS.ps1 -Part Tools on every install/update and by
+# Undo. Idempotent (nothing there = nothing done) and never throws; each step goes to $Log. Steps: close DomainNet /
+# domain-net, "domain-net.exe stop" (unloads its WinDivert driver), then stop and delete a driver service that is still
+# registered FROM Domain Net's own folder (only a service whose file lies in Program Files\Domain OS\Net: never a driver
+# of Windows or of another program), remove the task \Domain OS\Domain Net and the Start menu shortcut, delete
+# Program Files\Domain OS\Net and ProgramData\Domain OS\Net (a locked file is deleted at the next restart,
+# MoveFileEx delay-until-reboot). Returns the number of problems (0 = gone or never there).
+function Remove-DomainOSNet([scriptblock]$Log) {
+    $problems = 0
+    $ErrorActionPreference = 'Continue'   # sc.exe writes to stderr; the callers run with 'Stop'
+    $say = { param($t) if ($Log) { & $Log $t } }
+    try {
+        $netDir = Join-Path $env:ProgramFiles 'Domain OS\Net'
+        $netData = Join-Path $env:ProgramData 'Domain OS\Net'
+        $task = Get-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Net' -ErrorAction SilentlyContinue
+        $link = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS\Domain Net.lnk'
+        $procs = @(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue)
+        if (-not ((Test-Path -LiteralPath $netDir) -or (Test-Path -LiteralPath $netData) -or $task -or (Test-Path -LiteralPath $link) -or $procs.Count)) { return 0 }
+        & $say 'Domain Net found: it is no longer part of Domain OS (2.5.3) and is removed'
+        if ($procs.Count) {
+            $procs | Stop-Process -Force -ErrorAction SilentlyContinue
+            $procs | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
+            & $say "Domain Net: $($procs.Count) running process(es) closed"
+        }
+        $cli = Join-Path $netDir 'domain-net.exe'
+        if (Test-Path -LiteralPath $cli) {
+            try {
+                $p = Start-Process -FilePath $cli -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction Stop
+                if ($p -and -not $p.WaitForExit(20000)) { & $say 'Domain Net: "domain-net stop" gave no answer within 20 s' } else { & $say 'Domain Net: "domain-net stop" ran (driver unloaded)' }
+            } catch { & $say "Domain Net: domain-net stop could not run ($($_.Exception.Message))" }
+        }
+        $sc = Join-Path $env:SystemRoot 'System32\sc.exe'
+        foreach ($svc in @(Get-ChildItem -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services' -ErrorAction SilentlyContinue)) {
+            $img = [string](Get-ItemProperty -LiteralPath $svc.PSPath -Name 'ImagePath' -ErrorAction SilentlyContinue).ImagePath
+            if ($img -and $img.IndexOf($netDir + '\', [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                & $sc stop $svc.PSChildName 2>&1 | Out-Null
+                & $sc delete $svc.PSChildName 2>&1 | Out-Null
+                & $say "Domain Net: its driver service $($svc.PSChildName) stopped and deleted"
+            }
+        }
+        if ($task) { Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Net' -Confirm:$false -ErrorAction SilentlyContinue; & $say 'Domain Net: task \Domain OS\Domain Net removed' }
+        if (Test-Path -LiteralPath $link) { Remove-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue; & $say 'Domain Net: Start menu shortcut removed' }
+        foreach ($d in $netDir, $netData) {
+            if (-not (Test-Path -LiteralPath $d)) { continue }
+            $item = Get-Item -LiteralPath $d -Force
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { [IO.Directory]::Delete($d); & $say "Domain Net: link $d removed (its target is left alone)"; continue }
+            Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue
+            if (-not (Test-Path -LiteralPath $d)) { & $say "Domain Net: $d deleted"; continue }
+            # Still there: a file in use (a driver that did not unload). Deleted at the next restart.
+            try {
+                if (-not ('DomainOS.MoveFile' -as [type])) {
+                    Add-Type -ErrorAction Stop -Namespace DomainOS -Name MoveFile -MemberDefinition '[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool MoveFileEx(string from, string to, int flags);'
+                }
+                $left = @(Get-ChildItem -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending)
+                foreach ($x in $left) { [void][DomainOS.MoveFile]::MoveFileEx($x.FullName, [NullString]::Value, 4) }   # MOVEFILE_DELAY_UNTIL_REBOOT
+                [void][DomainOS.MoveFile]::MoveFileEx($d, [NullString]::Value, 4)
+                & $say "WARN Domain Net: $d is in use; $($left.Count) item(s) are deleted at the next restart"
+            } catch { $problems++; & $say "WARN Domain Net: $d could not be deleted ($($_.Exception.Message)); delete it after a restart" }
+        }
+    } catch { $problems++; & $say "WARN Domain Net: removal stopped ($($_.Exception.Message))" }
+    return $problems
 }

@@ -1,6 +1,6 @@
 {
- "version": "2.5.0",
- "generated": "2026-12-09T18:33:06Z",
+ "version": "2.5.8",
+ "generated": "2026-12-11T16:22:50Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -10,11 +10,6 @@
   },
   {
    "name": "install-runtimes",
-   "kind": "CheckboxOption",
-   "default": true
-  },
-  {
-   "name": "wallpaper",
    "kind": "CheckboxOption",
    "default": true
   },
@@ -29,12 +24,25 @@
    "default": true
   },
   {
-   "name": "taskbar-clean",
-   "kind": "CheckboxOption",
-   "default": true
+   "name": "theme-dark",
+   "kind": "RadioOption",
+   "default": true,
+   "group": "theme-dark"
   },
   {
-   "name": "ui-dark",
+   "name": "theme-light",
+   "kind": "RadioOption",
+   "default": false,
+   "group": "theme-dark"
+  },
+  {
+   "name": "theme-keep",
+   "kind": "RadioOption",
+   "default": false,
+   "group": "theme-dark"
+  },
+  {
+   "name": "taskbar-clean",
    "kind": "CheckboxOption",
    "default": true
   },
@@ -74,6 +82,31 @@
    "default": false
   },
   {
+   "name": "svc-no-printer",
+   "kind": "CheckboxOption",
+   "default": false
+  },
+  {
+   "name": "svc-no-sharing",
+   "kind": "CheckboxOption",
+   "default": false
+  },
+  {
+   "name": "svc-no-sensors",
+   "kind": "CheckboxOption",
+   "default": false
+  },
+  {
+   "name": "cap-no-face",
+   "kind": "CheckboxOption",
+   "default": false
+  },
+  {
+   "name": "cap-no-fax",
+   "kind": "CheckboxOption",
+   "default": false
+  },
+  {
    "name": "power-plan",
    "kind": "CheckboxOption",
    "default": true
@@ -90,15 +123,15 @@
   }
  ],
  "taskFiles": {
-  "Tasks/options.yml": "AF0EBC41E40DC2253E13089E29894FD230331845F0DF65D7195D57F7F9619648",
-  "Tasks/apps.yml": "B898AF59456E1A4717B95E747412DD46263F5635264FA057C141BF2BBADF5908",
-  "Tasks/privacy.yml": "56ED7CAABB378DEDF49080CA51C0BE5F1840D993AA790E6250456FADB0E719F6",
-  "Tasks/services.yml": "D1C2D4562DE77B44B02F6AD77DD532BB1B2702D0352CC801375CF93BADFC501F",
+  "Tasks/options.yml": "2255A95A40BBA914D18B0606A05EA7074F69887CC7B04D75AA2C67A313AAD388",
+  "Tasks/apps.yml": "A8E34B22E142EEB58F5B634AD4CAFDA696213468031F5847F1496BC29E987B97",
+  "Tasks/privacy.yml": "1D2C9D5880C5AAB696535C891A82EBE3554332589D03511C79E67D93DCC15F50",
+  "Tasks/services.yml": "BCAB7F705EDAC8206797E7274FE25E131C13BF267B156831F3F063B9A5C4D13A",
   "Tasks/services-extended.yml": "246BBF8F5827C75F2C4A98ECDCC7CD429641A9539A12CC68EB9B0C56A2C491A9",
-  "Tasks/updates.yml": "24E729B53454FEAE179ACD20F7B428E9F5F3D6E923D73A991D62BE04EF03F92D",
-  "Tasks/gaming.yml": "21E341FAEF56A83935726E3DCD340A0DB06DBD5C1C63DE591BC5D82620144605",
-  "Tasks/interface.yml": "FC5B265CAB04B4BB1F1B763A6678A381477BE4230246C65BD36919A1C70D4A41",
-  "Tasks/software.yml": "57FCB511447F0D7E7023260DF9C7A431F2754FE10C618F24F7DE6C7906C9B6CC"
+  "Tasks/updates.yml": "329695288DE8DF75287D5D65E1DF84DC0D6598686073E74FAFAC3EC8399C5993",
+  "Tasks/gaming.yml": "DABBAACCFB915F72EAE6878D1D4FDC2C1AD168964826A5FB802DBB8E884DBEFE",
+  "Tasks/interface.yml": "4CFDCAC4627BDCCB0164AEEDA816CEE277521C9653E18D622473C8ECCC5FA179",
+  "Tasks/software.yml": "F221951BDC1D526C0269D2335F809769910E25C9E05FF1348B5999F85F12A17A"
  },
  "items": [
   {
@@ -388,9 +421,20 @@
    "operation": "remove"
   },
   {
+   "kind": "appx",
+   "file": "Tasks/apps.yml",
+   "line": 36,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "name": "MicrosoftCorporationII.QuickAssist*",
+   "type": "family",
+   "operation": "remove"
+  },
+  {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 40,
+   "line": 43,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -402,7 +446,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 41,
+   "line": 44,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -414,7 +458,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 42,
+   "line": 45,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -426,7 +470,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 43,
+   "line": 46,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -438,7 +482,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 44,
+   "line": 47,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -450,7 +494,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 45,
+   "line": 48,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -462,7 +506,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 46,
+   "line": 49,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -474,7 +518,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 47,
+   "line": 50,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -486,7 +530,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 48,
+   "line": 51,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -498,7 +542,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 49,
+   "line": 52,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -510,7 +554,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 50,
+   "line": 53,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -522,7 +566,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 51,
+   "line": 54,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -534,7 +578,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 52,
+   "line": 55,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -546,7 +590,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 53,
+   "line": 56,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -558,7 +602,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 54,
+   "line": 57,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -570,7 +614,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 55,
+   "line": 58,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -582,7 +626,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 56,
+   "line": 59,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -594,7 +638,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 57,
+   "line": 60,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -606,7 +650,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 58,
+   "line": 61,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -618,7 +662,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 59,
+   "line": 62,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -630,7 +674,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 60,
+   "line": 63,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -642,7 +686,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 61,
+   "line": 64,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -654,7 +698,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 62,
+   "line": 65,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -666,7 +710,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 63,
+   "line": 66,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -678,7 +722,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 64,
+   "line": 67,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -690,7 +734,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 65,
+   "line": 68,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -702,7 +746,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 66,
+   "line": 69,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -714,7 +758,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 67,
+   "line": 70,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -726,7 +770,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 68,
+   "line": 71,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -738,7 +782,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 69,
+   "line": 72,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -750,7 +794,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 70,
+   "line": 73,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -762,7 +806,19 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 75,
+   "line": 74,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe",
+   "sub": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe",
+   "operation": "add"
+  },
+  {
+   "kind": "registryKey",
+   "file": "Tasks/apps.yml",
+   "line": 79,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -774,7 +830,7 @@
   {
    "kind": "registryKey",
    "file": "Tasks/apps.yml",
-   "line": 76,
+   "line": 80,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -786,7 +842,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 81,
+   "line": 85,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -801,7 +857,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 82,
+   "line": 86,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -816,7 +872,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 83,
+   "line": 87,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -831,7 +887,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 84,
+   "line": 88,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -846,7 +902,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 85,
+   "line": 89,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -861,7 +917,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 86,
+   "line": 90,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -876,7 +932,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 87,
+   "line": 91,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -891,7 +947,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 88,
+   "line": 92,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -906,7 +962,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 89,
+   "line": 93,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -921,7 +977,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 90,
+   "line": 94,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -936,7 +992,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 91,
+   "line": 95,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -951,7 +1007,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 92,
+   "line": 96,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -966,7 +1022,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 93,
+   "line": 97,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -981,7 +1037,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 94,
+   "line": 98,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -996,7 +1052,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 95,
+   "line": 99,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -1011,7 +1067,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 96,
+   "line": 100,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -1026,7 +1082,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/apps.yml",
-   "line": 97,
+   "line": 101,
    "option": "apps-basic",
    "builds": [],
    "check": "warn",
@@ -1041,7 +1097,7 @@
   {
    "kind": "run",
    "file": "Tasks/apps.yml",
-   "line": 101,
+   "line": 105,
    "option": "apps-onedrive",
    "builds": [],
    "check": "fail",
@@ -1052,7 +1108,7 @@
   {
    "kind": "appx",
    "file": "Tasks/apps.yml",
-   "line": 112,
+   "line": 116,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -1063,7 +1119,7 @@
   {
    "kind": "appx",
    "file": "Tasks/apps.yml",
-   "line": 113,
+   "line": 117,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -1074,7 +1130,7 @@
   {
    "kind": "appx",
    "file": "Tasks/apps.yml",
-   "line": 114,
+   "line": 118,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -1085,7 +1141,7 @@
   {
    "kind": "appx",
    "file": "Tasks/apps.yml",
-   "line": 115,
+   "line": 119,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -1096,7 +1152,7 @@
   {
    "kind": "appx",
    "file": "Tasks/apps.yml",
-   "line": 116,
+   "line": 120,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -1107,7 +1163,7 @@
   {
    "kind": "appx",
    "file": "Tasks/apps.yml",
-   "line": 117,
+   "line": 121,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -1133,17 +1189,6 @@
   {
    "kind": "service",
    "file": "Tasks/privacy.yml",
-   "line": 8,
-   "option": "",
-   "builds": [],
-   "check": "fail",
-   "name": "DiagTrack",
-   "operation": "stop",
-   "startup": null
-  },
-  {
-   "kind": "service",
-   "file": "Tasks/privacy.yml",
    "line": 9,
    "option": "",
    "builds": [],
@@ -1159,7 +1204,7 @@
    "option": "",
    "builds": [],
    "check": "fail",
-   "name": "dmwappushservice",
+   "name": "DiagTrack",
    "operation": "stop",
    "startup": null
   },
@@ -1175,9 +1220,35 @@
    "startup": 4
   },
   {
+   "kind": "service",
+   "file": "Tasks/privacy.yml",
+   "line": 12,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "name": "dmwappushservice",
+   "operation": "stop",
+   "startup": null
+  },
+  {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 15,
+   "line": 17,
+   "option": "",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKLM",
+   "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener",
+   "sub": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener",
+   "value": "Start",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 21,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1192,7 +1263,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 16,
+   "line": 22,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1207,7 +1278,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 17,
+   "line": 23,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1222,7 +1293,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 18,
+   "line": 24,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1237,7 +1308,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 21,
+   "line": 27,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1252,7 +1323,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 22,
+   "line": 28,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1267,7 +1338,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 23,
+   "line": 29,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1282,7 +1353,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 24,
+   "line": 30,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1297,7 +1368,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 27,
+   "line": 33,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1312,7 +1383,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 28,
+   "line": 34,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1327,7 +1398,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 29,
+   "line": 35,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1342,7 +1413,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 30,
+   "line": 36,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1357,7 +1428,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 31,
+   "line": 37,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1372,7 +1443,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 32,
+   "line": 38,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1387,7 +1458,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 33,
+   "line": 39,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1402,7 +1473,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 34,
+   "line": 40,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1417,7 +1488,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 35,
+   "line": 41,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1432,7 +1503,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 37,
+   "line": 43,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1445,9 +1516,84 @@
    "data": "0"
   },
   {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 47,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "HideFirstRunExperience",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "1"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 48,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "EdgeShoppingAssistantEnabled",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 49,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "ShowRecommendationsEnabled",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 50,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "HubsSidebarEnabled",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 51,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\EdgeUpdate",
+   "value": "CreateDesktopShortcutDefault",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 40,
+   "line": 54,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1457,7 +1603,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 41,
+   "line": 55,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1467,7 +1613,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 43,
+   "line": 57,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1477,7 +1623,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 46,
+   "line": 60,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1492,7 +1638,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 47,
+   "line": 61,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1502,7 +1648,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 48,
+   "line": 62,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1512,7 +1658,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 49,
+   "line": 63,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1522,7 +1668,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 50,
+   "line": 64,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1532,7 +1678,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 51,
+   "line": 65,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1542,7 +1688,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 54,
+   "line": 68,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1557,7 +1703,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 55,
+   "line": 69,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1572,7 +1718,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 56,
+   "line": 70,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1587,7 +1733,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 57,
+   "line": 71,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1602,7 +1748,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 60,
+   "line": 74,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1617,7 +1763,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 61,
+   "line": 75,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1632,7 +1778,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 63,
+   "line": 77,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1647,7 +1793,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 65,
+   "line": 79,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1662,7 +1808,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 66,
+   "line": 80,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1677,7 +1823,22 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 68,
+   "line": 83,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\FindMyDevice",
+   "value": "AllowFindMyDevice",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 85,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1692,7 +1853,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 70,
+   "line": 87,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1707,7 +1868,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 71,
+   "line": 88,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1722,7 +1883,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 74,
+   "line": 91,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1737,7 +1898,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 75,
+   "line": 92,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1752,7 +1913,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 77,
+   "line": 94,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1767,7 +1928,82 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 81,
+   "line": 97,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+   "value": "EnableDynamicContentInWSB",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 98,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "sub": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "value": "AllowOnlineTips",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 101,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "sub": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+   "value": "SettingsPageVisibility",
+   "type": "REG_SZ",
+   "operation": "add",
+   "data": "hide:home"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 106,
+   "option": "",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "value": "Start_AccountNotifications",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 108,
+   "option": "",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+   "value": "ShowSyncProviderNotifications",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 112,
    "option": "",
    "builds": [],
    "check": "warn",
@@ -1862,18 +2098,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 21,
-   "option": "svc-search",
-   "builds": [],
-   "check": "fail",
-   "name": "WSearch",
-   "operation": "stop",
-   "startup": null
-  },
-  {
-   "kind": "service",
-   "file": "Tasks/services.yml",
-   "line": 22,
+   "line": 23,
    "option": "svc-search",
    "builds": [],
    "check": "fail",
@@ -1882,9 +2107,20 @@
    "startup": 4
   },
   {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 24,
+   "option": "svc-search",
+   "builds": [],
+   "check": "fail",
+   "name": "WSearch",
+   "operation": "stop",
+   "startup": null
+  },
+  {
    "kind": "run",
    "file": "Tasks/services.yml",
-   "line": 27,
+   "line": 29,
    "option": "hibernate-off",
    "builds": [],
    "check": "fail",
@@ -1895,7 +2131,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/services.yml",
-   "line": 30,
+   "line": 32,
    "option": "bg-apps",
    "builds": [],
    "check": "fail",
@@ -1906,6 +2142,215 @@
    "type": "REG_DWORD",
    "operation": "add",
    "data": "2"
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 50,
+   "option": "svc-no-printer",
+   "builds": [],
+   "check": "fail",
+   "name": "Spooler",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 51,
+   "option": "svc-no-printer",
+   "builds": [],
+   "check": "fail",
+   "name": "Spooler",
+   "operation": "stop",
+   "startup": null
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 52,
+   "option": "svc-no-printer",
+   "builds": [],
+   "check": "fail",
+   "name": "PrintNotify",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 54,
+   "option": "svc-no-printer",
+   "builds": [],
+   "check": "warn",
+   "name": "PrintWorkflowUserSvc",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 59,
+   "option": "svc-no-sharing",
+   "builds": [],
+   "check": "fail",
+   "name": "LanmanServer",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 60,
+   "option": "svc-no-sharing",
+   "builds": [],
+   "check": "fail",
+   "name": "LanmanServer",
+   "operation": "stop",
+   "startup": null
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 68,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "WalletService",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 69,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "SensorService",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 70,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "SensrSvc",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 71,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "SensorDataService",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 72,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "SCardSvr",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 73,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "ScDeviceEnum",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 74,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "MapsBroker",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 75,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "WbioSrvc",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 76,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "fail",
+   "name": "lfsvc",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 78,
+   "option": "svc-no-sensors",
+   "builds": [],
+   "check": "warn",
+   "name": "BcastDVRUserService",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "run",
+   "file": "Tasks/services.yml",
+   "line": 85,
+   "option": "cap-no-face",
+   "builds": [],
+   "check": "fail",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "script": "Set-Capabilities.ps1",
+   "args": "-Group Face"
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 97,
+   "option": "cap-no-fax",
+   "builds": [],
+   "check": "fail",
+   "name": "Fax",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "run",
+   "file": "Tasks/services.yml",
+   "line": 98,
+   "option": "cap-no-fax",
+   "builds": [],
+   "check": "fail",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "script": "Set-Capabilities.ps1",
+   "args": "-Group FaxScan"
   },
   {
    "kind": "service",
@@ -2254,6 +2699,21 @@
   },
   {
    "kind": "registryValue",
+   "file": "Tasks/updates.yml",
+   "line": 25,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+   "value": "DODownloadMode",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
    "file": "Tasks/gaming.yml",
    "line": 8,
    "option": "",
@@ -2495,7 +2955,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 49,
+   "line": 50,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2510,7 +2970,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 55,
+   "line": 57,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2525,7 +2985,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 60,
+   "line": 67,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2536,7 +2996,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 73,
+   "line": 80,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2551,7 +3011,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 76,
+   "line": 83,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2562,7 +3022,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 85,
+   "line": 92,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2577,7 +3037,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 86,
+   "line": 93,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2588,7 +3048,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 88,
+   "line": 95,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2603,7 +3063,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 91,
+   "line": 98,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2618,7 +3078,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 92,
+   "line": 99,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2633,7 +3093,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 93,
+   "line": 100,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2648,7 +3108,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 94,
+   "line": 101,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2663,7 +3123,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 97,
+   "line": 104,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2764,10 +3224,10 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 17,
-   "option": "ui-dark",
+   "line": 30,
+   "option": "theme-dark",
    "builds": [],
-   "check": "fail",
+   "check": "warn",
    "hive": "HKCU",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
    "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
@@ -2779,10 +3239,10 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 18,
-   "option": "ui-dark",
+   "line": 31,
+   "option": "theme-dark",
    "builds": [],
-   "check": "fail",
+   "check": "warn",
    "hive": "HKCU",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
    "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
@@ -2794,7 +3254,307 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 21,
+   "line": 32,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "EnableTransparency",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "1"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 33,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "ColorPrevalence",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 34,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Control Panel\\Desktop",
+   "sub": "Control Panel\\Desktop",
+   "value": "AutoColorization",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 35,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentColorMenu",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "4285951592"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 36,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "StartColorMenu",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "4285951592"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 37,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentPalette",
+   "type": "REG_BINARY",
+   "operation": "add",
+   "data": "F5F5F700A1A1AA00A1A1AA00686E76003F3F4600111418000B0B0C00686E7600"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 38,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "sub": "Software\\Microsoft\\Windows\\DWM",
+   "value": "AccentColor",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "4285951592"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 39,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "sub": "Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorizationColor",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "3295178358"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 40,
+   "option": "theme-dark",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "sub": "Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorPrevalence",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 43,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "AppsUseLightTheme",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "1"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 44,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "SystemUsesLightTheme",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "1"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 45,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "EnableTransparency",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 46,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "ColorPrevalence",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 47,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Control Panel\\Desktop",
+   "sub": "Control Panel\\Desktop",
+   "value": "AutoColorization",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 48,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentColorMenu",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "4279768081"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 49,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "StartColorMenu",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "4279768081"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 50,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "sub": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentPalette",
+   "type": "REG_BINARY",
+   "operation": "add",
+   "data": "686E76003F3F46003F3F460011141800111418000B0B0C0008080A0011141800"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 51,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "sub": "Software\\Microsoft\\Windows\\DWM",
+   "value": "AccentColor",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "4279768081"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 52,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "sub": "Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorizationColor",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "3289453592"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 53,
+   "option": "theme-light",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "sub": "Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorPrevalence",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "1"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/interface.yml",
+   "line": 56,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2809,7 +3569,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 22,
+   "line": 57,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2824,7 +3584,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 23,
+   "line": 58,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2839,7 +3599,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 27,
+   "line": 62,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2854,7 +3614,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 28,
+   "line": 63,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2869,7 +3629,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 29,
+   "line": 64,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2884,7 +3644,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 30,
+   "line": 65,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2899,7 +3659,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 31,
+   "line": 66,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2914,7 +3674,7 @@
   {
    "kind": "run",
    "file": "Tasks/interface.yml",
-   "line": 34,
+   "line": 69,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2925,7 +3685,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 44,
+   "line": 79,
    "option": "ui-no-notifications",
    "builds": [],
    "check": "fail",
@@ -2940,7 +3700,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 51,
+   "line": 86,
    "option": "uac-no-prompt",
    "builds": [],
    "check": "fail",
@@ -2955,7 +3715,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 54,
+   "line": 89,
    "option": "!uac-no-prompt",
    "builds": [],
    "check": "fail",
@@ -2970,7 +3730,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 57,
+   "line": 92,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2985,7 +3745,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 59,
+   "line": 94,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3000,7 +3760,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 64,
+   "line": 99,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3015,7 +3775,7 @@
   {
    "kind": "run",
    "file": "Tasks/interface.yml",
-   "line": 69,
+   "line": 104,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3026,7 +3786,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 82,
+   "line": 117,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3041,7 +3801,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 83,
+   "line": 118,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3056,7 +3816,7 @@
   {
    "kind": "run",
    "file": "Tasks/interface.yml",
-   "line": 84,
+   "line": 119,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3100,8 +3860,8 @@
   {
    "kind": "registryValue",
    "file": "Tasks/software.yml",
-   "line": 48,
-   "option": "wallpaper",
+   "line": 52,
+   "option": "!theme-keep",
    "builds": [],
    "check": "fail",
    "hive": "HKCU",
@@ -3115,18 +3875,40 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 50,
-   "option": "wallpaper",
+   "line": 54,
+   "option": "theme-dark",
    "builds": [],
    "check": "fail",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "script": "Set-Wallpapers.ps1",
-   "args": ""
+   "args": "-Look Dark"
   },
   {
    "kind": "run",
    "file": "Tasks/software.yml",
    "line": 63,
+   "option": "theme-light",
+   "builds": [],
+   "check": "fail",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "script": "Set-Wallpapers.ps1",
+   "args": "-Look Light"
+  },
+  {
+   "kind": "run",
+   "file": "Tasks/software.yml",
+   "line": 77,
+   "option": "!theme-keep",
+   "builds": [],
+   "check": "fail",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "script": "Set-Appearance.ps1",
+   "args": ""
+  },
+  {
+   "kind": "run",
+   "file": "Tasks/software.yml",
+   "line": 90,
    "option": "power-plan",
    "builds": [],
    "check": "fail",
@@ -3137,7 +3919,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 75,
+   "line": 102,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -3148,7 +3930,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 84,
+   "line": 111,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -3159,7 +3941,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 95,
+   "line": 122,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -3170,7 +3952,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 107,
+   "line": 134,
    "option": "taskbar-clean",
    "builds": [],
    "check": "fail",

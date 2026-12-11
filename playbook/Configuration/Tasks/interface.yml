@@ -13,9 +13,44 @@ actions:
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowTaskViewButton', data: '0', type: REG_DWORD, option: 'taskbar-clean', errorAction: Log}
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'TaskbarMn', data: '0', type: REG_DWORD, option: 'taskbar-clean', errorAction: Log}
 
-  # Dark theme for Windows and for apps (Settings → Personalization → Colors). Option, on by default.
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'AppsUseLightTheme', data: '0', type: REG_DWORD, option: 'ui-dark', errorAction: Log}
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'SystemUsesLightTheme', data: '0', type: REG_DWORD, option: 'ui-dark', errorAction: Log}
+  # The look of Windows (Settings > Personalization > Colors), since 2.5.8 one choice of three (playbook.conf, RadioPage):
+  # Domain OS Dark (theme-dark, the default: dark mode was on by default before), Domain OS Light (theme-light) or the
+  # Windows look as it is (theme-keep: none of these values). Ordinary per-user settings, written for every account and
+  # the Default profile like every HKCU value here; Save-State records the values they had and Undo puts them back. The
+  # user can change every one of them in Settings, so Check reports a difference as WARN, never FAIL. [check: warn]
+  # Colours: DWORDs in decimal (AME reads them as unsigned 32-bit numbers), the hex value in the comment.
+  #   AccentColor / AccentColorMenu / StartColorMenu: 0xAABBGGRR; ColorizationColor: 0xAARRGGBB (alpha C4 as Windows writes).
+  #   AccentPalette: the 8 shades Windows uses for the accent (4 bytes each, R G B 00), written by hand so every shade
+  #   stays inside the Domain OS colours; Windows writes its own palette again when the user picks another colour.
+  #   AutoColorization 0: the accent is not taken from the wallpaper (the slideshow would change it every 10 minutes).
+  #   Themes\Personalize ColorPrevalence 0 in both: Start and the taskbar stay neutral (with 1 Windows fills them with a
+  #   shade it computes itself, outside the palette). DWM ColorPrevalence: the accent on title bars and window borders.
+  # Domain OS Dark: graphite #686E76 (AccentColor 0xFF766E68, ColorizationColor 0xC4686E76), dark mode, neutral title
+  # bars, transparency on. [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'AppsUseLightTheme', data: '0', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'SystemUsesLightTheme', data: '0', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'EnableTransparency', data: '1', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'ColorPrevalence', data: '0', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'AutoColorization', data: '0', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', value: 'AccentColorMenu', data: '4285951592', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', value: 'StartColorMenu', data: '4285951592', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', value: 'AccentPalette', data: 'F5F5F700A1A1AA00A1A1AA00686E76003F3F4600111418000B0B0C00686E7600', type: REG_BINARY, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\DWM', value: 'AccentColor', data: '4285951592', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\DWM', value: 'ColorizationColor', data: '3295178358', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\DWM', value: 'ColorPrevalence', data: '0', type: REG_DWORD, option: 'theme-dark', errorAction: Log}   # [check: warn]
+  # Domain OS Light: ink #111418 (AccentColor 0xFF181411, ColorizationColor 0xC4111418), light mode, black title bars and
+  # window borders (DWM ColorPrevalence 1), transparency off. [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'AppsUseLightTheme', data: '1', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'SystemUsesLightTheme', data: '1', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'EnableTransparency', data: '0', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', value: 'ColorPrevalence', data: '0', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'AutoColorization', data: '0', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', value: 'AccentColorMenu', data: '4279768081', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', value: 'StartColorMenu', data: '4279768081', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', value: 'AccentPalette', data: '686E76003F3F46003F3F460011141800111418000B0B0C0008080A0011141800', type: REG_BINARY, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\DWM', value: 'AccentColor', data: '4279768081', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\DWM', value: 'ColorizationColor', data: '3289453592', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\DWM', value: 'ColorPrevalence', data: '1', type: REG_DWORD, option: 'theme-light', errorAction: Log}   # [check: warn]
 
   # Cross Device Resume off (continuing on the PC what was started on a phone), since 2.2.6.
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'IsEnabled', data: '0', type: REG_DWORD, errorAction: Log}

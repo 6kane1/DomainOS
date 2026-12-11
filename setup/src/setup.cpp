@@ -310,7 +310,9 @@ std::set<std::string> g_builds;
 struct Option {
 	std::string name, text;
 	int page = 0;
+	int radio = -1;   // a radio page (2.5.8: the look): the page index; exactly one option of the group is on
 	bool on = false, isNew = false;
+	std::vector<std::string> was;   // radio: the options of earlier versions that map to this one (gen-setup.py LEGACY)
 	int steps = 0;
 	std::vector<std::string> apps;
 };
@@ -327,20 +329,24 @@ const OptText kOptText[] = {
 	{"install-runtimes", "Visual C++, DirectX и 7-Zip", "Visual C++, DirectX and 7-Zip", "Библиотеки, без которых не запускаются игры", "Runtimes games need to start",
 	 "Ставит Visual C++ (все версии), DirectX June 2010 и 7-Zip с сайтов Microsoft и 7-Zip. Нужен интернет.",
 	 "Installs Visual C++ (all versions), the DirectX June 2010 runtime and 7-Zip from the Microsoft and 7-Zip sites. Needs internet.", "как программы", "as programs", nullptr, nullptr},
-	{"wallpaper", "Обои Domain OS", "Domain OS wallpapers", "Рабочий стол и экран блокировки", "Desktop slideshow and lock screen",
-	 "Слайд-шоу обоев Domain OS на рабочем столе и картинка на экране блокировки. Ваши текущие обои сохраняются для отката.",
-	 "A Domain OS wallpaper slideshow on the desktop and a lock screen picture. Your current wallpaper is saved for Undo.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 	{"updates-no-feature", "Остаться на текущей версии", "Hold the Windows version", "Без новых версий Windows, обновления безопасности идут", "No feature updates, security updates still come",
 	 "Windows остаётся на своей версии (25H2 или 26H2) и не переходит на следующую сама. Обновления безопасности и накопительные обновления приходят как обычно.",
 	 "Windows stays on its version (25H2 or 26H2) and does not move to the next one by itself. Security and cumulative updates come as usual.", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
 	{"updates-no-drivers", "Без драйверов из Windows Update", "No drivers from Windows Update", "Драйверы ставите сами, с сайтов производителей", "You install drivers from the makers' sites",
 	 "Windows Update перестаёт ставить и подменять драйверы. Драйверы видеокарты, чипсета и сети ставите с сайтов производителей: после перезагрузки откроется инструкция.",
 	 "Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites: a guide opens after the restart.", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
+	{"theme-dark", "Domain OS Dark", "Domain OS Dark", "Тёмный режим, графитовый акцент, обои", "Dark mode, graphite accent, wallpapers",
+	 "Тёмный режим Windows и приложений, графитовый акцент #686E76 на элементах (заголовки окон, Пуск и панель задач нейтральные), прозрачность, слайд-шоу 14 обоев Domain OS, тёмная картинка экрана блокировки. Темы Domain OS Dark и Light в Параметрах и в Пуске, значки диска и папки, строка поддержки в «О системе» (только если производитель ПК её не заполнил). Ваш вид сохраняется для отката.",
+	 "Dark mode for Windows and apps, graphite accent #686E76 on controls (title bars, Start and the taskbar stay neutral), transparency, a slideshow of the 14 Domain OS wallpapers, a dark lock screen picture. The Domain OS Dark and Light themes in Settings and Start, drive and folder icons, a support entry in About (only if the PC maker left it empty). Your look is saved for Undo.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
+	{"theme-light", "Domain OS Light", "Domain OS Light", "Светлый режим, чёрные заголовки окон, светлые обои", "Light mode, black title bars, light wallpapers",
+	 "Светлый режим, акцент #111418 и на заголовках окон (чёрные заголовки), без прозрачности, слайд-шоу светлых версий 14 обоев. Экран блокировки тёмный, как в Dark: часы и текст Windows рисует белым. Остальное как в Dark; переключиться можно в Параметрах > Персонализация > Темы.",
+	 "Light mode, accent #111418 also on title bars (black title bars), no transparency, a slideshow of the light versions of the 14 wallpapers. The lock screen stays dark as in Dark: Windows draws its clock and text in white. The rest as in Dark; switch any time in Settings > Personalization > Themes.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
+	{"theme-keep", "Оставить вид Windows", "Keep the Windows look", "Без цветов, обоев и значков", "No colours, wallpapers or icons",
+	 "Domain OS не трогает вид Windows: цвета, режим, обои, экран блокировки и значки остаются как сейчас.",
+	 "Domain OS leaves the look of Windows alone: colours, mode, wallpapers, lock screen and icons stay as they are.", "нечего возвращать", "nothing to undo", nullptr, nullptr},
 	{"taskbar-clean", "Чистая панель задач", "Clean taskbar", "Только кнопка Пуск, без закреплённых значков", "Only the Start button, no pins",
 	 "Убирает с панели задач поиск, виджеты, представление задач и закреплённые значки. Закрепить своё можно как обычно.",
 	 "Removes search, widgets, task view and the pinned icons from the taskbar. You can pin your own as usual.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
-	{"ui-dark", "Тёмная тема", "Dark theme", "Для Windows и приложений", "For Windows and apps",
-	 "Тёмная тема для Windows и для приложений, которые её поддерживают.", "Dark mode for Windows and for apps that support it.", "Параметры", "Settings", nullptr, nullptr},
 	{"ui-no-notifications", "Выключить все уведомления", "Turn off all notifications", "Ни одно приложение не покажет уведомление", "No app can show a notification",
 	 "Выключает уведомления и центр уведомлений целиком. Сообщения из Discord и браузера тоже не будут всплывать.",
 	 "Turns off notifications and the notification center. Messages from Discord and browsers will not pop up either.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -361,6 +367,21 @@ const OptText kOptText[] = {
 	 "Turns off data collection jobs and unused background services; Edge no longer runs after you close it. SysMain and everything games need stays.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 	{"svc-search", "Выключить индексацию файлов", "Switch off file indexing", "Поиск файлов станет медленнее", "File search gets slow",
 	 "Выключает службу индексации. Поиск по файлам в Пуске и в проводнике станет медленным.", "Switches off the indexing service. File search in Start and Explorer gets slow.", "Undo Domain OS", "Undo Domain OS", "поиск", "search"},
+	{"svc-no-printer", "Без принтера", "No printer", "Печать и «Печать в PDF» перестанут работать", "Printing and Print to PDF stop working",
+	 "Выключает диспетчер печати, PrintNotify и PrintWorkflowUserSvc. Не работает ни один принтер, ни «Microsoft Print to PDF»; некоторые программы ждут диспетчер печати при нажатии «Печать».",
+	 "Switches off the print spooler, PrintNotify and PrintWorkflowUserSvc. No printer works, nor \"Microsoft Print to PDF\"; some programs wait for the spooler when you press Print.", "Undo Domain OS", "Undo Domain OS", "печать", "printing"},
+	{"svc-no-sharing", "Без общего доступа к этому ПК", "No file sharing from this PC", "Чужие общие папки открываются как раньше", "Other PCs' shares still open",
+	 "Выключает службу «Сервер» (LanmanServer): другие компьютеры не откроют общие папки и принтеры этого ПК, порт 445 закрыт. Открывать чужие общие папки можно.",
+	 "Switches off the Server service (LanmanServer): other computers cannot open this PC's shared folders and printers, port 445 closes. Opening other PCs' shares still works.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
+	{"svc-no-sensors", "Без датчиков, отпечатка, смарт-карт", "No sensors, fingerprint, smart cards", "И без геолокации и автоматического часового пояса", "Also no location and automatic time zone",
+	 "Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.",
+	 "Switches off the sensor, biometric, smart card, location, maps and wallet services. Fingerprint sign-in, smart cards, automatic time zone, laptop auto-rotation and brightness stop working.", "Undo Domain OS", "Undo Domain OS", "ноутбук", "laptop"},
+	{"cap-no-face", "Без входа по лицу", "No face sign-in", "Удаляет Windows Hello Face, только без ИК-камеры", "Removes Windows Hello face, only without an IR camera",
+	 "Удаляет компонент распознавания лица Windows Hello. Имеет смысл только на ПК без инфракрасной камеры. Откат ставит его снова через Центр обновления.",
+	 "Removes the Windows Hello face recognition component. Only makes sense on a PC without an infrared camera. Undo installs it again through Windows Update.", "Undo / Параметры", "Undo / Settings", nullptr, nullptr},
+	{"cap-no-fax", "Без факса и сканирования", "No fax and scan", "Некоторым сканерам он нужен", "Some scanners need it",
+	 "Удаляет «Факсы и сканирование Windows» и выключает службу «Факс». Некоторые сканеры сканируют только через этот компонент.",
+	 "Removes Windows Fax and Scan and switches off the Fax service. Some scanners scan only through this component.", "Undo / Параметры", "Undo / Settings", nullptr, nullptr},
 	{"power-plan", "План питания Domain OS", "Domain OS power plan", "Сбалансированный, без экономии USB и PCIe", "Balanced, no USB and PCIe power saving",
 	 "Сбалансированный план без засыпания USB и PCIe. Процессор управляется как задумал производитель.",
 	 "A balanced plan without USB and PCIe sleep. The processor is managed the way its maker intended.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -377,10 +398,10 @@ const OptText* TextOf(const std::string& name)
 		if (name == t.name) return &t;
 	return nullptr;
 }
-const char* kSecRu[] = {"ПРОГ", "ОБН", "ВИД", "ПРИЛ", "ФОН", "ПИТ"};
-const char* kSecEn[] = {"TOOLS", "UPD", "LOOK", "APPS", "BG", "PWR"};
-const char* kSecLongRu[] = {"программы", "обновления", "вид windows", "приложения", "фон", "питание"};
-const char* kSecLongEn[] = {"tools", "updates", "windows look", "apps", "background", "power"};
+const char* kSecRu[] = {"ПРОГ", "ОБН", "ВИД", "WIN", "ПРИЛ", "ФОН", "ЖЕЛЕЗ", "КОМП", "ПИТ"};
+const char* kSecEn[] = {"TOOLS", "UPD", "LOOK", "WIN", "APPS", "BG", "HW", "PARTS", "PWR"};
+const char* kSecLongRu[] = {"программы", "обновления", "вид windows", "настройки windows", "приложения", "фон", "оборудование", "компоненты", "питание"};
+const char* kSecLongEn[] = {"tools", "updates", "windows look", "windows defaults", "apps", "background", "hardware", "components", "power"};
 
 struct StatusText {
 	const char *en, *ru;
@@ -503,15 +524,40 @@ bool LoadPlan()
 	int pi = 0;
 	for (const json::Value& page : g_plan["pages"].Arr())
 	{
+		bool radio = page["radio"].Bool(false);
+		size_t first = g_opts.size();
 		for (const json::Value& o : page["options"].Arr())
 		{
 			Option op;
 			op.name = o["name"].Str();
 			op.text = o["text"].Str();
 			op.page = pi;
+			op.radio = radio ? pi : -1;
+			if (o["was"].IsArr())
+				for (const json::Value& w : o["was"].Arr()) op.was.push_back(w.Str());
 			op.isNew = hasEarlier && !offered.empty() && !offered.count(op.name);
 			op.on = hasEarlier && !op.isNew ? earlier.count(op.name) > 0 : o["default"].Bool(true);
 			g_opts.push_back(op);
+		}
+		if (radio && g_opts.size() > first)
+		{
+			// Exactly one on: the earlier choice; else (a page new to this PC) the option its earlier checkbox options map
+			// to; else the default of playbook.conf.
+			int chosen = -1;
+			for (size_t i = first; i < g_opts.size(); i++)
+				if (chosen < 0 && hasEarlier && !g_opts[i].isNew && earlier.count(g_opts[i].name)) chosen = (int)i;
+			for (size_t i = first; chosen < 0 && hasEarlier && i < g_opts.size(); i++)
+			{
+				if (g_opts[i].was.empty()) continue;
+				bool all = true;
+				for (const std::string& w : g_opts[i].was)
+					all = all && (!w.empty() && w[0] == '!' ? !earlier.count(w.substr(1)) : earlier.count(w) > 0);
+				if (all) chosen = (int)i;
+			}
+			for (size_t i = first; chosen < 0 && i < g_opts.size(); i++)
+				if (g_opts[i].on) chosen = (int)i;
+			if (chosen < 0) chosen = (int)first;
+			for (size_t i = first; i < g_opts.size(); i++) g_opts[i].on = (int)i == chosen;
 		}
 		pi++;
 	}
@@ -1611,14 +1657,21 @@ void PageOptions()
 		const OptText* t = TextOf(o.name);
 		ImVec2 ta(b.x - S(72), a.y), tb(b.x, b.y);
 		bool hovT = false, hov = false;
-		if (Hit(Fmt("t%d", i).c_str(), ta, tb, &hovT)) { o.on = !o.on; g_selOpt = i; }
+		if (Hit(Fmt("t%d", i).c_str(), ta, tb, &hovT))
+		{
+			if (o.radio < 0) o.on = !o.on;
+			else   // a radio group: this one on, the others of the group off (one is always chosen)
+				for (Option& other : g_opts)
+					if (other.radio == o.radio) other.on = &other == &o;
+			g_selOpt = i;
+		}
 		if (Hit(Fmt("o%d", i).c_str(), a, ImVec2(ta.x, b.y), &hov)) g_selOpt = i;
 		RowFrame(a, b, i == g_selOpt, hov || hovT);
 		std::string title = t ? Tr(t->titleRu, t->titleEn) : o.text, desc = t ? Tr(t->descRu, t->descEn) : "";
 		std::string mark = o.isNew ? Tr("новое", "new") : t && t->markRu ? Tr(t->markRu, t->markEn) : "";
 		RowText(a, rh, i + 1, title, desc, !o.on, mark, a.x + (colSec - g_L.c0.x) - S(16));
 		float my = a.y + (rh - Px(ui::Face::Mono, 10.5f)) / 2;
-		int pg = std::min(o.page, 5);
+		int pg = std::min(o.page, (int)std::size(kSecEn) - 1);
 		Caps(ImVec2(a.x + (colSec - g_L.c0.x), my), g_ru ? kSecRu[pg] : kSecEn[pg], 10.5f, C("Dim"), 0.12f);
 		State(ImVec2(a.x + (colState - g_L.c0.x), my), o.on ? "on" : "", o.on ? Tr("включено", "on") : Tr("выключено", "off"));
 		Toggle(ImVec2(b.x - S(24) - S(34), a.y + (rh - S(18)) / 2), o.on);
@@ -1626,7 +1679,7 @@ void PageOptions()
 	if (g_selOpt >= (int)g_opts.size()) return;
 	const Option& o = g_opts[g_selOpt];
 	const OptText* t = TextOf(o.name);
-	int pg = std::min(o.page, 5);
+	int pg = std::min(o.page, (int)std::size(kSecEn) - 1);
 	float dy = DetailsTop();
 	dy = DetTitle(dy, Fmt("%02d / %s", g_selOpt + 1, g_ru ? kSecLongRu[pg] : kSecLongEn[pg]), t ? Tr(t->titleRu, t->titleEn) : o.text, "", 0);
 	dy = DetPara(dy, t ? Tr(t->detRu, t->detEn) : o.text);

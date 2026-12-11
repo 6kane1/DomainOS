@@ -1,4 +1,4 @@
-<#
+﻿<#
   Domain OS CI (tests.yml, Windows job "round trip"): applies the playbook's registry values, services and scheduled
   tasks to a REAL Windows (a disposable GitHub runner), checks them with Check-DomainOS.ps1 -AfterInstall, runs
   "Undo Domain OS" and verifies that every item is back to what it was before.
@@ -22,8 +22,17 @@
        TrustedInstaller rights; this script cannot)
     4. Check-DomainOS.ps1 -AfterInstall from the playbook folder: every FAIL / WARN must belong to an item that was
        not applied (listed); a FAIL of an applied item fails the test
-    5. Program Files\Domain OS\Tools\Undo-DomainOS.ps1 (as from the Start menu): exit code 0
-    6. snapshot again: must equal step 1 (service running states compared for the services that were stopped)
+    5. Program Files\Domain OS\Tools\Undo-DomainOS.ps1 (as from the Start menu): exit code 0. Before it, a saved
+       wallpaper state is written as Set-Wallpapers.ps1 writes it on a real install (after apps.yml: the Spotlight
+       values already 0), so the lock screen restore of Undo runs too (2.5.3: Spotlight back, not the saved 0).
+       After it (2.5.3): the log on the desktop ("Domain OS undo log.txt", Failed: 0, the original state as its last
+       line), the Start menu folder, the \Domain OS\ task folder and HKLM\SOFTWARE\Domain OS gone, and the folders
+       Program Files\Domain OS, ProgramData\Domain OS, ProgramData\Domain OS Toolbox deleted by the one-shot SYSTEM
+       task "Domain OS cleanup after Undo" (waited for up to 3 minutes; still there = only allowed while the task is
+       registered for the next start)
+    6. snapshot again: must equal step 1 (service running states compared for the services that were stopped); the
+       lock screen values (ContentDeliveryManager RotatingLockScreenEnabled / RotatingLockScreenOverlayEnabled) are
+       also listed explicitly
   Report: -Out (Markdown), also appended to GITHUB_STEP_SUMMARY. Exit code 1 when anything failed.
   Windows PowerShell 5.1 syntax.
 #>
@@ -66,8 +75,17 @@ $manifest = Get-Content -LiteralPath (Join-Path $exe 'expected.json') -Raw -Enco
 # ---- the options -----------------------------------------------------------------------------------------------------
 # install-scheduler is never chosen: DomainScheduler.exe (the Toolbox) is not built in this job.
 $selected = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+# A radio page (2.5.8: the look) has exactly one chosen option: its default in "defaults", the first other one in "all"
+# (so both runs cover a different theme: Domain OS Dark / Domain OS Light).
+$groupsDone = @{}
 foreach ($o in $manifest.options) {
     if ($o.name -eq 'install-scheduler') { continue }
+    if ($o.kind -eq 'RadioOption') {
+        $g = [string]$o.group
+        if ($groupsDone.ContainsKey($g)) { continue }
+        if (($OptionSet -eq 'all' -and -not $o.default) -or ($OptionSet -ne 'all' -and $o.default)) { [void]$selected.Add([string]$o.name); $groupsDone[$g] = $true }
+        continue
+    }
     if ($OptionSet -eq 'all' -or $o.default) { [void]$selected.Add([string]$o.name) }
 }
 Write-Host ('Options: ' + ((@($selected) | Sort-Object) -join ', '))
@@ -332,11 +350,51 @@ if ($checkCount.PASS -lt 50) { Fail "Check-DomainOS: only $($checkCount.PASS) PA
 Write-Host ("Check: {0} PASS, {1} FAIL, {2} WARN, {3} SKIP; {4} FAIL/WARN belong to items not applied here" -f $checkCount.PASS, $checkCount.FAIL, $checkCount.WARN, $checkCount.SKIP, $expectedFails.Count)
 
 Step '5. Undo Domain OS (Program Files\Domain OS\Tools\Undo-DomainOS.ps1)'
+# The wallpaper state as Set-Wallpapers.ps1 saves it on a real install: apps.yml has already set both Spotlight values
+# to 0 then, so its own copy says 0/0 (the cause of the lock screen staying on "Picture" before 2.5.3).
+$wpUndo = Join-Path $data ('Undo\Wallpaper\' + (Get-DomainOSUser).Name)
+New-DomainOSPrivateFolder $wpUndo
+[ordered]@{ saved = (Get-Date).ToString('o'); backgroundType = $null; picture = $null; position = 4; color = 0; cdm = [ordered]@{ RotatingLockScreenEnabled = 0; RotatingLockScreenOverlayEnabled = 0 } } |
+    ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $wpUndo 'state.json') -Encoding UTF8
+$cdmKey = 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
+$lockBefore = @{}
+foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') { $lockBefore[$n] = $before["R|$cdmKey|$n"] }
+$desk = [Environment]::GetFolderPath('Desktop')
+if ($desk) { New-Item -ItemType Directory -Force -Path $desk | Out-Null }
+$deskLog = Join-Path $desk 'Domain OS undo log.txt'
+Remove-Item -LiteralPath $deskLog -ErrorAction SilentlyContinue
 $r = Invoke-Ps (Join-Path $tools 'Undo-DomainOS.ps1') @() $tools
 if ($r.Code -ne 0) { Fail "Undo-DomainOS.ps1 exit code $($r.Code)" }
-if (Test-Path -LiteralPath (Join-Path $data 'Undo\state.json')) { Fail 'Undo kept state.json (it renames it after a complete undo)' }
-$hist = Get-Content -LiteralPath (Join-Path $data 'history.log') -Encoding UTF8 -ErrorAction SilentlyContinue
-if (-not ($hist | Where-Object { $_ -match '\sundone\s' })) { Fail 'history.log has no "undone" line' }
+if (-not (Test-Path -LiteralPath $deskLog)) { Fail "Undo left no log on the desktop ($deskLog)" }
+else {
+    $dl = @(Get-Content -LiteralPath $deskLog -Encoding UTF8)
+    if (-not ($dl | Where-Object { $_ -match 'Failed: 0\.' })) { Fail 'the desktop log has no "Failed: 0." line' }
+    try { if (-not ($dl[-1] | ConvertFrom-Json).saved) { throw 'no saved field' } } catch { Fail "the desktop log does not end with the saved original state ($($_.Exception.Message))" }
+    # (Set-Wallpapers.ps1 -Restore writes its lines to install.log and to the console Undo shows)
+    $sl = @($r.Out -split "`n" | Where-Object { $_ -match 'Lock screen' })
+    $wasSpot = -not ($lockBefore['RotatingLockScreenEnabled'] -eq 'DWord 0')
+    if ($wasSpot -and -not ($sl | Where-Object { $_ -match 'Windows Spotlight is back' })) { Fail 'Undo did not give the lock screen back to Windows Spotlight' }
+}
+foreach ($x in @((Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS'))) { if (Test-Path -LiteralPath $x) { Fail "still there after Undo: $x" } }
+if ((Test-Key 'HKLM\SOFTWARE\Domain OS') -ne 'absent') { Fail 'still there after Undo: HKLM\SOFTWARE\Domain OS' }
+try { $tsvc = New-Object -ComObject 'Schedule.Service'; $tsvc.Connect(); $null = $tsvc.GetFolder('\Domain OS'); Fail 'still there after Undo: the task folder \Domain OS\' } catch { }
+# The folders: deleted by the one-shot SYSTEM task once Undo has ended.
+$folders = @((Join-Path $env:ProgramFiles 'Domain OS'), $data, (Join-Path $env:ProgramData 'Domain OS Toolbox'))
+$until = (Get-Date).AddMinutes(3)
+while ((Get-Date) -lt $until -and @($folders | Where-Object { Test-Path -LiteralPath $_ }).Count -gt 0) { Start-Sleep -Seconds 3 }
+$left = @($folders | Where-Object { Test-Path -LiteralPath $_ })
+# The task unregisters itself as its last step, just after the folders are gone: give it a moment.
+$until = (Get-Date).AddSeconds(60)
+do {
+    $ct = Get-ScheduledTask -TaskPath '\' -TaskName 'Domain OS cleanup after Undo' -ErrorAction SilentlyContinue
+    if (-not $ct -or $left.Count -gt 0) { break }
+    Start-Sleep -Seconds 2
+} while ((Get-Date) -lt $until)
+if ($left.Count -eq 0) {
+    Write-Host 'The Domain OS folders are deleted.'
+    if ($ct) { Fail 'the cleanup task did not remove itself after deleting the folders' }
+} elseif ($ct) { Note ("still there 3 minutes after Undo, the cleanup task deletes them at the next start: " + ($left -join ', ')) }
+else { Fail ("still there after Undo and no cleanup task for the next start: " + ($left -join ', ')) }
 
 Step '6. Snapshot after Undo, compared with before'
 Start-Sleep -Seconds 5
@@ -354,6 +412,10 @@ foreach ($k in $before.Keys) {
     Fail "$k`: before '$a', after Undo '$b'"
 }
 Write-Host "$same of $($before.Count) entries identical"
+foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') {
+    $k = "R|$cdmKey|$n"
+    Write-Host ("Lock screen {0}: before '{1}', after Undo '{2}'" -f $n, $lockBefore[$n], $after[$k])
+}
 
 # ---- report ------------------------------------------------------------------------------------------------------------
 $report.Add("## Windows round trip ($OptionSet options)")
@@ -376,7 +438,8 @@ if ($expectedFails.Count) {
     $report.Add(''); $report.Add('</details>')
 }
 Set-Content -LiteralPath $Out -Value $report -Encoding UTF8
-try { Copy-Item -LiteralPath (Join-Path $data 'Logs') -Destination (Join-Path (Split-Path -Parent $Out) 'logs') -Recurse -Force } catch { }
+try { Copy-Item -LiteralPath (Join-Path $data 'Logs') -Destination (Join-Path (Split-Path -Parent $Out) 'logs') -Recurse -Force -ErrorAction Stop } catch { }
+try { Copy-Item -LiteralPath $deskLog -Destination (Split-Path -Parent $Out) -Force -ErrorAction Stop } catch { }
 if ($env:GITHUB_STEP_SUMMARY) { Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value $report -Encoding UTF8 }
 Write-Host ''
 Write-Host ($report -join "`n")

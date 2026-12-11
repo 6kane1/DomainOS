@@ -55,7 +55,7 @@ def area_A(R, ctx):
         ('Title without version', lambda t: re.sub(r'<Title>[^<]*</Title>', '<Title>Domain OS</Title>', t), '<Title>'),
         ('kernel driver on', lambda t: t.replace('<UseKernelDriver>false', '<UseKernelDriver>true'), 'UseKernelDriver'),
         ('24H2 supported', lambda t: t.replace('<string>26200</string>', '<string>26100</string>'), 'SupportedBuilds'),
-        ('duplicate option name', lambda t: t.replace('<Name>ui-dark</Name>', '<Name>taskbar-clean</Name>'), 'used 2 times'),
+        ('duplicate option name', lambda t: t.replace('<Name>ui-no-notifications</Name>', '<Name>taskbar-clean</Name>'), 'used 2 times'),
         ('uac-no-prompt on by default', lambda t: re.sub(r'<CheckboxOption IsChecked="false">(\s*<Text>[^<]*</Text>\s*<Name>uac-no-prompt)', r'<CheckboxOption>\1', t), 'uac-no-prompt'),
         ('bad version', lambda t: re.sub(r'<Version>[^<]*</Version>', '<Version>2.1</Version>', t), 'Version'),
     ]
@@ -262,7 +262,7 @@ def area_B(R, ctx):
     if not any(ame.ps_invocation(a) and 'Install-DomainOS.ps1' in ame.ps_invocation(a)[0] and '-Part Tools' in str(a.get('args')) for a in order[:idx_task]):
         probs.append('main.yml: Install-DomainOS.ps1 -Part Tools (the Undo tools) must run before the first task file')
     R.check(B, 'main.yml: edition check, state save and Undo tools run first and halt on failure', probs)
-    R.check(B, 'no contradicting or duplicated actions for the same target under overlapping conditions', ame.check_contradictions(acts))
+    R.check(B, 'no contradicting or duplicated actions for the same target under overlapping conditions', ame.check_contradictions(acts, ctx.pb.conf.radio_groups()))
     R.check(B, 'owner rules: Defender, SmartScreen, VBS/HVCI, TPM, Secure Boot untouched; SysMain on; Game Mode on; '
                'Win32PrioritySeparation 0x26; UAC no-prompt only behind uac-no-prompt', ame.check_forbidden(acts, pb.conf))
     _B_selftests(R, ctx, acts, names, builds)
@@ -325,15 +325,16 @@ def _B_selftests(R, ctx, acts, names, builds):
     R.check(B, f'self-test: the safety rules catch {len(forb)} forbidden changes', bad)
     contra = [
         ("!service: {name: 'X', operation: change, startup: 4}\n  - !service: {name: 'X', operation: change, startup: 2}", 'contradicts'),
-        ("!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD, option: 'ui-dark'}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '1', type: REG_DWORD}", 'contradicts'),
+        ("!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD, option: 'taskbar-clean'}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '1', type: REG_DWORD}", 'contradicts'),
         ("!scheduledTask: {path: '\\A\\B', operation: disable}\n  - !scheduledTask: {path: '\\A\\B', operation: enable}", 'contradicts'),
         ("!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD}", 'duplicate'),
     ]
     ok_pairs = [
-        "!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD, option: 'ui-dark'}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '1', type: REG_DWORD, option: '!ui-dark'}",
+        "!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD, option: 'taskbar-clean'}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '1', type: REG_DWORD, option: '!taskbar-clean'}",
         "!registryValue: {path: 'HKCU\\X', value: 'V', data: 'a', type: REG_SZ, builds: ['26200']}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: 'b', type: REG_SZ, builds: ['26300']}",
         "!service: {name: 'X', operation: stop}\n  - !service: {name: 'X', operation: change, startup: 4}",
     ]
+    radio = ctx.pb.conf.radio_groups()
     bad = []
     for snippet, expect in contra:
         out = ame.check_contradictions(ame.load_yaml_text('actions:\n  - ' + snippet + '\n')['actions'])
@@ -343,7 +344,18 @@ def _B_selftests(R, ctx, acts, names, builds):
         out = ame.check_contradictions(ame.load_yaml_text('actions:\n  - ' + snippet + '\n')['actions'])
         if out:
             bad.append(f'false alarm on exclusive conditions: {out}')
-    R.check(B, 'self-test: contradiction check (4 conflicts caught, 3 exclusive pairs accepted)', bad)
+    # 2.5.8 radio page (the look): two options of one radio page are exclusive; an option and '!' of ANOTHER one are not
+    pair = lambda o1, o2: ame.load_yaml_text(f"actions:\n  - !registryValue: {{path: 'HKCU\\\\X', value: 'V', data: '0', type: REG_DWORD, option: '{o1}'}}\n"
+                                             f"  - !registryValue: {{path: 'HKCU\\\\X', value: 'V', data: '1', type: REG_DWORD, option: '{o2}'}}\n")['actions']
+    if not radio or not any({'theme-dark', 'theme-light', 'theme-keep'} <= g for g in radio):
+        bad.append(f'playbook.conf radio groups not found: {radio}')
+    if ame.check_contradictions(pair('theme-dark', 'theme-light'), radio):
+        bad.append('false alarm: theme-dark / theme-light are one radio page')
+    if not ame.check_contradictions(pair('theme-dark', 'theme-light')):
+        bad.append('without the radio groups theme-dark / theme-light must count as overlapping')
+    if not ame.check_contradictions(pair('theme-dark', '!theme-keep'), radio):
+        bad.append('not caught: theme-dark and !theme-keep both hold when Dark is chosen')
+    R.check(B, 'self-test: contradiction check (4 conflicts caught, 3 exclusive pairs accepted, radio page options exclusive)', bad)
 
 
 # =================================================================================================================
@@ -362,11 +374,11 @@ KNOWN_UNCAPTURED_VALUES = {
 }
 # what each !run script changes and where Undo puts it back
 RUN_UNDO = {
-    'Test-Edition.ps1': None, 'Save-State.ps1': None, 'Install-DomainOS.ps1': 'RemoveTools', 'Restore-Defaults.ps1': None,
+    'Test-Edition.ps1': None, 'Save-State.ps1': None, 'Install-DomainOS.ps1': 'Register-DomainOSCleanup', 'Restore-Defaults.ps1': None,
     'Set-Hypervisor.ps1': 'Set-Hypervisor.ps1', 'Set-TrkWks.ps1': None, 'Install-Runtimes.ps1': None,
     'Remove-OneDrive.ps1': 'OneDrive', 'Set-Wallpapers.ps1': 'Set-Wallpapers.ps1', 'Set-PowerPlan.ps1': 'Set-PowerPlan.ps1',
     'Remove-AppLeftovers.ps1': 'AppLeftovers', 'Set-StartPins.ps1': 'Set-StartPins.ps1', 'Set-Taskbar.ps1': 'Taskbar',
-    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', 'Set-Upkeep.ps1': 'Set-Upkeep.ps1', 'Set-KeepAfterUpdates.ps1': 'Set-KeepAfterUpdates.ps1', 'Set-ContextMenu.ps1': 'Set-ContextMenu.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
+    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', 'Set-Upkeep.ps1': 'Set-Upkeep.ps1', 'Set-KeepAfterUpdates.ps1': 'Set-KeepAfterUpdates.ps1', 'Set-ContextMenu.ps1': 'Set-ContextMenu.ps1', 'Set-Capabilities.ps1': 'Set-Capabilities.ps1', 'Set-Appearance.ps1': 'Set-Appearance.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
 }
 
 
@@ -500,6 +512,839 @@ def area_C(R, ctx):
          f'allow-list: {len(allow)} entries, {len(ls) + len(lt) + len(lr)} from the legacy lists, {n_cur} from the task files; '
          f'guard counts task-file items: {guard_on_tasks}')
 
+    _C_full_removal(R, ctx)
+    _C_dpc_256_idle_255(R, ctx, items, allow, d.get('legacyGuarded') or [])
+    _C_service_disable_first_256(R, ctx)
+    _C_cleanup_257(R, ctx, allow, d)
+    _C_appearance_258(R, ctx, allow)
+
+
+# 2.5.4 set long DPC thresholds in gaming.yml; 2.5.6 removed them (owner 2026-12-11: the re-test showed no effect on
+# game threads or frames). PCs that had 2.5.4 / 2.5.5 keep the values until the next install: they are on the legacy
+# registry list (DomainOS-Common.ps1) with the DWORD Domain OS wrote, so Restore-Defaults.ps1 puts back the saved state
+# only while the value still holds 50 / 2, and Undo may still restore them from a saved state (allow-list).
+# 2.5.4 also set idle promote / demote 100 / 100 in the Domain OS power plan; 2.5.5 removed it, the test asserts it
+# stays gone.
+DPC_KERNEL = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Kernel'
+DPC_VALUES = {'LongDpcRuntimeThreshold': 50, 'LongDpcQueueThreshold': 2}
+IDLE_DISABLE = '5d76a2ca-e8c0-402f-a133-2158492d58ad'
+IDLE_VALUES = {'7b224883-b3cc-4d79-819f-8374152cbe7c': 'IDLEPROMOTE', '4b92d758-5a24-4851-a470-815d78aee119': 'IDLEDEMOTE'}
+
+
+def _C_dpc_256_idle_255(R, ctx, items, allow, guarded):
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    probs = []
+    # not set by any task any more, not expected by Check, not in the Setup plan
+    for name in DPC_VALUES:
+        acts = [a for a in pb.actions() if str(a.get('value', '')).lower() == name.lower()]
+        for a in acts:
+            probs.append(f'{a.where()}: {a.tag} {name} (removed in 2.5.6, no task may set it)')
+        if any(i['name'].lower() == name.lower() for i in items):
+            probs.append(f'{name}: still read from the task files (Get-DomainOSPlaybookItems)')
+        for fn in ('expected.json', 'setup-plan.json'):
+            if name.lower() in rd(fn).lower():
+                probs.append(f'{fn} still names {name} (run tools/gen-expected.py / tools/gen-setup.py)')
+    # leftovers: on the legacy list with our DWORD, so Undo may restore them and the install removes them conditionally
+    g = {(str(x[1]), str(x[0])): x[2] for x in guarded if len(x) == 3}
+    for name, data in DPC_VALUES.items():
+        if g.get((name, DPC_KERNEL)) != data:
+            probs.append(f'{name}: not on $DomainOSLegacyRegistry as ({DPC_KERNEL}, {name}, {data})')
+        if f'R|{DPC_KERNEL}|{name}' not in allow:
+            probs.append(f'{name}: not in the Undo allow-list (a PC installed with 2.5.4 / 2.5.5 could not restore it)')
+    rdf = '\n'.join(l for l in rd('Restore-Defaults.ps1').split('\n') if not l.lstrip().startswith('#'))
+    m = re.search(r'\$guarded = @\(\$v\)\.Count -ge 3\n([\s\S]*?)\n        continue\n    \}', rdf)
+    if '$values = @($DomainOSLegacyRegistry' not in rdf or not m:
+        probs.append('Restore-Defaults.ps1: no guarded branch for legacy entries with a third element')
+    else:
+        blk = m.group(1)
+        if not re.search(r"\$kind -ne 'DWord' -or \[int64\]\$now -ne \[int64\]\$v\[2\]\) \{[^\n]*continue \}", blk):
+            probs.append('Restore-Defaults.ps1: the guarded branch does not skip a value that is not exactly our DWORD')
+        if 'if ($null -eq $now) { continue }' not in blk:
+            probs.append('Restore-Defaults.ps1: the guarded branch does not skip an absent value')
+        if '$failed' in blk:
+            probs.append('Restore-Defaults.ps1: a failure in the guarded branch counts as FAILED and would stop the install')
+        if 'catch {' not in blk:
+            probs.append('Restore-Defaults.ps1: the guarded branch does not catch its errors')
+    # Check-DomainOS.ps1 may WARN about the leftovers, never FAIL
+    for n, line in enumerate(rd('Check-DomainOS.ps1').split('\n'), 1):
+        if 'longdpc' in line.lower() and "'FAIL'" in line:
+            probs.append(f'Check-DomainOS.ps1:{n}: FAIL on a long DPC leftover (only WARN or nothing)')
+    chk = rd('Check-DomainOS.ps1')
+    if not re.search(r"@\('LongDpcRuntimeThreshold', 50\), @\('LongDpcQueueThreshold', 2\)[\s\S]{0,300}Add-Result 'WARN'", chk):
+        probs.append('Check-DomainOS.ps1: no WARN for long DPC leftovers 50 / 2')
+    R.check(C, '2.5.6: long DPC thresholds set by no task, not in expected.json / setup-plan.json; leftovers 50 / 2 on the legacy list '
+               '(Undo allow-list), removed on install only while they hold our values, Check only WARNs', probs)
+
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    pp, un = rd('Set-PowerPlan.ps1'), rd('Undo-DomainOS.ps1')
+    code = '\n'.join(l for l in pp.split('\n') if not l.lstrip().startswith('#'))
+    probs = []
+    m = re.search(r'\$settings = @\(([\s\S]*?)\n\s*\)\n', code)
+    rows = re.findall(r"@\('([0-9a-f-]{36})', '([0-9a-f-]{36})', (\d+), '[^']*'\)", m.group(1)) if m else []
+    if len(rows) != 4:
+        probs.append(f'Set-PowerPlan.ps1: {len(rows)} settings in $settings, expected 4 (the 2.5.4 idle thresholds were removed in 2.5.5)')
+    if not re.search(r'setacvalueindex \$Plan \$\(\$s\[0\]\) \$\(\$s\[1\]\) \$\(\$s\[2\]\)', code):
+        probs.append('Set-PowerPlan.ps1: the $settings loop no longer writes AC values with /setacvalueindex')
+    if 'setdcvalueindex' in code.lower():
+        probs.append('Set-PowerPlan.ps1 contains setdcvalueindex: DC values stay as in Balanced')
+    # Undo / update: the plan is rebuilt from Balanced on every install and deleted on -Restore, so a 2.5.4 plan with
+    # idle thresholds 100 / 100 gets Balanced's values back on the next install, and Undo needs no own code for them
+    if '/duplicatescheme $Balanced $Plan' not in code or '/delete $Plan' not in code:
+        probs.append('Set-PowerPlan.ps1: the plan is no longer rebuilt from Balanced / deleted on -Restore')
+    if not re.search(r"Join-Path \$PSScriptRoot 'Set-PowerPlan\.ps1'[\s\S]{0,400}Invoke-Restore \$planScript", un):
+        probs.append('Undo-DomainOS.ps1 no longer runs Set-PowerPlan.ps1 -Restore')
+    # 2.5.5 (owner 2026-12-11): no idle promote / demote / idle disable anywhere in what the playbook runs or checks
+    # as its own state. Check-DomainOS.ps1 may only read IDLEDISABLE of the active plan (third-party leftovers).
+    for root, _, files in os.walk(pb.root):
+        for fn in files:
+            if not fn.lower().endswith(('.ps1', '.psm1', '.yml', '.yaml', '.cmd', '.bat', '.reg', '.json', '.conf', '.xml')):
+                continue
+            fp = os.path.join(root, fn)
+            try:
+                txt = open(fp, encoding='utf-8-sig').read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            for n, line in enumerate(txt.split('\n'), 1):
+                low = line.lower()
+                for tok in list(IDLE_VALUES) + ['idlepromote', 'idledemote']:
+                    if tok in low:
+                        probs.append(f'{os.path.relpath(fp, pb.root)}:{n}: {IDLE_VALUES.get(tok, tok.upper())} is referenced (removed in 2.5.5)')
+                for tok in (IDLE_DISABLE, 'idledisable'):
+                    if tok in low and fn != 'Check-DomainOS.ps1':
+                        probs.append(f'{os.path.relpath(fp, pb.root)}:{n}: IDLEDISABLE is referenced (the playbook never sets it)')
+    idl = [l for l in rd('Check-DomainOS.ps1').split('\n') if 'idledisable' in l.lower()]
+    if len(idl) != 1 or "@('IDLEDISABLE'" not in idl[0]:
+        probs.append(f'Check-DomainOS.ps1: {len(idl)} lines name IDLEDISABLE, expected only the read-only leftover check')
+    R.check(C, '2.5.5: IDLEPROMOTE / IDLEDEMOTE / IDLEDISABLE not set by the playbook; Domain OS plan = Balanced + 4 AC settings, rebuilt on install, deleted by Undo', probs)
+
+
+# 2.5.6 (client install of 2.5.0 on 26300.10251): WSearch was stopped, started again by a trigger before it was
+# disabled, and Check-DomainOS -AfterInstall failed "service WSearch running", which halted AME. Every service that a
+# task file both disables and stops is disabled FIRST; Check reports a running service whose Start is already 4 as a
+# WARN ("disabled, stops after the restart") and keeps FAIL only when the Start value is wrong.
+def _C_service_disable_first_256(R, ctx):
+    pb = ctx.pb
+    probs, pairs = [], []
+    by = {}
+    for a in pb.actions():
+        if a.tag != '!service':
+            continue
+        key = (a.file, str(a.get('name')).lower(), str(a.get('option', '')))
+        by.setdefault(key, []).append(a)
+    for (f, name, opt), acts in by.items():
+        stops = [a for a in acts if str(a.get('operation')).lower() == 'stop']
+        dis = [a for a in acts if str(a.get('operation')).lower() == 'change' and str(a.get('startup')) == '4']
+        if stops and dis:
+            pairs.append(name)
+            if min(a.line for a in dis) > min(a.line for a in stops):
+                probs.append(f'{stops[0].where()}: {name} is stopped before it is disabled (startup 4 must come first)')
+    for need in ('wsearch', 'diagtrack', 'dmwappushservice'):
+        if need not in pairs:
+            probs.append(f'{need}: no disable + stop pair found in the task files')
+    R.check(C, f'2.5.6: every service that is disabled and stopped is disabled first ({", ".join(sorted(pairs))})', probs)
+
+    src = open(os.path.join(pb.exe, 'Check-DomainOS.ps1'), encoding='utf-8-sig').read()
+    probs = []
+    i = src.find("elseif ($s.Stopped -and $status -eq 'Running') {")
+    blk = src[i:src.find('} elseif (-not $s.Stopped', i)] if i >= 0 else ''
+    code = '\n'.join(l for l in blk.split('\n') if not l.lstrip().startswith('#'))
+    if not code:
+        probs.append('Check-DomainOS.ps1: the "service running" branch is missing')
+    else:
+        if not re.search(r"\$st = 'WARN'", code):
+            probs.append('a running service is not a WARN by default')
+        if not re.search(r"if \(\$s\.Startup -eq 4\) \{\s*\$r = Read-RegValue \$hklm \$key 'Start'", code):
+            probs.append('the branch does not read the Start value when the expected start type is 4')
+        if not re.search(r"if \(\$r\.Exists -and \[int64\]\$r\.Data -eq 4\) \{ \$adv = 'disabled, stops after the restart' \} else \{ \$st = 'FAIL' \}", code):
+            probs.append('Start = 4 must give WARN "disabled, stops after the restart", any other Start value FAIL')
+        if code.count("'FAIL'") != 1:
+            probs.append(f"the branch names FAIL {code.count(chr(39) + 'FAIL' + chr(39))} times, expected once (wrong Start value only)")
+        if not re.search(r"Add-Result \$st \$area \"\$what running\" 'stopped' \$status \(Get-Source \$s\.StopItem\) \$adv", code):
+            probs.append('the result line does not pass the advice')
+    # the start type line itself stays FAIL on a wrong value
+    if not re.search(r"else \{ Add-Result 'FAIL' \$area \"\$what start type\"", src):
+        probs.append('Check-DomainOS.ps1: a wrong start type is no longer a FAIL')
+    R.check(C, '2.5.6: Check: running + Start 4 = WARN "disabled, stops after the restart"; wrong Start = FAIL', probs)
+
+
+# 2.5.7 (owner 2026-12-11, DomainOps/docs/ida/CUT-candidates-2026-12-11.txt, items A4 A7 A8 B1 B4 B7 B8 V1 V3 V6 V7 V9):
+# cleanup values applied always, Quick Assist removed always, five hardware options OFF by default.
+CLEAN_ALWAYS = [  # (file, path, value, data, type, check)
+    ('updates.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization', 'DODownloadMode', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer', 'AllowOnlineTips', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'Start_AccountNotifications', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'ShowSyncProviderNotifications', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search', 'EnableDynamicContentInWSB', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'HideFirstRunExperience', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'EdgeShoppingAssistantEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'ShowRecommendationsEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'HubsSidebarEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate', 'CreateDesktopShortcutDefault', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener', 'Start', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice', 'AllowFindMyDevice', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer', 'SettingsPageVisibility', 'hide:home', 'REG_SZ', 'fail'),
+]
+CLEAN_OPTIONS = {  # option -> (services disabled under it, per-user templates among them, services stopped after the disable)
+    'svc-no-printer': (['Spooler', 'PrintNotify', 'PrintWorkflowUserSvc'], ['PrintWorkflowUserSvc'], ['Spooler']),
+    'svc-no-sharing': (['LanmanServer'], [], ['LanmanServer']),
+    'svc-no-sensors': (['WalletService', 'SensorService', 'SensrSvc', 'SensorDataService', 'SCardSvr', 'ScDeviceEnum', 'MapsBroker',
+                        'WbioSrvc', 'lfsvc', 'BcastDVRUserService'], ['BcastDVRUserService'], []),
+    'cap-no-face': ([], [], []),
+    'cap-no-fax': (['Fax'], [], []),
+}
+CLEAN_CAPS = {'cap-no-face': 'Face', 'cap-no-fax': 'FaxScan'}
+# never part of a cleanup (owner rules): Defender, Update, VSS, SysMain, audio, Xbox sign-in, the client side of SMB
+CLEAN_NEVER = {'windefend', 'wuauserv', 'usosvc', 'bits', 'vss', 'swprv', 'sysmain', 'audiosrv', 'audioendpointbuilder',
+               'xblauthmanager', 'xboxnetapisvc', 'gamingservices', 'lanmanworkstation', 'mpssvc'}
+
+
+def _C_cleanup_257(R, ctx, allow, d):
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    acts = [a for a in pb.actions() if a.file.replace('\\', '/').startswith('Configuration/Tasks/')]
+    exp = json.load(open(os.path.join(pb.exe, 'expected.json'), encoding='utf-8-sig'))
+    eitems = exp.get('items') or []
+
+    # 1. always-on values: present once, no option, the right data/type, errorAction Log, recorded + allowed, in expected.json
+    probs = []
+    for f, path, val, data, typ, chk in CLEAN_ALWAYS:
+        hits = [a for a in acts if a.tag == '!registryValue' and str(a.get('path')) == path and str(a.get('value')) == val]
+        if len(hits) != 1:
+            probs.append(f'{path}\\{val}: {len(hits)} actions (expected 1)')
+            continue
+        a = hits[0]
+        if not a.file.endswith('/' + f):
+            probs.append(f'{a.where()}: {val} is expected in {f}')
+        if a.get('option') or a.get('options'):
+            probs.append(f'{a.where()}: {val} must be applied always (has option {a.get("option")})')
+        if str(a.get('data')) != data or str(a.get('type')) != typ:
+            probs.append(f'{a.where()}: {val} = {a.get("type")} {a.get("data")}, expected {typ} {data}')
+        if str(a.get('errorAction')) != 'Log':
+            probs.append(f'{a.where()}: {val} errorAction {a.get("errorAction")} (Log: a refused key never stops the install)')
+        if f'R|{path}|{val}' not in allow:
+            probs.append(f'{val}: not on the Undo allow-list')
+        e = [i for i in eitems if i.get('kind') == 'registryValue' and i.get('path') == path and i.get('value') == val]
+        if len(e) != 1 or e[0].get('option') or e[0].get('check') != chk:
+            probs.append(f'{val}: expected.json has {len(e)} item(s); option {e[0].get("option") if e else None!r}, check '
+                         f'{e[0].get("check") if e else None} (expected always, check {chk})')
+    # A7: the HKCU values go where the other per-user values are written (AME: every account + Default profile)
+    hkcu_files = {a.file for a in acts if a.tag == '!registryValue' and str(a.get('path')).startswith('HKCU\\') and 'Explorer\\Advanced' in str(a.get('path'))}
+    if not hkcu_files:
+        probs.append('no HKCU Explorer\\Advanced values found')
+    R.check(C, '2.5.7: cleanup values always applied (DO HTTP only, ads in Settings/Start/Explorer/search, Edge extras, '
+               'Diagtrack-Listener, Find my device, Settings home hidden): data, errorAction Log, Undo allow-list, Check '
+               '(warn for HKCU and the autologger)', probs)
+
+    # 2. Quick Assist: removed always, deprovisioned, Undo deletes the mark and lists the app
+    probs = []
+    ap = [a for a in acts if a.tag == '!appx' and str(a.get('name')) == 'MicrosoftCorporationII.QuickAssist*']
+    if len(ap) != 1 or ap[0].get('option') or str(ap[0].get('type')) != 'family':
+        probs.append(f'Quick Assist: {len(ap)} !appx actions, expected one, type family, no option')
+    key = 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe'
+    dk = [a for a in acts if a.tag == '!registryKey' and str(a.get('path')) == key]
+    if len(dk) != 1 or str(dk[0].get('operation')) != 'add' or dk[0].get('option') or str(dk[0].get('errorAction')) != 'Log':
+        probs.append('Quick Assist: the Deprovisioned key must be added always, errorAction Log')
+    un = rd('Undo-DomainOS.ps1')
+    if "'MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe'" not in un:
+        probs.append('Undo-DomainOS.ps1 $ours does not delete the Quick Assist Deprovisioned key')
+    if not [i for i in eitems if i.get('kind') == 'appx' and i.get('name') == 'MicrosoftCorporationII.QuickAssist*' and not i.get('option')]:
+        probs.append('expected.json: Quick Assist removal not checked')
+    for rm in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
+        if 'Quick Assist' not in txt or 'Store' not in txt[txt.find('Quick Assist'):txt.find('Quick Assist') + 400]:
+            probs.append(f'{rm}: Quick Assist and "install it again from the Store" are not described together')
+    R.check(C, '2.5.7: Quick Assist removed always (all users + provisioned), deprovisioned, Undo lists it for the Store', probs)
+
+    # 3. the five options: offered, OFF by default, on two pages right after the services page, recorded
+    probs = []
+    names = [p['options'] for p in pb.conf.pages]
+    flat = {o['name']: (i, o) for i, opts in enumerate(names) for o in opts}
+    svc_page = flat.get('svc-search', (None,))[0]
+    for o in CLEAN_OPTIONS:
+        if o not in flat:
+            probs.append(f'playbook.conf: option {o} is missing')
+            continue
+        i, oo = flat[o]
+        if oo['checked']:
+            probs.append(f'playbook.conf: option {o} must be IsChecked="false"')
+        if svc_page is None or i not in (svc_page + 1, svc_page + 2):
+            probs.append(f'playbook.conf: option {o} is on page {i + 1}, expected right after the services page ({svc_page and svc_page + 1})')
+    conf = pb.conf.text
+    for o, words in (('svc-no-printer', ['Print to PDF']), ('svc-no-sharing', ['LanmanWorkstation', '445']),
+                     ('svc-no-sensors', ['fingerprint', 'smart card', 'time zone', 'rotation', 'brightness']),
+                     ('cap-no-face', ['infrared']), ('cap-no-fax', ['scanners'])):
+        blk = conf[conf.find(o + ':'):conf.find(o + ':') + 700] if (o + ':') in conf else ''
+        for w in words:
+            if w.lower() not in blk.lower():
+                probs.append(f'playbook.conf: the description of {o} does not say "{w}"')
+    R.check(C, '2.5.7: five hardware options, OFF by default, on the two pages after the services page, with EN descriptions of what stops working', probs)
+
+    # 4. services: exactly the listed ones under each option, Start 4 via change, errorAction Ignore, disable before stop,
+    #    templates not stopped and marked [check: warn], allow-list, Restore-Defaults map, legacy list free of them
+    probs = []
+    opt_svc = {}
+    for a in acts:
+        if a.tag == '!service' and str(a.get('option', '')) in CLEAN_OPTIONS:
+            opt_svc.setdefault(str(a.get('option')), []).append(a)
+    for o, (svcs, templates, stopped) in CLEAN_OPTIONS.items():
+        got = opt_svc.get(o, [])
+        changed = [str(a.get('name')) for a in got if str(a.get('operation')) == 'change']
+        if sorted(changed) != sorted(svcs):
+            probs.append(f'{o}: services disabled {sorted(changed)}, expected {sorted(svcs)}')
+        for a in got:
+            n = str(a.get('name'))
+            if n.lower() in CLEAN_NEVER:
+                probs.append(f'{a.where()}: {n} must never be touched')
+            if str(a.get('errorAction')) != 'Ignore':
+                probs.append(f'{a.where()}: {n} errorAction {a.get("errorAction")} (Ignore: a service this build lacks is skipped)')
+            if str(a.get('operation')) == 'change' and str(a.get('startup')) != '4':
+                probs.append(f'{a.where()}: {n} startup {a.get("startup")}, expected 4')
+            if str(a.get('operation')) not in ('change', 'stop'):
+                probs.append(f'{a.where()}: {n} operation {a.get("operation")} (only change / stop)')
+            if f'S|{n}' not in allow:
+                probs.append(f'{n}: not on the Undo allow-list')
+        stops = [a for a in got if str(a.get('operation')) == 'stop']
+        if sorted(str(a.get('name')) for a in stops) != sorted(stopped):
+            probs.append(f'{o}: stopped {sorted(str(a.get("name")) for a in stops)}, expected {sorted(stopped)}')
+        for s in stops:
+            ch = [a for a in got if str(a.get('name')) == str(s.get('name')) and str(a.get('operation')) == 'change']
+            if not ch or ch[0].line > s.line:
+                probs.append(f'{s.where()}: {s.get("name")} is stopped before it is disabled')
+        for tname in templates:
+            e = [i for i in eitems if i.get('kind') == 'service' and i.get('name') == tname]
+            if not e or any(i.get('check') != 'warn' for i in e):
+                probs.append(f'{tname}: per-user template must be [check: warn] in expected.json')
+            if any(str(a.get('name')) == tname and str(a.get('operation')) == 'stop' for a in got):
+                probs.append(f'{tname}: a per-user template cannot be stopped')
+        for n in svcs:
+            e = [i for i in eitems if i.get('kind') == 'service' and i.get('name') == n and i.get('operation') == 'change']
+            if len(e) != 1 or e[0].get('option') != o or e[0].get('startup') != 4:
+                probs.append(f'expected.json: {n} start type 4 under {o} not checked')
+    lsvc = {x.lower() for x in (d.get('legacyServices') or [])}
+    omap = d.get('optionServices') or {}
+    want = {n: o for o, (svcs, _, _) in CLEAN_OPTIONS.items() for n in svcs}
+    if omap != want:
+        probs.append(f'$DomainOSOptionServices {omap} differs from the services of the options {want}')
+    for n in want:
+        if n.lower() in lsvc:
+            probs.append(f'{n}: still on $DomainOSLegacyServices (Restore-Defaults would put it back although the option is ticked)')
+    rdf = '\n'.join(l for l in rd('Restore-Defaults.ps1').split('\n') if not l.lstrip().startswith('#'))
+    if not re.search(r"Get-Item -LiteralPath 'HKLM:\\SOFTWARE\\Domain OS\\Options'", rdf) or \
+       not re.search(r'foreach \(\$name in @\(\$DomainOSOptionServices\.Keys\)\) \{\s*if \(\$ticked -contains \$DomainOSOptionServices\[\$name\]\) \{ continue \}', rdf):
+        probs.append('Restore-Defaults.ps1: does not skip the option services whose option is ticked')
+    # options.yml runs before Restore-Defaults (it reads the record)
+    main = [a for a in pb.docs[os.path.join('Configuration', 'main.yml')]['actions']]
+    io = next((k for k, a in enumerate(main) if a.tag == '!task' and 'options.yml' in str(a.get('path'))), None)
+    ir = next((k for k, a in enumerate(main) if a.tag == '!run' and 'Restore-Defaults.ps1' in str(a.get('args'))), None)
+    if io is None or ir is None or io > ir:
+        probs.append('main.yml: Tasks\\options.yml must run before Restore-Defaults.ps1')
+    R.check(C, '2.5.7: option services: Start 4, errorAction Ignore, Spooler / LanmanServer disabled before stopped, templates '
+               'WARN-only and not stopped, none protected, allow-list, Restore-Defaults gives them back when unticked', probs)
+
+    # 5. capabilities: Set-Capabilities.ps1 under the right option, Log on failure, restored by Undo before the services,
+    #    copied with the tools, checked (WARN only) by Check
+    probs = []
+    for o, grp in CLEAN_CAPS.items():
+        runs = [a for a in acts if a.tag == '!run' and 'Set-Capabilities.ps1' in str(a.get('args')) and str(a.get('option')) == o]
+        if len(runs) != 1:
+            probs.append(f'{o}: {len(runs)} Set-Capabilities.ps1 runs (expected 1)')
+            continue
+        a = runs[0]
+        if f'-Group {grp}' not in str(a.get('args')):
+            probs.append(f'{a.where()}: -Group {grp} expected')
+        h = {str(k): str(v) for k, v in (a.get('handleExitCodes') or {}).items()}
+        if h != {'!0': 'Log'}:
+            probs.append(f'{a.where()}: handleExitCodes {h} (a missing or stuck component must never stop the install: {{"!0": Log}})')
+        if a.get('runas'):
+            probs.append(f'{a.where()}: runs as {a.get("runas")} (TrustedInstaller expected, like the other system scripts)')
+    fax_dis = [a for a in acts if a.tag == '!service' and str(a.get('name')) == 'Fax']
+    fax_run = [a for a in acts if a.tag == '!run' and '-Group FaxScan' in str(a.get('args'))]
+    if not fax_dis or not fax_run or fax_dis[0].file != fax_run[0].file or fax_dis[0].line > fax_run[0].line:
+        probs.append('the Fax service must be disabled before Print.Fax.Scan is removed (same file, earlier line)')
+    sc = rd('Set-Capabilities.ps1')
+    for need in ("'Face' = @('Hello.Face.*')", "'FaxScan' = @('Print.Fax.Scan~*')", 'Remove-WindowsCapability -Online', 'Add-WindowsCapability -Online',
+                 "Undo\\capabilities.json", 'Test-DomainOSFile $saved', 'exit 2', 'Optional features'):
+        if need not in sc:
+            probs.append(f'Set-Capabilities.ps1 does not contain {need}')
+    if sc.find('WriteAllText($saved') < 0 or sc.find('WriteAllText($saved') > sc.find('Remove-WindowsCapability -Online -Name'):
+        probs.append('Set-Capabilities.ps1: the list is not saved before the first removal')
+    if 'Set-Capabilities.ps1' not in rd('Install-DomainOS.ps1'):
+        probs.append('Install-DomainOS.ps1 does not copy Set-Capabilities.ps1 to the tools (Undo runs it from there)')
+    un = rd('Undo-DomainOS.ps1')
+    i_cap, i_svc = un.find('-File $capScript -Restore'), un.find('# ---- services: the start-up type they had')
+    if i_cap < 0 or i_svc < 0 or i_cap > i_svc:
+        probs.append('Undo-DomainOS.ps1: the capabilities must be installed again BEFORE the services get their start types')
+    blk = un[i_cap:i_cap + 1200]
+    if not re.search(r"2 \{ \$capLeft = \$true; Write-Log '[^']*Optional features", blk) or '$failed++' in blk.split('default')[0]:
+        probs.append('Undo-DomainOS.ps1: exit 2 (not installable without Windows Update) must be listed for Settings, not counted as failed')
+    chk = rd('Check-DomainOS.ps1')
+    m = re.search(r"\$capGroups = @\(([^\n]*)\)\n", chk)
+    if not m or "'cap-no-face', 'Face', 'Hello.Face.*'" not in m.group(1) or "'cap-no-fax', 'FaxScan', 'Print.Fax.Scan~*'" not in m.group(1):
+        probs.append('Check-DomainOS.ps1: no capability check for cap-no-face / cap-no-fax')
+    cb = chk[chk.find('$capGroups'):chk.find("if ($script:Selected.Contains('install-scheduler'))")]
+    if "'FAIL'" in cb or 'Invoke-WithTimeout' not in cb:
+        probs.append('Check-DomainOS.ps1: the capability check must only WARN and read with a time limit')
+    for rm in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
+        if 'Optional features' not in txt and 'Дополнительные компоненты' not in txt:
+            probs.append(f'{rm}: does not say that removed components come back from Settings > Optional features')
+    R.check(C, '2.5.7: Hello face / Fax and Scan removed by Set-Capabilities.ps1 (saved first, Log on failure), put back by Undo '
+               '(Windows Update, else Settings > Optional features), checked as WARN', probs)
+
+    # 6. Check: a service start type marked [check: warn] is a WARN; version 2.5.7 everywhere
+    probs = []
+    if not re.search(r"elseif \(\$s\.StartupItem\.check -eq 'warn'\) \{ Add-Result 'WARN' \$area \"\$what start type\"", chk):
+        probs.append('Check-DomainOS.ps1: a service start type marked [check: warn] is not a WARN')
+    if exp.get('version') != pb.conf.version:
+        probs.append('expected.json version differs')
+    wn = rd(os.path.join('Guide', 'whats-new.html'))
+    m = re.search(r'\{ v: "(2\.5\.7)"', wn)   # the 2.5.7 entry (newer versions add theirs above it)
+    if not m:
+        probs.append('whats-new.html: no 2.5.7 entry')
+    else:
+        top = wn[m.start():wn.find('{ v: "', m.end())]
+        for w in ('Quick Assist', 'Delivery Optimization', 'Edge', 'printer', 'face', 'Fax', 'off by default', 'по умолчанию выключены'):
+            if w.lower() not in top.lower():
+                probs.append(f'whats-new.html 2.5.7: does not mention "{w}"')
+    for rm in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
+        if f'Domain-OS-{pb.conf.version}.apbx' not in txt:
+            probs.append(f'{rm}: not on version {pb.conf.version}')
+        for o in CLEAN_OPTIONS:
+            if o not in txt:
+                probs.append(f'{rm}: option {o} is not described')
+    R.check(C, '2.5.7: Check WARNs on a [check: warn] start type; version, What\'s new EN/RU and READMEs describe the cleanup', probs)
+
+
+CLEANUP_TASK = 'Domain OS cleanup after Undo'
+
+
+def _C_full_removal(R, ctx):
+    """2.5.3: Undo removes everything Domain OS added (owner 2026-12-10), safely; the lock screen goes back to Spotlight."""
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    un, wp, inst, chk = rd('Undo-DomainOS.ps1'), rd('Set-Wallpapers.ps1'), rd('Install-DomainOS.ps1'), rd('Check-DomainOS.ps1')
+    code = '\n'.join(l for l in un.split('\n') if not l.lstrip().startswith('#'))
+    body = code[code.index('param('):]
+    probs = []
+    # -RemoveTools: still accepted, used nowhere (the removal is the default)
+    if not re.search(r'param\(\[switch\]\$RemoveTools\)', body):
+        probs.append('Undo-DomainOS.ps1 no longer accepts -RemoveTools (old Start menu shortcuts pass it)')
+    if len(re.findall(r'\$RemoveTools\b', body)) != 1:
+        probs.append('Undo-DomainOS.ps1 still makes something depend on -RemoveTools: the full removal must be the default')
+    for need, why in [
+        ("'--uninstall'", 'the Toolbox full reset'),
+        ("Unregister-ScheduledTask -TaskName 'DomainScheduler'", 'the Toolbox autostart task'),
+        ("'Domain OS Toolbox.lnk'", 'the Toolbox desktop shortcut'),
+        ("'Domain OS Setup check'", 'the Setup after-restart task'),
+        ("Remove-DomainOSNet", 'Domain Net (closed, driver unloaded, removed)'),
+        ("'Web\\Wallpaper\\Domain OS'", 'the wallpapers folder'),
+        ("Start Menu\\Programs\\Domain OS'", 'the Start menu folder'),
+        ("'HKLM:\\SOFTWARE\\Domain OS'", 'Domain OS\' own registry key'),
+        ("DeleteFolder('Domain OS'", 'the \\Domain OS\\ task folder'),
+        ("'Domain OS Toolbox')", 'ProgramData\\Domain OS Toolbox'),
+        ("(Join-Path $env:ProgramFiles 'Domain OS')", 'Program Files\\Domain OS'),
+        ("'Domain OS undo log.txt'", 'the log on the desktop'),
+        (f"'{CLEANUP_TASK}'", 'the one-shot cleanup task'),
+        ("-UserId 'S-1-5-18'", 'the cleanup task runs as SYSTEM'),
+        ('New-ScheduledTaskTrigger -AtStartup', 'what is in use goes at the next start'),
+        ('rd /s /q', 'rd /s does not follow links'),
+        ("ReparsePoint", 'a linked folder is never followed'),
+        ("'Undo\\state.json'", 'the cleanup stops when a new install saved a fresh state'),
+    ]:
+        if need not in body:
+            probs.append(f'Undo-DomainOS.ps1 does not contain {need} ({why})')
+    # the folders, the Start menu folder and the cleanup task only after a COMPLETE undo, and the log is saved first
+    m = re.search(r"if \(\$failed -eq 0 -and \$PSCmdlet\.ShouldProcess\('Domain OS', '([^']*)'\)\)", body)
+    if not m or 'Start Menu' not in body[m.start():m.start() + 1500]:
+        probs.append('Undo-DomainOS.ps1: the Start menu folder / tasks / registry key are not removed under "$failed -eq 0"')
+    tail = body[body.index("if (-not $WhatIfPreference) {\n    if ($failed -eq 0)"):] if "if (-not $WhatIfPreference) {\n    if ($failed -eq 0)" in body else ''
+    if not tail:
+        probs.append('Undo-DomainOS.ps1: the end block (if -not WhatIf / if failed -eq 0) was not found')
+    else:
+        i_copy, i_reg = tail.find("'Domain OS undo log.txt'"), tail.find('Register-DomainOSCleanup')
+        if i_copy < 0 or i_reg < 0 or i_copy > i_reg:
+            probs.append('Undo-DomainOS.ps1: the log must be copied to the desktop BEFORE the folders are scheduled for deletion')
+        if not re.search(r'if \(\$failed -eq 0\) \{\s*if \(-not \$deskLog\)[^\n]*\n\s*else \{\s*try \{ Register-DomainOSCleanup', tail):
+            probs.append('Undo-DomainOS.ps1: Register-DomainOSCleanup must run only when Failed is 0 and the log was saved')
+    if 'Unregister-ScheduledTask -TaskName ' + "'" + CLEANUP_TASK + "'" not in inst:
+        probs.append('Install-DomainOS.ps1 -Part Tools does not cancel a pending cleanup after Undo (a new install before the restart)')
+    if CLEANUP_TASK not in chk:
+        probs.append('Check-DomainOS.ps1 does not know the cleanup task (a removed Domain OS would look broken)')
+    R.check(C, 'Undo removes everything Domain OS added: Toolbox reset first, tasks, shortcuts, Domain Net, wallpapers, '
+               'Start menu, registry key, folders via a one-shot SYSTEM task only after a complete undo, log on the desktop', probs)
+    # lock screen: Spotlight back, decided by the main saved state, not by the copy Set-Wallpapers saved after apps.yml
+    probs = []
+    r = wp[wp.index('if ($Restore) {'):wp.index('# ======================================== Install')]
+    if "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" not in r or "Undo\\$f" not in r:
+        probs.append('Set-Wallpapers.ps1 -Restore does not read the Spotlight values from the main saved state (Undo\\state.json)')
+    if '$s.cdm' in r:
+        probs.append('Set-Wallpapers.ps1 -Restore still writes the Spotlight values it saved itself (they are 0 after apps.yml)')
+    if not re.search(r'if \(-not \$spotlight -and \(Test-DomainOSFile \$lockCopy\)\) \{ Set-LockImage \$lockCopy', r):
+        probs.append('Set-Wallpapers.ps1 -Restore sets the saved lock screen picture even when Spotlight was on (it would switch the lock screen to "Picture")')
+    if "Web\\Screen\\img100.jpg" not in r:
+        probs.append("Set-Wallpapers.ps1 -Restore does not put Windows' default lock screen picture back before Spotlight")
+    if re.search(r'New-Item -Path \$cdm -Force', wp.replace('if (-not (Test-Path -LiteralPath $cdm)) { New-Item -Path $cdm -Force', '')):
+        probs.append('Set-Wallpapers.ps1 uses New-Item -Force on the existing ContentDeliveryManager key (it recreates the key empty)')
+    R.check(C, 'Undo gives the lock screen back to Windows Spotlight (the Windows default) unless it was off before Domain OS', probs)
+    # the CI round trip checks it on a real Windows
+    rt = open(os.path.join(ctx.tests, 'ci', 'RoundTrip.ps1'), encoding='utf-8-sig').read()
+    probs = [f'tests/ci/RoundTrip.ps1 does not check {w}' for n, w in [
+        ("'Domain OS undo log.txt'", 'the log on the desktop'), (CLEANUP_TASK, 'the cleanup task'),
+        ("'Domain OS Toolbox'", 'ProgramData\\Domain OS Toolbox'), ('Windows Spotlight is back', 'the lock screen'),
+        ('RotatingLockScreenEnabled', 'the Spotlight values'), ("'HKLM\\SOFTWARE\\Domain OS'", 'the registry key')] if n not in rt]
+    R.check(C, 'the Windows CI round trip verifies the removal (folders gone or scheduled) and the lock screen values', probs)
+    # Domain Net: postponed and taken out in 2.5.3 (owner 2026-12-10); an update removes an installed one
+    probs = []
+    common = rd('DomainOS-Common.ps1')
+    build = open(os.path.join(ctx.repo, 'build.sh'), encoding='utf-8').read()
+    if re.search(r'cp [^\n]*DomainNet', build) or 'mkdir -p playbook/Executables/DomainNet' in build:
+        probs.append('build.sh still copies Domain Net into the playbook')
+    if os.path.isdir(os.path.join(pb.exe, 'DomainNet')):
+        probs.append('playbook/Executables/DomainNet exists: it would be packed into the apbx')
+    if "New-Shortcut 'Domain Net'" in inst or "Join-Path $here 'DomainNet'" in inst:
+        probs.append('Install-DomainOS.ps1 still installs Domain Net')
+    tools = inst[inst.index("'Tools' {"):inst.index("'Scheduler' {")]
+    if not re.search(r'try \{ \[void\]\(Remove-DomainOSNet', tools):
+        probs.append('Install-DomainOS.ps1 -Part Tools (runs on every install/update) does not remove Domain Net inside a try (it must never stop the install)')
+    m = re.search(r'function Remove-DomainOSNet\b[\s\S]*?\n\}', common)
+    fn = m.group(0) if m else ''
+    for need, why in [("'domain-net.exe'", 'domain-net stop unloads the driver'), ("'stop'", 'domain-net stop'),
+                      ("IndexOf($netDir + '\\'", 'only driver services from Domain Net\'s own folder are deleted'),
+                      ("-TaskName 'Domain Net'", 'its task'), ("Domain Net.lnk'", 'its Start menu shortcut'),
+                      ("'Domain OS\\Net'", 'its folders'), ('MoveFileEx', 'delete-on-reboot for a locked file'),
+                      ("$ErrorActionPreference = 'Continue'", 'sc.exe stderr must not stop it'), ('return 0', 'nothing to do when it is not there')]:
+        if need not in fn:
+            probs.append(f'DomainOS-Common.ps1 Remove-DomainOSNet does not contain {need} ({why})')
+    if 'Domain Net left over' not in chk:
+        probs.append('Check-DomainOS.ps1 does not warn about Domain Net leftovers')
+    R.check(C, 'Domain Net is no longer shipped; an install/update and Undo remove an installed one (never failing the install)', probs)
+    # READMEs describe it
+    probs = []
+    for f in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, f), encoding='utf-8').read()
+        for need in ('Domain OS undo log.txt', CLEANUP_TASK, 'Spotlight'):
+            if need not in txt:
+                probs.append(f'{f}: the Undo section does not mention "{need}"')
+        if 'RemoveTools' in txt and '-RemoveTools' in txt.split('Undo', 1)[-1] and 'no effect' not in txt and 'ничего не меняет' not in txt:
+            probs.append(f'{f}: still tells users to use -RemoveTools')
+    R.check(C, 'README.md / README.ru.md describe the full removal, the desktop log and the lock screen', probs)
+
+
+# 2.5.8 (owner 2026-12-11, DomainOps/docs/mockups/system-visuals-1211): the look is one radio choice. Domain OS Dark =
+# the "Datasheet" colours, Domain OS Light = the "Bench" colours, or the Windows look kept. No new dark wallpapers; the
+# light set is the 14 light versions; the lock screen stays dark in both. Two .theme files to switch later, drive and
+# Start folder icons, the OEM support entry only when empty. Everything saved first and put back by Undo.
+THEME_OPTIONS = ('theme-dark', 'theme-light', 'theme-keep')
+_P = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'
+_A = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent'
+_D = 'HKCU\\Software\\Microsoft\\Windows\\DWM'
+_DT = 'HKCU\\Control Panel\\Desktop'
+
+
+def _theme_values(acc, light, transp, title, pal):
+    abgr = 0xFF000000 | int(acc[4:6], 16) << 16 | int(acc[2:4], 16) << 8 | int(acc[0:2], 16)
+    argb = 0xC4000000 | int(acc, 16)
+    return {
+        (_P, 'AppsUseLightTheme'): ('REG_DWORD', str(light)), (_P, 'SystemUsesLightTheme'): ('REG_DWORD', str(light)),
+        (_P, 'EnableTransparency'): ('REG_DWORD', str(transp)), (_P, 'ColorPrevalence'): ('REG_DWORD', '0'),
+        (_DT, 'AutoColorization'): ('REG_DWORD', '0'),
+        (_A, 'AccentColorMenu'): ('REG_DWORD', str(abgr)), (_A, 'StartColorMenu'): ('REG_DWORD', str(abgr)),
+        (_A, 'AccentPalette'): ('REG_BINARY', ''.join(c + '00' for c in pal)),
+        (_D, 'AccentColor'): ('REG_DWORD', str(abgr)), (_D, 'ColorizationColor'): ('REG_DWORD', str(argb)),
+        (_D, 'ColorPrevalence'): ('REG_DWORD', str(title)),
+    }
+
+
+# the mockup values (gen.py STYLES: datasheet / bench)
+THEME_VALUES = {
+    'theme-dark': _theme_values('686E76', 0, 1, 0, ['F5F5F7', 'A1A1AA', 'A1A1AA', '686E76', '3F3F46', '111418', '0B0B0C', '686E76']),
+    'theme-light': _theme_values('111418', 1, 0, 1, ['686E76', '3F3F46', '3F3F46', '111418', '111418', '0B0B0C', '08080A', '111418']),
+}
+
+
+def _jpeg_size(path):
+    with open(path, 'rb') as f:
+        b = f.read()
+    if b[:2] != b'\xff\xd8':
+        return None
+    i = 2
+    while i < len(b) - 9:
+        if b[i] != 0xFF:
+            i += 1
+            continue
+        m = b[i + 1]
+        if m in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(b[i + 7:i + 9], 'big'), int.from_bytes(b[i + 5:i + 7], 'big')
+        if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
+            i += 2
+            continue
+        i += 2 + int.from_bytes(b[i + 2:i + 4], 'big')
+    return None
+
+
+def _C_appearance_258(R, ctx, allow):
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    acts = [a for a in pb.actions() if a.file.replace('\\', '/').startswith('Configuration/Tasks/')]
+    exp = json.load(open(os.path.join(pb.exe, 'expected.json'), encoding='utf-8-sig'))
+    plan = json.load(open(os.path.join(pb.exe, 'setup-plan.json'), encoding='utf-8'))
+
+    # 1. option wiring: one radio page, Dark the default (dark mode and wallpapers were on by default), old options gone
+    probs = []
+    radio = [p for p in pb.conf.pages if p['kind'] == 'RadioPage']
+    names = pb.conf.option_names()
+    if len(radio) != 1 or [o['name'] for o in radio[0]['options']] != list(THEME_OPTIONS):
+        probs.append(f'playbook.conf: expected one RadioPage with {THEME_OPTIONS}, got {[(p["kind"], [o["name"] for o in p["options"]]) for p in radio]}')
+    elif radio[0]['default'] != 'theme-dark':
+        probs.append(f'playbook.conf: the look defaults to {radio[0]["default"]}, expected theme-dark (the earlier default)')
+    for old in ('wallpaper', 'ui-dark'):
+        if old in names:
+            probs.append(f'playbook.conf still offers {old} (replaced by the look in 2.5.8)')
+        if any(str(a.get('option', '')).lstrip('!') == old for a in pb.actions()):
+            probs.append(f'a task still uses option {old}')
+    eo = {o['name']: o for o in exp.get('options', [])}
+    for n in THEME_OPTIONS:
+        if n not in eo or eo[n].get('kind') != 'RadioOption' or eo[n].get('default') != (n == 'theme-dark'):
+            probs.append(f'expected.json option {n}: {eo.get(n)} (expected RadioOption, default {n == "theme-dark"})')
+    rec = [a for a in acts if a.file.endswith('options.yml') and a.tag == '!registryValue' and str(a.get('value')) in THEME_OPTIONS]
+    if sorted(str(a.get('value')) for a in rec) != sorted(THEME_OPTIONS):
+        probs.append('options.yml does not record the three look options')
+    pp = [p for p in plan['pages'] if p.get('radio')]
+    if len(pp) != 1 or [o['name'] for o in pp[0]['options']] != list(THEME_OPTIONS) or [o['default'] for o in pp[0]['options']] != [True, False, False]:
+        probs.append('setup-plan.json: the look page is not a radio page with Dark as the default (run tools/gen-setup.py)')
+    else:
+        was = {o['name']: o.get('was') for o in pp[0]['options']}
+        if was != {'theme-dark': ['wallpaper', 'ui-dark'], 'theme-light': ['wallpaper', '!ui-dark'], 'theme-keep': ['!wallpaper']}:
+            probs.append(f'setup-plan.json: the mapping from the 2.5.7 options is {was}')
+    cpp = open(os.path.join(ctx.repo, 'setup', 'src', 'setup.cpp'), encoding='utf-8').read()
+    for need, why in [('page["radio"].Bool(false)', 'reads radio pages'), ('other.radio == o.radio', 'a click turns the others of the group off'),
+                      ('g_opts[i].was', 'maps the options of 2.5.7'), ('"WIN"', 'a section label for the page after the look')]:
+        if need not in cpp:
+            probs.append(f'setup/src/setup.cpp: {why} ({need} not found)')
+    for n in THEME_OPTIONS:
+        if f'{{"{n}", ' not in cpp:
+            probs.append(f'setup/src/setup.cpp: no texts for {n}')
+    for n in ('"wallpaper"', '"ui-dark"'):
+        if '{' + n + ', ' in cpp:
+            probs.append(f'setup/src/setup.cpp: still has texts for {n}')
+    R.check(C, '2.5.8: the look is one radio choice (Dark default, Light, Keep) in playbook.conf, options.yml, expected.json, '
+               'setup-plan.json (with the 2.5.7 mapping) and Domain OS Setup', probs)
+
+    # 2. the values of each theme: exactly the mockup values, per-user, Log, Check WARN only, recorded for Undo
+    probs = []
+    items = [i for i in exp['items'] if i.get('kind') == 'registryValue' and i.get('option') in THEME_VALUES]
+    for opt, want in THEME_VALUES.items():
+        got = {}
+        for a in acts:
+            if a.tag == '!registryValue' and str(a.get('option')) == opt and not a.file.endswith('options.yml'):
+                got[(str(a.get('path')), str(a.get('value')))] = (str(a.get('type')), str(a.get('data')))
+                if str(a.get('errorAction')) != 'Log':
+                    probs.append(f'{a.where()}: errorAction {a.get("errorAction")} (a colour must never stop the install)')
+                if f'R|{a.get("path")}|{a.get("value")}' not in allow:
+                    probs.append(f'{a.where()}: {a.get("value")} is not on the Undo allow-list')
+        if got != want:
+            for k in sorted(set(got) | set(want)):
+                if got.get(k) != want.get(k):
+                    probs.append(f'{opt}: {k[0]}\\{k[1]} = {got.get(k)}, expected {want.get(k)}')
+        for i in [i for i in items if i['option'] == opt]:
+            if i.get('check') != 'warn':
+                probs.append(f'expected.json: {opt} {i["path"]}\\{i["value"]} check {i.get("check")} (must be warn: the user may change the theme)')
+        if len([i for i in items if i['option'] == opt]) != len(want):
+            probs.append(f'expected.json: {len([i for i in items if i["option"] == opt])} values for {opt}, expected {len(want)}')
+    if any(str(a.get('option')) == 'theme-keep' for a in acts if a.tag in ('!registryValue', '!run') and not a.file.endswith('options.yml')):
+        probs.append('theme-keep must change nothing (an action is gated by theme-keep itself)')
+    for a in acts:
+        if a.tag == '!registryValue' and str(a.get('path')).startswith(('HKCU\\Software\\Microsoft\\Windows\\DWM', _A)) and str(a.get('option')) not in THEME_VALUES:
+            probs.append(f'{a.where()}: accent value outside the two themes')
+    R.check(C, '2.5.8: Domain OS Dark = Datasheet colours, Domain OS Light = Bench colours (accent, palette, mode, '
+               'transparency, title bars; Start and taskbar neutral), errorAction Log, Check WARN, on the Undo allow-list', probs)
+
+    # 3. wallpapers: the 14 dark ones stay, the 14 light versions at 3840 x 2160; the lock screen stays dark
+    probs = []
+    wdir = os.path.join(pb.exe, 'Wallpaper')
+    dark = sorted(f for f in os.listdir(wdir) if f.lower().endswith('.jpg'))
+    light = sorted(os.listdir(os.path.join(wdir, 'Light'))) if os.path.isdir(os.path.join(wdir, 'Light')) else []
+    if len(dark) != 14:
+        probs.append(f'{len(dark)} dark wallpapers (expected the 14 of 2.5.7)')
+    if [f.replace('-v2.jpg', '') for f in dark] != [f.replace('-light.jpg', '') for f in light]:
+        probs.append(f'the light set does not match the dark one name by name: {light}')
+    for f in light:
+        size = _jpeg_size(os.path.join(wdir, 'Light', f))
+        if size != (3840, 2160):
+            probs.append(f'Wallpaper/Light/{f}: {size}, expected 3840 x 2160 JPEG')
+    if any(f.lower().startswith('lock') for f in light):
+        probs.append('a lock* picture in the light set (the lock screen must stay dark)')
+    wp = rd('Set-Wallpapers.ps1')
+    if not re.search(r"\$lock = @\(\$pics \| Where-Object \{ \$_\.BaseName -like 'lock\*' \}\)\[0\]; if \(-not \$lock\) \{ \$lock = \$pics\[0\] \}", wp) \
+            or 'Set-LockImage (Join-Path $dir $lock.Name)' not in wp:
+        probs.append('Set-Wallpapers.ps1: the lock screen picture is not taken from the dark set in both themes')
+    if "[ValidateSet('Dark', 'Light')][string]$Look = 'Dark'" not in wp or 'Slideshow($showDir' not in wp:
+        probs.append('Set-Wallpapers.ps1: -Look Dark|Light does not choose the slideshow folder')
+    runs = {}
+    for a in acts:
+        inv = ame.ps_invocation(a) if a.tag == '!run' else None
+        if inv and ntpath.basename(inv[0]) in ('Set-Wallpapers.ps1', 'Set-Appearance.ps1'):
+            runs[(ntpath.basename(inv[0]), str(a.get('option')))] = a
+    for key, args in ((('Set-Wallpapers.ps1', 'theme-dark'), '-Look Dark'), (('Set-Wallpapers.ps1', 'theme-light'), '-Look Light'), (('Set-Appearance.ps1', '!theme-keep'), '')):
+        a = runs.get(key)
+        if not a:
+            probs.append(f'no !run of {key[0]} with option {key[1]}')
+            continue
+        if args and not str(a.get('args', '')).rstrip().endswith(args):
+            probs.append(f'{a.where()}: {key[0]} for {key[1]} is not run with {args}')
+        if (a.get('handleExitCodes') or {}).get('!0') != 'Log':
+            probs.append(f'{a.where()}: {key[0]} must not stop the install (handleExitCodes !0: Log)')
+        if a.get('runas') != 'currentUserElevated':
+            probs.append(f'{a.where()}: {key[0]} must run as the installing account (currentUserElevated)')
+    if len(runs) != 3:
+        probs.append(f'{len(runs)} wallpaper / appearance steps, expected 3: {sorted(runs)}')
+    R.check(C, '2.5.8: 14 dark + 14 light wallpapers (3840 x 2160, same names), slideshow by -Look, lock screen dark in both, '
+               'the look steps never stop the install', probs)
+
+    # 4. the .theme files: valid INI with the keys Windows needs, colours and folders of their theme
+    probs = []
+    if not ctx.pwsh:
+        R.add(C, '2.5.8: the .theme files are valid INI with the expected keys', SKIP, 'no pwsh')
+    else:
+        import configparser
+        script = ("$ErrorActionPreference='Stop'; . (Join-Path '" + pb.exe.replace("'", "''") + "' 'DomainOS-Common.ps1'); "
+                  "foreach ($l in 'Dark','Light') { $d = Get-DomainOSWallpaperDir $l; Write-Output ('=====' + $l); "
+                  "Get-DomainOSThemeText $l $d (Join-Path $d 'x.jpg') }")
+        r = subprocess.run([ctx.pwsh, '-NoProfile', '-NonInteractive', '-Command', script], capture_output=True, text=True,
+                           timeout=120, env=dict(ctx.env, SystemRoot='SYSROOT', ProgramData=os.path.join(ctx.tmp, 'pd258')))
+        texts = dict(re.findall(r'=====(Dark|Light)\n(.*?)(?=\n=====|\Z)', r.stdout, re.S))
+        if r.returncode != 0 or set(texts) != {'Dark', 'Light'}:
+            probs.append(f'Get-DomainOSThemeText failed (exit {r.returncode}): {(r.stdout + r.stderr)[-400:]}')
+        for look, txt in texts.items():
+            cp = configparser.ConfigParser(interpolation=None, strict=True, comment_prefixes=(';',))
+            cp.optionxform = str
+            try:
+                cp.read_string(txt)
+            except Exception as ex:
+                probs.append(f'{look}.theme is not valid INI: {ex}')
+                continue
+            opt = 'theme-' + look.lower()
+            col = int(THEME_VALUES[opt][(_D, 'ColorizationColor')][1])
+            # (pwsh on Linux: SystemRoot = SYSROOT, Join-Path adds '/'; on Windows C:\\Windows\\Web\\Wallpaper\\Domain OS[ Light])
+            root = cp.get('Slideshow', 'ImagesRootPath', fallback='')
+            if not re.fullmatch(r'SYSROOT[\\/]Web[\\/]Wallpaper[\\/]Domain OS' + (' Light' if look == 'Light' else ''), root):
+                probs.append(f'{look}.theme [Slideshow] ImagesRootPath = {root!r}, expected %SystemRoot%\\Web\\Wallpaper\\Domain OS' + (' Light' if look == 'Light' else ''))
+            folder = root
+            want = {('Theme', 'DisplayName'): f'Domain OS {look}',
+                    ('Control Panel\\Desktop', 'TileWallpaper'): '0',
+                    ('Control Panel\\Desktop', 'WallpaperStyle'): '10',
+                    ('Slideshow', 'Interval'): '600000', ('Slideshow', 'Shuffle'): '1',
+                    ('VisualStyles', 'Path'): '%SystemRoot%\\resources\\Themes\\Aero\\Aero.msstyles', ('VisualStyles', 'ColorStyle'): 'NormalColor',
+                    ('VisualStyles', 'Size'): 'NormalSize', ('VisualStyles', 'AutoColorization'): '0',
+                    ('VisualStyles', 'ColorizationColor'): '0X%08X' % col,
+                    ('VisualStyles', 'Transparency'): THEME_VALUES[opt][(_P, 'EnableTransparency')][1],
+                    ('VisualStyles', 'SystemMode'): look, ('VisualStyles', 'AppMode'): look,
+                    ('MasterThemeSelector', 'MTSM'): 'DABJDKT'}
+            wpic = cp.get('Control Panel\\Desktop', 'Wallpaper', fallback='')
+            if not (folder and wpic.startswith(folder) and wpic.endswith('x.jpg')):
+                probs.append(f'{look}.theme [Control Panel\\Desktop] Wallpaper = {wpic!r}, expected a picture of {folder!r}')
+            for (sec, key), v in want.items():
+                have = cp.get(sec, key, fallback=None)
+                if have != v:
+                    probs.append(f'{look}.theme [{sec}] {key} = {have!r}, expected {v!r}')
+        wp_inst = wp[wp.index('# ======================================== Install'):]
+        if "Set-Content -LiteralPath $file -Encoding Unicode" not in wp_inst or '"Domain OS $k.theme"' not in wp_inst:
+            probs.append('Set-Wallpapers.ps1 does not write both themes (UTF-16) to the account\'s Themes folder')
+        if "'Domain OS.theme', 'Domain OS Dark.theme', 'Domain OS Light.theme'" not in wp or 'foreach ($f in $themeFiles) { Remove-Item' not in wp:
+            probs.append('Set-Wallpapers.ps1 -Restore does not remove the three theme files (2.5.7 and 2.5.8 names)')
+        R.check(C, '2.5.8: the .theme files (Dark / Light) are valid INI with the keys Windows needs and their theme\'s colours and folders', probs)
+
+    # 5. Set-Appearance.ps1: OEM entry only when empty, drive / folder icons documented ways, saved before written, Undo
+    probs = []
+    ap = rd('Set-Appearance.ps1')
+    for need, why in [
+        ("$oemFields = @('Manufacturer', 'Model', 'SupportURL', 'SupportPhone', 'SupportHours', 'Logo')", 'every maker field is looked at'),
+        ("$empty = -not @($oemFields | Where-Object { $now[$_].exists -and $now[$_].data.Trim() }).Count", 'empty = no field with text'),
+        ("$ours = $state.oem -and $state.oem.written -and $now['Manufacturer'].data -eq $want['Manufacturer']", 'a re-install keeps its own entry'),
+        ("elseif (-not ($empty -or $ours)) {", 'a maker\'s entry is left alone'),
+        ("SupportURL   = 'https://6kane1.github.io/DomainOS/'", 'the support URL'),
+        ("if (-not $cur.exists -or $cur.data -ne $wrote)", 'Undo puts a value back only while it holds what Domain OS wrote'),
+        ("'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\DriveIcons'", 'the documented DriveIcons key'),
+        ("another program set its icon", 'a drive icon of another program stays'),
+        ("IconResource=$folderIcon,0", 'desktop.ini IconResource'),
+        ("a desktop.ini Domain OS did not write", 'a foreign desktop.ini stays'),
+        ("Test-DomainOSFile $saved", 'the saved file is used only when Domain OS wrote it'),
+        ("SHChangeNotify(0x08000000", 'Explorer reads the icons again'),
+    ]:
+        if need not in ap:
+            probs.append(f'Set-Appearance.ps1: {why} ({need} not found)')
+    inst = ap[ap.index('# ======================================== Install'):]
+    for part, write in (("Set-Part 'drive'", "Set-ItemProperty -LiteralPath (Join-Path $driveKey 'DefaultIcon')"),
+                        ("Set-Part 'folder'", 'Set-Content -LiteralPath $ini'),
+                        ("Set-Part 'oem' ([ordered]@{ written = $true", 'Set-ItemProperty -LiteralPath $oemKey -Name $n -Value $want[$n]')):
+        i, j = inst.find(part), inst.find(write)
+        if i < 0 or j < 0 or i > j or 'Save-AppearanceState $state' not in inst[i:j]:
+            probs.append(f'Set-Appearance.ps1: the earlier state ({part}) is not saved before {write[:40]}...')
+    if re.search(r'exit 1', inst.split('$state = [pscustomobject]', 1)[-1]):
+        probs.append('Set-Appearance.ps1: the install part can end with exit 1 (cosmetic: only a broken data folder may)')
+    # the OEM decision, run in pwsh: empty / maker / ours
+    if ctx.pwsh:
+        m = re.search(r'(\$empty = .*?\n)\s*(\$ours = .*?\n)', ap)
+        decide = ("$oemFields = @('Manufacturer', 'Model', 'SupportURL', 'SupportPhone', 'SupportHours', 'Logo'); $want = @{ Manufacturer = 'Domain OS' }; "
+                  "function T($vals, $written) { $now = @{}; foreach ($n in $oemFields) { $now[$n] = if ($vals.ContainsKey($n)) { @{ exists = $true; data = $vals[$n] } } else { @{ exists = $false; data = $null } } }; "
+                  "$state = [pscustomobject]@{ oem = $(if ($written) { [pscustomobject]@{ written = $true } } else { $null }) }; "
+                  + (m.group(1) + m.group(2) if m else 'throw "not found"') + "; [bool]($empty -or $ours) }; "
+                  "@((T @{} $false), (T @{ Manufacturer = '' ; Model = '  ' } $false), (T @{ Manufacturer = 'ASUS' } $false), (T @{ SupportURL = 'https://x' } $false), "
+                  "(T @{ Manufacturer = 'Domain OS'; SupportURL = 'x' } $true), (T @{ Manufacturer = 'Domain OS' } $false), (T @{ Manufacturer = 'Dell' } $true)) -join ','")
+        r = subprocess.run([ctx.pwsh, '-NoProfile', '-NonInteractive', '-Command', decide], capture_output=True, text=True, timeout=60, env=ctx.env)
+        if r.stdout.strip() != 'True,True,False,False,True,False,False':
+            probs.append(f'OEM decision (empty, blank, maker, maker URL, ours again, foreign "Domain OS", maker after ours) = {r.stdout.strip()} {r.stderr[-300:]}, '
+                         'expected True,True,False,False,True,False,False')
+    # the files it installs
+    adir = os.path.join(pb.exe, 'Appearance')
+    for n in ('drive.ico', 'folder.ico'):
+        p = os.path.join(adir, n)
+        b = open(p, 'rb').read() if os.path.exists(p) else b''
+        sizes = sorted((b[6 + 16 * i] or 256) for i in range(int.from_bytes(b[4:6], 'little'))) if b[:4] == b'\0\0\1\0' else []
+        if not {16, 32, 48, 256} <= set(sizes):
+            probs.append(f'Appearance/{n}: icon sizes {sizes} (16, 32, 48 and 256 needed)')
+    p = os.path.join(adir, 'oem-logo.bmp')
+    b = open(p, 'rb').read() if os.path.exists(p) else b''
+    if b[:2] != b'BM' or int.from_bytes(b[18:22], 'little') != 120 or int.from_bytes(b[22:26], 'little', signed=True) not in (120, -120) \
+            or int.from_bytes(b[28:30], 'little') != 24:
+        probs.append('Appearance/oem-logo.bmp is not a 120 x 120 24-bit BMP')
+    if not os.path.exists(os.path.join(ctx.repo, 'tools', 'gen-appearance-assets.py')):
+        probs.append('tools/gen-appearance-assets.py (draws the icons and the logo) is missing')
+    R.check(C, '2.5.8: Set-Appearance.ps1: About entry only when the maker left it empty (logic run in pwsh), drive / Start '
+               'folder icons by documented means and never over another program\'s, earlier state saved first; icons and logo valid', probs)
+
+    # 6. Undo covers the look
+    probs = []
+    un, ins = rd('Undo-DomainOS.ps1'), rd('Install-DomainOS.ps1')
+    for need, why in [("$apScript = Join-Path $PSScriptRoot 'Set-Appearance.ps1'", 'Undo runs Set-Appearance.ps1 -Restore'),
+                      ("Test-Path (Join-Path $undoDir 'appearance.json')", 'when Set-Appearance saved something'),
+                      ("Invoke-Restore $apScript", 'through Invoke-Restore (-Restore, counted as failed when it fails)'),
+                      ("(Join-Path $env:SystemRoot 'Web\\Wallpaper\\Domain OS Light')", 'the light pictures folder is deleted too')]:
+        if need not in un:
+            probs.append(f'Undo-DomainOS.ps1: {why}')
+    if "(Join-Path $here 'Set-Appearance.ps1')" not in ins:
+        probs.append('Install-DomainOS.ps1 does not copy Set-Appearance.ps1 with the tools (Undo runs it from there)')
+    rest = ap[ap.index('if ($Restore) {'):ap.index('# ======================================== Install')]
+    for need in ('$shortcuts.Values', 'Remove-Item -LiteralPath $themesOut -Recurse', "'DefaultIcon') -Recurse", 'desktop.ini', 'Remove-ItemProperty -LiteralPath $oemKey',
+                 "if ($bad -gt 0) { Write-Log 'Something of the look was not put back: appearance.json is kept for the next Undo'; exit 1 }"):
+        if need not in rest:
+            probs.append(f'Set-Appearance.ps1 -Restore does not contain {need}')
+    for f in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, f), encoding='utf-8').read()
+        for need in ('theme-dark', 'theme-light', 'theme-keep', 'OEMInformation', 'DriveIcons', 'appearance.json', 'Domain OS Light'):
+            if need not in txt:
+                probs.append(f'{f}: does not describe {need}')
+    wn = rd(os.path.join('Guide', 'whats-new.html'))
+    m = re.search(r'\{ v: "2\.5\.8"', wn)
+    top = wn[m.start():wn.find('{ v: "', m.end())] if m else ''
+    for w in ('Domain OS Dark', 'Domain OS Light', 'Keep the Windows look', 'Оставить вид Windows', 'About', 'Themes'):
+        if w not in top:
+            probs.append(f'whats-new.html 2.5.8 does not mention "{w}"')
+    R.check(C, '2.5.8: Undo puts the look back (colours via Save-State, wallpapers and themes via Set-Wallpapers, icons / '
+               'About / shortcuts via Set-Appearance, both picture folders); READMEs and What\'s new describe it', probs)
+
 
 # =================================================================================================================
 # D. PowerShell static
@@ -616,6 +1461,20 @@ def area_D(R, ctx):
     chk = os.path.join(pb.exe, 'Check-DomainOS.ps1')
     if not os.path.exists(chk):
         R.add(D, 'Check-DomainOS.ps1 (final check) analysed', SKIP, 'Executables/Check-DomainOS.ps1 is not there yet')
+    # 2.5.1: the third-party tweak section only reads: no registry, service, bcdedit or powercfg writes, and it runs
+    if os.path.exists(chk):
+        src = open(chk, encoding='utf-8-sig').read()
+        probs = []
+        i = src.find('function Test-TweakLeftovers')
+        if i < 0: probs.append('function Test-TweakLeftovers is missing')
+        else:
+            body = src[i:src.find('\nfunction ', i + 10)]
+            code = re.sub(r"'[^'\n]*'|\"(?:[^\"\n`]|`.)*\"", '""', body)   # strings (the advice texts) do not count
+            for w in ('Set-ItemProperty', 'New-ItemProperty', 'Remove-ItemProperty', 'Set-Service', 'Stop-Service', 'Start-Service',
+                      'Enable-MMAgent', 'Disable-MMAgent', 'Set-NetOffloadGlobalSetting', '/set', '/deletevalue', '/setacvalueindex', '.SetValue(', 'DeleteValue'):
+                if w in code: probs.append(f'writes: {w}')
+            if "Write-Section 'Third-party tweaks'" not in src or src.count('Test-TweakLeftovers') < 2: probs.append('the section is not called')
+        R.check(D, 'Check-DomainOS: the third-party tweak section is read-only and runs', probs)
     # self-test of the analyzer on a sample of bad code
     sample = os.path.join(ctx.tmp, 'bad-sample.ps1')
     with open(sample, 'w', encoding='utf-8') as fh:

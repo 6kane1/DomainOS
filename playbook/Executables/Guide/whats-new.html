@@ -51,6 +51,108 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.8", date: "2026-12-11",
+    groups: [
+      { en: "The look: one choice of three", ru: "Внешний вид: один выбор из трёх", items: [
+        { en: "Domain OS Dark (the default): dark mode, graphite accent #686E76 on controls, neutral title bars, Start and taskbar, transparency on, the 14 Domain OS wallpapers.",
+          ru: "Domain OS Dark (по умолчанию): тёмный режим, графитовый акцент #686E76 на элементах, нейтральные заголовки окон, Пуск и панель задач, прозрачность включена, 14 обоев Domain OS." },
+        { en: "Domain OS Light: light mode, black title bars (accent #111418), no transparency, light versions of the 14 wallpapers. The lock screen stays dark in both: Windows draws its clock in white.",
+          ru: "Domain OS Light: светлый режим, чёрные заголовки окон (акцент #111418), без прозрачности, светлые версии 14 обоев. Экран блокировки в обеих темах тёмный: часы на нём Windows рисует белым." },
+        { en: "Keep the Windows look: no colours, wallpapers or icons are changed. This choice replaces the options \"Domain OS wallpapers\" and \"Dark theme\".",
+          ru: "Оставить вид Windows: цвета, обои и значки не меняются. Этот выбор заменяет опции «Обои Domain OS» и «Тёмная тема»." },
+        { en: "Switch later without a reinstall: Settings > Personalization > Themes (Domain OS Dark / Domain OS Light) or Start > Domain OS > Dark theme / Light theme.",
+          ru: "Переключить потом без переустановки: Параметры > Персонализация > Темы (Domain OS Dark / Domain OS Light) или Пуск > Domain OS > Dark theme / Light theme." },
+        { en: "Also with both themes: Domain OS icons for the system drive and the Domain OS Start folder, and a Domain OS support entry in Settings > System > About only if the PC maker left it empty. Undo puts everything back.",
+          ru: "Ещё в обеих темах: значки Domain OS у системного диска и у папки Domain OS в Пуске, строка поддержки Domain OS в Параметрах > Система > О системе, только если производитель ПК её не заполнил. Откат возвращает всё." },
+      ] },
+    ] },
+  { v: "2.5.7", date: "2026-12-11",
+    groups: [
+      { en: "Cleanup, always applied", ru: "Чистка, применяется всегда", items: [
+        { en: "Delivery Optimization downloads only from Microsoft: the PC no longer shares updates with other PCs (DODownloadMode 0).",
+          ru: "Оптимизация доставки качает только с серверов Microsoft: ПК больше не раздаёт обновления другим ПК (DODownloadMode 0)." },
+        { en: "Less advertising: no online tips in Settings, Settings Home page hidden, no search highlights in Start, no account notifications in Start, no OneDrive / Microsoft 365 ads in Explorer.",
+          ru: "Меньше рекламы: нет онлайн-советов в Параметрах, главная страница Параметров скрыта, нет «интересного в поиске» в Пуске, нет уведомлений учётной записи в Пуске и рекламы OneDrive / Microsoft 365 в проводнике." },
+        { en: "Edge stays, without the first-run window, shopping assistant, recommendations and sidebar; Edge updates no longer put the desktop shortcut back.",
+          ru: "Edge остаётся, но без окна первого запуска, помощника покупок, рекомендаций и боковой панели; обновления Edge больше не возвращают ярлык на рабочий стол." },
+        { en: "The DiagTrack trace session (Diagtrack-Listener) no longer starts at boot; Find my device is off.",
+          ru: "Сессия трассировки DiagTrack (Diagtrack-Listener) больше не запускается при загрузке; «Поиск устройства» выключен." },
+        { en: "Quick Assist is removed (scammers use it). Need it? Install it again from the Microsoft Store.",
+          ru: "Quick Assist удалён (им пользуются мошенники). Нужен? Поставьте его снова из Microsoft Store." },
+      ] },
+      { en: "New options, all off by default", ru: "Новые опции, все по умолчанию выключены", items: [
+        { en: "No printer: print services off (printing and Print to PDF stop working).",
+          ru: "Без принтера: службы печати выключены (печать и «Печать в PDF» перестают работать)." },
+        { en: "No file sharing from this PC: the Server service off (other PCs' shares still open).",
+          ru: "Без общего доступа к этому ПК: служба «Сервер» выключена (чужие общие папки открываются)." },
+        { en: "No sensors, fingerprint, smart cards, location: breaks fingerprint sign-in, smart cards, automatic time zone, laptop rotation and brightness sensors.",
+          ru: "Без датчиков, отпечатка, смарт-карт, геолокации: перестают работать вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и датчик яркости ноутбука." },
+        { en: "No face sign-in: Windows Hello face removed (only for PCs without an IR camera).",
+          ru: "Без входа по лицу: распознавание лица Windows Hello удаляется (только для ПК без ИК-камеры)." },
+        { en: "No fax and scan: Windows Fax and Scan removed, Fax service off (some scanners need it).",
+          ru: "Без факса и сканирования: «Факсы и сканирование» удаляются, служба «Факс» выключена (некоторым сканерам это нужно)." },
+        { en: "Undo puts every service back and installs the two components again (needs Windows Update; otherwise Settings > System > Optional features).",
+          ru: "Откат возвращает все службы и ставит оба компонента снова (нужен Центр обновления; иначе Параметры > Система > Дополнительные компоненты)." },
+      ] },
+    ] },
+  { v: "2.5.6", date: "2026-12-11",
+    groups: [
+      { en: "Gaming settings", ru: "Игровые настройки", items: [
+        { en: "Long DPC thresholds removed: measured no effect on game threads or frames. Values left by 2.5.4/2.5.5 are removed on install (only if they still hold our values).",
+          ru: "Пороги длинных DPC убраны: замеры не показали эффекта на игровые потоки и кадры. Значения, оставленные 2.5.4/2.5.5, удаляются при установке (только если в них всё ещё наши значения)." },
+      ] },
+      { en: "Install", ru: "Установка", items: [
+        { en: "Install no longer stops when Windows Search restarts itself during the install (the service is disabled before it is stopped; Check reports a running but disabled service as a warning).",
+          ru: "Установка больше не останавливается, если Windows Search сам перезапускается во время установки (служба сначала отключается, потом останавливается; Check сообщает о работающей, но отключённой службе как о предупреждении)." },
+      ] },
+    ] },
+  { v: "2.5.5", date: "2026-12-11",
+    groups: [
+      { en: "Power plan", ru: "План питания", items: [
+        { en: "Shallow idle from 2.5.4 removed: no measurable effect. Long DPC thresholds stay. The Domain OS plan is rebuilt from Balanced on every install, so a PC that had 2.5.4 gets Balanced's idle values (60 / 40) back automatically.",
+          ru: "Неглубокий простой из 2.5.4 убран: измеримого эффекта нет. Пороги длинных DPC остаются. План Domain OS при каждой установке собирается заново из «Сбалансированного», поэтому на ПК с 2.5.4 значения простоя «Сбалансированного» (60 / 40) возвращаются сами." },
+      ] },
+    ] },
+  { v: "2.5.4", date: "2026-12-11",
+    groups: [
+      { en: "Gaming settings", ru: "Игровые настройки", items: [
+        { en: "Long DPC thresholds: LongDpcRuntimeThreshold 50 and LongDpcQueueThreshold 2 (Windows: 100 and 3). Fewer interruptions of other threads by long driver DPCs: a thread waiting for a CPU that runs a long DPC is moved to another CPU sooner. Works after a restart; Undo puts the previous state back.",
+          ru: "Пороги длинных DPC: LongDpcRuntimeThreshold 50 и LongDpcQueueThreshold 2 (в Windows 100 и 3). Меньше прерываний других потоков длинными DPC драйверов: поток, который ждёт процессор с длинным DPC, раньше переносится на другой процессор. Работает после перезагрузки; откат возвращает прежнее состояние." },
+      ] },
+      { en: "Power plan", ru: "План питания", items: [
+        { en: "Processor idle promote / demote thresholds 100 / 100 on AC (Balanced: 60 / 40). Cores that sleep briefly between game frames stay in the shallow idle state; a core goes deeper only after a whole idle-check window fully idle. Not idle disable: idle cores still sleep deep. Battery values unchanged.",
+          ru: "Пороги перехода в более глубокий и неглубокий простой процессора 100 / 100 от сети («Сбалансированный»: 60 / 40). Ядра, которые ненадолго засыпают между кадрами игры, остаются в неглубоком простое; глубже ядро уходит только после целого окна проверки полностью в простое. Это не отключение простоя: простаивающие ядра по-прежнему засыпают глубоко. Значения от батареи не меняются." },
+      ] },
+    ] },
+  { v: "2.5.3", date: "2026-12-10",
+    groups: [
+      { en: "Domain Net", ru: "Domain Net", items: [
+        { en: "Domain Net is no longer part of Domain OS; an installed Domain Net is removed on update.",
+          ru: "Domain Net больше не входит в Domain OS; установленный Domain Net удаляется при обновлении." },
+      ] },
+      { en: "Undo Domain OS", ru: "Undo Domain OS", items: [
+        { en: "Undo now removes everything Domain OS added: the Domain OS app (after its own full reset), its tasks and shortcuts, the Setup copy, the right-click entries, the wallpapers folder, the Start menu folder and the folders Program Files\\Domain OS and ProgramData\\Domain OS. The folders are deleted right after Undo closes, what is in use at the next start. The old switch -RemoveTools is no longer needed.",
+          ru: "Откат теперь удаляет всё, что добавил Domain OS: приложение Domain OS (после его собственного полного сброса), его задания и ярлыки, копию Setup, пункты контекстного меню, папку с обоями, папку в «Пуске» и папки Program Files\\Domain OS и ProgramData\\Domain OS. Папки удаляются сразу после закрытия окна отката, занятые файлы при следующем запуске. Ключ -RemoveTools больше не нужен." },
+        { en: "If anything could not be put back, the saved original state and Undo itself are kept, so Undo can run again after a restart. The log is saved on the desktop as Domain OS undo log.txt.",
+          ru: "Если что-то вернуть не удалось, сохранённое исходное состояние и сам откат остаются, и откат можно запустить ещё раз после перезагрузки. Журнал сохраняется на рабочий стол: Domain OS undo log.txt." },
+        { en: "Fixed: the lock screen stayed on a fixed picture after Undo. Windows Spotlight comes back (the Windows default), unless it was off before Domain OS.",
+          ru: "Исправлено: после отката на экране блокировки оставалась фиксированная картинка. Возвращается Windows Spotlight (как по умолчанию), если он не был выключен до Domain OS." },
+      ] },
+    ] },
+  { v: "2.5.2", date: "2026-12-10",
+    groups: [
+      { en: "Check Domain OS", ru: "Check Domain OS", items: [
+        { en: "Fixed on Windows in other languages: the Weekly upkeep and Keep after updates tasks were reported as FAIL because the SYSTEM account has a translated name, and the processor boost mode and idle disable could not be read.",
+          ru: "Исправлено на Windows на других языках: задачи «Еженедельное обслуживание» и «Сохранение после обновлений» показывались как FAIL, потому что у учётной записи SYSTEM переведённое имя, а режим буста процессора и отключение простоя не читались." },
+      ] },
+    ] },
+  { v: "2.5.1", date: "2026-12-10",
+    groups: [
+      { en: "Check Domain OS", ru: "Check Domain OS", items: [
+        { en: "New section Third-party tweaks: finds leftovers of other tweak tools that slow games down or do nothing (MMCSS NoLazyMode, a boost mode that turns AMD boost off, idle disable, SysMain or memory compression off, no page file, memory cleaners, broken network values, boot timer tweaks, TRIM off, old NVIDIA driver) and names the command that puts each value back. It changes nothing itself.",
+          ru: "Новый раздел «Сторонние твики»: находит остатки других твикеров, которые замедляют игры или ничего не делают (NoLazyMode в MMCSS, режим буста, выключающий буст AMD, отключение простоя, выключенные SysMain или сжатие памяти, нет файла подкачки, программы очистки памяти, сломанные сетевые значения, таймерные твики загрузчика, выключенный TRIM, старый драйвер NVIDIA) и называет команду, которая возвращает каждое значение. Сама проверка ничего не меняет." },
+      ] },
+    ] },
   { v: "2.5.0", date: "2026-12-09",
     groups: [
       { en: "Windows", ru: "Windows", items: [

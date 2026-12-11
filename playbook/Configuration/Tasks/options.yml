@@ -12,11 +12,12 @@ actions:
   - !registryKey: {path: 'HKLM\SOFTWARE\Domain OS\Options', operation: delete, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'install-scheduler', data: '1', type: REG_DWORD, option: 'install-scheduler', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'install-runtimes', data: '1', type: REG_DWORD, option: 'install-runtimes', errorAction: Halt}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'wallpaper', data: '1', type: REG_DWORD, option: 'wallpaper', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'updates-no-feature', data: '1', type: REG_DWORD, option: 'updates-no-feature', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'updates-no-drivers', data: '1', type: REG_DWORD, option: 'updates-no-drivers', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'taskbar-clean', data: '1', type: REG_DWORD, option: 'taskbar-clean', errorAction: Halt}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'ui-dark', data: '1', type: REG_DWORD, option: 'ui-dark', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'theme-dark', data: '1', type: REG_DWORD, option: 'theme-dark', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'theme-light', data: '1', type: REG_DWORD, option: 'theme-light', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'theme-keep', data: '1', type: REG_DWORD, option: 'theme-keep', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'ui-no-notifications', data: '1', type: REG_DWORD, option: 'ui-no-notifications', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'uac-no-prompt', data: '1', type: REG_DWORD, option: 'uac-no-prompt', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'apps-basic', data: '1', type: REG_DWORD, option: 'apps-basic', errorAction: Halt}
@@ -24,6 +25,11 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'apps-max', data: '1', type: REG_DWORD, option: 'apps-max', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-basic', data: '1', type: REG_DWORD, option: 'svc-basic', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-search', data: '1', type: REG_DWORD, option: 'svc-search', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-no-printer', data: '1', type: REG_DWORD, option: 'svc-no-printer', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-no-sharing', data: '1', type: REG_DWORD, option: 'svc-no-sharing', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-no-sensors', data: '1', type: REG_DWORD, option: 'svc-no-sensors', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'cap-no-face', data: '1', type: REG_DWORD, option: 'cap-no-face', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'cap-no-fax', data: '1', type: REG_DWORD, option: 'cap-no-fax', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'power-plan', data: '1', type: REG_DWORD, option: 'power-plan', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'hibernate-off', data: '1', type: REG_DWORD, option: 'hibernate-off', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'bg-apps', data: '1', type: REG_DWORD, option: 'bg-apps', errorAction: Halt}

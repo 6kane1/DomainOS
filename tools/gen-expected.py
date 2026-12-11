@@ -156,13 +156,27 @@ def normalise(where, rtype, data):
 def main():
     conf = open(os.path.join(PLAYBOOK, 'playbook.conf'), encoding='utf-8').read()
     version = re.search(r'<Version>([^<]+)</Version>', conf).group(1)
-    # Every option the wizard offers: CheckboxOption and RadioOption names, with the default tick.
+    # Every option the wizard offers: CheckboxOption and RadioOption names, with the default tick. A RadioPage (2.5.8:
+    # the look) has exactly one chosen option: its DefaultOption is the default, the others are off.
+    radio_default, radio_group = {}, {}
+    for pm in re.finditer(r'<RadioPage([^>]*)>(.*?)</RadioPage>', conf, re.S):
+        d = re.search(r'DefaultOption="([^"]+)"', pm.group(1))
+        names_ = re.findall(r'<Name>([^<]+)</Name>', pm.group(2))
+        if not d or d.group(1) not in [n.strip() for n in names_]:
+            err('playbook.conf: a RadioPage has no DefaultOption naming one of its options')
+        for n in names_:
+            radio_default[n.strip()] = bool(d) and n.strip() == d.group(1)
+            radio_group[n.strip()] = d.group(1) if d else ''
     offered = []
     for m in re.finditer(r'<(CheckboxOption|RadioOption)([^>]*)>(.*?)</\1>', conf, re.S):
         name = re.search(r'<Name>([^<]+)</Name>', m.group(3))
         if name:
-            offered.append({'name': name.group(1).strip(), 'kind': m.group(1),
-                            'default': 'IsChecked="false"' not in m.group(2)})
+            n = name.group(1).strip()
+            o = {'name': n, 'kind': m.group(1),
+                 'default': radio_default.get(n, False) if m.group(1) == 'RadioOption' else 'IsChecked="false"' not in m.group(2)}
+            if m.group(1) == 'RadioOption':
+                o['group'] = radio_group.get(n, '')     # the page's DefaultOption names the group: one option of it is chosen
+            offered.append(o)
     names = {o['name'] for o in offered}
 
     main_actions, _ = actions_of('main.yml')
