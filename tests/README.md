@@ -9,7 +9,7 @@ refuses to build on any failure, then checks the packed archive (area I) and del
     python3 tests/run-all.py --only A,B,D # some areas
 
 Areas: A playbook.conf, B YAML task files (AME schema + safety rules), C Undo consistency, D PowerShell static analysis
-(PS 5.1 compatibility, BOM, $null into .NET, %USERNAME%), E Pester tests that RUN Save-State / Undo / Undo-AsSystem /
+(PS 5.1 compatibility, BOM, $null into .NET, %USERNAME%), E Pester tests that RUN Save-State / Restore-Defaults / Undo / Undo-AsSystem /
 Install-DomainOS in a sandbox with a fake registry, F guide pages in node, G Toolbox `cargo test` (toolbox/core with
 `--features testsupport`, toolbox/threadmap; 376 tests), H Discord bot,
 I built .apbx, J website + signed update feeds, K DomainSchedTest, L GitHub workflows + status card.
