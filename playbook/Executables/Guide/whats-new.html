@@ -51,6 +51,71 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.10", date: "2026-12-11",
+    groups: [
+      { en: "Test build", ru: "Тестовая сборка", items: [
+        { en: "Same as 2.5.6 (the look and cleanup changes of 2.5.7/2.5.8 are not in this build). Long-DPC values left by earlier test builds are now removed even when they were recorded as original after an Undo.",
+          ru: "То же, что 2.5.6 (изменения внешнего вида и очистки из 2.5.7/2.5.8 в эту сборку не входят). Значения длинных DPC, оставленные прошлыми тестовыми сборками, теперь удаляются, даже если после отката они были записаны как исходные." },
+      ] },
+    ] },
+  { v: "2.5.6", date: "2026-12-11",
+    groups: [
+      { en: "Gaming settings", ru: "Игровые настройки", items: [
+        { en: "Long DPC thresholds removed: measured no effect on game threads or frames. Values left by 2.5.4/2.5.5 are removed on install (only if they still hold our values).",
+          ru: "Пороги длинных DPC убраны: замеры не показали эффекта на игровые потоки и кадры. Значения, оставленные 2.5.4/2.5.5, удаляются при установке (только если в них всё ещё наши значения)." },
+      ] },
+      { en: "Install", ru: "Установка", items: [
+        { en: "Install no longer stops when Windows Search restarts itself during the install (the service is disabled before it is stopped; Check reports a running but disabled service as a warning).",
+          ru: "Установка больше не останавливается, если Windows Search сам перезапускается во время установки (служба сначала отключается, потом останавливается; Check сообщает о работающей, но отключённой службе как о предупреждении)." },
+      ] },
+    ] },
+  { v: "2.5.5", date: "2026-12-11",
+    groups: [
+      { en: "Power plan", ru: "План питания", items: [
+        { en: "Shallow idle from 2.5.4 removed: no measurable effect. Long DPC thresholds stay. The Domain OS plan is rebuilt from Balanced on every install, so a PC that had 2.5.4 gets Balanced's idle values (60 / 40) back automatically.",
+          ru: "Неглубокий простой из 2.5.4 убран: измеримого эффекта нет. Пороги длинных DPC остаются. План Domain OS при каждой установке собирается заново из «Сбалансированного», поэтому на ПК с 2.5.4 значения простоя «Сбалансированного» (60 / 40) возвращаются сами." },
+      ] },
+    ] },
+  { v: "2.5.4", date: "2026-12-11",
+    groups: [
+      { en: "Gaming settings", ru: "Игровые настройки", items: [
+        { en: "Long DPC thresholds: LongDpcRuntimeThreshold 50 and LongDpcQueueThreshold 2 (Windows: 100 and 3). Fewer interruptions of other threads by long driver DPCs: a thread waiting for a CPU that runs a long DPC is moved to another CPU sooner. Works after a restart; Undo puts the previous state back.",
+          ru: "Пороги длинных DPC: LongDpcRuntimeThreshold 50 и LongDpcQueueThreshold 2 (в Windows 100 и 3). Меньше прерываний других потоков длинными DPC драйверов: поток, который ждёт процессор с длинным DPC, раньше переносится на другой процессор. Работает после перезагрузки; откат возвращает прежнее состояние." },
+      ] },
+      { en: "Power plan", ru: "План питания", items: [
+        { en: "Processor idle promote / demote thresholds 100 / 100 on AC (Balanced: 60 / 40). Cores that sleep briefly between game frames stay in the shallow idle state; a core goes deeper only after a whole idle-check window fully idle. Not idle disable: idle cores still sleep deep. Battery values unchanged.",
+          ru: "Пороги перехода в более глубокий и неглубокий простой процессора 100 / 100 от сети («Сбалансированный»: 60 / 40). Ядра, которые ненадолго засыпают между кадрами игры, остаются в неглубоком простое; глубже ядро уходит только после целого окна проверки полностью в простое. Это не отключение простоя: простаивающие ядра по-прежнему засыпают глубоко. Значения от батареи не меняются." },
+      ] },
+    ] },
+  { v: "2.5.3", date: "2026-12-10",
+    groups: [
+      { en: "Domain Net", ru: "Domain Net", items: [
+        { en: "Domain Net is no longer part of Domain OS; an installed Domain Net is removed on update.",
+          ru: "Domain Net больше не входит в Domain OS; установленный Domain Net удаляется при обновлении." },
+      ] },
+      { en: "Undo Domain OS", ru: "Undo Domain OS", items: [
+        { en: "Undo now removes everything Domain OS added: the Domain OS app (after its own full reset), its tasks and shortcuts, the Setup copy, the right-click entries, the wallpapers folder, the Start menu folder and the folders Program Files\\Domain OS and ProgramData\\Domain OS. The folders are deleted right after Undo closes, what is in use at the next start. The old switch -RemoveTools is no longer needed.",
+          ru: "Откат теперь удаляет всё, что добавил Domain OS: приложение Domain OS (после его собственного полного сброса), его задания и ярлыки, копию Setup, пункты контекстного меню, папку с обоями, папку в «Пуске» и папки Program Files\\Domain OS и ProgramData\\Domain OS. Папки удаляются сразу после закрытия окна отката, занятые файлы при следующем запуске. Ключ -RemoveTools больше не нужен." },
+        { en: "If anything could not be put back, the saved original state and Undo itself are kept, so Undo can run again after a restart. The log is saved on the desktop as Domain OS undo log.txt.",
+          ru: "Если что-то вернуть не удалось, сохранённое исходное состояние и сам откат остаются, и откат можно запустить ещё раз после перезагрузки. Журнал сохраняется на рабочий стол: Domain OS undo log.txt." },
+        { en: "Fixed: the lock screen stayed on a fixed picture after Undo. Windows Spotlight comes back (the Windows default), unless it was off before Domain OS.",
+          ru: "Исправлено: после отката на экране блокировки оставалась фиксированная картинка. Возвращается Windows Spotlight (как по умолчанию), если он не был выключен до Domain OS." },
+      ] },
+    ] },
+  { v: "2.5.2", date: "2026-12-10",
+    groups: [
+      { en: "Check Domain OS", ru: "Check Domain OS", items: [
+        { en: "Fixed on Windows in other languages: the Weekly upkeep and Keep after updates tasks were reported as FAIL because the SYSTEM account has a translated name, and the processor boost mode and idle disable could not be read.",
+          ru: "Исправлено на Windows на других языках: задачи «Еженедельное обслуживание» и «Сохранение после обновлений» показывались как FAIL, потому что у учётной записи SYSTEM переведённое имя, а режим буста процессора и отключение простоя не читались." },
+      ] },
+    ] },
+  { v: "2.5.1", date: "2026-12-10",
+    groups: [
+      { en: "Check Domain OS", ru: "Check Domain OS", items: [
+        { en: "New section Third-party tweaks: finds leftovers of other tweak tools that slow games down or do nothing (MMCSS NoLazyMode, a boost mode that turns AMD boost off, idle disable, SysMain or memory compression off, no page file, memory cleaners, broken network values, boot timer tweaks, TRIM off, old NVIDIA driver) and names the command that puts each value back. It changes nothing itself.",
+          ru: "Новый раздел «Сторонние твики»: находит остатки других твикеров, которые замедляют игры или ничего не делают (NoLazyMode в MMCSS, режим буста, выключающий буст AMD, отключение простоя, выключенные SysMain или сжатие памяти, нет файла подкачки, программы очистки памяти, сломанные сетевые значения, таймерные твики загрузчика, выключенный TRIM, старый драйвер NVIDIA) и называет команду, которая возвращает каждое значение. Сама проверка ничего не меняет." },
+      ] },
+    ] },
   { v: "2.5.0", date: "2026-12-09",
     groups: [
       { en: "Windows", ru: "Windows", items: [

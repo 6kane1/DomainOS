@@ -5,10 +5,11 @@ actions:
   # Diagnostic data: level 0 (since 2.2.6).
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', value: 'AllowTelemetry', data: '0', type: REG_DWORD, errorAction: Log}
   # The telemetry service and its push helper: background work and uploads with no use for the owner of the PC.
-  - !service: {name: 'DiagTrack', operation: stop, errorAction: Ignore}
+  # Disabled first, then stopped (since 2.5.6): a disabled service cannot be started again by a trigger in between.
   - !service: {name: 'DiagTrack', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'dmwappushservice', operation: stop, errorAction: Ignore}
+  - !service: {name: 'DiagTrack', operation: stop, errorAction: Ignore}
   - !service: {name: 'dmwappushservice', operation: change, startup: 4, errorAction: Ignore}
+  - !service: {name: 'dmwappushservice', operation: stop, errorAction: Ignore}
   # The rest of the documented "Data Collection and Preview Builds" policies that work on Home and Pro: no feedback
   # prompts, no device name in diagnostic data, no extra diagnostic logs or crash dumps collected for upload, no
   # OneSettings download of diagnostic configuration, no notification when the level changes.

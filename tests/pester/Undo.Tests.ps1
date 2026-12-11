@@ -72,6 +72,22 @@ Describe 'Install-DomainOS.ps1 -Part Tools / Scheduler / WhatsNew / Guide' {
         $null = Invoke-DosLogonCommand $a.Arguments $lad (Join-Path $script:sb.Root 'x.txt')
         @(Get-Content -LiteralPath $rec).Count | Should -Be 1
     }
+    It 'Tools: removes an installed Domain Net (2.4.12-2.5.2) and does not install it' {
+        $net = Join-Path $env:ProgramFiles 'Domain OS/Net'; $netData = Join-Path $env:ProgramData 'Domain OS/Net'
+        New-Item -ItemType Directory -Force -Path $net, $netData | Out-Null
+        Set-Content -LiteralPath (Join-Path $net 'DomainNet.exe') -Value 'x'; Set-Content -LiteralPath (Join-Path $netData 'config.json') -Value '{}'
+        $global:DosTasks['\Domain OS\Domain Net'] = @{ State = 'Ready'; Protected = $false }
+        $r = Invoke-DosScript $script:inst @{ Part = 'Tools' }
+        $r.Code | Should -Be 0 -Because $r.Out
+        Test-Path -LiteralPath $net | Should -BeFalse
+        Test-Path -LiteralPath $netData | Should -BeFalse
+        $global:DosTasks.ContainsKey('\Domain OS\Domain Net') | Should -BeFalse
+        $r.Out | Should -Match 'Domain Net found'
+        $global:DosShortcuts | Where-Object { $_.Path -like '*Domain Net.lnk' } | Should -BeNullOrEmpty
+        $r2 = Invoke-DosScript $script:inst @{ Part = 'Tools' }
+        $r2.Code | Should -Be 0
+        $r2.Out | Should -Not -Match 'Domain Net found' -Because 'nothing to do the second time'
+    }
     It 'rejects an unknown -Part' {
         { & $script:inst -Part Everything } | Should -Throw
     }
@@ -92,6 +108,11 @@ Describe 'Undo-DomainOS.ps1' {
         $script:protTask = '\Microsoft\Windows\Maps\MapsUpdateTask'
         Set-DosRegValue $prio 'Win32PrioritySeparation' 'DWord' 24
         Set-DosRegValue $hags 'HwSchMode' 'DWord' 2
+        # 2.5.4-2.5.5: the long DPC thresholds, absent before Domain OS (Windows' built-in 100 / 3). Removed in 2.5.6:
+        # no task file sets them now, only the legacy list keeps them on the allow-list, so Undo still restores them.
+        $script:kern = 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel'
+        Set-DosRegValue $script:kern 'LongDpcRuntimeThreshold' 'DWord' 50
+        Set-DosRegValue $script:kern 'LongDpcQueueThreshold' 'DWord' 2
         Set-DosRegValue 'HKLM\SOFTWARE\Evil' 'Run' 'String' 'now'
         Set-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WinDefend' 'Start' 'DWord' 2
         Set-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' 'DWord' 3
@@ -108,6 +129,8 @@ Describe 'Undo-DomainOS.ps1' {
             registry = @(
                 [ordered]@{ path = $prio; name = 'Win32PrioritySeparation'; exists = $true; kind = 'DWord'; data = 38 },
                 [ordered]@{ path = $hags; name = 'HwSchMode'; exists = $false; kind = ''; data = $null },
+                [ordered]@{ path = $script:kern; name = 'LongDpcRuntimeThreshold'; exists = $false; kind = ''; data = $null },
+                [ordered]@{ path = $script:kern; name = 'LongDpcQueueThreshold'; exists = $false; kind = ''; data = $null },
                 [ordered]@{ path = 'HKLM\SOFTWARE\Evil'; name = 'Run'; exists = $true; kind = 'String'; data = 'planted' },
                 [ordered]@{ path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; name = 'AllowTelemetry'; exists = $null; unreadable = $true },
                 [ordered]@{ path = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection'; name = 'LimitDumpCollection'; exists = $true; kind = 'Weird'; data = 1 })
@@ -132,6 +155,9 @@ Describe 'Undo-DomainOS.ps1' {
         $prio = 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl'
         Get-DosRegValue $prio 'Win32PrioritySeparation' | Should -Be 38
         (Get-DosRegValues 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers').Contains('HwSchMode') | Should -BeFalse -Because 'a value that did not exist is removed'
+        $k = Get-DosRegValues $script:kern
+        $k.Contains('LongDpcRuntimeThreshold') | Should -BeFalse -Because 'the long DPC thresholds (2.5.4-2.5.5, legacy list since 2.5.6) were absent before: Undo deletes them'
+        $k.Contains('LongDpcQueueThreshold') | Should -BeFalse -Because 'the long DPC thresholds (2.5.4-2.5.5, legacy list since 2.5.6) were absent before: Undo deletes them'
         Get-DosRegValue 'HKLM\SOFTWARE\Evil' 'Run' | Should -Be 'now' -Because 'a value outside the allow-list is never written'
         Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WinDefend' 'Start' | Should -Be 2 -Because 'a service outside the allow-list is never changed'
         Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' | Should -Be 2
@@ -166,6 +192,55 @@ Describe 'Undo-DomainOS.ps1' {
         @(Get-ChildItem -LiteralPath $script:sb.Undo -Filter 'state-restored-*.json').Count | Should -Be 1
         Get-Content (Join-Path $script:sb.Data 'history.log') | Should -Match 'undone\s+2\.1\.8'
         Test-DosRegKey 'HKLM\SOFTWARE\Domain OS\Options' | Should -BeFalse
+    }
+
+    It 'a complete undo removes Domain OS: Start menu folder, \Domain OS\ tasks, its registry key, log on the desktop, folders by a SYSTEM task' {
+        $s = Get-Content -Raw $script:state | ConvertFrom-Json
+        $s.registry = @($s.registry | Where-Object { $_.kind -ne 'Weird' })
+        $s | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $script:state -Encoding UTF8
+        Copy-Item -LiteralPath $script:state -Destination (Join-Path $script:sb.Undo 'state.original.json')
+        $global:DosTasks['\Domain OS\Domain OS Setup check'] = @{ State = 'Ready'; Protected = $false }
+        $global:DosTasks['\Domain OS\Domain Net'] = @{ State = 'Ready'; Protected = $false }
+        Set-DosRegValue 'HKLM\SOFTWARE\Domain OS\Toolbox' 'X' 'DWord' 1
+        $r = Invoke-DosScript $script:undo @{ RemoveTools = $true }   # the old switch is still accepted
+        $r.Code | Should -Be 0 -Because $r.Out
+        Test-Path -LiteralPath (Join-Path $env:ProgramData 'Microsoft/Windows/Start Menu/Programs/Domain OS') | Should -BeFalse
+        @($global:DosTasks.Keys | Where-Object { $_ -like '\Domain OS\*' }).Count | Should -Be 0
+        Test-DosRegKey 'HKLM\SOFTWARE\Domain OS' | Should -BeFalse
+        $log = Join-Path $env:DosUserDesktop 'Domain OS undo log.txt'
+        Test-Path -LiteralPath $log | Should -BeTrue
+        $lines = @(Get-Content -LiteralPath $log -Encoding UTF8)
+        ($lines -join "`n") | Should -Match 'Failed: 0\.'
+        ($lines[-1] | ConvertFrom-Json).saved | Should -Be 'saved-1' -Because 'the last line is the saved original state for Verify-Undo.ps1'
+        $c = $global:DosRegisteredTasks | Where-Object Name -eq 'Domain OS cleanup after Undo'
+        @($c).Count | Should -Be 1
+        $c.Principal.UserId | Should -Be 'S-1-5-18'
+        $c.Trigger.AtStartup | Should -BeTrue -Because 'what is in use goes at the next start'
+        $global:DosCalls | Should -Contain 'Start-ScheduledTask Domain OS cleanup after Undo'
+        $m = [regex]::Match([string]$c.Action.Arguments, '-EncodedCommand (\S+)$')
+        $m.Success | Should -BeTrue
+        $cmd = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($m.Groups[1].Value))
+        foreach ($d in (Join-Path $env:ProgramFiles 'Domain OS'), $script:sb.Data, (Join-Path $env:ProgramData 'Domain OS Toolbox')) { $cmd | Should -Match ([regex]::Escape("'$d'")) }
+        $cmd | Should -Match 'Undo\\state\.json' -Because 'a new install meanwhile stops the deletion'
+        $cmd | Should -Match 'rd /s /q'
+        $tok = $null; $errs = $null
+        [void][Management.Automation.Language.Parser]::ParseInput($cmd, [ref]$tok, [ref]$errs)
+        @($errs).Count | Should -Be 0 -Because "the cleanup command must be valid PowerShell: $cmd"
+        Set-Content -LiteralPath (Join-Path ([IO.Path]::GetTempPath()) 'dos-cleanup-cmd.txt') -Value $cmd
+        $cmd | Should -Match 'ReparsePoint'
+        $cmd | Should -Match "Unregister-ScheduledTask -TaskName 'Domain OS cleanup after Undo'"
+    }
+
+    It 'an incomplete undo keeps the saved state, the tools and the Start menu folder, and schedules no deletion' {
+        $menu = Join-Path $env:ProgramData 'Microsoft/Windows/Start Menu/Programs/Domain OS'
+        Test-Path -LiteralPath $menu | Should -BeTrue
+        $r = Invoke-DosScript $script:undo
+        $r.Code | Should -Be 1
+        Test-Path -LiteralPath $menu | Should -BeTrue
+        Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'Domain OS/Tools/Undo-DomainOS.ps1') | Should -BeTrue
+        $global:DosRegisteredTasks | Where-Object Name -eq 'Domain OS cleanup after Undo' | Should -BeNullOrEmpty
+        $r.Out | Should -Match 'KEPT'
+        Test-Path -LiteralPath (Join-Path $env:DosUserDesktop 'Domain OS undo log.txt') | Should -BeTrue
     }
 
     It '-WhatIf changes nothing: registry, services, tasks, files, no scheduled task' {

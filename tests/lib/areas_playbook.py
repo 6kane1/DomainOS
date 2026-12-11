@@ -362,7 +362,7 @@ KNOWN_UNCAPTURED_VALUES = {
 }
 # what each !run script changes and where Undo puts it back
 RUN_UNDO = {
-    'Test-Edition.ps1': None, 'Save-State.ps1': None, 'Install-DomainOS.ps1': 'RemoveTools', 'Restore-Defaults.ps1': None,
+    'Test-Edition.ps1': None, 'Save-State.ps1': None, 'Install-DomainOS.ps1': 'Register-DomainOSCleanup', 'Restore-Defaults.ps1': None,
     'Set-Hypervisor.ps1': 'Set-Hypervisor.ps1', 'Set-TrkWks.ps1': None, 'Install-Runtimes.ps1': None,
     'Remove-OneDrive.ps1': 'OneDrive', 'Set-Wallpapers.ps1': 'Set-Wallpapers.ps1', 'Set-PowerPlan.ps1': 'Set-PowerPlan.ps1',
     'Remove-AppLeftovers.ps1': 'AppLeftovers', 'Set-StartPins.ps1': 'Set-StartPins.ps1', 'Set-Taskbar.ps1': 'Taskbar',
@@ -500,6 +500,298 @@ def area_C(R, ctx):
          f'allow-list: {len(allow)} entries, {len(ls) + len(lt) + len(lr)} from the legacy lists, {n_cur} from the task files; '
          f'guard counts task-file items: {guard_on_tasks}')
 
+    _C_full_removal(R, ctx)
+    _C_dpc_256_idle_255(R, ctx, items, allow, d.get('legacyGuarded') or [])
+    _C_service_disable_first_256(R, ctx)
+
+
+# 2.5.4 set long DPC thresholds in gaming.yml; 2.5.6 removed them (owner 2026-12-11: the re-test showed no effect on
+# game threads or frames). PCs that had 2.5.4 / 2.5.5 keep the values until the next install: they are on the legacy
+# registry list (DomainOS-Common.ps1) with the DWORD Domain OS wrote, so Restore-Defaults.ps1 touches them only while
+# the value still holds 50 / 2, and Undo may still restore them from a saved state (allow-list). 2.5.10 (owner's PC
+# 2026-12-11, 50 / 2 recorded as original after an Undo): they are deleted unless the saved state holds a different
+# user value, Save-State records 50 / 2 as absent and corrects state.json / state.original.json (with a .bak).
+# 2.5.4 also set idle promote / demote 100 / 100 in the Domain OS power plan; 2.5.5 removed it, the test asserts it
+# stays gone.
+DPC_KERNEL = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Kernel'
+DPC_VALUES = {'LongDpcRuntimeThreshold': 50, 'LongDpcQueueThreshold': 2}
+IDLE_DISABLE = '5d76a2ca-e8c0-402f-a133-2158492d58ad'
+IDLE_VALUES = {'7b224883-b3cc-4d79-819f-8374152cbe7c': 'IDLEPROMOTE', '4b92d758-5a24-4851-a470-815d78aee119': 'IDLEDEMOTE'}
+
+
+def _C_dpc_256_idle_255(R, ctx, items, allow, guarded):
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    probs = []
+    # not set by any task any more, not expected by Check, not in the Setup plan
+    for name in DPC_VALUES:
+        acts = [a for a in pb.actions() if str(a.get('value', '')).lower() == name.lower()]
+        for a in acts:
+            probs.append(f'{a.where()}: {a.tag} {name} (removed in 2.5.6, no task may set it)')
+        if any(i['name'].lower() == name.lower() for i in items):
+            probs.append(f'{name}: still read from the task files (Get-DomainOSPlaybookItems)')
+        for fn in ('expected.json', 'setup-plan.json'):
+            if name.lower() in rd(fn).lower():
+                probs.append(f'{fn} still names {name} (run tools/gen-expected.py / tools/gen-setup.py)')
+    # leftovers: on the legacy list with our DWORD, so Undo may restore them and the install removes them conditionally
+    g = {(str(x[1]), str(x[0])): x[2] for x in guarded if len(x) == 3}
+    for name, data in DPC_VALUES.items():
+        if g.get((name, DPC_KERNEL)) != data:
+            probs.append(f'{name}: not on $DomainOSLegacyRegistry as ({DPC_KERNEL}, {name}, {data})')
+        if f'R|{DPC_KERNEL}|{name}' not in allow:
+            probs.append(f'{name}: not in the Undo allow-list (a PC installed with 2.5.4 / 2.5.5 could not restore it)')
+    rdf = '\n'.join(l for l in rd('Restore-Defaults.ps1').split('\n') if not l.lstrip().startswith('#'))
+    m = re.search(r'function Remove-GuardedLeftovers\(\$saved\) \{\n([\s\S]*?)\n\}\n', rdf)
+    if '$values = @($DomainOSLegacyRegistry' not in rdf or not m:
+        probs.append('Restore-Defaults.ps1: no Remove-GuardedLeftovers for legacy entries with a third element')
+    else:
+        blk = m.group(1)
+        if "Where-Object { @($_).Count -ge 3 }" not in blk:
+            probs.append('Restore-Defaults.ps1: Remove-GuardedLeftovers does not take the entries with a third element')
+        if not re.search(r"\$kind -ne 'DWord' -or \[int64\]\$now -ne \[int64\]\$v\[2\]\) \{[^\n]*continue \}", blk):
+            probs.append('Restore-Defaults.ps1: the guarded branch does not skip a value that is not exactly our DWORD')
+        if 'if ($null -eq $now) { continue }' not in blk:
+            probs.append('Restore-Defaults.ps1: the guarded branch does not skip an absent value')
+        # 2.5.10: a saved state with exactly our DWORD is not the user's value (owner's PC 2026-12-11)
+        if not re.search(r"\$ours = \(\[int64\]\$r\.data -eq \[int64\]\$v\[2\]\)", blk) or 'if ($r -and $r.exists -and -not $ours)' not in blk:
+            probs.append('Restore-Defaults.ps1: a saved state holding our own DWORD is written back instead of deleted (2.5.10)')
+        if 'Remove-ItemProperty -LiteralPath $path -Name $v[1]' not in blk:
+            probs.append('Restore-Defaults.ps1: the guarded branch never deletes the value')
+        if '$failed' in blk:
+            probs.append('Restore-Defaults.ps1: a failure in the guarded branch counts as FAILED and would stop the install')
+        if 'catch {' not in blk:
+            probs.append('Restore-Defaults.ps1: the guarded branch does not catch its errors')
+        if 'Remove-GuardedLeftovers $state.registry' not in rdf or 'Remove-GuardedLeftovers $null' not in rdf:
+            probs.append('Restore-Defaults.ps1: Remove-GuardedLeftovers is not called with the saved state and without one')
+        if 'if (@($v).Count -ge 3) { continue }' not in rdf:
+            probs.append('Restore-Defaults.ps1: the plain registry loop also handles the guarded entries')
+    # 2.5.10: Save-State never records our own 50 / 2 as the original and corrects states that already do (.bak kept)
+    ss = '\n'.join(l for l in rd('Save-State.ps1').split('\n') if not l.lstrip().startswith('#'))
+    if 'function Get-OwnLeftover($entry)' not in ss or 'function Repair-OwnLeftovers([string]$path)' not in ss:
+        probs.append('Save-State.ps1: no Get-OwnLeftover / Repair-OwnLeftovers (2.5.10)')
+    if 'Repair-OwnLeftovers $file' not in ss or 'Repair-OwnLeftovers $original' not in ss:
+        probs.append('Save-State.ps1: state.json and state.original.json are not both corrected')
+    if not re.search(r'Copy-Item -LiteralPath \$path -Destination "\$path\.bak"', ss):
+        probs.append('Save-State.ps1: no .bak of a state file before it is corrected')
+    if not re.search(r"if \(Get-OwnLeftover \$e\) \{[\s\S]{0,300}\$e\.exists = \$false", ss):
+        probs.append('Save-State.ps1: a value holding our own DWORD is recorded as the original')
+    # Check-DomainOS.ps1 may WARN about the leftovers, never FAIL
+    for n, line in enumerate(rd('Check-DomainOS.ps1').split('\n'), 1):
+        if 'longdpc' in line.lower() and "'FAIL'" in line:
+            probs.append(f'Check-DomainOS.ps1:{n}: FAIL on a long DPC leftover (only WARN or nothing)')
+    chk = rd('Check-DomainOS.ps1')
+    if not re.search(r"@\('LongDpcRuntimeThreshold', 50\), @\('LongDpcQueueThreshold', 2\)[\s\S]{0,300}Add-Result 'WARN'", chk):
+        probs.append('Check-DomainOS.ps1: no WARN for long DPC leftovers 50 / 2')
+    R.check(C, '2.5.6: long DPC thresholds set by no task, not in expected.json / setup-plan.json; leftovers 50 / 2 on the legacy list '
+               '(Undo allow-list), removed on install only while they hold our values (2.5.10: also when a saved state records 50 / 2), '
+               'Save-State records them as absent and corrects saved states (.bak), Check only WARNs', probs)
+
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    pp, un = rd('Set-PowerPlan.ps1'), rd('Undo-DomainOS.ps1')
+    code = '\n'.join(l for l in pp.split('\n') if not l.lstrip().startswith('#'))
+    probs = []
+    m = re.search(r'\$settings = @\(([\s\S]*?)\n\s*\)\n', code)
+    rows = re.findall(r"@\('([0-9a-f-]{36})', '([0-9a-f-]{36})', (\d+), '[^']*'\)", m.group(1)) if m else []
+    if len(rows) != 4:
+        probs.append(f'Set-PowerPlan.ps1: {len(rows)} settings in $settings, expected 4 (the 2.5.4 idle thresholds were removed in 2.5.5)')
+    if not re.search(r'setacvalueindex \$Plan \$\(\$s\[0\]\) \$\(\$s\[1\]\) \$\(\$s\[2\]\)', code):
+        probs.append('Set-PowerPlan.ps1: the $settings loop no longer writes AC values with /setacvalueindex')
+    if 'setdcvalueindex' in code.lower():
+        probs.append('Set-PowerPlan.ps1 contains setdcvalueindex: DC values stay as in Balanced')
+    # Undo / update: the plan is rebuilt from Balanced on every install and deleted on -Restore, so a 2.5.4 plan with
+    # idle thresholds 100 / 100 gets Balanced's values back on the next install, and Undo needs no own code for them
+    if '/duplicatescheme $Balanced $Plan' not in code or '/delete $Plan' not in code:
+        probs.append('Set-PowerPlan.ps1: the plan is no longer rebuilt from Balanced / deleted on -Restore')
+    if not re.search(r"Join-Path \$PSScriptRoot 'Set-PowerPlan\.ps1'[\s\S]{0,400}Invoke-Restore \$planScript", un):
+        probs.append('Undo-DomainOS.ps1 no longer runs Set-PowerPlan.ps1 -Restore')
+    # 2.5.5 (owner 2026-12-11): no idle promote / demote / idle disable anywhere in what the playbook runs or checks
+    # as its own state. Check-DomainOS.ps1 may only read IDLEDISABLE of the active plan (third-party leftovers).
+    for root, _, files in os.walk(pb.root):
+        for fn in files:
+            if not fn.lower().endswith(('.ps1', '.psm1', '.yml', '.yaml', '.cmd', '.bat', '.reg', '.json', '.conf', '.xml')):
+                continue
+            fp = os.path.join(root, fn)
+            try:
+                txt = open(fp, encoding='utf-8-sig').read()
+            except (UnicodeDecodeError, OSError):
+                continue
+            for n, line in enumerate(txt.split('\n'), 1):
+                low = line.lower()
+                for tok in list(IDLE_VALUES) + ['idlepromote', 'idledemote']:
+                    if tok in low:
+                        probs.append(f'{os.path.relpath(fp, pb.root)}:{n}: {IDLE_VALUES.get(tok, tok.upper())} is referenced (removed in 2.5.5)')
+                for tok in (IDLE_DISABLE, 'idledisable'):
+                    if tok in low and fn != 'Check-DomainOS.ps1':
+                        probs.append(f'{os.path.relpath(fp, pb.root)}:{n}: IDLEDISABLE is referenced (the playbook never sets it)')
+    idl = [l for l in rd('Check-DomainOS.ps1').split('\n') if 'idledisable' in l.lower()]
+    if len(idl) != 1 or "@('IDLEDISABLE'" not in idl[0]:
+        probs.append(f'Check-DomainOS.ps1: {len(idl)} lines name IDLEDISABLE, expected only the read-only leftover check')
+    R.check(C, '2.5.5: IDLEPROMOTE / IDLEDEMOTE / IDLEDISABLE not set by the playbook; Domain OS plan = Balanced + 4 AC settings, rebuilt on install, deleted by Undo', probs)
+
+
+# 2.5.6 (client install of 2.5.0 on 26300.10251): WSearch was stopped, started again by a trigger before it was
+# disabled, and Check-DomainOS -AfterInstall failed "service WSearch running", which halted AME. Every service that a
+# task file both disables and stops is disabled FIRST; Check reports a running service whose Start is already 4 as a
+# WARN ("disabled, stops after the restart") and keeps FAIL only when the Start value is wrong.
+def _C_service_disable_first_256(R, ctx):
+    pb = ctx.pb
+    probs, pairs = [], []
+    by = {}
+    for a in pb.actions():
+        if a.tag != '!service':
+            continue
+        key = (a.file, str(a.get('name')).lower(), str(a.get('option', '')))
+        by.setdefault(key, []).append(a)
+    for (f, name, opt), acts in by.items():
+        stops = [a for a in acts if str(a.get('operation')).lower() == 'stop']
+        dis = [a for a in acts if str(a.get('operation')).lower() == 'change' and str(a.get('startup')) == '4']
+        if stops and dis:
+            pairs.append(name)
+            if min(a.line for a in dis) > min(a.line for a in stops):
+                probs.append(f'{stops[0].where()}: {name} is stopped before it is disabled (startup 4 must come first)')
+    for need in ('wsearch', 'diagtrack', 'dmwappushservice'):
+        if need not in pairs:
+            probs.append(f'{need}: no disable + stop pair found in the task files')
+    R.check(C, f'2.5.6: every service that is disabled and stopped is disabled first ({", ".join(sorted(pairs))})', probs)
+
+    src = open(os.path.join(pb.exe, 'Check-DomainOS.ps1'), encoding='utf-8-sig').read()
+    probs = []
+    i = src.find("elseif ($s.Stopped -and $status -eq 'Running') {")
+    blk = src[i:src.find('} elseif (-not $s.Stopped', i)] if i >= 0 else ''
+    code = '\n'.join(l for l in blk.split('\n') if not l.lstrip().startswith('#'))
+    if not code:
+        probs.append('Check-DomainOS.ps1: the "service running" branch is missing')
+    else:
+        if not re.search(r"\$st = 'WARN'", code):
+            probs.append('a running service is not a WARN by default')
+        if not re.search(r"if \(\$s\.Startup -eq 4\) \{\s*\$r = Read-RegValue \$hklm \$key 'Start'", code):
+            probs.append('the branch does not read the Start value when the expected start type is 4')
+        if not re.search(r"if \(\$r\.Exists -and \[int64\]\$r\.Data -eq 4\) \{ \$adv = 'disabled, stops after the restart' \} else \{ \$st = 'FAIL' \}", code):
+            probs.append('Start = 4 must give WARN "disabled, stops after the restart", any other Start value FAIL')
+        if code.count("'FAIL'") != 1:
+            probs.append(f"the branch names FAIL {code.count(chr(39) + 'FAIL' + chr(39))} times, expected once (wrong Start value only)")
+        if not re.search(r"Add-Result \$st \$area \"\$what running\" 'stopped' \$status \(Get-Source \$s\.StopItem\) \$adv", code):
+            probs.append('the result line does not pass the advice')
+    # the start type line itself stays FAIL on a wrong value
+    if not re.search(r"else \{ Add-Result 'FAIL' \$area \"\$what start type\"", src):
+        probs.append('Check-DomainOS.ps1: a wrong start type is no longer a FAIL')
+    R.check(C, '2.5.6: Check: running + Start 4 = WARN "disabled, stops after the restart"; wrong Start = FAIL', probs)
+
+
+CLEANUP_TASK = 'Domain OS cleanup after Undo'
+
+
+def _C_full_removal(R, ctx):
+    """2.5.3: Undo removes everything Domain OS added (owner 2026-12-10), safely; the lock screen goes back to Spotlight."""
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    un, wp, inst, chk = rd('Undo-DomainOS.ps1'), rd('Set-Wallpapers.ps1'), rd('Install-DomainOS.ps1'), rd('Check-DomainOS.ps1')
+    code = '\n'.join(l for l in un.split('\n') if not l.lstrip().startswith('#'))
+    body = code[code.index('param('):]
+    probs = []
+    # -RemoveTools: still accepted, used nowhere (the removal is the default)
+    if not re.search(r'param\(\[switch\]\$RemoveTools\)', body):
+        probs.append('Undo-DomainOS.ps1 no longer accepts -RemoveTools (old Start menu shortcuts pass it)')
+    if len(re.findall(r'\$RemoveTools\b', body)) != 1:
+        probs.append('Undo-DomainOS.ps1 still makes something depend on -RemoveTools: the full removal must be the default')
+    for need, why in [
+        ("'--uninstall'", 'the Toolbox full reset'),
+        ("Unregister-ScheduledTask -TaskName 'DomainScheduler'", 'the Toolbox autostart task'),
+        ("'Domain OS Toolbox.lnk'", 'the Toolbox desktop shortcut'),
+        ("'Domain OS Setup check'", 'the Setup after-restart task'),
+        ("Remove-DomainOSNet", 'Domain Net (closed, driver unloaded, removed)'),
+        ("'Web\\Wallpaper\\Domain OS'", 'the wallpapers folder'),
+        ("Start Menu\\Programs\\Domain OS'", 'the Start menu folder'),
+        ("'HKLM:\\SOFTWARE\\Domain OS'", 'Domain OS\' own registry key'),
+        ("DeleteFolder('Domain OS'", 'the \\Domain OS\\ task folder'),
+        ("'Domain OS Toolbox')", 'ProgramData\\Domain OS Toolbox'),
+        ("(Join-Path $env:ProgramFiles 'Domain OS')", 'Program Files\\Domain OS'),
+        ("'Domain OS undo log.txt'", 'the log on the desktop'),
+        (f"'{CLEANUP_TASK}'", 'the one-shot cleanup task'),
+        ("-UserId 'S-1-5-18'", 'the cleanup task runs as SYSTEM'),
+        ('New-ScheduledTaskTrigger -AtStartup', 'what is in use goes at the next start'),
+        ('rd /s /q', 'rd /s does not follow links'),
+        ("ReparsePoint", 'a linked folder is never followed'),
+        ("'Undo\\state.json'", 'the cleanup stops when a new install saved a fresh state'),
+    ]:
+        if need not in body:
+            probs.append(f'Undo-DomainOS.ps1 does not contain {need} ({why})')
+    # the folders, the Start menu folder and the cleanup task only after a COMPLETE undo, and the log is saved first
+    m = re.search(r"if \(\$failed -eq 0 -and \$PSCmdlet\.ShouldProcess\('Domain OS', '([^']*)'\)\)", body)
+    if not m or 'Start Menu' not in body[m.start():m.start() + 1500]:
+        probs.append('Undo-DomainOS.ps1: the Start menu folder / tasks / registry key are not removed under "$failed -eq 0"')
+    tail = body[body.index("if (-not $WhatIfPreference) {\n    if ($failed -eq 0)"):] if "if (-not $WhatIfPreference) {\n    if ($failed -eq 0)" in body else ''
+    if not tail:
+        probs.append('Undo-DomainOS.ps1: the end block (if -not WhatIf / if failed -eq 0) was not found')
+    else:
+        i_copy, i_reg = tail.find("'Domain OS undo log.txt'"), tail.find('Register-DomainOSCleanup')
+        if i_copy < 0 or i_reg < 0 or i_copy > i_reg:
+            probs.append('Undo-DomainOS.ps1: the log must be copied to the desktop BEFORE the folders are scheduled for deletion')
+        if not re.search(r'if \(\$failed -eq 0\) \{\s*if \(-not \$deskLog\)[^\n]*\n\s*else \{\s*try \{ Register-DomainOSCleanup', tail):
+            probs.append('Undo-DomainOS.ps1: Register-DomainOSCleanup must run only when Failed is 0 and the log was saved')
+    if 'Unregister-ScheduledTask -TaskName ' + "'" + CLEANUP_TASK + "'" not in inst:
+        probs.append('Install-DomainOS.ps1 -Part Tools does not cancel a pending cleanup after Undo (a new install before the restart)')
+    if CLEANUP_TASK not in chk:
+        probs.append('Check-DomainOS.ps1 does not know the cleanup task (a removed Domain OS would look broken)')
+    R.check(C, 'Undo removes everything Domain OS added: Toolbox reset first, tasks, shortcuts, Domain Net, wallpapers, '
+               'Start menu, registry key, folders via a one-shot SYSTEM task only after a complete undo, log on the desktop', probs)
+    # lock screen: Spotlight back, decided by the main saved state, not by the copy Set-Wallpapers saved after apps.yml
+    probs = []
+    r = wp[wp.index('if ($Restore) {'):wp.index('# ======================================== Install')]
+    if "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" not in r or "Undo\\$f" not in r:
+        probs.append('Set-Wallpapers.ps1 -Restore does not read the Spotlight values from the main saved state (Undo\\state.json)')
+    if '$s.cdm' in r:
+        probs.append('Set-Wallpapers.ps1 -Restore still writes the Spotlight values it saved itself (they are 0 after apps.yml)')
+    if not re.search(r'if \(-not \$spotlight -and \(Test-DomainOSFile \$lockCopy\)\) \{ Set-LockImage \$lockCopy', r):
+        probs.append('Set-Wallpapers.ps1 -Restore sets the saved lock screen picture even when Spotlight was on (it would switch the lock screen to "Picture")')
+    if "Web\\Screen\\img100.jpg" not in r:
+        probs.append("Set-Wallpapers.ps1 -Restore does not put Windows' default lock screen picture back before Spotlight")
+    if re.search(r'New-Item -Path \$cdm -Force', wp.replace('if (-not (Test-Path -LiteralPath $cdm)) { New-Item -Path $cdm -Force', '')):
+        probs.append('Set-Wallpapers.ps1 uses New-Item -Force on the existing ContentDeliveryManager key (it recreates the key empty)')
+    R.check(C, 'Undo gives the lock screen back to Windows Spotlight (the Windows default) unless it was off before Domain OS', probs)
+    # the CI round trip checks it on a real Windows
+    rt = open(os.path.join(ctx.tests, 'ci', 'RoundTrip.ps1'), encoding='utf-8-sig').read()
+    probs = [f'tests/ci/RoundTrip.ps1 does not check {w}' for n, w in [
+        ("'Domain OS undo log.txt'", 'the log on the desktop'), (CLEANUP_TASK, 'the cleanup task'),
+        ("'Domain OS Toolbox'", 'ProgramData\\Domain OS Toolbox'), ('Windows Spotlight is back', 'the lock screen'),
+        ('RotatingLockScreenEnabled', 'the Spotlight values'), ("'HKLM\\SOFTWARE\\Domain OS'", 'the registry key')] if n not in rt]
+    R.check(C, 'the Windows CI round trip verifies the removal (folders gone or scheduled) and the lock screen values', probs)
+    # Domain Net: postponed and taken out in 2.5.3 (owner 2026-12-10); an update removes an installed one
+    probs = []
+    common = rd('DomainOS-Common.ps1')
+    build = open(os.path.join(ctx.repo, 'build.sh'), encoding='utf-8').read()
+    if re.search(r'cp [^\n]*DomainNet', build) or 'mkdir -p playbook/Executables/DomainNet' in build:
+        probs.append('build.sh still copies Domain Net into the playbook')
+    if os.path.isdir(os.path.join(pb.exe, 'DomainNet')):
+        probs.append('playbook/Executables/DomainNet exists: it would be packed into the apbx')
+    if "New-Shortcut 'Domain Net'" in inst or "Join-Path $here 'DomainNet'" in inst:
+        probs.append('Install-DomainOS.ps1 still installs Domain Net')
+    tools = inst[inst.index("'Tools' {"):inst.index("'Scheduler' {")]
+    if not re.search(r'try \{ \[void\]\(Remove-DomainOSNet', tools):
+        probs.append('Install-DomainOS.ps1 -Part Tools (runs on every install/update) does not remove Domain Net inside a try (it must never stop the install)')
+    m = re.search(r'function Remove-DomainOSNet\b[\s\S]*?\n\}', common)
+    fn = m.group(0) if m else ''
+    for need, why in [("'domain-net.exe'", 'domain-net stop unloads the driver'), ("'stop'", 'domain-net stop'),
+                      ("IndexOf($netDir + '\\'", 'only driver services from Domain Net\'s own folder are deleted'),
+                      ("-TaskName 'Domain Net'", 'its task'), ("Domain Net.lnk'", 'its Start menu shortcut'),
+                      ("'Domain OS\\Net'", 'its folders'), ('MoveFileEx', 'delete-on-reboot for a locked file'),
+                      ("$ErrorActionPreference = 'Continue'", 'sc.exe stderr must not stop it'), ('return 0', 'nothing to do when it is not there')]:
+        if need not in fn:
+            probs.append(f'DomainOS-Common.ps1 Remove-DomainOSNet does not contain {need} ({why})')
+    if 'Domain Net left over' not in chk:
+        probs.append('Check-DomainOS.ps1 does not warn about Domain Net leftovers')
+    R.check(C, 'Domain Net is no longer shipped; an install/update and Undo remove an installed one (never failing the install)', probs)
+    # READMEs describe it
+    probs = []
+    for f in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, f), encoding='utf-8').read()
+        for need in ('Domain OS undo log.txt', CLEANUP_TASK, 'Spotlight'):
+            if need not in txt:
+                probs.append(f'{f}: the Undo section does not mention "{need}"')
+        if 'RemoveTools' in txt and '-RemoveTools' in txt.split('Undo', 1)[-1] and 'no effect' not in txt and 'ничего не меняет' not in txt:
+            probs.append(f'{f}: still tells users to use -RemoveTools')
+    R.check(C, 'README.md / README.ru.md describe the full removal, the desktop log and the lock screen', probs)
+
 
 # =================================================================================================================
 # D. PowerShell static
@@ -616,6 +908,20 @@ def area_D(R, ctx):
     chk = os.path.join(pb.exe, 'Check-DomainOS.ps1')
     if not os.path.exists(chk):
         R.add(D, 'Check-DomainOS.ps1 (final check) analysed', SKIP, 'Executables/Check-DomainOS.ps1 is not there yet')
+    # 2.5.1: the third-party tweak section only reads: no registry, service, bcdedit or powercfg writes, and it runs
+    if os.path.exists(chk):
+        src = open(chk, encoding='utf-8-sig').read()
+        probs = []
+        i = src.find('function Test-TweakLeftovers')
+        if i < 0: probs.append('function Test-TweakLeftovers is missing')
+        else:
+            body = src[i:src.find('\nfunction ', i + 10)]
+            code = re.sub(r"'[^'\n]*'|\"(?:[^\"\n`]|`.)*\"", '""', body)   # strings (the advice texts) do not count
+            for w in ('Set-ItemProperty', 'New-ItemProperty', 'Remove-ItemProperty', 'Set-Service', 'Stop-Service', 'Start-Service',
+                      'Enable-MMAgent', 'Disable-MMAgent', 'Set-NetOffloadGlobalSetting', '/set', '/deletevalue', '/setacvalueindex', '.SetValue(', 'DeleteValue'):
+                if w in code: probs.append(f'writes: {w}')
+            if "Write-Section 'Third-party tweaks'" not in src or src.count('Test-TweakLeftovers') < 2: probs.append('the section is not called')
+        R.check(D, 'Check-DomainOS: the third-party tweak section is read-only and runs', probs)
     # self-test of the analyzer on a sample of bad code
     sample = os.path.join(ctx.tmp, 'bad-sample.ps1')
     with open(sample, 'w', encoding='utf-8') as fh:

@@ -1,5 +1,9 @@
 ﻿<#
   Domain OS — puts back items that earlier versions (1.5.0–1.6.6) changed and this version no longer touches.
+  Since 2.5.6 also the long DPC thresholds of 2.5.4–2.5.5, but only while they still hold the values Domain OS wrote
+  (50 / 2); a failure on those is logged and does not stop the install. Since 2.5.10 such a value is deleted unless
+  the saved state holds a DIFFERENT value of the user (then that one is written back): a saved 50 / 2 is Domain OS's
+  own leftover recorded after an Undo, not the user's original, and a missing state entry means "delete" as well.
 
   The values come from %ProgramData%\Domain OS\Undo\state.json, written before the very first install: every
   service gets the start-up type it had, every task its enabled state, every registry value its data (or is
@@ -31,12 +35,48 @@ $tasks = $DomainOSLegacyTasks
 # left to Set-Wallpapers.ps1 and Undo.
 $values = @($DomainOSLegacyRegistry | Where-Object { $_[0] -like 'HKLM\*' })
 
-if (-not (Test-Path $file)) { Write-Log 'No saved state: nothing was changed by an earlier version'; exit 0 }
+$done = 0; $failed = 0
+$kinds = @('String', 'ExpandString', 'DWord', 'QWord', 'MultiString', 'Binary')
+
+# Entries with a third element (the long DPC thresholds of 2.5.4-2.5.5): only a value that holds exactly the DWORD
+# Domain OS wrote is touched. It is deleted, unless the saved state holds a DIFFERENT value of the user: that one is
+# written back. A saved state that records exactly our DWORD (saved after an Undo while the values were still there,
+# 2.5.6-2.5.8) counts as "did not exist". A value the user changed, an absent value or an unreadable saved entry is
+# left alone, and a failure is logged without stopping the install.
+function Remove-GuardedLeftovers($saved) {
+    foreach ($v in @($values | Where-Object { @($_).Count -ge 3 })) {
+        $path = PsPath $v[0]
+        $now = $null; $kind = ''
+        try {
+            $k = Get-Item -LiteralPath $path -ErrorAction Stop
+            if ($k.GetValueNames() -contains $v[1]) { $now = $k.GetValue($v[1]); $kind = $k.GetValueKind($v[1]).ToString() }
+        } catch { }
+        if ($null -eq $now) { continue }
+        if ($kind -ne 'DWord' -or [int64]$now -ne [int64]$v[2]) { Write-Log "registry $($v[0])\$($v[1]) = $now is not the value Domain OS set ($($v[2])): left alone"; continue }
+        $r = @($saved) | Where-Object { $_ -and $_.path -eq $v[0] -and $_.name -eq $v[1] } | Select-Object -First 1
+        if ($r -and $r.unreadable) { Write-Log "registry $($v[0])\$($v[1]) = $now left alone: its saved state could not be read"; continue }
+        $ours = $false
+        if ($r -and $r.exists -and $r.kind -eq 'DWord') { try { $ours = ([int64]$r.data -eq [int64]$v[2]) } catch { } }
+        try {
+            if ($r -and $r.exists -and -not $ours) {
+                if ($kinds -notcontains $r.kind) { throw "unexpected value type '$($r.kind)'" }
+                $data = switch ($r.kind) { 'MultiString' { [string[]]@($r.data) } 'Binary' { [byte[]]@($r.data) } 'DWord' { [int]$r.data } 'QWord' { [long]$r.data } default { [string]$r.data } }
+                New-ItemProperty -LiteralPath $path -Name $v[1] -Value $data -PropertyType $r.kind -Force -ErrorAction Stop | Out-Null
+                $script:done++; Write-Log "registry $($v[0])\$($v[1]) = $($r.data) (the value before Domain OS)"
+            } else {
+                $why = if (-not $r) { 'not in the saved state' } elseif ($ours) { 'the saved state held Domain OS''s own value, not yours' } else { 'it did not exist before' }
+                Remove-ItemProperty -LiteralPath $path -Name $v[1] -Force -ErrorAction Stop
+                $script:done++; Write-Log "registry $($v[0])\$($v[1]) = $($v[2]) removed (left by Domain OS 2.5.4-2.5.5; $why)"
+            }
+        } catch { Write-Log "Could not remove $($v[0])\$($v[1]) (the install goes on): $($_.Exception.Message)" }
+    }
+}
+
+if (-not (Test-Path $file)) { Remove-GuardedLeftovers $null; Write-Log 'No saved state: nothing was changed by an earlier version'; exit 0 }
 if (-not (Test-DomainOSFile $file)) { Write-Log 'The saved state was not written by Domain OS: nothing put back'; exit 0 }
 $state = Get-Content -Path $file -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $state) { Write-Log 'The saved state cannot be read: nothing put back'; exit 0 }
-$done = 0; $failed = 0
-$kinds = @('String', 'ExpandString', 'DWord', 'QWord', 'MultiString', 'Binary')
+Remove-GuardedLeftovers $state.registry
 
 foreach ($s in $state.services | Where-Object { $services -contains $_.name -and -not $_.unreadable -and $null -ne $_.start }) {
     $key = "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$($s.name)"
@@ -63,6 +103,7 @@ foreach ($v in $values) {
     $r = $state.registry | Where-Object { $_.path -eq $v[0] -and $_.name -eq $v[1] } | Select-Object -First 1
     if (-not $r -or $r.unreadable) { continue }
     $path = PsPath $r.path
+    if (@($v).Count -ge 3) { continue }   # guarded entries: Remove-GuardedLeftovers above
     try {
         if ($r.exists) {
             if ($kinds -notcontains $r.kind) { throw "unexpected value type '$($r.kind)'" }

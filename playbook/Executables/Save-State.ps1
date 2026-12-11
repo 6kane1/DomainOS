@@ -14,6 +14,11 @@
     - Writing: state.json.tmp first, read back and checked, then it replaces state.json in one step.
     - A registry value that cannot be read is recorded as "unreadable", not as "did not exist": Undo skips it
       instead of deleting it.
+    - Since 2.5.10: a guarded legacy value ($DomainOSLegacyRegistry entry with a third element, the long DPC thresholds
+      of 2.5.4-2.5.5) that holds exactly the DWORD Domain OS wrote is Domain OS's own leftover, never the user's
+      original: it is recorded as "did not exist". A state.json / state.original.json that already records such a value
+      as original (an install after an Undo, with the values still there) is corrected the same way, after a copy of
+      the file is kept as <name>.bak. Otherwise Restore-Defaults.ps1 and Undo would put 50 / 2 back.
 #>
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -65,6 +70,41 @@ function Get-RegistryEntry([string]$path, [string]$name) {
     return $entry
 }
 
+# The guarded legacy entry (path, name, DWORD Domain OS wrote) when this recorded value is exactly that DWORD, else $null.
+function Get-OwnLeftover($entry) {
+    if (-not $entry -or $entry.exists -ne $true -or [string]$entry.kind -ne 'DWord') { return $null }
+    foreach ($g in $DomainOSLegacyRegistry) {
+        if (@($g).Count -lt 3 -or $g[0] -ne $entry.path -or $g[1] -ne $entry.name) { continue }
+        try { if ([int64]$entry.data -eq [int64]$g[2]) { return $g } } catch { }
+    }
+    return $null
+}
+
+# A saved state that records a guarded legacy value with Domain OS's own DWORD as the original: those entries become
+# "did not exist". The file is copied to <name>.bak first, then written through <name>.tmp (read back, checked) and
+# put in place in one step. A file that is not Domain OS's or cannot be read is left as it is (Read-State decides).
+function Repair-OwnLeftovers([string]$path) {
+    if (-not (Test-Path -LiteralPath $path) -or -not (Test-DomainOSFile $path)) { return }
+    try { $s = [System.IO.File]::ReadAllText($path) | ConvertFrom-Json } catch { return }
+    if (-not $s -or -not ($s.PSObject.Properties.Name -contains 'registry')) { return }
+    $fixed = @()
+    foreach ($r in @($s.registry)) {
+        $g = Get-OwnLeftover $r
+        if (-not $g) { continue }
+        $fixed += "$($r.path)\$($r.name) = $($r.data)"
+        $r.exists = $false; $r.kind = ''; $r.data = $null
+    }
+    if ($fixed.Count -eq 0) { return }
+    $leaf = Split-Path -Leaf $path
+    Copy-Item -LiteralPath $path -Destination "$path.bak" -Force
+    $t = "$path.tmp"
+    $s | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $t -Encoding UTF8
+    $back = Get-Content -LiteralPath $t -Raw -Encoding UTF8 | ConvertFrom-Json
+    if (@($back.registry).Count -ne @($s.registry).Count -or $back.saved -ne $s.saved) { Remove-Item -LiteralPath $t -Force; throw "the corrected $leaf read back from $leaf.tmp differs from what was written" }
+    [System.IO.File]::Replace($t, $path, [NullString]::Value)
+    foreach ($f in $fixed) { Write-Log "$leaf recorded $f as the original, but that is the value Domain OS 2.5.4-2.5.5 set (its leftover, not yours): now recorded as did not exist (copy before: $leaf.bak)" }
+}
+
 try {
     Protect-DomainOSData
     New-Item -ItemType Directory -Force -Path $dir, (Join-Path $DomainOSData 'Logs') | Out-Null
@@ -76,6 +116,10 @@ try {
 
     # A state that is already there is the ORIGINAL one (an earlier version was applied and not undone). It is kept;
     # only things this version touches and the earlier one did not are added, with the values they have now.
+    # 2.5.10: Domain OS's own long DPC values recorded as original by an earlier install are corrected first.
+    Repair-OwnLeftovers $file
+    Repair-OwnLeftovers $original
+
     $old = $null
     if (Test-Path -LiteralPath $file) {
         $old = Read-State $file
@@ -100,7 +144,14 @@ try {
         if ($i.kind -eq 'S') { $key = "S|$($i.name)" } elseif ($i.kind -eq 'T') { $key = "T|$($i.path)" }
         if ($seen[$key]) { continue }; $seen[$key] = $true
         switch ($i.kind) {
-            'R' { $registry += (Get-RegistryEntry $i.path $i.name) }
+            'R' {
+                $e = Get-RegistryEntry $i.path $i.name
+                if (Get-OwnLeftover $e) {
+                    Write-Log "$($i.path)\$($i.name) = $($e.data) is the value Domain OS 2.5.4-2.5.5 set (its leftover, not yours): recorded as did not exist"
+                    $e.exists = $false; $e.kind = ''; $e.data = $null
+                }
+                $registry += $e
+            }
             'S' {
                 $svc = "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$($i.name)"
                 if (-not (Test-Path -LiteralPath $svc)) { continue }   # not on this Windows

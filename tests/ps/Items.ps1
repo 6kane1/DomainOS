@@ -15,4 +15,6 @@ $allow = @(New-DomainOSAllowListLines $Tasks)
     legacyServices = @($DomainOSLegacyServices)
     legacyTasks = @($DomainOSLegacyTasks)
     legacyRegistry = @($DomainOSLegacyRegistry | ForEach-Object { , @($_[0], $_[1]) })
+    # entries with a third element: Restore-Defaults.ps1 puts them back only while they hold this DWORD (2.5.6)
+    legacyGuarded = @($DomainOSLegacyRegistry | Where-Object { @($_).Count -ge 3 } | ForEach-Object { , @($_[0], $_[1], $_[2]) })
 } | ConvertTo-Json -Depth 5 -Compress

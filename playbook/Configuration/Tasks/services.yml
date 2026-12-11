@@ -18,8 +18,10 @@ actions:
 
   # ---- the user's choice (off by default): each takes a real function away ------------------------------
   # File indexing: Start menu search still finds programs and settings, file search becomes slow.
-  - !service: {name: 'WSearch', operation: stop, option: 'svc-search', errorAction: Ignore}
+  # Disabled first, then stopped (since 2.5.6): on a 26300.10251 install WSearch was started again between the stop
+  # and the disable, so it was still running at the final check.
   - !service: {name: 'WSearch', operation: change, startup: 4, option: 'svc-search', errorAction: Ignore}
+  - !service: {name: 'WSearch', operation: stop, option: 'svc-search', errorAction: Ignore}
 
   # Hibernation and Fast Startup: the hibernation file (gigabytes) is removed and every start is a full, clean one.
   # Not one of our scripts: powercfg's exit codes are not documented, so it keeps errorAction Log. Its result is

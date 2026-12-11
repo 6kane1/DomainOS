@@ -44,6 +44,12 @@ try {
     New-Item -ItemType Directory -Force -Path $app, (Join-Path $data 'Logs'), $menu | Out-Null
     switch ($Part) {
         'Tools' {
+            # A new install after "Undo Domain OS" without a restart in between: the cleanup Undo left for the next start
+            # (it would delete these folders) goes. (It also checks for a fresh Undo\state.json itself.)
+            Unregister-ScheduledTask -TaskName 'Domain OS cleanup after Undo' -Confirm:$false -ErrorAction SilentlyContinue
+            # Domain Net (2.4.12-2.5.2) is no longer part of Domain OS: an installed one is taken off on every install/update
+            # (DomainOS-Common.ps1, Remove-DomainOSNet). Never stops the install: a problem is logged as WARN.
+            try { [void](Remove-DomainOSNet { param($t) Write-Log $t }) } catch { Write-Log "WARN Domain Net: $($_.Exception.Message)" }
             $tools = Join-Path $app 'Tools'
             New-Item -ItemType Directory -Force -Path $tools | Out-Null
             Copy-Item -Path (Join-Path $here 'DomainOS-Common.ps1'), (Join-Path $here 'Install-Runtimes.ps1'), (Join-Path $here 'Restore-Updates.ps1'), (Join-Path $here 'Undo-DomainOS.ps1'), (Join-Path $here 'Undo-AsSystem.ps1'), (Join-Path $here 'Set-PowerPlan.ps1'), (Join-Path $here 'Set-StartPins.ps1'), (Join-Path $here 'Set-Hypervisor.ps1'), (Join-Path $here 'Set-DriveLabel.ps1'), (Join-Path $here 'Set-DevicePower.ps1'), (Join-Path $here 'Set-Upkeep.ps1'), (Join-Path $here 'Set-KeepAfterUpdates.ps1'), (Join-Path $here 'Set-Wallpapers.ps1'), (Join-Path $here 'Remove-AppLeftovers.ps1'), (Join-Path $here 'Check-DomainOS.ps1'), (Join-Path $here 'Set-ContextMenu.ps1'), (Join-Path $here 'DomainOS-Menu.ps1') -Destination $tools -Force
@@ -62,7 +68,7 @@ try {
             New-Shortcut 'Install runtimes' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Install-Runtimes.ps1')`"" 'Visual C++, DirectX runtime, 7-Zip'
             New-Shortcut 'Give Windows Update back its defaults' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Restore-Updates.ps1')`"" 'Feature updates, drivers and restarts as in stock Windows'
             New-Shortcut 'Check Domain OS' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Check-DomainOS.ps1')`"" 'Checks that the Domain OS changes are in place and that Windows is healthy; changes nothing'
-            New-Shortcut 'Undo Domain OS' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Undo-DomainOS.ps1')`"" 'Put Windows back to what it was before the playbook'
+            New-Shortcut 'Undo Domain OS' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Undo-DomainOS.ps1')`"" 'Put Windows back to what it was before the playbook and remove Domain OS'
             Write-Log "Tools copied to $app ($($allow.Count) items Undo may restore)"
         }
         'Scheduler' {
@@ -153,31 +159,6 @@ try {
                 }
                 Remove-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
                 Write-Log 'Windows keys: the Toolbox key remapping is put back (the keys work again after the restart).'
-            }
-            # Domain Net (since 2.4.12): Discord and YouTube without the provider's slowdown. Copied to Program Files\Domain OS\Net
-            # with a Start menu shortcut; it stays OFF and does not start with Windows until the user turns that on in it.
-            # A running older copy is closed first and its driver stopped (the driver file cannot be replaced while loaded).
-            $netSrc = Join-Path $here 'DomainNet'
-            if (Test-Path (Join-Path $netSrc 'DomainNet.exe')) {
-                $netDir = Join-Path $app 'Net'
-                $old = Join-Path $netDir 'domain-net.exe'
-                $hadRun = @(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue)
-                if ($hadRun.Count -gt 0) {
-                    $hadRun | Stop-Process -Force -ErrorAction SilentlyContinue
-                    $hadRun | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
-                    if (Test-Path $old) { $p = Start-Process -FilePath $old -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction SilentlyContinue; if ($p) { $null = $p.WaitForExit(20000) } }
-                    Write-Log "A running Domain Net was closed ($($hadRun.Count)) and its driver stopped"
-                }
-                New-Item -ItemType Directory -Path $netDir -Force | Out-Null
-                foreach ($f in Get-ChildItem -LiteralPath $netSrc -Recurse -File) {
-                    $rel = $f.FullName.Substring($netSrc.Length + 1); $dst = Join-Path $netDir $rel
-                    New-Item -ItemType Directory -Path (Split-Path -Parent $dst) -Force | Out-Null
-                    # the same file already there (a loaded driver keeps its file locked): nothing to copy
-                    if ((Test-Path -LiteralPath $dst) -and (Get-FileHash -LiteralPath $dst).Hash -eq (Get-FileHash -LiteralPath $f.FullName).Hash) { continue }
-                    Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
-                }
-                New-Shortcut 'Domain Net' (Join-Path $netDir 'DomainNet.exe') '' 'Discord and YouTube without the provider''s slowdown (off until you turn it on)'
-                Write-Log "Domain Net copied to $netDir (off, no autostart until it is turned on in Domain Net)"
             }
         }
         'Guide' {

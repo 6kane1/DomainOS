@@ -1,6 +1,6 @@
 {
- "version": "2.5.0",
- "generated": "2026-12-09T18:33:06Z",
+ "version": "2.5.10",
+ "generated": "2026-12-11T21:18:25Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -92,11 +92,11 @@
  "taskFiles": {
   "Tasks/options.yml": "AF0EBC41E40DC2253E13089E29894FD230331845F0DF65D7195D57F7F9619648",
   "Tasks/apps.yml": "B898AF59456E1A4717B95E747412DD46263F5635264FA057C141BF2BBADF5908",
-  "Tasks/privacy.yml": "56ED7CAABB378DEDF49080CA51C0BE5F1840D993AA790E6250456FADB0E719F6",
-  "Tasks/services.yml": "D1C2D4562DE77B44B02F6AD77DD532BB1B2702D0352CC801375CF93BADFC501F",
+  "Tasks/privacy.yml": "0D15B5487D5A94902A653049A07F3304053D30BFB5D9105850F12F390FE0EACB",
+  "Tasks/services.yml": "F158C2020E4614B8F64FDF4880E887FCBD9FF2B2A65EB5B6BBCE16A634715D47",
   "Tasks/services-extended.yml": "246BBF8F5827C75F2C4A98ECDCC7CD429641A9539A12CC68EB9B0C56A2C491A9",
   "Tasks/updates.yml": "24E729B53454FEAE179ACD20F7B428E9F5F3D6E923D73A991D62BE04EF03F92D",
-  "Tasks/gaming.yml": "21E341FAEF56A83935726E3DCD340A0DB06DBD5C1C63DE591BC5D82620144605",
+  "Tasks/gaming.yml": "DABBAACCFB915F72EAE6878D1D4FDC2C1AD168964826A5FB802DBB8E884DBEFE",
   "Tasks/interface.yml": "FC5B265CAB04B4BB1F1B763A6678A381477BE4230246C65BD36919A1C70D4A41",
   "Tasks/software.yml": "57FCB511447F0D7E7023260DF9C7A431F2754FE10C618F24F7DE6C7906C9B6CC"
  },
@@ -1133,17 +1133,6 @@
   {
    "kind": "service",
    "file": "Tasks/privacy.yml",
-   "line": 8,
-   "option": "",
-   "builds": [],
-   "check": "fail",
-   "name": "DiagTrack",
-   "operation": "stop",
-   "startup": null
-  },
-  {
-   "kind": "service",
-   "file": "Tasks/privacy.yml",
    "line": 9,
    "option": "",
    "builds": [],
@@ -1159,7 +1148,7 @@
    "option": "",
    "builds": [],
    "check": "fail",
-   "name": "dmwappushservice",
+   "name": "DiagTrack",
    "operation": "stop",
    "startup": null
   },
@@ -1175,9 +1164,20 @@
    "startup": 4
   },
   {
+   "kind": "service",
+   "file": "Tasks/privacy.yml",
+   "line": 12,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "name": "dmwappushservice",
+   "operation": "stop",
+   "startup": null
+  },
+  {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 15,
+   "line": 16,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1192,7 +1192,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 16,
+   "line": 17,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1207,7 +1207,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 17,
+   "line": 18,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1222,7 +1222,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 18,
+   "line": 19,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1237,7 +1237,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 21,
+   "line": 22,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1252,7 +1252,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 22,
+   "line": 23,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1267,7 +1267,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 23,
+   "line": 24,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1282,7 +1282,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 24,
+   "line": 25,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1297,7 +1297,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 27,
+   "line": 28,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1312,7 +1312,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 28,
+   "line": 29,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1327,7 +1327,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 29,
+   "line": 30,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1342,7 +1342,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 30,
+   "line": 31,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1357,7 +1357,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 31,
+   "line": 32,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1372,7 +1372,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 32,
+   "line": 33,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1387,7 +1387,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 33,
+   "line": 34,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1402,7 +1402,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 34,
+   "line": 35,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1417,7 +1417,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 35,
+   "line": 36,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1432,7 +1432,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 37,
+   "line": 38,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1447,7 +1447,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 40,
+   "line": 41,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1457,7 +1457,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 41,
+   "line": 42,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1467,7 +1467,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 43,
+   "line": 44,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1477,7 +1477,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 46,
+   "line": 47,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1492,7 +1492,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 47,
+   "line": 48,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1502,7 +1502,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 48,
+   "line": 49,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1512,7 +1512,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 49,
+   "line": 50,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1522,7 +1522,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 50,
+   "line": 51,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1532,27 +1532,12 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 51,
+   "line": 52,
    "option": "",
    "builds": [],
    "check": "fail",
    "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload",
    "operation": "disable"
-  },
-  {
-   "kind": "registryValue",
-   "file": "Tasks/privacy.yml",
-   "line": 54,
-   "option": "",
-   "builds": [],
-   "check": "fail",
-   "hive": "HKLM",
-   "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile",
-   "sub": "SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile",
-   "value": "DisableNotifications",
-   "type": "REG_DWORD",
-   "operation": "add",
-   "data": "1"
   },
   {
    "kind": "registryValue",
@@ -1564,7 +1549,7 @@
    "hive": "HKLM",
    "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile",
    "sub": "SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile",
-   "value": "EnableFirewall",
+   "value": "DisableNotifications",
    "type": "REG_DWORD",
    "operation": "add",
    "data": "1"
@@ -1577,9 +1562,9 @@
    "builds": [],
    "check": "fail",
    "hive": "HKLM",
-   "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile",
-   "sub": "SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile",
-   "value": "DisableNotifications",
+   "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile",
+   "sub": "SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\PublicProfile",
+   "value": "EnableFirewall",
    "type": "REG_DWORD",
    "operation": "add",
    "data": "1"
@@ -1594,6 +1579,21 @@
    "hive": "HKLM",
    "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile",
    "sub": "SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile",
+   "value": "DisableNotifications",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "1"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 58,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile",
+   "sub": "SYSTEM\\ControlSet001\\Services\\SharedAccess\\Parameters\\FirewallPolicy\\StandardProfile",
    "value": "EnableFirewall",
    "type": "REG_DWORD",
    "operation": "add",
@@ -1602,7 +1602,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 60,
+   "line": 61,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1617,7 +1617,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 61,
+   "line": 62,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1632,7 +1632,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 63,
+   "line": 64,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1647,7 +1647,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 65,
+   "line": 66,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1662,7 +1662,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 66,
+   "line": 67,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1677,7 +1677,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 68,
+   "line": 69,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1692,7 +1692,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 70,
+   "line": 71,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1707,7 +1707,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 71,
+   "line": 72,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1722,7 +1722,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 74,
+   "line": 75,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1737,7 +1737,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 75,
+   "line": 76,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1752,7 +1752,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 77,
+   "line": 78,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1767,7 +1767,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 81,
+   "line": 82,
    "option": "",
    "builds": [],
    "check": "warn",
@@ -1862,18 +1862,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 21,
-   "option": "svc-search",
-   "builds": [],
-   "check": "fail",
-   "name": "WSearch",
-   "operation": "stop",
-   "startup": null
-  },
-  {
-   "kind": "service",
-   "file": "Tasks/services.yml",
-   "line": 22,
+   "line": 23,
    "option": "svc-search",
    "builds": [],
    "check": "fail",
@@ -1882,9 +1871,20 @@
    "startup": 4
   },
   {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 24,
+   "option": "svc-search",
+   "builds": [],
+   "check": "fail",
+   "name": "WSearch",
+   "operation": "stop",
+   "startup": null
+  },
+  {
    "kind": "run",
    "file": "Tasks/services.yml",
-   "line": 27,
+   "line": 29,
    "option": "hibernate-off",
    "builds": [],
    "check": "fail",
@@ -1895,7 +1895,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/services.yml",
-   "line": 30,
+   "line": 32,
    "option": "bg-apps",
    "builds": [],
    "check": "fail",
@@ -2495,7 +2495,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 49,
+   "line": 50,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2510,7 +2510,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 55,
+   "line": 57,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2525,7 +2525,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 60,
+   "line": 67,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2536,7 +2536,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 73,
+   "line": 80,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2551,7 +2551,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 76,
+   "line": 83,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2562,7 +2562,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 85,
+   "line": 92,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2577,7 +2577,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 86,
+   "line": 93,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2588,7 +2588,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 88,
+   "line": 95,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2603,7 +2603,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 91,
+   "line": 98,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2618,7 +2618,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 92,
+   "line": 99,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2633,7 +2633,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 93,
+   "line": 100,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2648,7 +2648,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/gaming.yml",
-   "line": 94,
+   "line": 101,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -2663,7 +2663,7 @@
   {
    "kind": "run",
    "file": "Tasks/gaming.yml",
-   "line": 97,
+   "line": 104,
    "option": "",
    "builds": [],
    "check": "fail",
