@@ -150,7 +150,10 @@ function global:Get-Item {
     if (-not (Test-DosRegPath $p)) { return Microsoft.PowerShell.Management\Get-Item @PSBoundParameters }
     if (-not (Test-DosRegKey $p)) { Write-Error "Cannot find path '$p'" -Category ObjectNotFound; return }
     $o = [pscustomobject]@{ PSPath = $p }
-    $o | Add-Member -MemberType ScriptMethod -Name GetValueNames -Value ([scriptblock]::Create("@((Get-DosRegValues '$($p.Replace("'", "''"))').Keys)"))
+    $q = $p.Replace("'", "''")
+    $o | Add-Member -MemberType ScriptMethod -Name GetValueNames -Value ([scriptblock]::Create("@((Get-DosRegValues '$q').Keys)"))
+    $o | Add-Member -MemberType ScriptMethod -Name GetValue -Value ([scriptblock]::Create("param(`$n) `$v = (Get-DosRegValues '$q')[`$n]; if (`$v) { `$v.data }"))
+    $o | Add-Member -MemberType ScriptMethod -Name GetValueKind -Value ([scriptblock]::Create("param(`$n) [Microsoft.Win32.RegistryValueKind](Get-DosRegValues '$q')[`$n].kind"))
     return $o
 }
 function global:New-Item {

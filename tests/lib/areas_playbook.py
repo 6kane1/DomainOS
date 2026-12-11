@@ -507,8 +507,10 @@ def area_C(R, ctx):
 
 # 2.5.4 set long DPC thresholds in gaming.yml; 2.5.6 removed them (owner 2026-12-11: the re-test showed no effect on
 # game threads or frames). PCs that had 2.5.4 / 2.5.5 keep the values until the next install: they are on the legacy
-# registry list (DomainOS-Common.ps1) with the DWORD Domain OS wrote, so Restore-Defaults.ps1 puts back the saved state
-# only while the value still holds 50 / 2, and Undo may still restore them from a saved state (allow-list).
+# registry list (DomainOS-Common.ps1) with the DWORD Domain OS wrote, so Restore-Defaults.ps1 touches them only while
+# the value still holds 50 / 2, and Undo may still restore them from a saved state (allow-list). 2.5.10 (owner's PC
+# 2026-12-11, 50 / 2 recorded as original after an Undo): they are deleted unless the saved state holds a different
+# user value, Save-State records 50 / 2 as absent and corrects state.json / state.original.json (with a .bak).
 # 2.5.4 also set idle promote / demote 100 / 100 in the Domain OS power plan; 2.5.5 removed it, the test asserts it
 # stays gone.
 DPC_KERNEL = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Kernel'
@@ -539,19 +541,40 @@ def _C_dpc_256_idle_255(R, ctx, items, allow, guarded):
         if f'R|{DPC_KERNEL}|{name}' not in allow:
             probs.append(f'{name}: not in the Undo allow-list (a PC installed with 2.5.4 / 2.5.5 could not restore it)')
     rdf = '\n'.join(l for l in rd('Restore-Defaults.ps1').split('\n') if not l.lstrip().startswith('#'))
-    m = re.search(r'\$guarded = @\(\$v\)\.Count -ge 3\n([\s\S]*?)\n        continue\n    \}', rdf)
+    m = re.search(r'function Remove-GuardedLeftovers\(\$saved\) \{\n([\s\S]*?)\n\}\n', rdf)
     if '$values = @($DomainOSLegacyRegistry' not in rdf or not m:
-        probs.append('Restore-Defaults.ps1: no guarded branch for legacy entries with a third element')
+        probs.append('Restore-Defaults.ps1: no Remove-GuardedLeftovers for legacy entries with a third element')
     else:
         blk = m.group(1)
+        if "Where-Object { @($_).Count -ge 3 }" not in blk:
+            probs.append('Restore-Defaults.ps1: Remove-GuardedLeftovers does not take the entries with a third element')
         if not re.search(r"\$kind -ne 'DWord' -or \[int64\]\$now -ne \[int64\]\$v\[2\]\) \{[^\n]*continue \}", blk):
             probs.append('Restore-Defaults.ps1: the guarded branch does not skip a value that is not exactly our DWORD')
         if 'if ($null -eq $now) { continue }' not in blk:
             probs.append('Restore-Defaults.ps1: the guarded branch does not skip an absent value')
+        # 2.5.10: a saved state with exactly our DWORD is not the user's value (owner's PC 2026-12-11)
+        if not re.search(r"\$ours = \(\[int64\]\$r\.data -eq \[int64\]\$v\[2\]\)", blk) or 'if ($r -and $r.exists -and -not $ours)' not in blk:
+            probs.append('Restore-Defaults.ps1: a saved state holding our own DWORD is written back instead of deleted (2.5.10)')
+        if 'Remove-ItemProperty -LiteralPath $path -Name $v[1]' not in blk:
+            probs.append('Restore-Defaults.ps1: the guarded branch never deletes the value')
         if '$failed' in blk:
             probs.append('Restore-Defaults.ps1: a failure in the guarded branch counts as FAILED and would stop the install')
         if 'catch {' not in blk:
             probs.append('Restore-Defaults.ps1: the guarded branch does not catch its errors')
+        if 'Remove-GuardedLeftovers $state.registry' not in rdf or 'Remove-GuardedLeftovers $null' not in rdf:
+            probs.append('Restore-Defaults.ps1: Remove-GuardedLeftovers is not called with the saved state and without one')
+        if 'if (@($v).Count -ge 3) { continue }' not in rdf:
+            probs.append('Restore-Defaults.ps1: the plain registry loop also handles the guarded entries')
+    # 2.5.10: Save-State never records our own 50 / 2 as the original and corrects states that already do (.bak kept)
+    ss = '\n'.join(l for l in rd('Save-State.ps1').split('\n') if not l.lstrip().startswith('#'))
+    if 'function Get-OwnLeftover($entry)' not in ss or 'function Repair-OwnLeftovers([string]$path)' not in ss:
+        probs.append('Save-State.ps1: no Get-OwnLeftover / Repair-OwnLeftovers (2.5.10)')
+    if 'Repair-OwnLeftovers $file' not in ss or 'Repair-OwnLeftovers $original' not in ss:
+        probs.append('Save-State.ps1: state.json and state.original.json are not both corrected')
+    if not re.search(r'Copy-Item -LiteralPath \$path -Destination "\$path\.bak"', ss):
+        probs.append('Save-State.ps1: no .bak of a state file before it is corrected')
+    if not re.search(r"if \(Get-OwnLeftover \$e\) \{[\s\S]{0,300}\$e\.exists = \$false", ss):
+        probs.append('Save-State.ps1: a value holding our own DWORD is recorded as the original')
     # Check-DomainOS.ps1 may WARN about the leftovers, never FAIL
     for n, line in enumerate(rd('Check-DomainOS.ps1').split('\n'), 1):
         if 'longdpc' in line.lower() and "'FAIL'" in line:
@@ -560,7 +583,8 @@ def _C_dpc_256_idle_255(R, ctx, items, allow, guarded):
     if not re.search(r"@\('LongDpcRuntimeThreshold', 50\), @\('LongDpcQueueThreshold', 2\)[\s\S]{0,300}Add-Result 'WARN'", chk):
         probs.append('Check-DomainOS.ps1: no WARN for long DPC leftovers 50 / 2')
     R.check(C, '2.5.6: long DPC thresholds set by no task, not in expected.json / setup-plan.json; leftovers 50 / 2 on the legacy list '
-               '(Undo allow-list), removed on install only while they hold our values, Check only WARNs', probs)
+               '(Undo allow-list), removed on install only while they hold our values (2.5.10: also when a saved state records 50 / 2), '
+               'Save-State records them as absent and corrects saved states (.bak), Check only WARNs', probs)
 
     rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
     pp, un = rd('Set-PowerPlan.ps1'), rd('Undo-DomainOS.ps1')
