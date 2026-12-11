@@ -108,7 +108,8 @@ Describe 'Undo-DomainOS.ps1' {
         $script:protTask = '\Microsoft\Windows\Maps\MapsUpdateTask'
         Set-DosRegValue $prio 'Win32PrioritySeparation' 'DWord' 24
         Set-DosRegValue $hags 'HwSchMode' 'DWord' 2
-        # 2.5.4: the long DPC thresholds, absent before Domain OS (Windows' built-in 100 / 3)
+        # 2.5.4-2.5.5: the long DPC thresholds, absent before Domain OS (Windows' built-in 100 / 3). Removed in 2.5.6:
+        # no task file sets them now, only the legacy list keeps them on the allow-list, so Undo still restores them.
         $script:kern = 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel'
         Set-DosRegValue $script:kern 'LongDpcRuntimeThreshold' 'DWord' 50
         Set-DosRegValue $script:kern 'LongDpcQueueThreshold' 'DWord' 2
@@ -155,8 +156,8 @@ Describe 'Undo-DomainOS.ps1' {
         Get-DosRegValue $prio 'Win32PrioritySeparation' | Should -Be 38
         (Get-DosRegValues 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers').Contains('HwSchMode') | Should -BeFalse -Because 'a value that did not exist is removed'
         $k = Get-DosRegValues $script:kern
-        $k.Contains('LongDpcRuntimeThreshold') | Should -BeFalse -Because 'the long DPC thresholds (2.5.4) were absent before: Undo deletes them'
-        $k.Contains('LongDpcQueueThreshold') | Should -BeFalse -Because 'the long DPC thresholds (2.5.4) were absent before: Undo deletes them'
+        $k.Contains('LongDpcRuntimeThreshold') | Should -BeFalse -Because 'the long DPC thresholds (2.5.4-2.5.5, legacy list since 2.5.6) were absent before: Undo deletes them'
+        $k.Contains('LongDpcQueueThreshold') | Should -BeFalse -Because 'the long DPC thresholds (2.5.4-2.5.5, legacy list since 2.5.6) were absent before: Undo deletes them'
         Get-DosRegValue 'HKLM\SOFTWARE\Evil' 'Run' | Should -Be 'now' -Because 'a value outside the allow-list is never written'
         Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WinDefend' 'Start' | Should -Be 2 -Because 'a service outside the allow-list is never changed'
         Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' | Should -Be 2

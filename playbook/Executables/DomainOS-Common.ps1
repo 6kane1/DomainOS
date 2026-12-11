@@ -64,7 +64,12 @@ $DomainOSLegacyRegistry = @(
     # Versions 1.4.0-2.1.0 set the Domain OS wallpaper through these values.
     @('HKCU\Control Panel\Desktop', 'Wallpaper'),
     @('HKCU\Control Panel\Desktop', 'WallpaperStyle'),
-    @('HKCU\Control Panel\Desktop', 'TileWallpaper')
+    @('HKCU\Control Panel\Desktop', 'TileWallpaper'),
+    # Versions 2.5.4-2.5.5 set the long DPC thresholds (REG_DWORD 50 / 2), removed in 2.5.6. A third element is the
+    # DWORD Domain OS wrote: Restore-Defaults.ps1 puts such a value back only while it still holds exactly that data
+    # (a value the user changed since is left alone), and a failure there never stops the install.
+    @('HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel', 'LongDpcRuntimeThreshold', 50),
+    @('HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel', 'LongDpcQueueThreshold', 2)
 )
 
 # A message goes to the calling script's log when it has one (every Domain OS script defines Write-Log).

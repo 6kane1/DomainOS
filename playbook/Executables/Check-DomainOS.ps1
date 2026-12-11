@@ -354,8 +354,15 @@ function Test-ExpectedState {
             if (-not $status) { Add-Result 'SKIP' $area "$what running" '' 'state not readable' (Get-Source $s.StopItem) }
             elseif ($s.Stopped -and $status -eq 'Running') {
                 # Only a disabled service must stay stopped; any other may be started again by Windows when needed.
-                $st = if ($s.Startup -eq 4) { 'FAIL' } else { 'WARN' }
-                Add-Result $st $area "$what running" 'stopped' $status (Get-Source $s.StopItem)
+                # A service that is already disabled (Start = 4) but still running was started again by a trigger or
+                # a dependency during the install (seen with WSearch on 26300.10251): it stops after the restart, so
+                # WARN. FAIL only when the Start value itself is not 4 (also reported by the start type line above).
+                $st = 'WARN'; $adv = ''
+                if ($s.Startup -eq 4) {
+                    $r = Read-RegValue $hklm $key 'Start'
+                    if ($r.Exists -and [int64]$r.Data -eq 4) { $adv = 'disabled, stops after the restart' } else { $st = 'FAIL' }
+                }
+                Add-Result $st $area "$what running" 'stopped' $status (Get-Source $s.StopItem) $adv
             } elseif (-not $s.Stopped -and $status -ne 'Running') { Add-Result 'WARN' $area "$what running" 'running' $status (Get-Source $s.StopItem) }
             else { Add-Result 'PASS' $area "$what running" $(if ($s.Stopped) { 'stopped' } else { 'running' }) $status (Get-Source $s.StopItem) }
         }
@@ -701,6 +708,11 @@ function Test-TweakLeftovers {
     $k = 'SYSTEM\CurrentControlSet\Control\Session Manager\kernel'
     $r = Read-RegValue $hklm $k 'ForceForegroundBoostDecay'
     if ($r.Exists -and [int64]$r.Data -ne 0) { Add-Result 'WARN' $area 'ForceForegroundBoostDecay' '0 or missing' "$($r.Data)" '' "The game in front loses its lasting +2 priority boost. Put back: reg delete `"HKLM\$k`" /v ForceForegroundBoostDecay /f" }
+    # long DPC thresholds left by Domain OS 2.5.4-2.5.5 (removed in 2.5.6; the install removes them while they hold 50 / 2)
+    foreach ($p in @(@('LongDpcRuntimeThreshold', 50), @('LongDpcQueueThreshold', 2))) {
+        $r = Read-RegValue $hklm $k $p[0]
+        if ($r.Exists -and [int64]$r.Data -eq $p[1]) { Add-Result 'WARN' $area $p[0] 'missing' "$($r.Data)" '' "Left from Domain OS 2.5.4/2.5.5 (no measured effect, removed in 2.5.6). Put back: reg delete `"HKLM\$k`" /v $($p[0]) /f, then restart" }
+    }
     # power: AC values of the active plan
     $pc = Join-Path $env:SystemRoot 'System32\powercfg.exe'
     foreach ($p in @(@('PERFBOOSTMODE', 'Processor boost mode', @(1, 2), 'On AMD every value other than 1 or 2 turns the CPU boost off in hardware (amdppm.sys).', 'powercfg /setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2'),

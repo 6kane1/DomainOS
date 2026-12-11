@@ -501,45 +501,66 @@ def area_C(R, ctx):
          f'guard counts task-file items: {guard_on_tasks}')
 
     _C_full_removal(R, ctx)
-    _C_dpc_254_idle_255(R, ctx, items, allow)
+    _C_dpc_256_idle_255(R, ctx, items, allow, d.get('legacyGuarded') or [])
+    _C_service_disable_first_256(R, ctx)
 
 
-# 2.5.4 (owner 2026-12-11, measured on a Ryzen 7 7800X3D): long DPC thresholds in gaming.yml. Exact numbers, always
-# applied (no option), covered by Save-State / Undo / Check. 2.5.4 also set idle promote / demote 100 / 100 in the
-# Domain OS power plan; 2.5.5 removed it (owner 2026-12-11: no measurable effect), the test asserts it stays gone.
+# 2.5.4 set long DPC thresholds in gaming.yml; 2.5.6 removed them (owner 2026-12-11: the re-test showed no effect on
+# game threads or frames). PCs that had 2.5.4 / 2.5.5 keep the values until the next install: they are on the legacy
+# registry list (DomainOS-Common.ps1) with the DWORD Domain OS wrote, so Restore-Defaults.ps1 puts back the saved state
+# only while the value still holds 50 / 2, and Undo may still restore them from a saved state (allow-list).
+# 2.5.4 also set idle promote / demote 100 / 100 in the Domain OS power plan; 2.5.5 removed it, the test asserts it
+# stays gone.
 DPC_KERNEL = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Kernel'
-DPC_VALUES = {'LongDpcRuntimeThreshold': '50', 'LongDpcQueueThreshold': '2'}
+DPC_VALUES = {'LongDpcRuntimeThreshold': 50, 'LongDpcQueueThreshold': 2}
 IDLE_DISABLE = '5d76a2ca-e8c0-402f-a133-2158492d58ad'
 IDLE_VALUES = {'7b224883-b3cc-4d79-819f-8374152cbe7c': 'IDLEPROMOTE', '4b92d758-5a24-4851-a470-815d78aee119': 'IDLEDEMOTE'}
 
 
-def _C_dpc_254_idle_255(R, ctx, items, allow):
+def _C_dpc_256_idle_255(R, ctx, items, allow, guarded):
     pb = ctx.pb
-    have = {(i['kind'], i['path'], i['name']) for i in items}
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
     probs = []
+    # not set by any task any more, not expected by Check, not in the Setup plan
+    for name in DPC_VALUES:
+        acts = [a for a in pb.actions() if str(a.get('value', '')).lower() == name.lower()]
+        for a in acts:
+            probs.append(f'{a.where()}: {a.tag} {name} (removed in 2.5.6, no task may set it)')
+        if any(i['name'].lower() == name.lower() for i in items):
+            probs.append(f'{name}: still read from the task files (Get-DomainOSPlaybookItems)')
+        for fn in ('expected.json', 'setup-plan.json'):
+            if name.lower() in rd(fn).lower():
+                probs.append(f'{fn} still names {name} (run tools/gen-expected.py / tools/gen-setup.py)')
+    # leftovers: on the legacy list with our DWORD, so Undo may restore them and the install removes them conditionally
+    g = {(str(x[1]), str(x[0])): x[2] for x in guarded if len(x) == 3}
     for name, data in DPC_VALUES.items():
-        acts = [a for a in pb.actions() if a.tag == '!registryValue' and str(a.get('value')) == name]
-        if len(acts) != 1:
-            probs.append(f'{name}: {len(acts)} actions set it, expected exactly 1')
-            continue
-        a = acts[0]
-        if str(a.get('path')) != DPC_KERNEL or str(a.get('data')) != data or str(a.get('type')) != 'REG_DWORD':
-            probs.append(f'{a.where()}: {name} must be {DPC_KERNEL} REG_DWORD {data}, is {a.get("path")} {a.get("type")} {a.get("data")}')
-        if a.get('option') or a.get('builds') or str(a.get('operation', 'add')).lower() != 'add':
-            probs.append(f'{a.where()}: {name} must be applied always (no option / builds / delete)')
-        if not a.file.replace('\\', '/').endswith('Tasks/gaming.yml'):
-            probs.append(f'{a.where()}: {name} is expected in Tasks/gaming.yml')
-        if ('R', DPC_KERNEL, name) not in have:
-            probs.append(f'{name}: Save-State does not record it before the first change')
+        if g.get((name, DPC_KERNEL)) != data:
+            probs.append(f'{name}: not on $DomainOSLegacyRegistry as ({DPC_KERNEL}, {name}, {data})')
         if f'R|{DPC_KERNEL}|{name}' not in allow:
-            probs.append(f'{name}: not in the Undo allow-list')
-    exp = json.load(open(os.path.join(pb.exe, 'expected.json'), encoding='utf-8'))
-    blob = json.dumps(exp)
-    for name, data in DPC_VALUES.items():
-        if not re.search(r'"value": "' + name + r'"[^{}]*"data": "' + data + r'"', blob) and \
-           not re.search(r'"data": "' + data + r'"[^{}]*"value": "' + name + r'"', blob):
-            probs.append(f'expected.json: {name} = {data} is not in the manifest Check-DomainOS.ps1 reads (run tools/gen-expected.py)')
-    R.check(C, '2.5.4: LongDpcRuntimeThreshold 50 / LongDpcQueueThreshold 2 in gaming.yml, saved before the change, on the Undo allow-list, in expected.json', probs)
+            probs.append(f'{name}: not in the Undo allow-list (a PC installed with 2.5.4 / 2.5.5 could not restore it)')
+    rdf = '\n'.join(l for l in rd('Restore-Defaults.ps1').split('\n') if not l.lstrip().startswith('#'))
+    m = re.search(r'\$guarded = @\(\$v\)\.Count -ge 3\n([\s\S]*?)\n        continue\n    \}', rdf)
+    if '$values = @($DomainOSLegacyRegistry' not in rdf or not m:
+        probs.append('Restore-Defaults.ps1: no guarded branch for legacy entries with a third element')
+    else:
+        blk = m.group(1)
+        if not re.search(r"\$kind -ne 'DWord' -or \[int64\]\$now -ne \[int64\]\$v\[2\]\) \{[^\n]*continue \}", blk):
+            probs.append('Restore-Defaults.ps1: the guarded branch does not skip a value that is not exactly our DWORD')
+        if 'if ($null -eq $now) { continue }' not in blk:
+            probs.append('Restore-Defaults.ps1: the guarded branch does not skip an absent value')
+        if '$failed' in blk:
+            probs.append('Restore-Defaults.ps1: a failure in the guarded branch counts as FAILED and would stop the install')
+        if 'catch {' not in blk:
+            probs.append('Restore-Defaults.ps1: the guarded branch does not catch its errors')
+    # Check-DomainOS.ps1 may WARN about the leftovers, never FAIL
+    for n, line in enumerate(rd('Check-DomainOS.ps1').split('\n'), 1):
+        if 'longdpc' in line.lower() and "'FAIL'" in line:
+            probs.append(f'Check-DomainOS.ps1:{n}: FAIL on a long DPC leftover (only WARN or nothing)')
+    chk = rd('Check-DomainOS.ps1')
+    if not re.search(r"@\('LongDpcRuntimeThreshold', 50\), @\('LongDpcQueueThreshold', 2\)[\s\S]{0,300}Add-Result 'WARN'", chk):
+        probs.append('Check-DomainOS.ps1: no WARN for long DPC leftovers 50 / 2')
+    R.check(C, '2.5.6: long DPC thresholds set by no task, not in expected.json / setup-plan.json; leftovers 50 / 2 on the legacy list '
+               '(Undo allow-list), removed on install only while they hold our values, Check only WARNs', probs)
 
     rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
     pp, un = rd('Set-PowerPlan.ps1'), rd('Undo-DomainOS.ps1')
@@ -582,6 +603,55 @@ def _C_dpc_254_idle_255(R, ctx, items, allow):
     if len(idl) != 1 or "@('IDLEDISABLE'" not in idl[0]:
         probs.append(f'Check-DomainOS.ps1: {len(idl)} lines name IDLEDISABLE, expected only the read-only leftover check')
     R.check(C, '2.5.5: IDLEPROMOTE / IDLEDEMOTE / IDLEDISABLE not set by the playbook; Domain OS plan = Balanced + 4 AC settings, rebuilt on install, deleted by Undo', probs)
+
+
+# 2.5.6 (client install of 2.5.0 on 26300.10251): WSearch was stopped, started again by a trigger before it was
+# disabled, and Check-DomainOS -AfterInstall failed "service WSearch running", which halted AME. Every service that a
+# task file both disables and stops is disabled FIRST; Check reports a running service whose Start is already 4 as a
+# WARN ("disabled, stops after the restart") and keeps FAIL only when the Start value is wrong.
+def _C_service_disable_first_256(R, ctx):
+    pb = ctx.pb
+    probs, pairs = [], []
+    by = {}
+    for a in pb.actions():
+        if a.tag != '!service':
+            continue
+        key = (a.file, str(a.get('name')).lower(), str(a.get('option', '')))
+        by.setdefault(key, []).append(a)
+    for (f, name, opt), acts in by.items():
+        stops = [a for a in acts if str(a.get('operation')).lower() == 'stop']
+        dis = [a for a in acts if str(a.get('operation')).lower() == 'change' and str(a.get('startup')) == '4']
+        if stops and dis:
+            pairs.append(name)
+            if min(a.line for a in dis) > min(a.line for a in stops):
+                probs.append(f'{stops[0].where()}: {name} is stopped before it is disabled (startup 4 must come first)')
+    for need in ('wsearch', 'diagtrack', 'dmwappushservice'):
+        if need not in pairs:
+            probs.append(f'{need}: no disable + stop pair found in the task files')
+    R.check(C, f'2.5.6: every service that is disabled and stopped is disabled first ({", ".join(sorted(pairs))})', probs)
+
+    src = open(os.path.join(pb.exe, 'Check-DomainOS.ps1'), encoding='utf-8-sig').read()
+    probs = []
+    i = src.find("elseif ($s.Stopped -and $status -eq 'Running') {")
+    blk = src[i:src.find('} elseif (-not $s.Stopped', i)] if i >= 0 else ''
+    code = '\n'.join(l for l in blk.split('\n') if not l.lstrip().startswith('#'))
+    if not code:
+        probs.append('Check-DomainOS.ps1: the "service running" branch is missing')
+    else:
+        if not re.search(r"\$st = 'WARN'", code):
+            probs.append('a running service is not a WARN by default')
+        if not re.search(r"if \(\$s\.Startup -eq 4\) \{\s*\$r = Read-RegValue \$hklm \$key 'Start'", code):
+            probs.append('the branch does not read the Start value when the expected start type is 4')
+        if not re.search(r"if \(\$r\.Exists -and \[int64\]\$r\.Data -eq 4\) \{ \$adv = 'disabled, stops after the restart' \} else \{ \$st = 'FAIL' \}", code):
+            probs.append('Start = 4 must give WARN "disabled, stops after the restart", any other Start value FAIL')
+        if code.count("'FAIL'") != 1:
+            probs.append(f"the branch names FAIL {code.count(chr(39) + 'FAIL' + chr(39))} times, expected once (wrong Start value only)")
+        if not re.search(r"Add-Result \$st \$area \"\$what running\" 'stopped' \$status \(Get-Source \$s\.StopItem\) \$adv", code):
+            probs.append('the result line does not pass the advice')
+    # the start type line itself stays FAIL on a wrong value
+    if not re.search(r"else \{ Add-Result 'FAIL' \$area \"\$what start type\"", src):
+        probs.append('Check-DomainOS.ps1: a wrong start type is no longer a FAIL')
+    R.check(C, '2.5.6: Check: running + Start 4 = WARN "disabled, stops after the restart"; wrong Start = FAIL', probs)
 
 
 CLEANUP_TASK = 'Domain OS cleanup after Undo'

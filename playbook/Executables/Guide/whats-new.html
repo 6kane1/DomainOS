@@ -51,6 +51,17 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.6", date: "2026-12-11",
+    groups: [
+      { en: "Gaming settings", ru: "Игровые настройки", items: [
+        { en: "Long DPC thresholds removed: measured no effect on game threads or frames. Values left by 2.5.4/2.5.5 are removed on install (only if they still hold our values).",
+          ru: "Пороги длинных DPC убраны: замеры не показали эффекта на игровые потоки и кадры. Значения, оставленные 2.5.4/2.5.5, удаляются при установке (только если в них всё ещё наши значения)." },
+      ] },
+      { en: "Install", ru: "Установка", items: [
+        { en: "Install no longer stops when Windows Search restarts itself during the install (the service is disabled before it is stopped; Check reports a running but disabled service as a warning).",
+          ru: "Установка больше не останавливается, если Windows Search сам перезапускается во время установки (служба сначала отключается, потом останавливается; Check сообщает о работающей, но отключённой службе как о предупреждении)." },
+      ] },
+    ] },
   { v: "2.5.5", date: "2026-12-11",
     groups: [
       { en: "Power plan", ru: "План питания", items: [

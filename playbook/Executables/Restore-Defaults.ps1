@@ -1,5 +1,7 @@
 ﻿<#
   Domain OS — puts back items that earlier versions (1.5.0–1.6.6) changed and this version no longer touches.
+  Since 2.5.6 also the long DPC thresholds of 2.5.4–2.5.5, but only while they still hold the values Domain OS wrote
+  (50 / 2); a failure on those is logged and does not stop the install.
 
   The values come from %ProgramData%\Domain OS\Undo\state.json, written before the very first install: every
   service gets the start-up type it had, every task its enabled state, every registry value its data (or is
@@ -63,6 +65,31 @@ foreach ($v in $values) {
     $r = $state.registry | Where-Object { $_.path -eq $v[0] -and $_.name -eq $v[1] } | Select-Object -First 1
     if (-not $r -or $r.unreadable) { continue }
     $path = PsPath $r.path
+    # Entries with a third element (the long DPC thresholds of 2.5.4-2.5.5): only while the value still holds the DWORD
+    # Domain OS wrote. Anything else (changed by the user, absent, unreadable) is left alone, and a failure is logged
+    # without stopping the install.
+    $guarded = @($v).Count -ge 3
+    if ($guarded) {
+        $now = $null; $kind = ''
+        try {
+            $k = Get-Item -LiteralPath $path -ErrorAction Stop
+            if ($k.GetValueNames() -contains $r.name) { $now = $k.GetValue($r.name); $kind = $k.GetValueKind($r.name).ToString() }
+        } catch { }
+        if ($null -eq $now) { continue }
+        if ($kind -ne 'DWord' -or [int64]$now -ne [int64]$v[2]) { Write-Log "registry $($r.path)\$($r.name) = $now is not the value Domain OS set ($($v[2])): left alone"; continue }
+        try {
+            if ($r.exists) {
+                if ($kinds -notcontains $r.kind) { throw "unexpected value type '$($r.kind)'" }
+                $data = switch ($r.kind) { 'MultiString' { [string[]]@($r.data) } 'Binary' { [byte[]]@($r.data) } 'DWord' { [int]$r.data } 'QWord' { [long]$r.data } default { [string]$r.data } }
+                New-ItemProperty -LiteralPath $path -Name $r.name -Value $data -PropertyType $r.kind -Force -ErrorAction Stop | Out-Null
+                $done++; Write-Log "registry $($r.path)\$($r.name) = $($r.data) (the value before Domain OS)"
+            } else {
+                Remove-ItemProperty -LiteralPath $path -Name $r.name -Force -ErrorAction Stop
+                $done++; Write-Log "registry $($r.path)\$($r.name) removed (Domain OS had set it to $($v[2]); it did not exist)"
+            }
+        } catch { Write-Log "Could not put back $($r.path)\$($r.name) (the install goes on): $($_.Exception.Message)" }
+        continue
+    }
     try {
         if ($r.exists) {
             if ($kinds -notcontains $r.kind) { throw "unexpected value type '$($r.kind)'" }
