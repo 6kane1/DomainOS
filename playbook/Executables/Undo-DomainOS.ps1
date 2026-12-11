@@ -11,7 +11,8 @@
   Removed (since 2.5.3 always, no switch needed): the Domain OS app (Toolbox; its own full reset runs FIRST: priorities,
   power, devices, its settings and data), its autostart task and desktop shortcut, Domain Net if a version up to 2.5.2
   installed it (closed, its driver unloaded, its task, shortcut and folders), the Domain OS Setup after-restart task, the right-click menu entries, the Weekly upkeep
-  and Keep after updates tasks, the pictures in C:\Windows\Web\Wallpaper\Domain OS. After a COMPLETE Undo (no FAILED
+  and Keep after updates tasks, the pictures in C:\Windows\Web\Wallpaper\Domain OS and ...\Domain OS Light, the drive
+  and Start folder icons, the Settings > About support entry and the theme shortcuts (2.5.8). After a COMPLETE Undo (no FAILED
   line) also: the Start menu folder "Domain OS", every task under \Domain OS\ and the folder itself,
   HKLM\SOFTWARE\Domain OS, and the folders "C:\Program Files\Domain OS", "C:\ProgramData\Domain OS" and
   "C:\ProgramData\Domain OS Toolbox". Undo runs from Program Files\Domain OS, so those folders are deleted right after
@@ -335,11 +336,11 @@ if ((Test-Path (Join-Path (Get-DomainOSUserDir 'Wallpaper') 'state.json')) -and 
     $wpRestored = ($LASTEXITCODE -eq 0)
 } else { $wpRestored = $true }   # nothing was saved for this account: Set-Wallpapers did not change its look
 
-# ---- the Domain OS pictures (C:\Windows\Web\Wallpaper\Domain OS, since 2.5.3) ----------------------------------------
+# ---- the Domain OS pictures (C:\Windows\Web\Wallpaper\Domain OS since 2.5.3, ...\Domain OS Light since 2.5.8) -----------
 # Deleted only when the desktop and the lock screen were put back (above) and this account's desktop does not use a
 # picture from there any more; Windows keeps its own copy of the lock screen picture, so nothing turns black.
-$wpDir = Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS'
-if ((Test-Path -LiteralPath $wpDir) -and $PSCmdlet.ShouldProcess($wpDir, 'delete the Domain OS pictures')) {
+foreach ($wpDir in (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS'), (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS Light')) {
+    if (-not (Test-Path -LiteralPath $wpDir) -or -not $PSCmdlet.ShouldProcess($wpDir, 'delete the Domain OS pictures')) { continue }
     $deskNow = [string](Get-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name 'Wallpaper' -ErrorAction SilentlyContinue).Wallpaper
     $item = Get-Item -LiteralPath $wpDir -Force
     if (-not $wpRestored) { Write-Log "The Domain OS pictures are kept ($wpDir): the desktop or lock screen was not put back (see above)." }
@@ -385,6 +386,12 @@ if ((Test-Path (Join-Path $undoDir 'devicepower.json')) -and (Test-Path $dpScrip
 $dlScript = Join-Path $PSScriptRoot 'Set-DriveLabel.ps1'
 if ((Test-Path (Join-Path $undoDir 'drivelabel.json')) -and (Test-Path $dlScript) -and $PSCmdlet.ShouldProcess('drive label', 'put back')) {
     Invoke-Restore $dlScript 'Name of the Windows drive'
+}
+
+# ---- the look of the PC (Set-Appearance.ps1, since 2.5.8): theme shortcuts, drive and Start folder icons, About entry ----
+$apScript = Join-Path $PSScriptRoot 'Set-Appearance.ps1'
+if (((Test-Path (Join-Path $undoDir 'appearance.json')) -or (Test-Path (Join-Path $env:ProgramFiles 'Domain OS\Themes'))) -and (Test-Path $apScript) -and $PSCmdlet.ShouldProcess('Domain OS look of the PC', 'put back')) {
+    Invoke-Restore $apScript 'Drive and Start folder icons, Settings > About entry, theme shortcuts'
 }
 
 # ---- hypervisor launch type (changed by Set-Hypervisor.ps1 only when virtualization was off in firmware) ----

@@ -24,6 +24,14 @@ spec.loader.exec_module(ge)
 
 OUT = os.path.join(ge.PLAYBOOK, 'Executables', 'setup-plan.json')
 KNOWN = {'writeStatus', 'run', 'task', 'registryValue', 'registryKey', 'service', 'scheduledTask', 'appx'}
+# Options of a radio page that replaced checkbox options of earlier versions: the radio option whose conditions all hold
+# for the options recorded on the PC (HKLM\SOFTWARE\Domain OS\Options) is preselected; '!name' = not recorded.
+# 2.5.8: the look replaced "wallpaper" and "ui-dark" (both on by default before).
+LEGACY = {
+    'theme-dark': ['wallpaper', 'ui-dark'],      # wallpapers + dark mode: the old default
+    'theme-light': ['wallpaper', '!ui-dark'],    # wallpapers without dark mode
+    'theme-keep': ['!wallpaper'],                # no Domain OS wallpapers: the look is left alone
+}
 
 
 def pages():
@@ -31,12 +39,29 @@ def pages():
     version = (conf.findtext('Version') or '').strip()
     pages.builds = [b.text.strip() for b in conf.iter('string') if b.text and b.text.strip().isdigit()]
     out = []
-    for page in conf.iter('CheckboxPage'):
+    for page in list(conf.find('FeaturePages')):
         opts = []
-        for o in page.iter('CheckboxOption'):
-            opts.append({'name': (o.findtext('Name') or '').strip(), 'text': (o.findtext('Text') or '').strip(),
-                         'default': (o.get('IsChecked') or 'true').lower() != 'false'})
-        out.append({'description': page.get('Description', ''), 'options': opts})
+        if page.tag == 'CheckboxPage':
+            for o in page.iter('CheckboxOption'):
+                opts.append({'name': (o.findtext('Name') or '').strip(), 'text': (o.findtext('Text') or '').strip(),
+                             'default': (o.get('IsChecked') or 'true').lower() != 'false'})
+            out.append({'description': page.get('Description', ''), 'options': opts})
+        elif page.tag == 'RadioPage':
+            # One of the options is chosen (AME Wizard's radio buttons; Domain OS Setup shows them the same way):
+            # DefaultOption is on, the others off. "was": how a PC set up by a version before this page existed maps to
+            # it (Domain OS Setup preselects that choice instead of the default; see LEGACY).
+            default = page.get('DefaultOption', '')
+            for o in page.iter('RadioOption'):
+                n = (o.findtext('Name') or '').strip()
+                opt = {'name': n, 'text': (o.findtext('Text') or '').strip(), 'default': n == default}
+                if n in LEGACY:
+                    opt['was'] = LEGACY[n]
+                opts.append(opt)
+            if default not in [o['name'] for o in opts]:
+                ge.err(f'playbook.conf: RadioPage "{page.get("Description", "")}" has no DefaultOption among its options')
+            out.append({'description': page.get('Description', ''), 'options': opts, 'radio': True})
+        else:
+            ge.err(f'playbook.conf: page type {page.tag} is not known to Domain OS Setup')
     return version, out
 
 

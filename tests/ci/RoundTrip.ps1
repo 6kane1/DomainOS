@@ -75,8 +75,17 @@ $manifest = Get-Content -LiteralPath (Join-Path $exe 'expected.json') -Raw -Enco
 # ---- the options -----------------------------------------------------------------------------------------------------
 # install-scheduler is never chosen: DomainScheduler.exe (the Toolbox) is not built in this job.
 $selected = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+# A radio page (2.5.8: the look) has exactly one chosen option: its default in "defaults", the first other one in "all"
+# (so both runs cover a different theme: Domain OS Dark / Domain OS Light).
+$groupsDone = @{}
 foreach ($o in $manifest.options) {
     if ($o.name -eq 'install-scheduler') { continue }
+    if ($o.kind -eq 'RadioOption') {
+        $g = [string]$o.group
+        if ($groupsDone.ContainsKey($g)) { continue }
+        if (($OptionSet -eq 'all' -and -not $o.default) -or ($OptionSet -ne 'all' -and $o.default)) { [void]$selected.Add([string]$o.name); $groupsDone[$g] = $true }
+        continue
+    }
     if ($OptionSet -eq 'all' -or $o.default) { [void]$selected.Add([string]$o.name) }
 }
 Write-Host ('Options: ' + ((@($selected) | Sort-Object) -join ', '))

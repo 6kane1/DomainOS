@@ -55,7 +55,7 @@ def area_A(R, ctx):
         ('Title without version', lambda t: re.sub(r'<Title>[^<]*</Title>', '<Title>Domain OS</Title>', t), '<Title>'),
         ('kernel driver on', lambda t: t.replace('<UseKernelDriver>false', '<UseKernelDriver>true'), 'UseKernelDriver'),
         ('24H2 supported', lambda t: t.replace('<string>26200</string>', '<string>26100</string>'), 'SupportedBuilds'),
-        ('duplicate option name', lambda t: t.replace('<Name>ui-dark</Name>', '<Name>taskbar-clean</Name>'), 'used 2 times'),
+        ('duplicate option name', lambda t: t.replace('<Name>ui-no-notifications</Name>', '<Name>taskbar-clean</Name>'), 'used 2 times'),
         ('uac-no-prompt on by default', lambda t: re.sub(r'<CheckboxOption IsChecked="false">(\s*<Text>[^<]*</Text>\s*<Name>uac-no-prompt)', r'<CheckboxOption>\1', t), 'uac-no-prompt'),
         ('bad version', lambda t: re.sub(r'<Version>[^<]*</Version>', '<Version>2.1</Version>', t), 'Version'),
     ]
@@ -262,7 +262,7 @@ def area_B(R, ctx):
     if not any(ame.ps_invocation(a) and 'Install-DomainOS.ps1' in ame.ps_invocation(a)[0] and '-Part Tools' in str(a.get('args')) for a in order[:idx_task]):
         probs.append('main.yml: Install-DomainOS.ps1 -Part Tools (the Undo tools) must run before the first task file')
     R.check(B, 'main.yml: edition check, state save and Undo tools run first and halt on failure', probs)
-    R.check(B, 'no contradicting or duplicated actions for the same target under overlapping conditions', ame.check_contradictions(acts))
+    R.check(B, 'no contradicting or duplicated actions for the same target under overlapping conditions', ame.check_contradictions(acts, ctx.pb.conf.radio_groups()))
     R.check(B, 'owner rules: Defender, SmartScreen, VBS/HVCI, TPM, Secure Boot untouched; SysMain on; Game Mode on; '
                'Win32PrioritySeparation 0x26; UAC no-prompt only behind uac-no-prompt', ame.check_forbidden(acts, pb.conf))
     _B_selftests(R, ctx, acts, names, builds)
@@ -325,15 +325,16 @@ def _B_selftests(R, ctx, acts, names, builds):
     R.check(B, f'self-test: the safety rules catch {len(forb)} forbidden changes', bad)
     contra = [
         ("!service: {name: 'X', operation: change, startup: 4}\n  - !service: {name: 'X', operation: change, startup: 2}", 'contradicts'),
-        ("!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD, option: 'ui-dark'}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '1', type: REG_DWORD}", 'contradicts'),
+        ("!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD, option: 'taskbar-clean'}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '1', type: REG_DWORD}", 'contradicts'),
         ("!scheduledTask: {path: '\\A\\B', operation: disable}\n  - !scheduledTask: {path: '\\A\\B', operation: enable}", 'contradicts'),
         ("!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD}", 'duplicate'),
     ]
     ok_pairs = [
-        "!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD, option: 'ui-dark'}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '1', type: REG_DWORD, option: '!ui-dark'}",
+        "!registryValue: {path: 'HKCU\\X', value: 'V', data: '0', type: REG_DWORD, option: 'taskbar-clean'}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: '1', type: REG_DWORD, option: '!taskbar-clean'}",
         "!registryValue: {path: 'HKCU\\X', value: 'V', data: 'a', type: REG_SZ, builds: ['26200']}\n  - !registryValue: {path: 'HKCU\\X', value: 'V', data: 'b', type: REG_SZ, builds: ['26300']}",
         "!service: {name: 'X', operation: stop}\n  - !service: {name: 'X', operation: change, startup: 4}",
     ]
+    radio = ctx.pb.conf.radio_groups()
     bad = []
     for snippet, expect in contra:
         out = ame.check_contradictions(ame.load_yaml_text('actions:\n  - ' + snippet + '\n')['actions'])
@@ -343,7 +344,18 @@ def _B_selftests(R, ctx, acts, names, builds):
         out = ame.check_contradictions(ame.load_yaml_text('actions:\n  - ' + snippet + '\n')['actions'])
         if out:
             bad.append(f'false alarm on exclusive conditions: {out}')
-    R.check(B, 'self-test: contradiction check (4 conflicts caught, 3 exclusive pairs accepted)', bad)
+    # 2.5.8 radio page (the look): two options of one radio page are exclusive; an option and '!' of ANOTHER one are not
+    pair = lambda o1, o2: ame.load_yaml_text(f"actions:\n  - !registryValue: {{path: 'HKCU\\\\X', value: 'V', data: '0', type: REG_DWORD, option: '{o1}'}}\n"
+                                             f"  - !registryValue: {{path: 'HKCU\\\\X', value: 'V', data: '1', type: REG_DWORD, option: '{o2}'}}\n")['actions']
+    if not radio or not any({'theme-dark', 'theme-light', 'theme-keep'} <= g for g in radio):
+        bad.append(f'playbook.conf radio groups not found: {radio}')
+    if ame.check_contradictions(pair('theme-dark', 'theme-light'), radio):
+        bad.append('false alarm: theme-dark / theme-light are one radio page')
+    if not ame.check_contradictions(pair('theme-dark', 'theme-light')):
+        bad.append('without the radio groups theme-dark / theme-light must count as overlapping')
+    if not ame.check_contradictions(pair('theme-dark', '!theme-keep'), radio):
+        bad.append('not caught: theme-dark and !theme-keep both hold when Dark is chosen')
+    R.check(B, 'self-test: contradiction check (4 conflicts caught, 3 exclusive pairs accepted, radio page options exclusive)', bad)
 
 
 # =================================================================================================================
@@ -366,7 +378,7 @@ RUN_UNDO = {
     'Set-Hypervisor.ps1': 'Set-Hypervisor.ps1', 'Set-TrkWks.ps1': None, 'Install-Runtimes.ps1': None,
     'Remove-OneDrive.ps1': 'OneDrive', 'Set-Wallpapers.ps1': 'Set-Wallpapers.ps1', 'Set-PowerPlan.ps1': 'Set-PowerPlan.ps1',
     'Remove-AppLeftovers.ps1': 'AppLeftovers', 'Set-StartPins.ps1': 'Set-StartPins.ps1', 'Set-Taskbar.ps1': 'Taskbar',
-    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', 'Set-Upkeep.ps1': 'Set-Upkeep.ps1', 'Set-KeepAfterUpdates.ps1': 'Set-KeepAfterUpdates.ps1', 'Set-ContextMenu.ps1': 'Set-ContextMenu.ps1', 'Set-Capabilities.ps1': 'Set-Capabilities.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
+    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', 'Set-Upkeep.ps1': 'Set-Upkeep.ps1', 'Set-KeepAfterUpdates.ps1': 'Set-KeepAfterUpdates.ps1', 'Set-ContextMenu.ps1': 'Set-ContextMenu.ps1', 'Set-Capabilities.ps1': 'Set-Capabilities.ps1', 'Set-Appearance.ps1': 'Set-Appearance.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
 }
 
 
@@ -504,6 +516,7 @@ def area_C(R, ctx):
     _C_dpc_256_idle_255(R, ctx, items, allow, d.get('legacyGuarded') or [])
     _C_service_disable_first_256(R, ctx)
     _C_cleanup_257(R, ctx, allow, d)
+    _C_appearance_258(R, ctx, allow)
 
 
 # 2.5.4 set long DPC thresholds in gaming.yml; 2.5.6 removed them (owner 2026-12-11: the re-test showed no effect on
@@ -886,14 +899,14 @@ def _C_cleanup_257(R, ctx, allow, d):
     if exp.get('version') != pb.conf.version:
         probs.append('expected.json version differs')
     wn = rd(os.path.join('Guide', 'whats-new.html'))
-    m = re.search(r'\{ v: "([\d.]+)"', wn)
-    if not m or m.group(1) != pb.conf.version:
-        probs.append(f'whats-new.html: newest entry {m.group(1) if m else None}, playbook {pb.conf.version}')
+    m = re.search(r'\{ v: "(2\.5\.7)"', wn)   # the 2.5.7 entry (newer versions add theirs above it)
+    if not m:
+        probs.append('whats-new.html: no 2.5.7 entry')
     else:
         top = wn[m.start():wn.find('{ v: "', m.end())]
         for w in ('Quick Assist', 'Delivery Optimization', 'Edge', 'printer', 'face', 'Fax', 'off by default', 'по умолчанию выключены'):
             if w.lower() not in top.lower():
-                probs.append(f'whats-new.html {pb.conf.version}: does not mention "{w}"')
+                probs.append(f'whats-new.html 2.5.7: does not mention "{w}"')
     for rm in ('README.md', 'README.ru.md'):
         txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
         if f'Domain-OS-{pb.conf.version}.apbx' not in txt:
@@ -1017,6 +1030,320 @@ def _C_full_removal(R, ctx):
         if 'RemoveTools' in txt and '-RemoveTools' in txt.split('Undo', 1)[-1] and 'no effect' not in txt and 'ничего не меняет' not in txt:
             probs.append(f'{f}: still tells users to use -RemoveTools')
     R.check(C, 'README.md / README.ru.md describe the full removal, the desktop log and the lock screen', probs)
+
+
+# 2.5.8 (owner 2026-12-11, DomainOps/docs/mockups/system-visuals-1211): the look is one radio choice. Domain OS Dark =
+# the "Datasheet" colours, Domain OS Light = the "Bench" colours, or the Windows look kept. No new dark wallpapers; the
+# light set is the 14 light versions; the lock screen stays dark in both. Two .theme files to switch later, drive and
+# Start folder icons, the OEM support entry only when empty. Everything saved first and put back by Undo.
+THEME_OPTIONS = ('theme-dark', 'theme-light', 'theme-keep')
+_P = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize'
+_A = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent'
+_D = 'HKCU\\Software\\Microsoft\\Windows\\DWM'
+_DT = 'HKCU\\Control Panel\\Desktop'
+
+
+def _theme_values(acc, light, transp, title, pal):
+    abgr = 0xFF000000 | int(acc[4:6], 16) << 16 | int(acc[2:4], 16) << 8 | int(acc[0:2], 16)
+    argb = 0xC4000000 | int(acc, 16)
+    return {
+        (_P, 'AppsUseLightTheme'): ('REG_DWORD', str(light)), (_P, 'SystemUsesLightTheme'): ('REG_DWORD', str(light)),
+        (_P, 'EnableTransparency'): ('REG_DWORD', str(transp)), (_P, 'ColorPrevalence'): ('REG_DWORD', '0'),
+        (_DT, 'AutoColorization'): ('REG_DWORD', '0'),
+        (_A, 'AccentColorMenu'): ('REG_DWORD', str(abgr)), (_A, 'StartColorMenu'): ('REG_DWORD', str(abgr)),
+        (_A, 'AccentPalette'): ('REG_BINARY', ''.join(c + '00' for c in pal)),
+        (_D, 'AccentColor'): ('REG_DWORD', str(abgr)), (_D, 'ColorizationColor'): ('REG_DWORD', str(argb)),
+        (_D, 'ColorPrevalence'): ('REG_DWORD', str(title)),
+    }
+
+
+# the mockup values (gen.py STYLES: datasheet / bench)
+THEME_VALUES = {
+    'theme-dark': _theme_values('686E76', 0, 1, 0, ['F5F5F7', 'A1A1AA', 'A1A1AA', '686E76', '3F3F46', '111418', '0B0B0C', '686E76']),
+    'theme-light': _theme_values('111418', 1, 0, 1, ['686E76', '3F3F46', '3F3F46', '111418', '111418', '0B0B0C', '08080A', '111418']),
+}
+
+
+def _jpeg_size(path):
+    with open(path, 'rb') as f:
+        b = f.read()
+    if b[:2] != b'\xff\xd8':
+        return None
+    i = 2
+    while i < len(b) - 9:
+        if b[i] != 0xFF:
+            i += 1
+            continue
+        m = b[i + 1]
+        if m in (0xC0, 0xC1, 0xC2):
+            return int.from_bytes(b[i + 7:i + 9], 'big'), int.from_bytes(b[i + 5:i + 7], 'big')
+        if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
+            i += 2
+            continue
+        i += 2 + int.from_bytes(b[i + 2:i + 4], 'big')
+    return None
+
+
+def _C_appearance_258(R, ctx, allow):
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    acts = [a for a in pb.actions() if a.file.replace('\\', '/').startswith('Configuration/Tasks/')]
+    exp = json.load(open(os.path.join(pb.exe, 'expected.json'), encoding='utf-8-sig'))
+    plan = json.load(open(os.path.join(pb.exe, 'setup-plan.json'), encoding='utf-8'))
+
+    # 1. option wiring: one radio page, Dark the default (dark mode and wallpapers were on by default), old options gone
+    probs = []
+    radio = [p for p in pb.conf.pages if p['kind'] == 'RadioPage']
+    names = pb.conf.option_names()
+    if len(radio) != 1 or [o['name'] for o in radio[0]['options']] != list(THEME_OPTIONS):
+        probs.append(f'playbook.conf: expected one RadioPage with {THEME_OPTIONS}, got {[(p["kind"], [o["name"] for o in p["options"]]) for p in radio]}')
+    elif radio[0]['default'] != 'theme-dark':
+        probs.append(f'playbook.conf: the look defaults to {radio[0]["default"]}, expected theme-dark (the earlier default)')
+    for old in ('wallpaper', 'ui-dark'):
+        if old in names:
+            probs.append(f'playbook.conf still offers {old} (replaced by the look in 2.5.8)')
+        if any(str(a.get('option', '')).lstrip('!') == old for a in pb.actions()):
+            probs.append(f'a task still uses option {old}')
+    eo = {o['name']: o for o in exp.get('options', [])}
+    for n in THEME_OPTIONS:
+        if n not in eo or eo[n].get('kind') != 'RadioOption' or eo[n].get('default') != (n == 'theme-dark'):
+            probs.append(f'expected.json option {n}: {eo.get(n)} (expected RadioOption, default {n == "theme-dark"})')
+    rec = [a for a in acts if a.file.endswith('options.yml') and a.tag == '!registryValue' and str(a.get('value')) in THEME_OPTIONS]
+    if sorted(str(a.get('value')) for a in rec) != sorted(THEME_OPTIONS):
+        probs.append('options.yml does not record the three look options')
+    pp = [p for p in plan['pages'] if p.get('radio')]
+    if len(pp) != 1 or [o['name'] for o in pp[0]['options']] != list(THEME_OPTIONS) or [o['default'] for o in pp[0]['options']] != [True, False, False]:
+        probs.append('setup-plan.json: the look page is not a radio page with Dark as the default (run tools/gen-setup.py)')
+    else:
+        was = {o['name']: o.get('was') for o in pp[0]['options']}
+        if was != {'theme-dark': ['wallpaper', 'ui-dark'], 'theme-light': ['wallpaper', '!ui-dark'], 'theme-keep': ['!wallpaper']}:
+            probs.append(f'setup-plan.json: the mapping from the 2.5.7 options is {was}')
+    cpp = open(os.path.join(ctx.repo, 'setup', 'src', 'setup.cpp'), encoding='utf-8').read()
+    for need, why in [('page["radio"].Bool(false)', 'reads radio pages'), ('other.radio == o.radio', 'a click turns the others of the group off'),
+                      ('g_opts[i].was', 'maps the options of 2.5.7'), ('"WIN"', 'a section label for the page after the look')]:
+        if need not in cpp:
+            probs.append(f'setup/src/setup.cpp: {why} ({need} not found)')
+    for n in THEME_OPTIONS:
+        if f'{{"{n}", ' not in cpp:
+            probs.append(f'setup/src/setup.cpp: no texts for {n}')
+    for n in ('"wallpaper"', '"ui-dark"'):
+        if '{' + n + ', ' in cpp:
+            probs.append(f'setup/src/setup.cpp: still has texts for {n}')
+    R.check(C, '2.5.8: the look is one radio choice (Dark default, Light, Keep) in playbook.conf, options.yml, expected.json, '
+               'setup-plan.json (with the 2.5.7 mapping) and Domain OS Setup', probs)
+
+    # 2. the values of each theme: exactly the mockup values, per-user, Log, Check WARN only, recorded for Undo
+    probs = []
+    items = [i for i in exp['items'] if i.get('kind') == 'registryValue' and i.get('option') in THEME_VALUES]
+    for opt, want in THEME_VALUES.items():
+        got = {}
+        for a in acts:
+            if a.tag == '!registryValue' and str(a.get('option')) == opt and not a.file.endswith('options.yml'):
+                got[(str(a.get('path')), str(a.get('value')))] = (str(a.get('type')), str(a.get('data')))
+                if str(a.get('errorAction')) != 'Log':
+                    probs.append(f'{a.where()}: errorAction {a.get("errorAction")} (a colour must never stop the install)')
+                if f'R|{a.get("path")}|{a.get("value")}' not in allow:
+                    probs.append(f'{a.where()}: {a.get("value")} is not on the Undo allow-list')
+        if got != want:
+            for k in sorted(set(got) | set(want)):
+                if got.get(k) != want.get(k):
+                    probs.append(f'{opt}: {k[0]}\\{k[1]} = {got.get(k)}, expected {want.get(k)}')
+        for i in [i for i in items if i['option'] == opt]:
+            if i.get('check') != 'warn':
+                probs.append(f'expected.json: {opt} {i["path"]}\\{i["value"]} check {i.get("check")} (must be warn: the user may change the theme)')
+        if len([i for i in items if i['option'] == opt]) != len(want):
+            probs.append(f'expected.json: {len([i for i in items if i["option"] == opt])} values for {opt}, expected {len(want)}')
+    if any(str(a.get('option')) == 'theme-keep' for a in acts if a.tag in ('!registryValue', '!run') and not a.file.endswith('options.yml')):
+        probs.append('theme-keep must change nothing (an action is gated by theme-keep itself)')
+    for a in acts:
+        if a.tag == '!registryValue' and str(a.get('path')).startswith(('HKCU\\Software\\Microsoft\\Windows\\DWM', _A)) and str(a.get('option')) not in THEME_VALUES:
+            probs.append(f'{a.where()}: accent value outside the two themes')
+    R.check(C, '2.5.8: Domain OS Dark = Datasheet colours, Domain OS Light = Bench colours (accent, palette, mode, '
+               'transparency, title bars; Start and taskbar neutral), errorAction Log, Check WARN, on the Undo allow-list', probs)
+
+    # 3. wallpapers: the 14 dark ones stay, the 14 light versions at 3840 x 2160; the lock screen stays dark
+    probs = []
+    wdir = os.path.join(pb.exe, 'Wallpaper')
+    dark = sorted(f for f in os.listdir(wdir) if f.lower().endswith('.jpg'))
+    light = sorted(os.listdir(os.path.join(wdir, 'Light'))) if os.path.isdir(os.path.join(wdir, 'Light')) else []
+    if len(dark) != 14:
+        probs.append(f'{len(dark)} dark wallpapers (expected the 14 of 2.5.7)')
+    if [f.replace('-v2.jpg', '') for f in dark] != [f.replace('-light.jpg', '') for f in light]:
+        probs.append(f'the light set does not match the dark one name by name: {light}')
+    for f in light:
+        size = _jpeg_size(os.path.join(wdir, 'Light', f))
+        if size != (3840, 2160):
+            probs.append(f'Wallpaper/Light/{f}: {size}, expected 3840 x 2160 JPEG')
+    if any(f.lower().startswith('lock') for f in light):
+        probs.append('a lock* picture in the light set (the lock screen must stay dark)')
+    wp = rd('Set-Wallpapers.ps1')
+    if not re.search(r"\$lock = @\(\$pics \| Where-Object \{ \$_\.BaseName -like 'lock\*' \}\)\[0\]; if \(-not \$lock\) \{ \$lock = \$pics\[0\] \}", wp) \
+            or 'Set-LockImage (Join-Path $dir $lock.Name)' not in wp:
+        probs.append('Set-Wallpapers.ps1: the lock screen picture is not taken from the dark set in both themes')
+    if "[ValidateSet('Dark', 'Light')][string]$Look = 'Dark'" not in wp or 'Slideshow($showDir' not in wp:
+        probs.append('Set-Wallpapers.ps1: -Look Dark|Light does not choose the slideshow folder')
+    runs = {}
+    for a in acts:
+        inv = ame.ps_invocation(a) if a.tag == '!run' else None
+        if inv and ntpath.basename(inv[0]) in ('Set-Wallpapers.ps1', 'Set-Appearance.ps1'):
+            runs[(ntpath.basename(inv[0]), str(a.get('option')))] = a
+    for key, args in ((('Set-Wallpapers.ps1', 'theme-dark'), '-Look Dark'), (('Set-Wallpapers.ps1', 'theme-light'), '-Look Light'), (('Set-Appearance.ps1', '!theme-keep'), '')):
+        a = runs.get(key)
+        if not a:
+            probs.append(f'no !run of {key[0]} with option {key[1]}')
+            continue
+        if args and not str(a.get('args', '')).rstrip().endswith(args):
+            probs.append(f'{a.where()}: {key[0]} for {key[1]} is not run with {args}')
+        if (a.get('handleExitCodes') or {}).get('!0') != 'Log':
+            probs.append(f'{a.where()}: {key[0]} must not stop the install (handleExitCodes !0: Log)')
+        if a.get('runas') != 'currentUserElevated':
+            probs.append(f'{a.where()}: {key[0]} must run as the installing account (currentUserElevated)')
+    if len(runs) != 3:
+        probs.append(f'{len(runs)} wallpaper / appearance steps, expected 3: {sorted(runs)}')
+    R.check(C, '2.5.8: 14 dark + 14 light wallpapers (3840 x 2160, same names), slideshow by -Look, lock screen dark in both, '
+               'the look steps never stop the install', probs)
+
+    # 4. the .theme files: valid INI with the keys Windows needs, colours and folders of their theme
+    probs = []
+    if not ctx.pwsh:
+        R.add(C, '2.5.8: the .theme files are valid INI with the expected keys', SKIP, 'no pwsh')
+    else:
+        import configparser
+        script = ("$ErrorActionPreference='Stop'; . (Join-Path '" + pb.exe.replace("'", "''") + "' 'DomainOS-Common.ps1'); "
+                  "foreach ($l in 'Dark','Light') { $d = Get-DomainOSWallpaperDir $l; Write-Output ('=====' + $l); "
+                  "Get-DomainOSThemeText $l $d (Join-Path $d 'x.jpg') }")
+        r = subprocess.run([ctx.pwsh, '-NoProfile', '-NonInteractive', '-Command', script], capture_output=True, text=True,
+                           timeout=120, env=dict(ctx.env, SystemRoot='SYSROOT', ProgramData=os.path.join(ctx.tmp, 'pd258')))
+        texts = dict(re.findall(r'=====(Dark|Light)\n(.*?)(?=\n=====|\Z)', r.stdout, re.S))
+        if r.returncode != 0 or set(texts) != {'Dark', 'Light'}:
+            probs.append(f'Get-DomainOSThemeText failed (exit {r.returncode}): {(r.stdout + r.stderr)[-400:]}')
+        for look, txt in texts.items():
+            cp = configparser.ConfigParser(interpolation=None, strict=True, comment_prefixes=(';',))
+            cp.optionxform = str
+            try:
+                cp.read_string(txt)
+            except Exception as ex:
+                probs.append(f'{look}.theme is not valid INI: {ex}')
+                continue
+            opt = 'theme-' + look.lower()
+            col = int(THEME_VALUES[opt][(_D, 'ColorizationColor')][1])
+            # (pwsh on Linux: SystemRoot = SYSROOT, Join-Path adds '/'; on Windows C:\\Windows\\Web\\Wallpaper\\Domain OS[ Light])
+            root = cp.get('Slideshow', 'ImagesRootPath', fallback='')
+            if not re.fullmatch(r'SYSROOT[\\/]Web[\\/]Wallpaper[\\/]Domain OS' + (' Light' if look == 'Light' else ''), root):
+                probs.append(f'{look}.theme [Slideshow] ImagesRootPath = {root!r}, expected %SystemRoot%\\Web\\Wallpaper\\Domain OS' + (' Light' if look == 'Light' else ''))
+            folder = root
+            want = {('Theme', 'DisplayName'): f'Domain OS {look}',
+                    ('Control Panel\\Desktop', 'TileWallpaper'): '0',
+                    ('Control Panel\\Desktop', 'WallpaperStyle'): '10',
+                    ('Slideshow', 'Interval'): '600000', ('Slideshow', 'Shuffle'): '1',
+                    ('VisualStyles', 'Path'): '%SystemRoot%\\resources\\Themes\\Aero\\Aero.msstyles', ('VisualStyles', 'ColorStyle'): 'NormalColor',
+                    ('VisualStyles', 'Size'): 'NormalSize', ('VisualStyles', 'AutoColorization'): '0',
+                    ('VisualStyles', 'ColorizationColor'): '0X%08X' % col,
+                    ('VisualStyles', 'Transparency'): THEME_VALUES[opt][(_P, 'EnableTransparency')][1],
+                    ('VisualStyles', 'SystemMode'): look, ('VisualStyles', 'AppMode'): look,
+                    ('MasterThemeSelector', 'MTSM'): 'DABJDKT'}
+            wpic = cp.get('Control Panel\\Desktop', 'Wallpaper', fallback='')
+            if not (folder and wpic.startswith(folder) and wpic.endswith('x.jpg')):
+                probs.append(f'{look}.theme [Control Panel\\Desktop] Wallpaper = {wpic!r}, expected a picture of {folder!r}')
+            for (sec, key), v in want.items():
+                have = cp.get(sec, key, fallback=None)
+                if have != v:
+                    probs.append(f'{look}.theme [{sec}] {key} = {have!r}, expected {v!r}')
+        wp_inst = wp[wp.index('# ======================================== Install'):]
+        if "Set-Content -LiteralPath $file -Encoding Unicode" not in wp_inst or '"Domain OS $k.theme"' not in wp_inst:
+            probs.append('Set-Wallpapers.ps1 does not write both themes (UTF-16) to the account\'s Themes folder')
+        if "'Domain OS.theme', 'Domain OS Dark.theme', 'Domain OS Light.theme'" not in wp or 'foreach ($f in $themeFiles) { Remove-Item' not in wp:
+            probs.append('Set-Wallpapers.ps1 -Restore does not remove the three theme files (2.5.7 and 2.5.8 names)')
+        R.check(C, '2.5.8: the .theme files (Dark / Light) are valid INI with the keys Windows needs and their theme\'s colours and folders', probs)
+
+    # 5. Set-Appearance.ps1: OEM entry only when empty, drive / folder icons documented ways, saved before written, Undo
+    probs = []
+    ap = rd('Set-Appearance.ps1')
+    for need, why in [
+        ("$oemFields = @('Manufacturer', 'Model', 'SupportURL', 'SupportPhone', 'SupportHours', 'Logo')", 'every maker field is looked at'),
+        ("$empty = -not @($oemFields | Where-Object { $now[$_].exists -and $now[$_].data.Trim() }).Count", 'empty = no field with text'),
+        ("$ours = $state.oem -and $state.oem.written -and $now['Manufacturer'].data -eq $want['Manufacturer']", 'a re-install keeps its own entry'),
+        ("elseif (-not ($empty -or $ours)) {", 'a maker\'s entry is left alone'),
+        ("SupportURL   = 'https://6kane1.github.io/DomainOS/'", 'the support URL'),
+        ("if (-not $cur.exists -or $cur.data -ne $wrote)", 'Undo puts a value back only while it holds what Domain OS wrote'),
+        ("'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\DriveIcons'", 'the documented DriveIcons key'),
+        ("another program set its icon", 'a drive icon of another program stays'),
+        ("IconResource=$folderIcon,0", 'desktop.ini IconResource'),
+        ("a desktop.ini Domain OS did not write", 'a foreign desktop.ini stays'),
+        ("Test-DomainOSFile $saved", 'the saved file is used only when Domain OS wrote it'),
+        ("SHChangeNotify(0x08000000", 'Explorer reads the icons again'),
+    ]:
+        if need not in ap:
+            probs.append(f'Set-Appearance.ps1: {why} ({need} not found)')
+    inst = ap[ap.index('# ======================================== Install'):]
+    for part, write in (("Set-Part 'drive'", "Set-ItemProperty -LiteralPath (Join-Path $driveKey 'DefaultIcon')"),
+                        ("Set-Part 'folder'", 'Set-Content -LiteralPath $ini'),
+                        ("Set-Part 'oem' ([ordered]@{ written = $true", 'Set-ItemProperty -LiteralPath $oemKey -Name $n -Value $want[$n]')):
+        i, j = inst.find(part), inst.find(write)
+        if i < 0 or j < 0 or i > j or 'Save-AppearanceState $state' not in inst[i:j]:
+            probs.append(f'Set-Appearance.ps1: the earlier state ({part}) is not saved before {write[:40]}...')
+    if re.search(r'exit 1', inst.split('$state = [pscustomobject]', 1)[-1]):
+        probs.append('Set-Appearance.ps1: the install part can end with exit 1 (cosmetic: only a broken data folder may)')
+    # the OEM decision, run in pwsh: empty / maker / ours
+    if ctx.pwsh:
+        m = re.search(r'(\$empty = .*?\n)\s*(\$ours = .*?\n)', ap)
+        decide = ("$oemFields = @('Manufacturer', 'Model', 'SupportURL', 'SupportPhone', 'SupportHours', 'Logo'); $want = @{ Manufacturer = 'Domain OS' }; "
+                  "function T($vals, $written) { $now = @{}; foreach ($n in $oemFields) { $now[$n] = if ($vals.ContainsKey($n)) { @{ exists = $true; data = $vals[$n] } } else { @{ exists = $false; data = $null } } }; "
+                  "$state = [pscustomobject]@{ oem = $(if ($written) { [pscustomobject]@{ written = $true } } else { $null }) }; "
+                  + (m.group(1) + m.group(2) if m else 'throw "not found"') + "; [bool]($empty -or $ours) }; "
+                  "@((T @{} $false), (T @{ Manufacturer = '' ; Model = '  ' } $false), (T @{ Manufacturer = 'ASUS' } $false), (T @{ SupportURL = 'https://x' } $false), "
+                  "(T @{ Manufacturer = 'Domain OS'; SupportURL = 'x' } $true), (T @{ Manufacturer = 'Domain OS' } $false), (T @{ Manufacturer = 'Dell' } $true)) -join ','")
+        r = subprocess.run([ctx.pwsh, '-NoProfile', '-NonInteractive', '-Command', decide], capture_output=True, text=True, timeout=60, env=ctx.env)
+        if r.stdout.strip() != 'True,True,False,False,True,False,False':
+            probs.append(f'OEM decision (empty, blank, maker, maker URL, ours again, foreign "Domain OS", maker after ours) = {r.stdout.strip()} {r.stderr[-300:]}, '
+                         'expected True,True,False,False,True,False,False')
+    # the files it installs
+    adir = os.path.join(pb.exe, 'Appearance')
+    for n in ('drive.ico', 'folder.ico'):
+        p = os.path.join(adir, n)
+        b = open(p, 'rb').read() if os.path.exists(p) else b''
+        sizes = sorted((b[6 + 16 * i] or 256) for i in range(int.from_bytes(b[4:6], 'little'))) if b[:4] == b'\0\0\1\0' else []
+        if not {16, 32, 48, 256} <= set(sizes):
+            probs.append(f'Appearance/{n}: icon sizes {sizes} (16, 32, 48 and 256 needed)')
+    p = os.path.join(adir, 'oem-logo.bmp')
+    b = open(p, 'rb').read() if os.path.exists(p) else b''
+    if b[:2] != b'BM' or int.from_bytes(b[18:22], 'little') != 120 or int.from_bytes(b[22:26], 'little', signed=True) not in (120, -120) \
+            or int.from_bytes(b[28:30], 'little') != 24:
+        probs.append('Appearance/oem-logo.bmp is not a 120 x 120 24-bit BMP')
+    if not os.path.exists(os.path.join(ctx.repo, 'tools', 'gen-appearance-assets.py')):
+        probs.append('tools/gen-appearance-assets.py (draws the icons and the logo) is missing')
+    R.check(C, '2.5.8: Set-Appearance.ps1: About entry only when the maker left it empty (logic run in pwsh), drive / Start '
+               'folder icons by documented means and never over another program\'s, earlier state saved first; icons and logo valid', probs)
+
+    # 6. Undo covers the look
+    probs = []
+    un, ins = rd('Undo-DomainOS.ps1'), rd('Install-DomainOS.ps1')
+    for need, why in [("$apScript = Join-Path $PSScriptRoot 'Set-Appearance.ps1'", 'Undo runs Set-Appearance.ps1 -Restore'),
+                      ("Test-Path (Join-Path $undoDir 'appearance.json')", 'when Set-Appearance saved something'),
+                      ("Invoke-Restore $apScript", 'through Invoke-Restore (-Restore, counted as failed when it fails)'),
+                      ("(Join-Path $env:SystemRoot 'Web\\Wallpaper\\Domain OS Light')", 'the light pictures folder is deleted too')]:
+        if need not in un:
+            probs.append(f'Undo-DomainOS.ps1: {why}')
+    if "(Join-Path $here 'Set-Appearance.ps1')" not in ins:
+        probs.append('Install-DomainOS.ps1 does not copy Set-Appearance.ps1 with the tools (Undo runs it from there)')
+    rest = ap[ap.index('if ($Restore) {'):ap.index('# ======================================== Install')]
+    for need in ('$shortcuts.Values', 'Remove-Item -LiteralPath $themesOut -Recurse', "'DefaultIcon') -Recurse", 'desktop.ini', 'Remove-ItemProperty -LiteralPath $oemKey',
+                 "if ($bad -gt 0) { Write-Log 'Something of the look was not put back: appearance.json is kept for the next Undo'; exit 1 }"):
+        if need not in rest:
+            probs.append(f'Set-Appearance.ps1 -Restore does not contain {need}')
+    for f in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, f), encoding='utf-8').read()
+        for need in ('theme-dark', 'theme-light', 'theme-keep', 'OEMInformation', 'DriveIcons', 'appearance.json', 'Domain OS Light'):
+            if need not in txt:
+                probs.append(f'{f}: does not describe {need}')
+    wn = rd(os.path.join('Guide', 'whats-new.html'))
+    m = re.search(r'\{ v: "2\.5\.8"', wn)
+    top = wn[m.start():wn.find('{ v: "', m.end())] if m else ''
+    for w in ('Domain OS Dark', 'Domain OS Light', 'Keep the Windows look', 'Оставить вид Windows', 'About', 'Themes'):
+        if w not in top:
+            probs.append(f'whats-new.html 2.5.8 does not mention "{w}"')
+    R.check(C, '2.5.8: Undo puts the look back (colours via Save-State, wallpapers and themes via Set-Wallpapers, icons / '
+               'About / shortcuts via Set-Appearance, both picture folders); READMEs and What\'s new describe it', probs)
 
 
 # =================================================================================================================

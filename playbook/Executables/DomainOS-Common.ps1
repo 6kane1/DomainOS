@@ -462,6 +462,59 @@ function Get-DomainOSUserDir([string]$Kind) {
     return $dir
 }
 
+# ---- the Domain OS look (2.5.8) -----------------------------------------------------------------------------------
+# The picture folders of the two themes (filled by Set-Wallpapers.ps1; separate folders: a slideshow folder does not
+# include subfolders) and the .theme text both themes are written with (Set-Wallpapers.ps1 for the account in
+# %LOCALAPPDATA%\Microsoft\Windows\Themes, Set-Appearance.ps1 for Start > Domain OS in Program Files\Domain OS\Themes).
+function Get-DomainOSWallpaperDir([ValidateSet('Dark', 'Light')][string]$Look) {
+    if ($Look -eq 'Dark') { return (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS') }
+    return (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS Light')
+}
+# Theme file format (learn.microsoft.com/windows/win32/controls/themesfileformat-overview): [Theme] DisplayName,
+# [Control Panel\Desktop] (required), [Slideshow] Interval / Shuffle / ImagesRootPath, [VisualStyles] (required)
+# Path / ColorStyle / Size / ColorizationColor (0xAARRGGBB) / Transparency, [MasterThemeSelector] MTSM=DABJDKT
+# (required). AutoColorization, SystemMode and AppMode are not on that page: they are the keys Windows 11's own
+# themes use (dark.theme: SystemMode=Dark, AppMode=Dark) for the accent source and dark / light mode.
+# Not part of a .theme (so not switched by it): the hand-written accent palette, the accent on title bars (DWM
+# ColorPrevalence) and, on Windows 11, possibly transparency; the install sets them (interface.yml), Undo puts them back.
+# The text is written as UTF-16 (Unicode), as Windows writes its own .theme files.
+function Get-DomainOSThemeText([ValidateSet('Dark', 'Light')][string]$Look, [string]$Folder, [string]$Picture) {
+    $mode = $Look
+    $color = if ($Look -eq 'Dark') { '0XC4686E76' } else { '0XC4111418' }
+    $transp = if ($Look -eq 'Dark') { 1 } else { 0 }
+    return @"
+; Domain OS $Look (Domain OS playbook). Opening this file switches Windows to this look; Settings > Personalization >
+; Themes lists it. Undo Domain OS removes it.
+[Theme]
+DisplayName=Domain OS $Look
+
+[Control Panel\Desktop]
+Wallpaper=$Picture
+TileWallpaper=0
+WallpaperStyle=10
+Pattern=
+
+[Slideshow]
+Interval=600000
+Shuffle=1
+ImagesRootPath=$Folder
+
+[VisualStyles]
+Path=%SystemRoot%\resources\Themes\Aero\Aero.msstyles
+ColorStyle=NormalColor
+Size=NormalSize
+AutoColorization=0
+ColorizationColor=$color
+Transparency=$transp
+SystemMode=$mode
+AppMode=$mode
+VisualStyleVersion=10
+
+[MasterThemeSelector]
+MTSM=DABJDKT
+"@
+}
+
 # ---- Explorer --------------------------------------------------------------------------------------------------
 # Ends Explorer of THIS session only and lets Windows start it again as the user (AutoRestartShell). It is never
 # started from an elevated process (that would give an elevated desktop): if it has not come back after 10 s, a

@@ -78,7 +78,7 @@ foreach ($t in @($state.tasks | ForEach-Object { $_ })) {
 }
 Out-Line '== What Domain OS left on the PC (after a complete Undo and a restart there should be nothing)'
 $left = 0
-foreach ($d in (Join-Path $env:ProgramFiles 'Domain OS'), (Join-Path $env:ProgramData 'Domain OS'), (Join-Path $env:ProgramData 'Domain OS Toolbox'), (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS'), (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS')) {
+foreach ($d in (Join-Path $env:ProgramFiles 'Domain OS'), (Join-Path $env:ProgramData 'Domain OS'), (Join-Path $env:ProgramData 'Domain OS Toolbox'), (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS'), (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS'), (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS Light')) {
     if (Test-Path -LiteralPath $d) { $left++; Out-Line "LEFT  $d" 'Yellow' }
 }
 if (Test-Path 'HKLM:\SOFTWARE\Domain OS') { $left++; Out-Line 'LEFT  HKLM\SOFTWARE\Domain OS' 'Yellow' }

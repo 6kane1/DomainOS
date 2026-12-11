@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "2.5.7",
+ "version": "2.5.8",
  "builds": [
   "26200",
   "26300"
@@ -17,11 +17,6 @@
     {
      "name": "install-runtimes",
      "text": "Install Visual C++, DirectX runtime and 7-Zip",
-     "default": true
-    },
-    {
-     "name": "wallpaper",
-     "text": "Domain OS wallpapers (desktop slideshow + lock screen)",
      "default": true
     }
    ]
@@ -42,16 +37,43 @@
    ]
   },
   {
-   "description": "Windows defaults: taskbar, theme, notifications and administrator prompts.",
+   "description": "How Windows looks: Domain OS Dark, Domain OS Light or as it is now.",
+   "options": [
+    {
+     "name": "theme-dark",
+     "text": "Domain OS Dark: dark mode, graphite accent, wallpapers",
+     "default": true,
+     "was": [
+      "wallpaper",
+      "ui-dark"
+     ]
+    },
+    {
+     "name": "theme-light",
+     "text": "Domain OS Light: light mode, black title bars, light wallpapers",
+     "default": false,
+     "was": [
+      "wallpaper",
+      "!ui-dark"
+     ]
+    },
+    {
+     "name": "theme-keep",
+     "text": "Keep the Windows look (no colours, wallpapers or icons)",
+     "default": false,
+     "was": [
+      "!wallpaper"
+     ]
+    }
+   ],
+   "radio": true
+  },
+  {
+   "description": "Windows defaults: taskbar, notifications and administrator prompts.",
    "options": [
     {
      "name": "taskbar-clean",
      "text": "Clean taskbar: only the Start button, no pins",
-     "default": true
-    },
-    {
-     "name": "ui-dark",
-     "text": "Dark theme for Windows and apps",
      "default": true
     },
     {
@@ -243,16 +265,6 @@
    "kind": "registryValue",
    "src": "Tasks/options.yml:15",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
-   "value": "wallpaper",
-   "data": "1",
-   "type": "REG_DWORD",
-   "option": "wallpaper",
-   "errorAction": "Halt"
-  },
-  {
-   "kind": "registryValue",
-   "src": "Tasks/options.yml:16",
-   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "updates-no-feature",
    "data": "1",
    "type": "REG_DWORD",
@@ -261,7 +273,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:17",
+   "src": "Tasks/options.yml:16",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "updates-no-drivers",
    "data": "1",
@@ -271,7 +283,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:18",
+   "src": "Tasks/options.yml:17",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "taskbar-clean",
    "data": "1",
@@ -281,17 +293,37 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:19",
+   "src": "Tasks/options.yml:18",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
-   "value": "ui-dark",
+   "value": "theme-dark",
    "data": "1",
    "type": "REG_DWORD",
-   "option": "ui-dark",
+   "option": "theme-dark",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:19",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "theme-light",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-light",
    "errorAction": "Halt"
   },
   {
    "kind": "registryValue",
    "src": "Tasks/options.yml:20",
+   "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
+   "value": "theme-keep",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-keep",
+   "errorAction": "Halt"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/options.yml:21",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "ui-no-notifications",
    "data": "1",
@@ -301,7 +333,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:21",
+   "src": "Tasks/options.yml:22",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "uac-no-prompt",
    "data": "1",
@@ -311,7 +343,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:22",
+   "src": "Tasks/options.yml:23",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "apps-basic",
    "data": "1",
@@ -321,7 +353,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:23",
+   "src": "Tasks/options.yml:24",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "apps-onedrive",
    "data": "1",
@@ -331,7 +363,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:24",
+   "src": "Tasks/options.yml:25",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "apps-max",
    "data": "1",
@@ -341,7 +373,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:25",
+   "src": "Tasks/options.yml:26",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "svc-basic",
    "data": "1",
@@ -351,7 +383,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:26",
+   "src": "Tasks/options.yml:27",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "svc-search",
    "data": "1",
@@ -361,7 +393,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:27",
+   "src": "Tasks/options.yml:28",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "svc-no-printer",
    "data": "1",
@@ -371,7 +403,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:28",
+   "src": "Tasks/options.yml:29",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "svc-no-sharing",
    "data": "1",
@@ -381,7 +413,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:29",
+   "src": "Tasks/options.yml:30",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "svc-no-sensors",
    "data": "1",
@@ -391,7 +423,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:30",
+   "src": "Tasks/options.yml:31",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "cap-no-face",
    "data": "1",
@@ -401,7 +433,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:31",
+   "src": "Tasks/options.yml:32",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "cap-no-fax",
    "data": "1",
@@ -411,7 +443,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:32",
+   "src": "Tasks/options.yml:33",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "power-plan",
    "data": "1",
@@ -421,7 +453,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:33",
+   "src": "Tasks/options.yml:34",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "hibernate-off",
    "data": "1",
@@ -431,7 +463,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/options.yml:34",
+   "src": "Tasks/options.yml:35",
    "path": "HKLM\\SOFTWARE\\Domain OS\\Options",
    "value": "bg-apps",
    "data": "1",
@@ -2538,27 +2570,227 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:17",
+   "src": "Tasks/interface.yml:30",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
    "value": "AppsUseLightTheme",
    "data": "0",
    "type": "REG_DWORD",
-   "option": "ui-dark",
+   "option": "theme-dark",
    "errorAction": "Log"
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:18",
+   "src": "Tasks/interface.yml:31",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
    "value": "SystemUsesLightTheme",
    "data": "0",
    "type": "REG_DWORD",
-   "option": "ui-dark",
+   "option": "theme-dark",
    "errorAction": "Log"
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:21",
+   "src": "Tasks/interface.yml:32",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "EnableTransparency",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:33",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "ColorPrevalence",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:34",
+   "path": "HKCU\\Control Panel\\Desktop",
+   "value": "AutoColorization",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:35",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentColorMenu",
+   "data": "4285951592",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:36",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "StartColorMenu",
+   "data": "4285951592",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:37",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentPalette",
+   "data": "F5F5F700A1A1AA00A1A1AA00686E76003F3F4600111418000B0B0C00686E7600",
+   "type": "REG_BINARY",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:38",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "AccentColor",
+   "data": "4285951592",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:39",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorizationColor",
+   "data": "3295178358",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:40",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorPrevalence",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-dark",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:43",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "AppsUseLightTheme",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:44",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "SystemUsesLightTheme",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:45",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "EnableTransparency",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:46",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+   "value": "ColorPrevalence",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:47",
+   "path": "HKCU\\Control Panel\\Desktop",
+   "value": "AutoColorization",
+   "data": "0",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:48",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentColorMenu",
+   "data": "4279768081",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:49",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "StartColorMenu",
+   "data": "4279768081",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:50",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+   "value": "AccentPalette",
+   "data": "686E76003F3F46003F3F460011141800111418000B0B0C0008080A0011141800",
+   "type": "REG_BINARY",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:51",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "AccentColor",
+   "data": "4279768081",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:52",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorizationColor",
+   "data": "3289453592",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:53",
+   "path": "HKCU\\Software\\Microsoft\\Windows\\DWM",
+   "value": "ColorPrevalence",
+   "data": "1",
+   "type": "REG_DWORD",
+   "option": "theme-light",
+   "errorAction": "Log"
+  },
+  {
+   "kind": "registryValue",
+   "src": "Tasks/interface.yml:56",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
    "value": "IsEnabled",
    "data": "0",
@@ -2567,7 +2799,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:22",
+   "src": "Tasks/interface.yml:57",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration",
    "value": "IsResumeAllowed",
    "data": "0",
@@ -2576,7 +2808,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:23",
+   "src": "Tasks/interface.yml:58",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CrossDeviceResume\\Configuration",
    "value": "IsOneDriveResumeAllowed",
    "data": "0",
@@ -2585,7 +2817,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:27",
+   "src": "Tasks/interface.yml:62",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "EnabledState",
    "data": "1",
@@ -2594,7 +2826,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:28",
+   "src": "Tasks/interface.yml:63",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "EnabledStateOptions",
    "data": "0",
@@ -2603,7 +2835,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:29",
+   "src": "Tasks/interface.yml:64",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "Variant",
    "data": "0",
@@ -2612,7 +2844,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:30",
+   "src": "Tasks/interface.yml:65",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "VariantPayload",
    "data": "0",
@@ -2621,7 +2853,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:31",
+   "src": "Tasks/interface.yml:66",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1387020943",
    "value": "VariantPayloadKind",
    "data": "0",
@@ -2630,7 +2862,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:34",
+   "src": "Tasks/interface.yml:69",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-KeepAfterUpdates.ps1\"",
    "exeDir": "true",
@@ -2642,7 +2874,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:44",
+   "src": "Tasks/interface.yml:79",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
    "value": "ToastEnabled",
    "data": "0",
@@ -2652,7 +2884,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:51",
+   "src": "Tasks/interface.yml:86",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
    "value": "ConsentPromptBehaviorAdmin",
    "data": "0",
@@ -2662,7 +2894,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:54",
+   "src": "Tasks/interface.yml:89",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
    "value": "ConsentPromptBehaviorAdmin",
    "data": "3",
@@ -2672,7 +2904,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:57",
+   "src": "Tasks/interface.yml:92",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
    "value": "TaskbarEndTask",
    "data": "1",
@@ -2681,7 +2913,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:59",
+   "src": "Tasks/interface.yml:94",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
    "value": "DisplayParameters",
    "data": "1",
@@ -2690,7 +2922,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:64",
+   "src": "Tasks/interface.yml:99",
    "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
    "value": "",
    "data": "",
@@ -2699,7 +2931,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:69",
+   "src": "Tasks/interface.yml:104",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-ContextMenu.ps1\"",
    "runas": "currentUserElevated",
@@ -2712,7 +2944,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:82",
+   "src": "Tasks/interface.yml:117",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
    "value": "RegisteredOwner",
    "data": "Domain OS",
@@ -2721,7 +2953,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:83",
+   "src": "Tasks/interface.yml:118",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
    "value": "RegisteredOrganization",
    "data": "Domain OS",
@@ -2730,7 +2962,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:84",
+   "src": "Tasks/interface.yml:119",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-DriveLabel.ps1\"",
    "runas": "currentUserElevated",
@@ -2797,43 +3029,71 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/software.yml:48",
+   "src": "Tasks/software.yml:52",
    "path": "HKCU\\Control Panel\\Desktop",
    "value": "JPEGImportQuality",
    "data": "100",
    "type": "REG_DWORD",
-   "option": "wallpaper",
+   "option": "!theme-keep",
    "errorAction": "Log"
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:49",
+   "src": "Tasks/software.yml:53",
    "status": "Setting the Domain OS wallpapers",
-   "option": "wallpaper"
+   "option": "!theme-keep"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:50",
+   "src": "Tasks/software.yml:54",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Wallpapers.ps1\"",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Wallpapers.ps1\" -Look Dark",
    "runas": "currentUserElevated",
    "exeDir": "true",
    "wait": "true",
    "weight": "2",
-   "option": "wallpaper",
+   "option": "theme-dark",
    "handleExitCodes": {
-    "!0": "Halt"
+    "!0": "Log"
+   }
+  },
+  {
+   "kind": "run",
+   "src": "Tasks/software.yml:63",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Wallpapers.ps1\" -Look Light",
+   "runas": "currentUserElevated",
+   "exeDir": "true",
+   "wait": "true",
+   "weight": "2",
+   "option": "theme-light",
+   "handleExitCodes": {
+    "!0": "Log"
+   }
+  },
+  {
+   "kind": "run",
+   "src": "Tasks/software.yml:77",
+   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Appearance.ps1\"",
+   "runas": "currentUserElevated",
+   "exeDir": "true",
+   "wait": "true",
+   "weight": "1",
+   "option": "!theme-keep",
+   "handleExitCodes": {
+    "!0": "Log"
    }
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:62",
+   "src": "Tasks/software.yml:89",
    "status": "Creating the Domain OS power plan",
    "option": "power-plan"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:63",
+   "src": "Tasks/software.yml:90",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-PowerPlan.ps1\"",
    "exeDir": "true",
@@ -2846,13 +3106,13 @@
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:74",
+   "src": "Tasks/software.yml:101",
    "status": "Cleaning the Start menu of removed apps",
    "option": "apps-basic"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:75",
+   "src": "Tasks/software.yml:102",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Remove-AppLeftovers.ps1\"",
    "runas": "currentUserElevated",
@@ -2866,7 +3126,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:84",
+   "src": "Tasks/software.yml:111",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Remove-AppLeftovers.ps1\" -Max",
    "runas": "currentUserElevated",
@@ -2880,7 +3140,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:95",
+   "src": "Tasks/software.yml:122",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-StartPins.ps1\"",
    "runas": "currentUserElevated",
@@ -2894,7 +3154,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:107",
+   "src": "Tasks/software.yml:134",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Taskbar.ps1\"",
    "runas": "currentUserElevated",

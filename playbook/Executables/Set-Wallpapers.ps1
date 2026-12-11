@@ -1,8 +1,14 @@
 ﻿<#
   Domain OS — wallpapers: a desktop slideshow of the Domain OS pictures and one of them on the lock screen.
 
+  -Look Dark | Light (since 2.5.8, the theme chosen at the install: theme-dark / theme-light): which set the desktop
+  slideshow shows. Dark = the 14 Domain OS pictures, Light = their 14 light versions. The lock screen shows the same dark
+  picture in both (Windows draws the lock clock and the sign-in text in white). Both sets are copied either way, so the
+  other theme can be picked later without a reinstall.
+
   What it does (for the account that installs the playbook, ordinary user settings, no policy is set):
-    1. Copies the pictures to C:\Windows\Web\Wallpaper\Domain OS (every account can read them there).
+    1. Copies the pictures to C:\Windows\Web\Wallpaper\Domain OS (dark) and C:\Windows\Web\Wallpaper\Domain OS Light
+       (light; every account can read them there).
     2. Saves what the desktop and the lock screen show now to %ProgramData%\Domain OS\Undo\Wallpaper\<user>
        (only the first time, so "Undo Domain OS" gets back the original, not an earlier Domain OS look).
        That folder can be read only by this account, SYSTEM and administrators: it holds a copy of the user's own
@@ -10,15 +16,18 @@
        HKCU\Control Panel\Desktop\Wallpaper), the original is the value recorded for it in the main saved state
        (Undo\state.json) before that version's first change; if none is usable, Windows' own default picture.
     3. Desktop: a slideshow of that folder through Windows' own desktop wallpaper interface (IDesktopWallpaper),
-       a new picture every 10 minutes, shuffled. A theme "Domain OS" is also saved under Settings > Personalization >
-       Themes, so the slideshow can be chosen again after picking something else.
+       a new picture every 10 minutes, shuffled. Two themes "Domain OS Dark" and "Domain OS Light" are also saved under
+       Settings > Personalization > Themes (%LOCALAPPDATA%\Microsoft\Windows\Themes): each one is the slideshow of its
+       set, its accent colour and dark or light mode, so the look can be switched there at any time (the theme
+       "Domain OS" of 2.5.7 and earlier is replaced by them).
     4. Lock screen: one picture of the set, through Windows' own lock screen interface (Windows.System.UserProfile.
        LockScreen). Windows Spotlight on the lock screen is switched off for that, as choosing "Picture" in Settings does.
        Windows has no supported way for a program to turn on the lock screen SLIDESHOW: it is three clicks in
        Settings > Personalization > Lock screen > Slideshow > Browse > C:\Windows\Web\Wallpaper\Domain OS.
   Everything stays changeable in Settings as usual.
 
-  Exit code (install): 0 = done; 1 = a real failure, the install stops (software.yml, handleExitCodes): the data folder
+  Exit code (install): 0 = done; 1 = a failure, logged by the install (software.yml, handleExitCodes Log since 2.5.8: the
+  look is cosmetic and never stops the install): the data folder
   could not be prepared, the playbook has no pictures, the current desktop could not be read and saved (then nothing is
   changed), or the desktop or lock screen picture could not be set. A lock screen picture that cannot be copied for
   Undo is only logged (Undo then gives the lock screen back to Windows Spotlight or the earlier setting).
@@ -31,7 +40,7 @@
   Log: %ProgramData%\Domain OS\Logs\install.log
 #>
 [CmdletBinding()]
-param([switch]$Restore)
+param([switch]$Restore, [ValidateSet('Dark', 'Light')][string]$Look = 'Dark')
 
 $ErrorActionPreference = 'Continue'
 $here = $PSScriptRoot
@@ -39,10 +48,13 @@ $here = $PSScriptRoot
 if (Start-DomainOSElevated $MyInvocation.MyCommand.Path $PSBoundParameters) { exit 0 }
 $data = $DomainOSData
 $log = Join-Path $data 'Logs\install.log'
-$dir = Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS'
+$dir = Get-DomainOSWallpaperDir 'Dark'           # the dark set (and the lock screen picture)
+$dirLight = Get-DomainOSWallpaperDir 'Light'     # the light set (since 2.5.8)
 $undo = Get-DomainOSUserDir 'Wallpaper'
 $stateFile = Join-Path $undo 'state.json'
-$themeFile = Join-Path (Get-DomainOSUserFolder 'LocalApplicationData') 'Microsoft\Windows\Themes\Domain OS.theme'
+$themesDir = Join-Path (Get-DomainOSUserFolder 'LocalApplicationData') 'Microsoft\Windows\Themes'
+# 'Domain OS.theme' = the single theme of 2.5.7 and earlier; replaced by the two below.
+$themeFiles = @('Domain OS.theme', 'Domain OS Dark.theme', 'Domain OS Light.theme') | ForEach-Object { Join-Path $themesDir $_ }
 $cdm = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
 function Write-Log([string]$text) {
     try { Add-Content -Path $log -Value ('{0:yyyy-MM-dd HH:mm:ss}  [Wallpaper] {1}' -f (Get-Date), $text) -Encoding UTF8 } catch { }
@@ -174,7 +186,7 @@ if ($Restore) {
         }
         Write-Log 'Desktop: the earlier wallpaper is back'
     } catch { $bad++; Write-Log "Desktop wallpaper could not be put back: $($_.Exception.Message)" }
-    Remove-Item -LiteralPath $themeFile -Force -ErrorAction SilentlyContinue
+    foreach ($f in $themeFiles) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue }
     # Lock screen (fixed in 2.5.3). What it showed before Domain OS is decided by the main saved state (Undo\state.json,
     # written before the playbook's first change): apps.yml sets RotatingLockScreenEnabled = 0 BEFORE this script
     # saves its own copy, so the copy in this script's state says "no Spotlight" on every PC; and lock.jpg is then
@@ -226,10 +238,16 @@ if ($Restore) {
 }
 
 # ======================================== Install ===================================================================
-# 1. the pictures
+# 1. the pictures: the dark set (Wallpaper\*.jpg) and the light set (Wallpaper\Light\*.jpg), each into its own folder
+function Get-Pictures([string]$folder) {
+    return @(Get-ChildItem -Path $folder -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.jpg', '.jpeg', '.png' } | Sort-Object Name)
+}
 $src = Join-Path $here 'Wallpaper'
-$pics = @(Get-ChildItem -Path $src -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.jpg', '.jpeg', '.png' } | Sort-Object Name)
+$srcLight = Join-Path $src 'Light'
+$pics = Get-Pictures $src
+$picsLight = Get-Pictures $srcLight
 if ($pics.Count -eq 0) { Write-Log 'FAILED: no pictures in the playbook (a broken build): nothing changed'; exit 1 }
+if ($Look -eq 'Light' -and $picsLight.Count -eq 0) { Write-Log 'FAILED: no light pictures in the playbook (a broken build): nothing changed'; exit 1 }
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 # The single picture of versions up to 2.1.0 would join the slideshow: it is replaced by the new set.
 Remove-Item -LiteralPath (Join-Path $dir 'DomainOS.png') -Force -ErrorAction SilentlyContinue
@@ -241,6 +259,21 @@ foreach ($old in @('01-signal.jpg', '02-contours.jpg', '03-aurora.jpg', '04-soft
 }
 foreach ($p in $pics) { Copy-Item -LiteralPath $p.FullName -Destination $dir -Force }
 Write-Log ("{0} pictures copied to {1}" -f $pics.Count, $dir)
+if ($picsLight.Count -gt 0) {
+    try {
+        New-Item -ItemType Directory -Force -Path $dirLight | Out-Null
+        # only this set in the light folder (a picture of a later set renamed or removed would stay in the slideshow)
+        $names = @($picsLight | ForEach-Object { $_.Name })
+        Get-ChildItem -LiteralPath $dirLight -File -ErrorAction SilentlyContinue | Where-Object { $names -notcontains $_.Name } | Remove-Item -Force -ErrorAction SilentlyContinue
+        foreach ($p in $picsLight) { Copy-Item -LiteralPath $p.FullName -Destination $dirLight -Force }
+        Write-Log ("{0} light pictures copied to {1}" -f $picsLight.Count, $dirLight)
+    } catch {
+        if ($Look -eq 'Light') { Write-Log "FAILED: the light pictures could not be copied ($($_.Exception.Message)): nothing changed"; exit 1 }
+        Write-Log "The light pictures could not be copied ($($_.Exception.Message)): the theme Domain OS Light is not offered"; $picsLight = @()
+    }
+}
+$showDir = if ($Look -eq 'Light') { $dirLight } else { $dir }
+$showPics = if ($Look -eq 'Light') { $picsLight } else { $pics }
 
 # 2. what is there now (first time only)
 if (-not (Test-Path $stateFile)) {
@@ -259,7 +292,9 @@ if (-not (Test-Path $stateFile)) {
         $current = [string][DomainOS.Wallpaper]::GetWallpaper()
         $desk = Get-ItemProperty 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue
         $ourDir = $dir + '\'
-        if ($current.StartsWith($ourDir, [StringComparison]::OrdinalIgnoreCase) -or ([string]$desk.Wallpaper).StartsWith($ourDir, [StringComparison]::OrdinalIgnoreCase)) {
+        $ourLight = $dirLight + '\'
+        $isOurs = { param([string]$p) $p.StartsWith($ourDir, [StringComparison]::OrdinalIgnoreCase) -or $p.StartsWith($ourLight, [StringComparison]::OrdinalIgnoreCase) }
+        if ((& $isOurs $current) -or (& $isOurs ([string]$desk.Wallpaper))) {
             # A Domain OS picture is shown already (set by 1.4.0-2.1.0): it is not the original. The main saved state
             # recorded HKCU\Control Panel\Desktop before that version's first change.
             $state.backgroundType = 0
@@ -279,7 +314,7 @@ if (-not (Test-Path $stateFile)) {
                     else { $state.position = 4 }
                 } catch { Write-Log "The main saved state could not be read for the wallpaper: $($_.Exception.Message)" }
             }
-            if ($recorded -and -not $recorded.StartsWith($ourDir, [StringComparison]::OrdinalIgnoreCase) -and $recorded -notlike '*\Themes\TranscodedWallpaper*' -and (Test-Path -LiteralPath $recorded -PathType Leaf)) {
+            if ($recorded -and -not (& $isOurs $recorded) -and $recorded -notlike '*\Themes\TranscodedWallpaper*' -and (Test-Path -LiteralPath $recorded -PathType Leaf)) {
                 $state.picture = Save-Picture $recorded
                 Write-Log "The desktop showed the Domain OS picture of an earlier version: the original from the saved state is kept for Undo ($recorded)"
             } else {
@@ -310,45 +345,29 @@ if (-not (Test-Path $stateFile)) {
     Write-Log "Current wallpapers saved for Undo: $undo"
 }
 
-# 3. desktop slideshow + a theme to choose it again later
+# 3. desktop slideshow of the chosen set + the two themes to switch later
 $bad = 0
 try {
-    [DomainOS.Wallpaper]::Slideshow($dir, 1, 600000)
-    Write-Log 'Desktop: slideshow of the Domain OS pictures, a new one every 10 minutes'
+    [DomainOS.Wallpaper]::Slideshow($showDir, 1, 600000)
+    Write-Log "Desktop: slideshow of the Domain OS $Look pictures, a new one every 10 minutes"
 } catch {
     Write-Log "Desktop slideshow could not be set ($($_.Exception.Message)): the first picture is set instead"
-    try { [DomainOS.Wallpaper]::SetWallpaper((Join-Path $dir $pics[0].Name)); [DomainOS.Wallpaper]::SetPosition(4) } catch { $bad++; Write-Log "FAILED: desktop picture could not be set: $($_.Exception.Message)" }
+    try { [DomainOS.Wallpaper]::SetWallpaper((Join-Path $showDir $showPics[0].Name)); [DomainOS.Wallpaper]::SetPosition(4) } catch { $bad++; Write-Log "FAILED: desktop picture could not be set: $($_.Exception.Message)" }
 }
 try {
-    New-Item -ItemType Directory -Force -Path (Split-Path $themeFile) | Out-Null
-    @"
-[Theme]
-DisplayName=Domain OS
+    New-Item -ItemType Directory -Force -Path $themesDir | Out-Null
+    Remove-Item -LiteralPath $themeFiles[0] -Force -ErrorAction SilentlyContinue     # 'Domain OS.theme' of 2.5.7 and earlier
+    $sets = [ordered]@{ Dark = @($dir, $pics); Light = @($dirLight, $picsLight) }
+    foreach ($k in $sets.Keys) {
+        $folder, $set = $sets[$k]
+        $file = Join-Path $themesDir "Domain OS $k.theme"
+        if (@($set).Count -eq 0) { Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue; continue }
+        Get-DomainOSThemeText $k $folder (Join-Path $folder @($set)[0].Name) | Set-Content -LiteralPath $file -Encoding Unicode
+        Write-Log "Theme ""Domain OS $k"" saved (Settings > Personalization > Themes): $file"
+    }
+} catch { Write-Log "The themes could not be saved ($($_.Exception.Message)); the desktop and lock screen are set anyway" }
 
-[Control Panel\Desktop]
-Wallpaper=$(Join-Path $dir $pics[0].Name)
-TileWallpaper=0
-WallpaperStyle=10
-
-[VisualStyles]
-Path=%SystemRoot%\resources\Themes\Aero\Aero.msstyles
-ColorStyle=NormalColor
-Size=NormalSize
-SystemMode=Dark
-AppMode=Dark
-
-[Slideshow]
-Interval=600000
-Shuffle=1
-ImagesRootPath=$dir
-
-[MasterThemeSelector]
-MTSM=DABJDKT
-"@ | Set-Content -Path $themeFile -Encoding Unicode
-    Write-Log 'Theme "Domain OS" saved (Settings > Personalization > Themes)'
-} catch { $bad++; Write-Log "FAILED: theme not saved: $($_.Exception.Message)" }
-
-# 4. lock screen: one picture (a file named lock*.* if there is one, otherwise the first)
+# 4. lock screen: one DARK picture in both themes (a file named lock*.* if there is one, otherwise the first dark one)
 $lock = @($pics | Where-Object { $_.BaseName -like 'lock*' })[0]; if (-not $lock) { $lock = $pics[0] }
 try {
     if (-not (Test-Path -LiteralPath $cdm)) { New-Item -Path $cdm -Force -ErrorAction SilentlyContinue | Out-Null }

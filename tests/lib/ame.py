@@ -113,13 +113,19 @@ class Conf:
             opts = []
             for o in page.iter():
                 if o.tag in ('CheckboxOption', 'RadioOption'):
-                    opts.append({'name': (o.findtext('Name') or '').strip(), 'text': (o.findtext('Text') or '').strip(),
-                                 'checked': o.get('IsChecked', 'true').lower() != 'false'})
+                    name = (o.findtext('Name') or '').strip()
+                    # a radio page: only its DefaultOption is chosen by default (AME radio buttons, 2.5.8 the look)
+                    checked = (name == page.get('DefaultOption')) if o.tag == 'RadioOption' else o.get('IsChecked', 'true').lower() != 'false'
+                    opts.append({'name': name, 'text': (o.findtext('Text') or '').strip(), 'checked': checked})
             self.pages.append({'kind': page.tag, 'description': page.get('Description', ''), 'options': opts,
                                'default': page.get('DefaultOption')})
 
     def options(self):
         return [o for p in self.pages for o in p['options']]
+
+    def radio_groups(self):
+        """The option names of each RadioPage: exactly one of each group is chosen."""
+        return [{o['name'] for o in p['options']} for p in self.pages if p['kind'] == 'RadioPage']
 
     def option_names(self):
         return [o['name'] for o in self.options()]
@@ -163,6 +169,13 @@ def check_conf(c):
             p.append(f'playbook.conf: page {i} ("{d[:40]}") has {len(pg["options"])} options (max 4)')
         if not pg['options']:
             p.append(f'playbook.conf: page {i} has no options')
+        if pg['kind'] == 'RadioPage':
+            if len(pg['options']) < 2:
+                p.append(f'playbook.conf: radio page {i} has fewer than 2 options')
+            if pg['default'] not in [o['name'] for o in pg['options']]:
+                p.append(f'playbook.conf: radio page {i} DefaultOption "{pg["default"]}" is not one of its options')
+        elif pg['kind'] != 'CheckboxPage':
+            p.append(f'playbook.conf: page {i} is a {pg["kind"]}, which tools/gen-setup.py and Domain OS Setup do not know')
         for o in pg['options']:
             if not re.fullmatch(r'[a-z0-9][a-z0-9\-]*', o['name']):
                 p.append(f'playbook.conf: option name "{o["name"]}" is not lower-case-with-dashes')
@@ -385,11 +398,15 @@ def _cond(a):
     return (str(opt) if opt is not None else None, tuple(builds) if isinstance(builds, list) else None, a.get('options'))
 
 
-def _may_overlap(c1, c2):
+def _may_overlap(c1, c2, radio=()):
     o1, b1, m1 = c1
     o2, b2, m2 = c2
     if o1 and o2 and (o1 == '!' + o2 or o2 == '!' + o1):
         return False
+    # two different options of one radio page are never chosen together
+    if o1 and o2 and o1 != o2 and not o1.startswith('!') and not o2.startswith('!') and any(o1 in g and o2 in g for g in radio):
+        return False
+    # 'x' and '!y' of one radio page with x == y handled above; 'x' and '!x' too
     if b1 and b2 and all(re.fullmatch(r'\d+', x) for x in b1 + b2) and not set(b1) & set(b2):
         return False
     return True
@@ -415,7 +432,7 @@ def target_effect(a):
     return None
 
 
-def check_contradictions(actions):
+def check_contradictions(actions, radio=()):
     p = []
     seen = {}
     for a in actions:
@@ -424,7 +441,7 @@ def check_contradictions(actions):
             continue
         key, eff = te
         for b, effb in seen.get(key, []):
-            if effb != eff and _may_overlap(_cond(a), _cond(b)):
+            if effb != eff and _may_overlap(_cond(a), _cond(b), radio):
                 p.append(f'{a.where()}: contradicts {b.where()} for {key[1:]}: {effb} vs {eff} under overlapping conditions '
                          f'(option {b.get("option")!r}/{a.get("option")!r}, builds {b.get("builds")}/{a.get("builds")})')
             elif effb == eff and _cond(a) == _cond(b):
