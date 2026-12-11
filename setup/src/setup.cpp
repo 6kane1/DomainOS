@@ -361,6 +361,21 @@ const OptText kOptText[] = {
 	 "Turns off data collection jobs and unused background services; Edge no longer runs after you close it. SysMain and everything games need stays.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 	{"svc-search", "Выключить индексацию файлов", "Switch off file indexing", "Поиск файлов станет медленнее", "File search gets slow",
 	 "Выключает службу индексации. Поиск по файлам в Пуске и в проводнике станет медленным.", "Switches off the indexing service. File search in Start and Explorer gets slow.", "Undo Domain OS", "Undo Domain OS", "поиск", "search"},
+	{"svc-no-printer", "Без принтера", "No printer", "Печать и «Печать в PDF» перестанут работать", "Printing and Print to PDF stop working",
+	 "Выключает диспетчер печати, PrintNotify и PrintWorkflowUserSvc. Не работает ни один принтер, ни «Microsoft Print to PDF»; некоторые программы ждут диспетчер печати при нажатии «Печать».",
+	 "Switches off the print spooler, PrintNotify and PrintWorkflowUserSvc. No printer works, nor \"Microsoft Print to PDF\"; some programs wait for the spooler when you press Print.", "Undo Domain OS", "Undo Domain OS", "печать", "printing"},
+	{"svc-no-sharing", "Без общего доступа к этому ПК", "No file sharing from this PC", "Чужие общие папки открываются как раньше", "Other PCs' shares still open",
+	 "Выключает службу «Сервер» (LanmanServer): другие компьютеры не откроют общие папки и принтеры этого ПК, порт 445 закрыт. Открывать чужие общие папки можно.",
+	 "Switches off the Server service (LanmanServer): other computers cannot open this PC's shared folders and printers, port 445 closes. Opening other PCs' shares still works.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
+	{"svc-no-sensors", "Без датчиков, отпечатка, смарт-карт", "No sensors, fingerprint, smart cards", "И без геолокации и автоматического часового пояса", "Also no location and automatic time zone",
+	 "Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.",
+	 "Switches off the sensor, biometric, smart card, location, maps and wallet services. Fingerprint sign-in, smart cards, automatic time zone, laptop auto-rotation and brightness stop working.", "Undo Domain OS", "Undo Domain OS", "ноутбук", "laptop"},
+	{"cap-no-face", "Без входа по лицу", "No face sign-in", "Удаляет Windows Hello Face, только без ИК-камеры", "Removes Windows Hello face, only without an IR camera",
+	 "Удаляет компонент распознавания лица Windows Hello. Имеет смысл только на ПК без инфракрасной камеры. Откат ставит его снова через Центр обновления.",
+	 "Removes the Windows Hello face recognition component. Only makes sense on a PC without an infrared camera. Undo installs it again through Windows Update.", "Undo / Параметры", "Undo / Settings", nullptr, nullptr},
+	{"cap-no-fax", "Без факса и сканирования", "No fax and scan", "Некоторым сканерам он нужен", "Some scanners need it",
+	 "Удаляет «Факсы и сканирование Windows» и выключает службу «Факс». Некоторые сканеры сканируют только через этот компонент.",
+	 "Removes Windows Fax and Scan and switches off the Fax service. Some scanners scan only through this component.", "Undo / Параметры", "Undo / Settings", nullptr, nullptr},
 	{"power-plan", "План питания Domain OS", "Domain OS power plan", "Сбалансированный, без экономии USB и PCIe", "Balanced, no USB and PCIe power saving",
 	 "Сбалансированный план без засыпания USB и PCIe. Процессор управляется как задумал производитель.",
 	 "A balanced plan without USB and PCIe sleep. The processor is managed the way its maker intended.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -377,10 +392,10 @@ const OptText* TextOf(const std::string& name)
 		if (name == t.name) return &t;
 	return nullptr;
 }
-const char* kSecRu[] = {"ПРОГ", "ОБН", "ВИД", "ПРИЛ", "ФОН", "ПИТ"};
-const char* kSecEn[] = {"TOOLS", "UPD", "LOOK", "APPS", "BG", "PWR"};
-const char* kSecLongRu[] = {"программы", "обновления", "вид windows", "приложения", "фон", "питание"};
-const char* kSecLongEn[] = {"tools", "updates", "windows look", "apps", "background", "power"};
+const char* kSecRu[] = {"ПРОГ", "ОБН", "ВИД", "ПРИЛ", "ФОН", "ЖЕЛЕЗ", "КОМП", "ПИТ"};
+const char* kSecEn[] = {"TOOLS", "UPD", "LOOK", "APPS", "BG", "HW", "PARTS", "PWR"};
+const char* kSecLongRu[] = {"программы", "обновления", "вид windows", "приложения", "фон", "оборудование", "компоненты", "питание"};
+const char* kSecLongEn[] = {"tools", "updates", "windows look", "apps", "background", "hardware", "components", "power"};
 
 struct StatusText {
 	const char *en, *ru;
@@ -1618,7 +1633,7 @@ void PageOptions()
 		std::string mark = o.isNew ? Tr("новое", "new") : t && t->markRu ? Tr(t->markRu, t->markEn) : "";
 		RowText(a, rh, i + 1, title, desc, !o.on, mark, a.x + (colSec - g_L.c0.x) - S(16));
 		float my = a.y + (rh - Px(ui::Face::Mono, 10.5f)) / 2;
-		int pg = std::min(o.page, 5);
+		int pg = std::min(o.page, (int)std::size(kSecEn) - 1);
 		Caps(ImVec2(a.x + (colSec - g_L.c0.x), my), g_ru ? kSecRu[pg] : kSecEn[pg], 10.5f, C("Dim"), 0.12f);
 		State(ImVec2(a.x + (colState - g_L.c0.x), my), o.on ? "on" : "", o.on ? Tr("включено", "on") : Tr("выключено", "off"));
 		Toggle(ImVec2(b.x - S(24) - S(34), a.y + (rh - S(18)) / 2), o.on);
@@ -1626,7 +1641,7 @@ void PageOptions()
 	if (g_selOpt >= (int)g_opts.size()) return;
 	const Option& o = g_opts[g_selOpt];
 	const OptText* t = TextOf(o.name);
-	int pg = std::min(o.page, 5);
+	int pg = std::min(o.page, (int)std::size(kSecEn) - 1);
 	float dy = DetailsTop();
 	dy = DetTitle(dy, Fmt("%02d / %s", g_selOpt + 1, g_ru ? kSecLongRu[pg] : kSecLongEn[pg]), t ? Tr(t->titleRu, t->titleEn) : o.text, "", 0);
 	dy = DetPara(dy, t ? Tr(t->detRu, t->detEn) : o.text);

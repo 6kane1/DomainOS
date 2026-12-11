@@ -51,6 +51,35 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.7", date: "2026-12-11",
+    groups: [
+      { en: "Cleanup, always applied", ru: "Чистка, применяется всегда", items: [
+        { en: "Delivery Optimization downloads only from Microsoft: the PC no longer shares updates with other PCs (DODownloadMode 0).",
+          ru: "Оптимизация доставки качает только с серверов Microsoft: ПК больше не раздаёт обновления другим ПК (DODownloadMode 0)." },
+        { en: "Less advertising: no online tips in Settings, Settings Home page hidden, no search highlights in Start, no account notifications in Start, no OneDrive / Microsoft 365 ads in Explorer.",
+          ru: "Меньше рекламы: нет онлайн-советов в Параметрах, главная страница Параметров скрыта, нет «интересного в поиске» в Пуске, нет уведомлений учётной записи в Пуске и рекламы OneDrive / Microsoft 365 в проводнике." },
+        { en: "Edge stays, without the first-run window, shopping assistant, recommendations and sidebar; Edge updates no longer put the desktop shortcut back.",
+          ru: "Edge остаётся, но без окна первого запуска, помощника покупок, рекомендаций и боковой панели; обновления Edge больше не возвращают ярлык на рабочий стол." },
+        { en: "The DiagTrack trace session (Diagtrack-Listener) no longer starts at boot; Find my device is off.",
+          ru: "Сессия трассировки DiagTrack (Diagtrack-Listener) больше не запускается при загрузке; «Поиск устройства» выключен." },
+        { en: "Quick Assist is removed (scammers use it). Need it? Install it again from the Microsoft Store.",
+          ru: "Quick Assist удалён (им пользуются мошенники). Нужен? Поставьте его снова из Microsoft Store." },
+      ] },
+      { en: "New options, all off by default", ru: "Новые опции, все по умолчанию выключены", items: [
+        { en: "No printer: print services off (printing and Print to PDF stop working).",
+          ru: "Без принтера: службы печати выключены (печать и «Печать в PDF» перестают работать)." },
+        { en: "No file sharing from this PC: the Server service off (other PCs' shares still open).",
+          ru: "Без общего доступа к этому ПК: служба «Сервер» выключена (чужие общие папки открываются)." },
+        { en: "No sensors, fingerprint, smart cards, location: breaks fingerprint sign-in, smart cards, automatic time zone, laptop rotation and brightness sensors.",
+          ru: "Без датчиков, отпечатка, смарт-карт, геолокации: перестают работать вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и датчик яркости ноутбука." },
+        { en: "No face sign-in: Windows Hello face removed (only for PCs without an IR camera).",
+          ru: "Без входа по лицу: распознавание лица Windows Hello удаляется (только для ПК без ИК-камеры)." },
+        { en: "No fax and scan: Windows Fax and Scan removed, Fax service off (some scanners need it).",
+          ru: "Без факса и сканирования: «Факсы и сканирование» удаляются, служба «Факс» выключена (некоторым сканерам это нужно)." },
+        { en: "Undo puts every service back and installs the two components again (needs Windows Update; otherwise Settings > System > Optional features).",
+          ru: "Откат возвращает все службы и ставит оба компонента снова (нужен Центр обновления; иначе Параметры > Система > Дополнительные компоненты)." },
+      ] },
+    ] },
   { v: "2.5.6", date: "2026-12-11",
     groups: [
       { en: "Gaming settings", ru: "Игровые настройки", items: [

@@ -37,11 +37,24 @@ $DomainOSLegacyServices = @(
     'wercplsupport', 'pla', 'Wecsvc',
     'OneSyncSvc', 'CloudIdSvc', 'CloudBackupRestoreSvc', 'CldFlt', 'fhsvc', 'DusmSvc', 'DSSvc', 'ShellHWDetection', 'svsvc', 'SEMgrSvc',
     'Ndu', 'bam', 'dam', 'AcpiPmi', 'acpipagr', 'acpitime', 'PRM', 'kdnic', 'intelpmt', 'Beep',
-    'RetailDemo', 'Fax', 'WMPNetworkSvc', 'wisvc', 'WpcMonSvc', 'PhoneSvc', 'RemoteRegistry',
-    'Spooler', 'PrintNotify', 'PrintWorkflowUserSvc', 'stisvc', 'usbprint', 'McpManagementService', 'PrintScanBrokerService',
+    'RetailDemo', 'WMPNetworkSvc', 'wisvc', 'WpcMonSvc', 'PhoneSvc', 'RemoteRegistry',
+    'stisvc', 'usbprint', 'McpManagementService', 'PrintScanBrokerService',
     'PrintDeviceConfigurationService', 'bthserv', 'BTAGService', 'BthAvctpSvc',
     'TrkWks'
 )
+# Services that an OPTION of this version disables (since 2.5.7, services.yml), with that option. Restore-Defaults.ps1
+# puts back the saved start type of each one whose option is NOT ticked in this install, so unticking an option on a
+# later install gives the service back (and a PC where 1.5.x switched off printing or fax gets them back, as before:
+# Spooler, PrintNotify, PrintWorkflowUserSvc and Fax were on the legacy list above until 2.5.6). When the option is
+# ticked the service is left to services.yml. tests/lib/areas_playbook.py checks this list against the task files.
+$DomainOSOptionServices = [ordered]@{
+    'Spooler' = 'svc-no-printer'; 'PrintNotify' = 'svc-no-printer'; 'PrintWorkflowUserSvc' = 'svc-no-printer'
+    'LanmanServer' = 'svc-no-sharing'
+    'WalletService' = 'svc-no-sensors'; 'SensorService' = 'svc-no-sensors'; 'SensrSvc' = 'svc-no-sensors'
+    'SensorDataService' = 'svc-no-sensors'; 'SCardSvr' = 'svc-no-sensors'; 'ScDeviceEnum' = 'svc-no-sensors'
+    'MapsBroker' = 'svc-no-sensors'; 'WbioSrvc' = 'svc-no-sensors'; 'lfsvc' = 'svc-no-sensors'; 'BcastDVRUserService' = 'svc-no-sensors'
+    'Fax' = 'cap-no-fax'
+}
 $DomainOSLegacyTasks = @(
     '\Microsoft\Windows\Flighting\OneSettings\RefreshCache',
     '\Microsoft\Windows\Sustainability\PowerGridForecastTask',

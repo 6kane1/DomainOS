@@ -366,7 +366,7 @@ RUN_UNDO = {
     'Set-Hypervisor.ps1': 'Set-Hypervisor.ps1', 'Set-TrkWks.ps1': None, 'Install-Runtimes.ps1': None,
     'Remove-OneDrive.ps1': 'OneDrive', 'Set-Wallpapers.ps1': 'Set-Wallpapers.ps1', 'Set-PowerPlan.ps1': 'Set-PowerPlan.ps1',
     'Remove-AppLeftovers.ps1': 'AppLeftovers', 'Set-StartPins.ps1': 'Set-StartPins.ps1', 'Set-Taskbar.ps1': 'Taskbar',
-    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', 'Set-Upkeep.ps1': 'Set-Upkeep.ps1', 'Set-KeepAfterUpdates.ps1': 'Set-KeepAfterUpdates.ps1', 'Set-ContextMenu.ps1': 'Set-ContextMenu.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
+    'Check-DomainOS.ps1': None, 'powercfg.exe /hibernate off': 'hibernate', 'Set-DriveLabel.ps1': 'Set-DriveLabel.ps1', 'Set-DevicePower.ps1': 'Set-DevicePower.ps1', 'Set-Upkeep.ps1': 'Set-Upkeep.ps1', 'Set-KeepAfterUpdates.ps1': 'Set-KeepAfterUpdates.ps1', 'Set-ContextMenu.ps1': 'Set-ContextMenu.ps1', 'Set-Capabilities.ps1': 'Set-Capabilities.ps1', r'%SystemRoot%\System32\rundll32.exe fthsvc.dll,FthSysprepSpecialize': None,  # clears FTH shims only; FTH itself is a registry value Undo restores
 }
 
 
@@ -503,6 +503,7 @@ def area_C(R, ctx):
     _C_full_removal(R, ctx)
     _C_dpc_256_idle_255(R, ctx, items, allow, d.get('legacyGuarded') or [])
     _C_service_disable_first_256(R, ctx)
+    _C_cleanup_257(R, ctx, allow, d)
 
 
 # 2.5.4 set long DPC thresholds in gaming.yml; 2.5.6 removed them (owner 2026-12-11: the re-test showed no effect on
@@ -652,6 +653,255 @@ def _C_service_disable_first_256(R, ctx):
     if not re.search(r"else \{ Add-Result 'FAIL' \$area \"\$what start type\"", src):
         probs.append('Check-DomainOS.ps1: a wrong start type is no longer a FAIL')
     R.check(C, '2.5.6: Check: running + Start 4 = WARN "disabled, stops after the restart"; wrong Start = FAIL', probs)
+
+
+# 2.5.7 (owner 2026-12-11, DomainOps/docs/ida/CUT-candidates-2026-12-11.txt, items A4 A7 A8 B1 B4 B7 B8 V1 V3 V6 V7 V9):
+# cleanup values applied always, Quick Assist removed always, five hardware options OFF by default.
+CLEAN_ALWAYS = [  # (file, path, value, data, type, check)
+    ('updates.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization', 'DODownloadMode', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer', 'AllowOnlineTips', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'Start_AccountNotifications', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'ShowSyncProviderNotifications', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search', 'EnableDynamicContentInWSB', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'HideFirstRunExperience', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'EdgeShoppingAssistantEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'ShowRecommendationsEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'HubsSidebarEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate', 'CreateDesktopShortcutDefault', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener', 'Start', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice', 'AllowFindMyDevice', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer', 'SettingsPageVisibility', 'hide:home', 'REG_SZ', 'fail'),
+]
+CLEAN_OPTIONS = {  # option -> (services disabled under it, per-user templates among them, services stopped after the disable)
+    'svc-no-printer': (['Spooler', 'PrintNotify', 'PrintWorkflowUserSvc'], ['PrintWorkflowUserSvc'], ['Spooler']),
+    'svc-no-sharing': (['LanmanServer'], [], ['LanmanServer']),
+    'svc-no-sensors': (['WalletService', 'SensorService', 'SensrSvc', 'SensorDataService', 'SCardSvr', 'ScDeviceEnum', 'MapsBroker',
+                        'WbioSrvc', 'lfsvc', 'BcastDVRUserService'], ['BcastDVRUserService'], []),
+    'cap-no-face': ([], [], []),
+    'cap-no-fax': (['Fax'], [], []),
+}
+CLEAN_CAPS = {'cap-no-face': 'Face', 'cap-no-fax': 'FaxScan'}
+# never part of a cleanup (owner rules): Defender, Update, VSS, SysMain, audio, Xbox sign-in, the client side of SMB
+CLEAN_NEVER = {'windefend', 'wuauserv', 'usosvc', 'bits', 'vss', 'swprv', 'sysmain', 'audiosrv', 'audioendpointbuilder',
+               'xblauthmanager', 'xboxnetapisvc', 'gamingservices', 'lanmanworkstation', 'mpssvc'}
+
+
+def _C_cleanup_257(R, ctx, allow, d):
+    pb = ctx.pb
+    rd = lambda n: open(os.path.join(pb.exe, n), encoding='utf-8-sig').read()
+    acts = [a for a in pb.actions() if a.file.replace('\\', '/').startswith('Configuration/Tasks/')]
+    exp = json.load(open(os.path.join(pb.exe, 'expected.json'), encoding='utf-8-sig'))
+    eitems = exp.get('items') or []
+
+    # 1. always-on values: present once, no option, the right data/type, errorAction Log, recorded + allowed, in expected.json
+    probs = []
+    for f, path, val, data, typ, chk in CLEAN_ALWAYS:
+        hits = [a for a in acts if a.tag == '!registryValue' and str(a.get('path')) == path and str(a.get('value')) == val]
+        if len(hits) != 1:
+            probs.append(f'{path}\\{val}: {len(hits)} actions (expected 1)')
+            continue
+        a = hits[0]
+        if not a.file.endswith('/' + f):
+            probs.append(f'{a.where()}: {val} is expected in {f}')
+        if a.get('option') or a.get('options'):
+            probs.append(f'{a.where()}: {val} must be applied always (has option {a.get("option")})')
+        if str(a.get('data')) != data or str(a.get('type')) != typ:
+            probs.append(f'{a.where()}: {val} = {a.get("type")} {a.get("data")}, expected {typ} {data}')
+        if str(a.get('errorAction')) != 'Log':
+            probs.append(f'{a.where()}: {val} errorAction {a.get("errorAction")} (Log: a refused key never stops the install)')
+        if f'R|{path}|{val}' not in allow:
+            probs.append(f'{val}: not on the Undo allow-list')
+        e = [i for i in eitems if i.get('kind') == 'registryValue' and i.get('path') == path and i.get('value') == val]
+        if len(e) != 1 or e[0].get('option') or e[0].get('check') != chk:
+            probs.append(f'{val}: expected.json has {len(e)} item(s); option {e[0].get("option") if e else None!r}, check '
+                         f'{e[0].get("check") if e else None} (expected always, check {chk})')
+    # A7: the HKCU values go where the other per-user values are written (AME: every account + Default profile)
+    hkcu_files = {a.file for a in acts if a.tag == '!registryValue' and str(a.get('path')).startswith('HKCU\\') and 'Explorer\\Advanced' in str(a.get('path'))}
+    if not hkcu_files:
+        probs.append('no HKCU Explorer\\Advanced values found')
+    R.check(C, '2.5.7: cleanup values always applied (DO HTTP only, ads in Settings/Start/Explorer/search, Edge extras, '
+               'Diagtrack-Listener, Find my device, Settings home hidden): data, errorAction Log, Undo allow-list, Check '
+               '(warn for HKCU and the autologger)', probs)
+
+    # 2. Quick Assist: removed always, deprovisioned, Undo deletes the mark and lists the app
+    probs = []
+    ap = [a for a in acts if a.tag == '!appx' and str(a.get('name')) == 'MicrosoftCorporationII.QuickAssist*']
+    if len(ap) != 1 or ap[0].get('option') or str(ap[0].get('type')) != 'family':
+        probs.append(f'Quick Assist: {len(ap)} !appx actions, expected one, type family, no option')
+    key = 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Appx\\AppxAllUserStore\\Deprovisioned\\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe'
+    dk = [a for a in acts if a.tag == '!registryKey' and str(a.get('path')) == key]
+    if len(dk) != 1 or str(dk[0].get('operation')) != 'add' or dk[0].get('option') or str(dk[0].get('errorAction')) != 'Log':
+        probs.append('Quick Assist: the Deprovisioned key must be added always, errorAction Log')
+    un = rd('Undo-DomainOS.ps1')
+    if "'MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe'" not in un:
+        probs.append('Undo-DomainOS.ps1 $ours does not delete the Quick Assist Deprovisioned key')
+    if not [i for i in eitems if i.get('kind') == 'appx' and i.get('name') == 'MicrosoftCorporationII.QuickAssist*' and not i.get('option')]:
+        probs.append('expected.json: Quick Assist removal not checked')
+    for rm in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
+        if 'Quick Assist' not in txt or 'Store' not in txt[txt.find('Quick Assist'):txt.find('Quick Assist') + 400]:
+            probs.append(f'{rm}: Quick Assist and "install it again from the Store" are not described together')
+    R.check(C, '2.5.7: Quick Assist removed always (all users + provisioned), deprovisioned, Undo lists it for the Store', probs)
+
+    # 3. the five options: offered, OFF by default, on two pages right after the services page, recorded
+    probs = []
+    names = [p['options'] for p in pb.conf.pages]
+    flat = {o['name']: (i, o) for i, opts in enumerate(names) for o in opts}
+    svc_page = flat.get('svc-search', (None,))[0]
+    for o in CLEAN_OPTIONS:
+        if o not in flat:
+            probs.append(f'playbook.conf: option {o} is missing')
+            continue
+        i, oo = flat[o]
+        if oo['checked']:
+            probs.append(f'playbook.conf: option {o} must be IsChecked="false"')
+        if svc_page is None or i not in (svc_page + 1, svc_page + 2):
+            probs.append(f'playbook.conf: option {o} is on page {i + 1}, expected right after the services page ({svc_page and svc_page + 1})')
+    conf = pb.conf.text
+    for o, words in (('svc-no-printer', ['Print to PDF']), ('svc-no-sharing', ['LanmanWorkstation', '445']),
+                     ('svc-no-sensors', ['fingerprint', 'smart card', 'time zone', 'rotation', 'brightness']),
+                     ('cap-no-face', ['infrared']), ('cap-no-fax', ['scanners'])):
+        blk = conf[conf.find(o + ':'):conf.find(o + ':') + 700] if (o + ':') in conf else ''
+        for w in words:
+            if w.lower() not in blk.lower():
+                probs.append(f'playbook.conf: the description of {o} does not say "{w}"')
+    R.check(C, '2.5.7: five hardware options, OFF by default, on the two pages after the services page, with EN descriptions of what stops working', probs)
+
+    # 4. services: exactly the listed ones under each option, Start 4 via change, errorAction Ignore, disable before stop,
+    #    templates not stopped and marked [check: warn], allow-list, Restore-Defaults map, legacy list free of them
+    probs = []
+    opt_svc = {}
+    for a in acts:
+        if a.tag == '!service' and str(a.get('option', '')) in CLEAN_OPTIONS:
+            opt_svc.setdefault(str(a.get('option')), []).append(a)
+    for o, (svcs, templates, stopped) in CLEAN_OPTIONS.items():
+        got = opt_svc.get(o, [])
+        changed = [str(a.get('name')) for a in got if str(a.get('operation')) == 'change']
+        if sorted(changed) != sorted(svcs):
+            probs.append(f'{o}: services disabled {sorted(changed)}, expected {sorted(svcs)}')
+        for a in got:
+            n = str(a.get('name'))
+            if n.lower() in CLEAN_NEVER:
+                probs.append(f'{a.where()}: {n} must never be touched')
+            if str(a.get('errorAction')) != 'Ignore':
+                probs.append(f'{a.where()}: {n} errorAction {a.get("errorAction")} (Ignore: a service this build lacks is skipped)')
+            if str(a.get('operation')) == 'change' and str(a.get('startup')) != '4':
+                probs.append(f'{a.where()}: {n} startup {a.get("startup")}, expected 4')
+            if str(a.get('operation')) not in ('change', 'stop'):
+                probs.append(f'{a.where()}: {n} operation {a.get("operation")} (only change / stop)')
+            if f'S|{n}' not in allow:
+                probs.append(f'{n}: not on the Undo allow-list')
+        stops = [a for a in got if str(a.get('operation')) == 'stop']
+        if sorted(str(a.get('name')) for a in stops) != sorted(stopped):
+            probs.append(f'{o}: stopped {sorted(str(a.get("name")) for a in stops)}, expected {sorted(stopped)}')
+        for s in stops:
+            ch = [a for a in got if str(a.get('name')) == str(s.get('name')) and str(a.get('operation')) == 'change']
+            if not ch or ch[0].line > s.line:
+                probs.append(f'{s.where()}: {s.get("name")} is stopped before it is disabled')
+        for tname in templates:
+            e = [i for i in eitems if i.get('kind') == 'service' and i.get('name') == tname]
+            if not e or any(i.get('check') != 'warn' for i in e):
+                probs.append(f'{tname}: per-user template must be [check: warn] in expected.json')
+            if any(str(a.get('name')) == tname and str(a.get('operation')) == 'stop' for a in got):
+                probs.append(f'{tname}: a per-user template cannot be stopped')
+        for n in svcs:
+            e = [i for i in eitems if i.get('kind') == 'service' and i.get('name') == n and i.get('operation') == 'change']
+            if len(e) != 1 or e[0].get('option') != o or e[0].get('startup') != 4:
+                probs.append(f'expected.json: {n} start type 4 under {o} not checked')
+    lsvc = {x.lower() for x in (d.get('legacyServices') or [])}
+    omap = d.get('optionServices') or {}
+    want = {n: o for o, (svcs, _, _) in CLEAN_OPTIONS.items() for n in svcs}
+    if omap != want:
+        probs.append(f'$DomainOSOptionServices {omap} differs from the services of the options {want}')
+    for n in want:
+        if n.lower() in lsvc:
+            probs.append(f'{n}: still on $DomainOSLegacyServices (Restore-Defaults would put it back although the option is ticked)')
+    rdf = '\n'.join(l for l in rd('Restore-Defaults.ps1').split('\n') if not l.lstrip().startswith('#'))
+    if not re.search(r"Get-Item -LiteralPath 'HKLM:\\SOFTWARE\\Domain OS\\Options'", rdf) or \
+       not re.search(r'foreach \(\$name in @\(\$DomainOSOptionServices\.Keys\)\) \{\s*if \(\$ticked -contains \$DomainOSOptionServices\[\$name\]\) \{ continue \}', rdf):
+        probs.append('Restore-Defaults.ps1: does not skip the option services whose option is ticked')
+    # options.yml runs before Restore-Defaults (it reads the record)
+    main = [a for a in pb.docs[os.path.join('Configuration', 'main.yml')]['actions']]
+    io = next((k for k, a in enumerate(main) if a.tag == '!task' and 'options.yml' in str(a.get('path'))), None)
+    ir = next((k for k, a in enumerate(main) if a.tag == '!run' and 'Restore-Defaults.ps1' in str(a.get('args'))), None)
+    if io is None or ir is None or io > ir:
+        probs.append('main.yml: Tasks\\options.yml must run before Restore-Defaults.ps1')
+    R.check(C, '2.5.7: option services: Start 4, errorAction Ignore, Spooler / LanmanServer disabled before stopped, templates '
+               'WARN-only and not stopped, none protected, allow-list, Restore-Defaults gives them back when unticked', probs)
+
+    # 5. capabilities: Set-Capabilities.ps1 under the right option, Log on failure, restored by Undo before the services,
+    #    copied with the tools, checked (WARN only) by Check
+    probs = []
+    for o, grp in CLEAN_CAPS.items():
+        runs = [a for a in acts if a.tag == '!run' and 'Set-Capabilities.ps1' in str(a.get('args')) and str(a.get('option')) == o]
+        if len(runs) != 1:
+            probs.append(f'{o}: {len(runs)} Set-Capabilities.ps1 runs (expected 1)')
+            continue
+        a = runs[0]
+        if f'-Group {grp}' not in str(a.get('args')):
+            probs.append(f'{a.where()}: -Group {grp} expected')
+        h = {str(k): str(v) for k, v in (a.get('handleExitCodes') or {}).items()}
+        if h != {'!0': 'Log'}:
+            probs.append(f'{a.where()}: handleExitCodes {h} (a missing or stuck component must never stop the install: {{"!0": Log}})')
+        if a.get('runas'):
+            probs.append(f'{a.where()}: runs as {a.get("runas")} (TrustedInstaller expected, like the other system scripts)')
+    fax_dis = [a for a in acts if a.tag == '!service' and str(a.get('name')) == 'Fax']
+    fax_run = [a for a in acts if a.tag == '!run' and '-Group FaxScan' in str(a.get('args'))]
+    if not fax_dis or not fax_run or fax_dis[0].file != fax_run[0].file or fax_dis[0].line > fax_run[0].line:
+        probs.append('the Fax service must be disabled before Print.Fax.Scan is removed (same file, earlier line)')
+    sc = rd('Set-Capabilities.ps1')
+    for need in ("'Face' = @('Hello.Face.*')", "'FaxScan' = @('Print.Fax.Scan~*')", 'Remove-WindowsCapability -Online', 'Add-WindowsCapability -Online',
+                 "Undo\\capabilities.json", 'Test-DomainOSFile $saved', 'exit 2', 'Optional features'):
+        if need not in sc:
+            probs.append(f'Set-Capabilities.ps1 does not contain {need}')
+    if sc.find('WriteAllText($saved') < 0 or sc.find('WriteAllText($saved') > sc.find('Remove-WindowsCapability -Online -Name'):
+        probs.append('Set-Capabilities.ps1: the list is not saved before the first removal')
+    if 'Set-Capabilities.ps1' not in rd('Install-DomainOS.ps1'):
+        probs.append('Install-DomainOS.ps1 does not copy Set-Capabilities.ps1 to the tools (Undo runs it from there)')
+    un = rd('Undo-DomainOS.ps1')
+    i_cap, i_svc = un.find('-File $capScript -Restore'), un.find('# ---- services: the start-up type they had')
+    if i_cap < 0 or i_svc < 0 or i_cap > i_svc:
+        probs.append('Undo-DomainOS.ps1: the capabilities must be installed again BEFORE the services get their start types')
+    blk = un[i_cap:i_cap + 1200]
+    if not re.search(r"2 \{ \$capLeft = \$true; Write-Log '[^']*Optional features", blk) or '$failed++' in blk.split('default')[0]:
+        probs.append('Undo-DomainOS.ps1: exit 2 (not installable without Windows Update) must be listed for Settings, not counted as failed')
+    chk = rd('Check-DomainOS.ps1')
+    m = re.search(r"\$capGroups = @\(([^\n]*)\)\n", chk)
+    if not m or "'cap-no-face', 'Face', 'Hello.Face.*'" not in m.group(1) or "'cap-no-fax', 'FaxScan', 'Print.Fax.Scan~*'" not in m.group(1):
+        probs.append('Check-DomainOS.ps1: no capability check for cap-no-face / cap-no-fax')
+    cb = chk[chk.find('$capGroups'):chk.find("if ($script:Selected.Contains('install-scheduler'))")]
+    if "'FAIL'" in cb or 'Invoke-WithTimeout' not in cb:
+        probs.append('Check-DomainOS.ps1: the capability check must only WARN and read with a time limit')
+    for rm in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
+        if 'Optional features' not in txt and 'Дополнительные компоненты' not in txt:
+            probs.append(f'{rm}: does not say that removed components come back from Settings > Optional features')
+    R.check(C, '2.5.7: Hello face / Fax and Scan removed by Set-Capabilities.ps1 (saved first, Log on failure), put back by Undo '
+               '(Windows Update, else Settings > Optional features), checked as WARN', probs)
+
+    # 6. Check: a service start type marked [check: warn] is a WARN; version 2.5.7 everywhere
+    probs = []
+    if not re.search(r"elseif \(\$s\.StartupItem\.check -eq 'warn'\) \{ Add-Result 'WARN' \$area \"\$what start type\"", chk):
+        probs.append('Check-DomainOS.ps1: a service start type marked [check: warn] is not a WARN')
+    if exp.get('version') != pb.conf.version:
+        probs.append('expected.json version differs')
+    wn = rd(os.path.join('Guide', 'whats-new.html'))
+    m = re.search(r'\{ v: "([\d.]+)"', wn)
+    if not m or m.group(1) != pb.conf.version:
+        probs.append(f'whats-new.html: newest entry {m.group(1) if m else None}, playbook {pb.conf.version}')
+    else:
+        top = wn[m.start():wn.find('{ v: "', m.end())]
+        for w in ('Quick Assist', 'Delivery Optimization', 'Edge', 'printer', 'face', 'Fax', 'off by default', 'по умолчанию выключены'):
+            if w.lower() not in top.lower():
+                probs.append(f'whats-new.html {pb.conf.version}: does not mention "{w}"')
+    for rm in ('README.md', 'README.ru.md'):
+        txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
+        if f'Domain-OS-{pb.conf.version}.apbx' not in txt:
+            probs.append(f'{rm}: not on version {pb.conf.version}')
+        for o in CLEAN_OPTIONS:
+            if o not in txt:
+                probs.append(f'{rm}: option {o} is not described')
+    R.check(C, '2.5.7: Check WARNs on a [check: warn] start type; version, What\'s new EN/RU and READMEs describe the cleanup', probs)
 
 
 CLEANUP_TASK = 'Domain OS cleanup after Undo'

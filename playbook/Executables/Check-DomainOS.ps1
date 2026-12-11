@@ -346,6 +346,8 @@ function Test-ExpectedState {
             $r = Read-RegValue $hklm $key 'Start'
             $now = if ($r.Exists) { [int]$r.Data } else { $null }
             if ($now -eq $s.Startup) { Add-Result 'PASS' $area "$what start type" "$($s.Startup)" "$now" (Get-Source $s.StartupItem) }
+            # [check: warn] in the task file (2.5.7: the per-user service templates, whose Start value some builds refuse to change)
+            elseif ($s.StartupItem.check -eq 'warn') { Add-Result 'WARN' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) 'Windows did not let the start type of this per-user service template change; the function stays available. Nothing to do.' }
             else { Add-Result 'FAIL' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) }
         }
         if ($null -ne $s.Stopped) {
@@ -432,6 +434,22 @@ function Test-ExpectedState {
             if ($r.Exists -and [int]$r.Data -eq 0) { Add-Result 'PASS' $sarea 'Hibernation (HibernateEnabled)' '0' $now (Get-Source (Get-RunItem '' 'powercfg.exe')) }
             elseif (-not $r.Exists) { Add-Result 'PASS' $sarea 'Hibernation (HibernateEnabled)' '0' 'not there (no hibernation on this PC)' (Get-Source (Get-RunItem '' 'powercfg.exe')) }
             else { Add-Result 'FAIL' $sarea 'Hibernation (HibernateEnabled)' '0' $now (Get-Source (Get-RunItem '' 'powercfg.exe')) 'Run "powercfg /hibernate off" as administrator.' }
+        }
+        # Windows components removed by Set-Capabilities.ps1 (options cap-no-face / cap-no-fax, since 2.5.7). Only WARN: a
+        # removal can finish only after the restart, and an error there never stops the install. Read with a time limit.
+        $capGroups = @(@('cap-no-face', 'Face', 'Hello.Face.*', 'Windows Hello face'), @('cap-no-fax', 'FaxScan', 'Print.Fax.Scan~*', 'Windows Fax and Scan'))
+        $capWanted = @($capGroups | Where-Object { $script:Selected.Contains($_[0]) })
+        if ($capWanted.Count -gt 0) {
+            $caps = Invoke-WithTimeout { @(Get-WindowsCapability -Online -ErrorAction Stop | Where-Object { [string]$_.State -eq 'Installed' } | ForEach-Object { [string]$_.Name }) } 180
+            foreach ($g in $capWanted) {
+                $src = ''
+                foreach ($i in $manifest.items) { if ($i.kind -eq 'run' -and $i.script -eq 'Set-Capabilities.ps1' -and $i.args -match "-Group $($g[1])\b") { $src = Get-Source $i } }
+                $what = "Windows component $($g[3]) ($($g[2]))"
+                if (-not $caps.Ok) { Add-Result 'WARN' $sarea $what 'removed' "cannot be read: $($caps.Error)" $src; continue }
+                $left = @(@($caps.Data) | Where-Object { [string]$_ -like $g[2] })
+                if ($left.Count -gt 0) { Add-Result 'WARN' $sarea $what 'removed' ('installed: ' + ($left -join ', ')) $src 'It may finish only after the restart. If it stays, see install.log ([Capabilities]); remove it in Settings > System > Optional features.' }
+                else { Add-Result 'PASS' $sarea $what 'removed' 'not installed' $src }
+            }
         }
         if ($script:Selected.Contains('install-scheduler')) {
             $exe = Join-Path $env:ProgramFiles 'Domain OS\DomainScheduler.exe'

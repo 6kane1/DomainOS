@@ -1,6 +1,6 @@
 ---
 title: Services and background work
-description: Switches off scheduled jobs that do nothing useful on a gaming PC, and optionally file indexing. Services stay as Windows sets them (printing, Bluetooth, maps, fax and the rest are not touched). Security, updates, audio, network, input and the Xbox services are never touched.
+description: Switches off scheduled jobs that do nothing useful on a gaming PC, and optionally file indexing. Since 2.5.7 options (off by default) switch off the services of hardware the PC does not have (printer, file sharing from this PC, sensors / fingerprint / smart cards / location) and remove the face sign-in and Fax and Scan components. Bluetooth and the rest stay as Windows sets them. Security, updates, audio, network, input and the Xbox services are never touched.
 actions:
   # ---- basic set (option svc-basic, on by default) -------------------------------------------------------
   # Offline maps: map data updates for the removed Maps app.
@@ -30,6 +30,79 @@ actions:
 
   # Store apps do not run in the background (their live tiles, sync and notifications stop).
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', value: 'LetAppsRunInBackground', data: '2', type: REG_DWORD, option: 'bg-apps', errorAction: Log}
+
+  # ---- hardware this PC does not have (since 2.5.7; each an option, OFF by default) ---------------------------------
+  # Only the start-up type changes (4 = disabled), through the service's Start value; a service that runs all the time
+  # is disabled FIRST and then stopped (the 2.5.6 rule: a disabled service cannot be started again by a trigger in
+  # between). The others are trigger-start services that are not running; they stay off from the restart at the end.
+  # Services this Windows does not have are skipped (errorAction Ignore; Check-DomainOS says SKIP). "Undo Domain OS"
+  # puts back the saved start type (and starts a service that was running). Installing again WITHOUT the option gives
+  # the services back too: Restore-Defaults.ps1 puts back the saved start type of every service on
+  # $DomainOSOptionServices (DomainOS-Common.ps1) whose option is not ticked.
+  # Per-user services (PrintWorkflowUserSvc, BcastDVRUserService) are templates: Windows creates one copy per signed-in
+  # account (Name_xxxxx) from the template, so the template's Start value is what is set, as versions 1.5.x did for
+  # PrintWorkflowUserSvc. A copy that already runs ends with the restart. Not stopped (a template cannot be stopped).
+  # [check: warn] on the template lines: some builds refuse a change of a template's Start value even to
+  # TrustedInstaller; the final check then warns instead of stopping the install.
+
+  # No printer (svc-no-printer). Stops working: every printer, "Microsoft Print to PDF", the XPS writer, the print
+  # dialog; a few programs wait for the spooler on "Print". Versions 1.5.x had the same tick (it was put back in 1.5.9).
+  - !service: {name: 'Spooler', operation: change, startup: 4, option: 'svc-no-printer', errorAction: Ignore}
+  - !service: {name: 'Spooler', operation: stop, option: 'svc-no-printer', errorAction: Ignore}
+  - !service: {name: 'PrintNotify', operation: change, startup: 4, option: 'svc-no-printer', errorAction: Ignore}
+  # [check: warn] per-user template
+  - !service: {name: 'PrintWorkflowUserSvc', operation: change, startup: 4, option: 'svc-no-printer', errorAction: Ignore}
+
+  # No file sharing from this PC (svc-no-sharing): the Server service. Stops working: folders and printers this PC
+  # shares with other computers (inbound SMB, port 445 closes), some backup and remote-management tools. Opening the
+  # shares of OTHER computers (LanmanWorkstation) is not touched and keeps working.
+  - !service: {name: 'LanmanServer', operation: change, startup: 4, option: 'svc-no-sharing', errorAction: Ignore}
+  - !service: {name: 'LanmanServer', operation: stop, option: 'svc-no-sharing', errorAction: Ignore}
+
+  # No sensors, fingerprint, smart cards, location (svc-no-sensors). All start only on demand and are idle on a desktop
+  # without such hardware. Stops working: fingerprint readers and Windows Hello fingerprint (WbioSrvc, the biometric
+  # service: face sign-in needs it too), smart cards and their readers (SCardSvr, ScDeviceEnum), location: automatic
+  # time zone by location, Maps, "Find my device" (lfsvc, MapsBroker), laptop auto-rotation and automatic brightness
+  # (SensorService, SensrSvc, SensorDataService), payments in the Wallet (WalletService), and the per-user capture service
+  # (BcastDVRUserService; Game DVR and Game Bar recording are already off in gaming.yml).
+  - !service: {name: 'WalletService', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  - !service: {name: 'SensorService', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  - !service: {name: 'SensrSvc', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  - !service: {name: 'SensorDataService', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  - !service: {name: 'SCardSvr', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  - !service: {name: 'ScDeviceEnum', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  - !service: {name: 'MapsBroker', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  - !service: {name: 'WbioSrvc', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  - !service: {name: 'lfsvc', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+  # [check: warn] per-user template
+  - !service: {name: 'BcastDVRUserService', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
+
+  # No face sign-in (cap-no-face): the Windows Hello face component (capabilities Hello.Face.*) is removed with
+  # Remove-WindowsCapability. Only meaningful on a PC WITHOUT an infrared (Hello) camera. Set-Capabilities.ps1 saves
+  # which capabilities it removed; Undo installs them again (that needs Windows Update; if it cannot, Settings > System >
+  # Optional features > Add brings them back). A component that is not there is nothing to do; an error is logged and
+  # never stops the install (exit codes other than 0 -> Log). Check-DomainOS warns while the component is still there.
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Capabilities.ps1" -Group Face'
+    exeDir: true
+    wait: true
+    weight: 5
+    option: 'cap-no-face'
+    handleExitCodes: {'!0': Log}
+
+  # No fax and scan (cap-no-fax): the Fax service is disabled first, then the "Windows Fax and Scan" component
+  # (capability Print.Fax.Scan, which also carries the Fax service) is removed the same way as above. Stops working:
+  # faxing and the Windows Fax and Scan app; some scanners scan only through it.
+  - !service: {name: 'Fax', operation: change, startup: 4, option: 'cap-no-fax', errorAction: Ignore}
+  - !run:
+    exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
+    args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-Capabilities.ps1" -Group FaxScan'
+    exeDir: true
+    wait: true
+    weight: 5
+    option: 'cap-no-fax'
+    handleExitCodes: {'!0': Log}
 
   # NOT touched, whatever is chosen: Defender and Security Center, Windows Update, BITS, audio, network, DNS, DHCP,
   # Plug and Play, input, Task Scheduler, WMI, the Xbox services (XblAuthManager, XblGameSave,

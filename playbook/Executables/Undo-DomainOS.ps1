@@ -37,6 +37,9 @@
   Per-user settings (HKCU) are restored for the account that runs this script only. AME Wizard writes the playbook's
   per-user settings into every account on the PC and into the default profile for new accounts; other accounts keep
   them (see README, "Undo").
+  Windows components removed by the options "No face sign-in" / "No fax and scan" (2.5.7) are installed again with
+  Add-WindowsCapability (needs Windows Update); when that is not possible they are listed for Settings > System >
+  Optional features. Quick Assist (removed always since 2.5.7) is an app: listed, install it from the Microsoft Store.
   Not restored: OneDrive for accounts created later, Windows Update's to-do entries for Dev Home / Outlook /
   Cross Device (they come back with the next feature update), installed runtimes (uninstall them in Settings > Apps
   if you want).
@@ -189,6 +192,21 @@ if ((Test-Path -LiteralPath $trk) -and -not (Test-Path 'HKLM:\SYSTEM\CurrentCont
     } catch { $failed++; Write-Log "FAILED service TrkWks: the backup was not used ($($_.Exception.Message))" }
 }
 
+# ---- Windows components removed by the options cap-no-face / cap-no-fax (Set-Capabilities.ps1, since 2.5.7) -------
+# Before the services, so the Fax service that comes back with "Fax and Scan" gets its saved start type below.
+# Add-WindowsCapability needs Windows Update; a component it cannot install is listed (Settings > System > Optional
+# features > Add) and does not count as a failure: Undo cannot do more for it and must still finish.
+$capScript = Join-Path $PSScriptRoot 'Set-Capabilities.ps1'
+$capLeft = $false
+if ((Test-Path (Join-Path $undoDir 'capabilities.json')) -and (Test-Path $capScript) -and $PSCmdlet.ShouldProcess('removed Windows components (face sign-in, Fax and Scan)', 'install again')) {
+    & $ps -NoProfile -ExecutionPolicy Bypass -File $capScript -Restore
+    switch ($LASTEXITCODE) {
+        0 { $done++; Write-Log 'Removed Windows components installed again.' }
+        2 { $capLeft = $true; Write-Log 'Some removed Windows components could not be installed again (no Windows Update connection?): add them in Settings > System > Optional features > "Add an optional feature" (Windows Hello Face, Windows Fax and Scan). See install.log.' }
+        default { $failed++; Write-Log "FAILED removed Windows components (exit code $LASTEXITCODE, see install.log)" }
+    }
+}
+
 # ---- services: the start-up type they had -------------------------------------------------------------------
 foreach ($s in $state.services) {
     if (-not $allowed) { break }
@@ -259,7 +277,7 @@ if (($state.classicMenu -eq $false) -and (Test-Path -LiteralPath $classic) -and 
 # Removed apps were marked "do not provision again" (apps.yml, Deprovisioned): the marks go, so the Store and feature
 # updates can bring the apps back.
 $depro = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned'
-$ours = @('clipchamp.clipchamp_yxz26nhyzhsrt', 'Microsoft.BingNews_8wekyb3d8bbwe', 'Microsoft.BingWeather_8wekyb3d8bbwe', 'Microsoft.BingSearch_8wekyb3d8bbwe', 'Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe', 'MSTeams_8wekyb3d8bbwe', 'MicrosoftTeams_8wekyb3d8bbwe', 'Microsoft.Copilot_8wekyb3d8bbwe', 'Microsoft.OutlookForWindows_8wekyb3d8bbwe', 'Microsoft.Windows.DevHome_8wekyb3d8bbwe', 'Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe', 'Microsoft.GetHelp_8wekyb3d8bbwe', 'Microsoft.Getstarted_8wekyb3d8bbwe', 'Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe', 'Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe', 'Microsoft.Todos_8wekyb3d8bbwe', 'Microsoft.ZuneVideo_8wekyb3d8bbwe', 'Microsoft.549981C3F5F10_8wekyb3d8bbwe', 'Microsoft.WindowsMaps_8wekyb3d8bbwe', 'microsoft.windowscommunicationsapps_8wekyb3d8bbwe', 'MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe', 'Microsoft.YourPhone_8wekyb3d8bbwe', 'MicrosoftWindows.CrossDevice_cw5n1h2txyewy', 'MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy', 'SpotifyAB.SpotifyMusic_zpdnekdrzrea0', 'Disney.37853FC22B2CE_6rarf9sa4v8jt', '7EE7776C.LinkedInforWindows_w1wdnht996qgy', 'Microsoft.Windows.AIHub_8wekyb3d8bbwe', 'Microsoft.PCManager_8wekyb3d8bbwe', 'Microsoft.MicrosoftPCManager_8wekyb3d8bbwe', 'Microsoft.M365Companions_8wekyb3d8bbwe')
+$ours = @('clipchamp.clipchamp_yxz26nhyzhsrt', 'Microsoft.BingNews_8wekyb3d8bbwe', 'Microsoft.BingWeather_8wekyb3d8bbwe', 'Microsoft.BingSearch_8wekyb3d8bbwe', 'Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe', 'MSTeams_8wekyb3d8bbwe', 'MicrosoftTeams_8wekyb3d8bbwe', 'Microsoft.Copilot_8wekyb3d8bbwe', 'Microsoft.OutlookForWindows_8wekyb3d8bbwe', 'Microsoft.Windows.DevHome_8wekyb3d8bbwe', 'Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe', 'Microsoft.GetHelp_8wekyb3d8bbwe', 'Microsoft.Getstarted_8wekyb3d8bbwe', 'Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe', 'Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe', 'Microsoft.Todos_8wekyb3d8bbwe', 'Microsoft.ZuneVideo_8wekyb3d8bbwe', 'Microsoft.549981C3F5F10_8wekyb3d8bbwe', 'Microsoft.WindowsMaps_8wekyb3d8bbwe', 'microsoft.windowscommunicationsapps_8wekyb3d8bbwe', 'MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe', 'Microsoft.YourPhone_8wekyb3d8bbwe', 'MicrosoftWindows.CrossDevice_cw5n1h2txyewy', 'MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy', 'SpotifyAB.SpotifyMusic_zpdnekdrzrea0', 'Disney.37853FC22B2CE_6rarf9sa4v8jt', '7EE7776C.LinkedInforWindows_w1wdnht996qgy', 'Microsoft.Windows.AIHub_8wekyb3d8bbwe', 'Microsoft.PCManager_8wekyb3d8bbwe', 'Microsoft.MicrosoftPCManager_8wekyb3d8bbwe', 'Microsoft.M365Companions_8wekyb3d8bbwe', 'MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe')
 foreach ($f in $ours) {
     $k = Join-Path $depro $f
     if ((Test-Path -LiteralPath $k) -and $PSCmdlet.ShouldProcess($k, 'delete')) {
@@ -479,6 +497,7 @@ if ($missing.Count -gt 0) {
     Write-Log ("Apps that were removed and are not restored automatically ({0}); install the ones you want from the Microsoft Store:" -f $missing.Count)
     $missing | ForEach-Object { Write-Log "   $_" }
 }
+if ($capLeft) { Write-Log 'Windows components to add back by hand: Settings > System > Optional features > "Add an optional feature" (see above).' }
 
 # Registers (and starts) the one-shot SYSTEM task that deletes the Domain OS folders once this process has ended: Undo
 # runs from Program Files\Domain OS and writes its log to ProgramData\Domain OS. What is still in use then is deleted at
