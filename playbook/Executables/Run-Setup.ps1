@@ -11,7 +11,8 @@
                    NTUSER.DAT for the moment, and the Default profile new accounts are made from); REG_DWORD as an
                    unsigned 32-bit number; a refused HKLM write is done again as TrustedInstaller (reg.exe).
     registryKey    delete (AME's default) or add; delete takes the whole subtree; a missing key is no error.
-    service        change = the Start value under Services\<name> (only when the service exists); stop.
+    service        change = the start type (the service manager first, then the Start value under Services\<name>; only
+                   when the service exists); stop.
     scheduledTask  disable / enable / delete; a missing task is no error.
     appx           remove (default) every package whose family or name matches, for every user, and its provisioned
                    copy (new accounts do not get it back).
@@ -100,37 +101,40 @@ function Invoke-AsSystem([string]$exe, [string]$arguments, [string]$dir, [int]$t
 
 # ---- registry ------------------------------------------------------------------------------------------------------
 $script:loaded = @()
+# A person's account: a local, Microsoft or domain account (S-1-5-21-...) or a work account (Entra ID, S-1-12-1-...).
+$userSidRx = '^S-1-(5-21|12-1)-[\d-]+$'
+# reg.exe through cmd: with $ErrorActionPreference = 'Stop' Windows PowerShell turns its first line on stderr (a profile in
+# use) into an error that ends the caller, 2>$null included.
+function Invoke-RegExe([string]$line) { & cmd.exe /c "reg.exe $line >nul 2>&1"; return $LASTEXITCODE }
 function Get-UserRoots {
     # (logged once: where the HKCU values go)
     # every real user profile: the loaded hives, the others loaded from NTUSER.DAT, and the Default profile
     $roots = @()
     if ($WhatIf) { return @('HKEY_USERS\S-1-5-21-WHATIF-1001', 'HKEY_USERS\DOS_Default') }
     foreach ($n in [Microsoft.Win32.Registry]::Users.GetSubKeyNames()) {
-        if ($n -match '^S-1-5-21-[\d-]+$') { $roots += "HKEY_USERS\$n" }
+        if ($n -match $userSidRx) { $roots += "HKEY_USERS\$n" }
     }
     # The account that started Setup must be there (its hive is loaded while it is signed in).
     if ($UserSid -and -not ($roots -contains "HKEY_USERS\$UserSid")) { throw "the registry of the signed-in account ($UserSid) is not loaded" }
     if (-not $WhatIf) {
         foreach ($p in Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList' -ErrorAction SilentlyContinue) {
             $sid = $p.PSChildName
-            if ($sid -notmatch '^S-1-5-21-[\d-]+$' -or ($roots -contains "HKEY_USERS\$sid")) { continue }
+            if ($sid -notmatch $userSidRx -or ($roots -contains "HKEY_USERS\$sid")) { continue }
             $dat = Join-Path ([Environment]::ExpandEnvironmentVariables((Get-ItemProperty $p.PSPath).ProfileImagePath)) 'NTUSER.DAT'
             if (Test-Path -LiteralPath $dat) {
-                & reg.exe load "HKU\DOS_$sid" "$dat" 2>$null | Out-Null
-                if ($LASTEXITCODE -eq 0) { $script:loaded += "HKU\DOS_$sid"; $roots += "HKEY_USERS\DOS_$sid" }
+                if ((Invoke-RegExe "load `"HKU\DOS_$sid`" `"$dat`"") -eq 0) { $script:loaded += "HKU\DOS_$sid"; $roots += "HKEY_USERS\DOS_$sid" }
             }
         }
         $def = Join-Path $env:SystemDrive 'Users\Default\NTUSER.DAT'
         if (Test-Path -LiteralPath $def) {
-            & reg.exe load 'HKU\DOS_Default' "$def" 2>$null | Out-Null
-            if ($LASTEXITCODE -eq 0) { $script:loaded += 'HKU\DOS_Default'; $roots += 'HKEY_USERS\DOS_Default' }
+            if ((Invoke-RegExe "load `"HKU\DOS_Default`" `"$def`"") -eq 0) { $script:loaded += 'HKU\DOS_Default'; $roots += 'HKEY_USERS\DOS_Default' }
         }
     }
     return $roots
 }
 function Unload-Hives {
     [GC]::Collect(); [GC]::WaitForPendingFinalizers()
-    foreach ($h in $script:loaded) { & reg.exe unload $h 2>$null | Out-Null }
+    foreach ($h in $script:loaded) { [void](Invoke-RegExe "unload `"$h`"") }
     $script:loaded = @()
 }
 function Get-Roots {
@@ -215,7 +219,13 @@ function Invoke-Action($a) {
             $key = "HKLM:\SYSTEM\CurrentControlSet\Services\$name"
             if (-not (Test-Path $key)) { Write-Log "  service $name is not on this PC: skipped"; return }
             switch ($op) {
-                'change' { Set-RegValue "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$name" 'Start' 'REG_DWORD' ([string]$a.startup) }
+                'change' {
+                    # Through the service manager first: it keeps its own copy of the start type and reads the registry only at
+                    # boot, so with the registry alone a trigger could still start the service until the restart.
+                    $word = @{ '2' = 'auto'; '3' = 'demand'; '4' = 'disabled' }[[string]$a.startup]
+                    if ($word -and -not $WhatIf) { & (Join-Path $env:SystemRoot 'System32\sc.exe') config $name start= $word | Out-Null }
+                    if ($WhatIf -or [string](Get-ItemProperty -LiteralPath $key).Start -ne [string]$a.startup) { Set-RegValue "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$name" 'Start' 'REG_DWORD' ([string]$a.startup) }
+                }
                 'stop' { if ($WhatIf) { Write-Log "  (WhatIf) stop $name" } else { Stop-Service -Name $name -Force -ErrorAction Stop } }
                 'start' { if ($WhatIf) { Write-Log "  (WhatIf) start $name" } else { Start-Service -Name $name -ErrorAction Stop } }
                 default { throw "service operation $op is not used by Domain OS and not supported" }
@@ -239,12 +249,19 @@ function Invoke-Action($a) {
         'appx' {
             $n = [string]$a.name; $type = if ($a.type) { [string]$a.type } else { 'family' }
             if ($WhatIf) { Write-Log "  (WhatIf) remove apps $type $n"; return }
-            $pk = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | Where-Object { $_.PackageFamilyName -like $n -or $_.Name -like $n -or $_.PackageFullName -like $n })
+            # Both lists are read once for all app steps (the provisioned list opens a DISM session every time). What a removal
+            # took off is gone from the lists too; the final check reads Windows again.
+            if ($null -eq $script:appList) {
+                $script:appList = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue)
+                $script:provList = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue)
+            }
+            $pk = @($script:appList | Where-Object { $_.PackageFamilyName -like $n -or $_.Name -like $n -or $_.PackageFullName -like $n })
             foreach ($p in $pk) {
                 try { Remove-AppxPackage -Package $p.PackageFullName -AllUsers -ErrorAction Stop } catch { Write-Log "  $($p.PackageFullName): $($_.Exception.Message)" }
             }
-            $prov = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like $n -or $_.PackageName -like $n })
+            $prov = @($script:provList | Where-Object { $_.DisplayName -like $n -or $_.PackageName -like $n })
             foreach ($p in $prov) { try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -ErrorAction Stop | Out-Null } catch { Write-Log "  provisioned $($p.PackageName): $($_.Exception.Message)" } }
+            $script:appList = @($script:appList | Where-Object { $pk -notcontains $_ }); $script:provList = @($script:provList | Where-Object { $prov -notcontains $_ })
             Write-Log "  apps ${n}: $($pk.Count) removed, $($prov.Count) provisioned removed"
         }
         'run' {
