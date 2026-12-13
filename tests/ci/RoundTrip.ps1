@@ -208,6 +208,8 @@ foreach ($o in $selected) { $ok.SetValue($o, 1, [Microsoft.Win32.RegistryValueKi
 $ok.Close()
 $r = Invoke-Ps (Join-Path $exe 'Restore-Defaults.ps1') @() $exe
 if ($r.Code -ne 0) { Fail "Restore-Defaults.ps1 exit code $($r.Code)" }
+$r = Invoke-Ps (Join-Path $exe 'Restore-Defaults.ps1') @('-User') $exe
+if ($r.Code -ne 0) { Fail "Restore-Defaults.ps1 -User exit code $($r.Code)" }
 
 Step '3. The task files (expected.json, in order)'
 $status = @{}     # source "Tasks\x.yml:N" -> 'applied' | 'not applied: why'

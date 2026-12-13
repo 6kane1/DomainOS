@@ -56,6 +56,16 @@ class DosRegKey {
     [object] GetValue([string]$n) { return $this.GetValue($n, $null, $null) }
     [void] SetValue([string]$n, $d, $k) { Set-DosRegValue $this.Path $n "$k" $d }
     [object] CreateSubKey([string]$sub) { $p = $this.Path + '\' + $sub; New-DosRegKey $p; return [DosRegKey]::new($p) }
+    [string[]] GetSubKeyNames() {
+        $pre = $this.Path.ToLower() + '\'; $out = @()
+        foreach ($k in @($global:DosReg.Keys | Where-Object { $_.StartsWith($pre) -and $_.Substring($pre.Length) -notmatch '\\' } | Sort-Object)) { $p = $global:DosReg[$k].path; $out += $p.Substring($p.LastIndexOf('\') + 1) }
+        return $out
+    }
+    [void] DeleteValue([string]$n, [bool]$throw) { $v = Get-DosRegValues $this.Path; if ($v.Contains($n)) { $v.Remove($n) } elseif ($throw) { throw 'no such value' } }
+    [void] DeleteSubKeyTree([string]$sub, [bool]$throw) {
+        $p = ($this.Path + '\' + $sub).ToLower()
+        foreach ($x in @($global:DosReg.Keys)) { if ($x -eq $p -or $x.StartsWith($p + '\')) { $global:DosReg.Remove($x) } }
+    }
     [void] Close() { }
 }
 # What the Get-Item stand-in returns for a registry key.
