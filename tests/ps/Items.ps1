@@ -17,4 +17,13 @@ $allow = @(New-DomainOSAllowListLines $Tasks)
     legacyRegistry = @($DomainOSLegacyRegistry | ForEach-Object { , @($_[0], $_[1]) })
     # entries with a third element: Restore-Defaults.ps1 puts them back only while they hold this DWORD (2.5.6)
     legacyGuarded = @($DomainOSLegacyRegistry | Where-Object { @($_).Count -ge 3 } | ForEach-Object { , @($_[0], $_[1], $_[2]) })
+    # 2.5.11: dropped values (path, name, type, data ...), values only Undo touches, services that came back under an option
+    dropped = @($DomainOSDroppedRegistry | ForEach-Object { , @($_ | ForEach-Object { [string]$_ }) })
+    undoOnly = @($DomainOSUndoOnlyRegistry | ForEach-Object { , @($_[0], $_[1]) })
+    returnedServices = $DomainOSReturnedServices
+    keptApps = @($DomainOSKeptApps)
+    earlierData = @($DomainOSEarlierData.Keys)
+    optionAlias = $DomainOSOptionAlias
+    # every task-file item with its option, as Restore-Defaults.ps1 reads it
+    full = @(Get-DomainOSPlaybookItems $Tasks)
 } | ConvertTo-Json -Depth 5 -Compress

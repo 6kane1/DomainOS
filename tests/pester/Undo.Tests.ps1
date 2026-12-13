@@ -170,7 +170,7 @@ Describe 'Undo-DomainOS.ps1' {
         @($sys).Count | Should -Be 1
         $global:DosTasks.Keys | Where-Object { $_ -like '*one-shot*' } | Should -BeNullOrEmpty -Because 'the one-shot task is removed again'
         Test-Path -LiteralPath (Join-Path $script:sb.Undo 'system') | Should -BeFalse -Because 'the work folder is removed'
-        $r.Out | Should -Match 'Skipped HKLM\\SOFTWARE\\Evil\\Run'
+        $r.Out | Should -Match 'Skipped HKLM\\SOFTWARE\\Evil\\Run.*not put back'
         $r.Out | Should -Match 'Skipped .*AllowTelemetry: it could not be read'
         $r.Out | Should -Match "FAILED registry .*LimitDumpCollection: unexpected value type 'Weird'"
         $r.Out | Should -Match 'Microsoft.WindowsStore'
@@ -184,7 +184,9 @@ Describe 'Undo-DomainOS.ps1' {
 
     It 'a complete undo renames the state, writes history and removes the options record (exit 0)' {
         $s = Get-Content -Raw $script:state | ConvertFrom-Json
-        $s.registry = @($s.registry | Where-Object { $_.kind -ne 'Weird' })
+        # a state without the planted entries (a saved item outside the allow-list keeps the state, see the test after these)
+        $s.registry = @($s.registry | Where-Object { $_.kind -ne 'Weird' -and $_.path -ne 'HKLM\SOFTWARE\Evil' })
+        $s.services = @($s.services | Where-Object { $_.name -ne 'WinDefend' }); $s.tasks = @($s.tasks | Where-Object { $_.path -notlike '*Windows Defender*' })
         $s | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $script:state -Encoding UTF8
         $r = Invoke-DosScript $script:undo
         $r.Code | Should -Be 0 -Because $r.Out
@@ -196,7 +198,9 @@ Describe 'Undo-DomainOS.ps1' {
 
     It 'a complete undo removes Domain OS: Start menu folder, \Domain OS\ tasks, its registry key, log on the desktop, folders by a SYSTEM task' {
         $s = Get-Content -Raw $script:state | ConvertFrom-Json
-        $s.registry = @($s.registry | Where-Object { $_.kind -ne 'Weird' })
+        # a state without the planted entries (a saved item outside the allow-list keeps the state, see the test after these)
+        $s.registry = @($s.registry | Where-Object { $_.kind -ne 'Weird' -and $_.path -ne 'HKLM\SOFTWARE\Evil' })
+        $s.services = @($s.services | Where-Object { $_.name -ne 'WinDefend' }); $s.tasks = @($s.tasks | Where-Object { $_.path -notlike '*Windows Defender*' })
         $s | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $script:state -Encoding UTF8
         Copy-Item -LiteralPath $script:state -Destination (Join-Path $script:sb.Undo 'state.original.json')
         $global:DosTasks['\Domain OS\Domain OS Setup check'] = @{ State = 'Ready'; Protected = $false }
@@ -229,6 +233,26 @@ Describe 'Undo-DomainOS.ps1' {
         Set-Content -LiteralPath (Join-Path ([IO.Path]::GetTempPath()) 'dos-cleanup-cmd.txt') -Value $cmd
         $cmd | Should -Match 'ReparsePoint'
         $cmd | Should -Match "Unregister-ScheduledTask -TaskName 'Domain OS cleanup after Undo'"
+    }
+
+    It 'a saved item this Undo does not know is not written and keeps the state: exit 1, nothing scheduled for deletion' {
+        $s = Get-Content -Raw $script:state | ConvertFrom-Json
+        $s.registry = @($s.registry | Where-Object { $_.kind -ne 'Weird' })     # only the planted / unknown entries are left
+        $s | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $script:state -Encoding UTF8
+        $r = Invoke-DosScript $script:undo
+        $r.Code | Should -Be 1 -Because $r.Out
+        $r.Out | Should -Match 'Failed: 0\. Not known to this version and not put back: 3\.'
+        Get-DosRegValue 'HKLM\SOFTWARE\Evil' 'Run' | Should -Be 'now'
+        Test-Path -LiteralPath $script:state | Should -BeTrue
+        Test-DosRegKey 'HKLM\SOFTWARE\Domain OS\Options' | Should -BeTrue
+        $global:DosRegisteredTasks | Where-Object Name -eq 'Domain OS cleanup after Undo' | Should -BeNullOrEmpty
+        @(Get-Content (Join-Path $script:sb.Data 'history.log'))[-1] | Should -Match 'undo-incomplete\s+0 failed, 3 skipped$'
+        # an unknown entry that Windows holds exactly like that already is nothing to put back
+        Set-DosRegValue 'HKLM\SOFTWARE\Evil' 'Run' 'String' 'planted'
+        Set-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WinDefend' 'Start' 'DWord' 4
+        $global:DosTasks['\Microsoft\Windows\Windows Defender\Scan'].State = 'Ready'
+        $r = Invoke-DosScript $script:undo
+        $r.Code | Should -Be 0 -Because $r.Out
     }
 
     It 'an incomplete undo keeps the saved state, the tools and the Start menu folder, and schedules no deletion' {

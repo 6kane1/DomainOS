@@ -53,7 +53,13 @@ Describe 'Save-State.ps1' {
         Test-Path -LiteralPath $script:orig | Should -BeTrue
         (Get-Content -Raw $script:orig) | Should -Be (Get-Content -Raw $script:state)
         Test-Path -LiteralPath "$script:state.tmp" | Should -BeFalse
-        Get-Content (Join-Path $script:sb.Data 'history.log') | Should -Match "applied\s+$([regex]::Escape($script:ver))$"
+        $h = @(Get-Content (Join-Path $script:sb.Data 'history.log'))
+        $h[-1] | Should -Match "started\s+$([regex]::Escape($script:ver))$" -Because 'nothing is applied yet'
+        ($h -join "`n") | Should -Not -Match 'applied'
+        # the last step of main.yml writes "applied"
+        $f = Invoke-DosScript (Join-Path $script:sb.Exe 'Install-DomainOS.ps1') @{ Part = 'Finish' }
+        $f.Code | Should -Be 0 -Because $f.Out
+        @(Get-Content (Join-Path $script:sb.Data 'history.log'))[-1] | Should -Match "^\S+ \S+\s+applied\s+$([regex]::Escape($script:ver))$" -Because 'Toolbox takes the third word and the version after it'
         $global:DosCalls | Where-Object { $_ -like 'acl *' } | Should -Not -BeNullOrEmpty -Because 'the data folder gets its protected access list first'
     }
 
