@@ -6,7 +6,7 @@
     AdminTerminal   Windows Terminal (else PowerShell) as administrator, in that folder (Windows asks for the rights)
     Hidden          hidden files shown or hidden again (Explorer setting "Hidden items"), open folders refreshed
     RestartExplorer Explorer closed and started again (the taskbar, the desktop and folder windows come back)
-    CloseHung       closes only the programs Windows marks "Not responding" (taskkill status filter)
+    CloseHung       lists the programs Windows marks "Not responding" and closes them after a yes
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][ValidateSet('Hash', 'Unblock', 'AdminTerminal', 'Hidden', 'RestartExplorer', 'CloseHung')][string]$Action, [string]$Path)
@@ -51,9 +51,18 @@ try {
             if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process (Join-Path $env:SystemRoot 'explorer.exe') }
         }
         'CloseHung' {
-            $out = & (Join-Path $env:SystemRoot 'System32\taskkill.exe') /f /fi 'STATUS eq NOT RESPONDING' 2>&1 | Out-String
-            $n = ([regex]::Matches($out, 'PID')).Count
-            Show $(if ($n) { (T 'Closed {0} program(s) that did not respond.' 'Закрыто зависших программ: {0}.') -f $n } else { T 'No program is marked "Not responding".' 'Зависших программ нет.' })
+            # taskkill's own text is translated (there is no "PID" to count in Russian): the programs are listed as CSV
+            # first, then closed by number. Windows marks a program that is only busy (a game that loads) the same way, so
+            # the names are shown and nothing is closed without a yes.
+            $hung = @(& (Join-Path $env:SystemRoot 'System32\tasklist.exe') /fi 'STATUS eq NOT RESPONDING' /fo csv /nh 2>$null | Where-Object { $_ -match '^"([^"]+)","(\d+)"' } | ForEach-Object { [pscustomobject]@{ Name = $Matches[1]; Id = [int]$Matches[2] } })
+            if ($hung.Count -eq 0) { Show (T 'No program is marked "Not responding".' 'Зависших программ нет.'); exit 0 }
+            $list = ($hung | ForEach-Object { $_.Name }) -join "`n"
+            Add-Type -AssemblyName System.Windows.Forms
+            $ask = (T "Windows marks these programs as not responding:`n`n{0}`n`nClose them? What is not saved is lost. A game that is loading can look like this too." "Windows считает, что эти программы не отвечают:`n`n{0}`n`nЗакрыть их? Несохранённое пропадёт. Игра во время загрузки может выглядеть так же.") -f $list
+            if ([System.Windows.Forms.MessageBox]::Show($ask, 'Domain OS', 'YesNo', 'Question') -ne 'Yes') { exit 0 }
+            $n = 0
+            foreach ($h in $hung) { & (Join-Path $env:SystemRoot 'System32\taskkill.exe') /f /pid $h.Id 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { $n++ } }
+            Show ((T 'Closed: {0} of {1}.' 'Закрыто: {0} из {1}.') -f $n, $hung.Count)
         }
     }
     exit 0

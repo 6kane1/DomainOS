@@ -8,16 +8,18 @@
     - the display is never turned off (a convenience, not a performance setting: no screen saver timeout in long
       loading screens or while watching; on an OLED monitor set a timeout in Settings > System > Power if you want);
     - the disk is never turned off.
-  Processor settings, core parking, boost and every other value stay exactly as in Balanced, which is what AMD and
-  Intel tune their processors for. On battery a laptop behaves as with Balanced.
+  Processor settings, core parking, boost and every other value stay exactly as in Windows' own Balanced plan (the values
+  are Microsoft's). On battery a laptop behaves as with Balanced.
 
   Usage (asks for administrator rights when needed):
     .\Set-PowerPlan.ps1            create or refresh the plan and make it active
     .\Set-PowerPlan.ps1 -Restore   make the previously active plan active again and delete this one
+                                   (with -KeepOther a plan the user made active since stays active: an update without
+                                   the option)
   Log: %ProgramData%\Domain OS\Logs\power.log
 #>
 [CmdletBinding()]
-param([switch]$Restore)
+param([switch]$Restore, [switch]$KeepOther)
 
 $ErrorActionPreference = 'Stop'
 $Plan = 'beff29ce-3f07-4f91-88d1-8ca5023c6112'          # fixed, so a newer version updates the same plan
@@ -45,7 +47,10 @@ if ($Restore) {
         else { Write-Log "power-plan-before.txt holds no plan GUID: Balanced is made active" }
     }
     if (-not (Exists $back)) { $back = $Balanced }
-    & powercfg.exe /setactive $back
+    $now = Active
+    if ($KeepOther -and $now -and $now -ne $Plan) { $back = $now } else { & powercfg.exe /setactive $back }
+    # The plan in use cannot be deleted, so the saved plan is forgotten only after the switch was read back.
+    if ((Active) -ne $back) { Write-Log "FAILED: the plan $back could not be made active; '$Name' stays and the saved plan is kept"; exit 1 }
     if (Exists $Plan) { & powercfg.exe /delete $Plan | Out-Null }
     Remove-Item -Force -ErrorAction SilentlyContinue $prevFile
     Write-Log "Power plan: $back is active again, '$Name' deleted"

@@ -42,6 +42,13 @@ $DomainOSLegacyServices = @(
     'PrintDeviceConfigurationService', 'bthserv', 'BTAGService', 'BthAvctpSvc',
     'TrkWks'
 )
+# Services an earlier version switched off for everybody (or under another tick), left alone later, and which an OPTION of
+# this version can switch off again: the first version that no longer touched them. Restore-Defaults.ps1 puts one back
+# only when a version older than that was applied on this PC and no ticked option switches it off now: a Spooler or
+# MapsBroker the user switched off himself stays off.
+$DomainOSReturnedServices = @{
+    'Spooler' = '1.5.9'; 'PrintNotify' = '1.5.9'; 'PrintWorkflowUserSvc' = '1.5.9'; 'Fax' = '1.5.9'; 'MapsBroker' = '2.3.0'
+}
 $DomainOSLegacyTasks = @(
     '\Microsoft\Windows\Flighting\OneSettings\RefreshCache',
     '\Microsoft\Windows\Sustainability\PowerGridForecastTask',
@@ -56,7 +63,10 @@ $DomainOSLegacyTasks = @(
     '\Microsoft\Windows\Hotpatch\Monitoring',
     '\Microsoft\Windows\Work Folders\Work Folders Logon Synchronization',
     '\Microsoft\Windows\Work Folders\Work Folders Maintenance Work',
-    '\Microsoft\Windows\NetTrace\GatherNetworkInfo'
+    '\Microsoft\Windows\NetTrace\GatherNetworkInfo',
+    # 1.6.6-2.2.4, dropped in 2.3.0
+    '\Microsoft\Windows\Application Experience\PcaPatchDbTask',
+    '\Microsoft\Windows\Maps\MapsToastTask'
 )
 $DomainOSLegacyRegistry = @(
     @('HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', 'NoAutoRebootWithLoggedOnUsers'),
@@ -71,6 +81,57 @@ $DomainOSLegacyRegistry = @(
     @('HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel', 'LongDpcRuntimeThreshold', 50),
     @('HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel', 'LongDpcQueueThreshold', 2)
 )
+# Values a released version (test builds included) set and this one does not: path, name, type, every data Domain OS
+# wrote. Restore-Defaults.ps1 puts the saved original back on an install only while the value still holds one of these
+# data (so a later choice of the user stays) and only when the saved state has an entry for it. Append-only: a value that
+# leaves the task files goes here. tests/data/touched-ever.txt holds everything any version touched, and
+# tests/lib/areas_playbook.py fails when an item is neither in the task files nor on a list of this file.
+$DomainOSDroppedRegistry = @(
+    # 1.6.6-2.2.4, dropped in 2.3.0
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', 'HistoricalCaptureEnabled', 'DWord', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', 'AudioCaptureEnabled', 'DWord', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', 'CursorCaptureEnabled', 'DWord', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', 'MicrophoneCaptureEnabledByDefault', 'DWord', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', 'SoftLandingEnabled', 'DWord', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', 'SubscribedContent-338388Enabled', 'DWord', '0'),
+    @('HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\SQMLogger', 'Start', 'DWord', '0'),
+    @('HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', 'AllowDeviceNameInTelemetry', 'DWord', '0'),
+    @('HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', 'DisableOneSettingsDownloads', 'DWord', '1'),
+    @('HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', 'DisableTelemetryOptInChangeNotification', 'DWord', '1'),
+    @('HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', 'DisableInventory', 'DWord', '1'),
+    @('HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Communications', 'ConfigureChatAutoInstall', 'DWord', '0'),
+    @('HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe', 'BlockedOobeUpdaters', 'String', '["MS_Outlook"]'),
+    # The look of 2.5.8 (theme-dark, theme-light), not taken over.
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', 'EnableTransparency', 'DWord', '1', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', 'ColorPrevalence', 'DWord', '0'),
+    @('HKCU\Control Panel\Desktop', 'AutoColorization', 'DWord', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', 'AccentColorMenu', 'DWord', '4285951592', '4279768081'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', 'StartColorMenu', 'DWord', '4285951592', '4279768081'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent', 'AccentPalette', 'Binary',
+        'F5F5F700A1A1AA00A1A1AA00686E76003F3F4600111418000B0B0C00686E7600', '686E76003F3F46003F3F460011141800111418000B0B0C0008080A0011141800'),
+    @('HKCU\Software\Microsoft\Windows\DWM', 'AccentColor', 'DWord', '4285951592', '4279768081'),
+    @('HKCU\Software\Microsoft\Windows\DWM', 'ColorizationColor', 'DWord', '3295178358', '3289453592'),
+    @('HKCU\Software\Microsoft\Windows\DWM', 'ColorPrevalence', 'DWord', '0', '1')
+)
+# 1.6.6-2.5.10 wrote these firewall values under ControlSet001; privacy.yml uses CurrentControlSet now (the same key on
+# nearly every PC). Undo may still restore the old paths; an install does not touch them, because putting back an original
+# "firewall off" there would switch the firewall off for a moment on an update.
+$DomainOSUndoOnlyRegistry = @(
+    @('HKLM\SYSTEM\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile', 'DisableNotifications'),
+    @('HKLM\SYSTEM\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile', 'EnableFirewall'),
+    @('HKLM\SYSTEM\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile', 'DisableNotifications'),
+    @('HKLM\SYSTEM\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile', 'EnableFirewall')
+)
+# Other data earlier versions wrote for a value that is still in the task files: such a value is Domain OS's too when its
+# option is unticked.
+$DomainOSEarlierData = @{
+    'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|TargetReleaseVersionInfo' = @('24H2', '25H2')
+    'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|AppsUseLightTheme' = @('1')
+    'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|SystemUsesLightTheme' = @('1')
+}
+# Options of earlier versions that are no longer offered, as the options that set the same things now (2.5.8 had one
+# choice of three looks instead of "wallpaper" and "ui-dark").
+$DomainOSOptionAlias = @{ 'theme-dark' = @('wallpaper', 'ui-dark'); 'theme-light' = @('wallpaper', 'ui-dark'); 'theme-keep' = @() }
 
 # A message goes to the calling script's log when it has one (every Domain OS script defines Write-Log).
 function Write-DomainOSNote([string]$Text) {
@@ -286,6 +347,8 @@ function New-DomainOSPrivateFolder([string]$Path) {
 
 # ---- the items the playbook can touch -------------------------------------------------------------------------
 # Reads the playbook's task files the same way Save-State.ps1 always did (single-line flow style of the actions).
+# kind R = registry value, S = service, T = scheduled task; with the option and what the action writes (data / type,
+# start type), so Restore-Defaults.ps1 knows what belongs to an option that is no longer ticked.
 # Values under HKLM\SOFTWARE\Domain OS are left out: that key is Domain OS' own record (Tasks\options.yml writes the
 # chosen options there), not a Windows setting, so it is neither saved for Undo nor on Undo's allow-list.
 function Get-DomainOSPlaybookItems([string]$TasksDir) {
@@ -293,17 +356,52 @@ function Get-DomainOSPlaybookItems([string]$TasksDir) {
     foreach ($yml in @(Get-ChildItem -LiteralPath $TasksDir -Filter '*.yml' -ErrorAction Stop | Sort-Object Name)) {
         foreach ($line in Get-Content -LiteralPath $yml.FullName -Encoding UTF8 -ErrorAction Stop) {
             if ($line.TrimStart().StartsWith('#')) { continue }
+            $item = $null
             if ($line -match "!registryValue:\s*\{path:\s*'([^']+)',\s*value:\s*'([^']+)'") {
                 if ($Matches[1] -like 'HKLM\SOFTWARE\Domain OS*') { continue }
-                $items.Add([pscustomobject]@{ kind = 'R'; path = $Matches[1]; name = $Matches[2] })
+                $item = [pscustomobject]@{ kind = 'R'; path = $Matches[1]; name = $Matches[2]; option = ''; data = ''; type = 'REG_SZ'; operation = ''; startup = $null }
             } elseif ($line -match "!service:\s*\{name:\s*'([^']+)'") {
-                $items.Add([pscustomobject]@{ kind = 'S'; path = ''; name = $Matches[1] })
+                $item = [pscustomobject]@{ kind = 'S'; path = ''; name = $Matches[1]; option = ''; data = ''; type = ''; operation = ''; startup = $null }
             } elseif ($line -match "!scheduledTask:\s*\{path:\s*'([^']+)'") {
-                $items.Add([pscustomobject]@{ kind = 'T'; path = $Matches[1]; name = '' })
+                $item = [pscustomobject]@{ kind = 'T'; path = $Matches[1]; name = ''; option = ''; data = ''; type = ''; operation = ''; startup = $null }
             }
+            if (-not $item) { continue }
+            if ($line -match "\boption:\s*'([^']+)'") { $item.option = $Matches[1] }
+            if ($line -match "\bdata:\s*'([^']*)'") { $item.data = $Matches[1] }
+            if ($line -match '\btype:\s*(\w+)') { $item.type = $Matches[1] }
+            if ($line -match '\boperation:\s*(\w+)') { $item.operation = $Matches[1] }
+            if ($line -match '\bstartup:\s*(\d)') { $item.startup = [int]$Matches[1] }
+            $items.Add($item)
         }
     }
     return $items
+}
+
+# The "do not provision again" marks (Appx\AppxAllUserStore\Deprovisioned) the task files add, with their option.
+# The marks versions up to 2.2.x set for apps that are kept since then (Spotify, Tips, Cortana, Maps, Mobile devices).
+$DomainOSKeptApps = @('SpotifyAB.SpotifyMusic_zpdnekdrzrea0', 'Microsoft.Getstarted_8wekyb3d8bbwe', 'Microsoft.549981C3F5F10_8wekyb3d8bbwe',
+    'Microsoft.WindowsMaps_8wekyb3d8bbwe', 'MicrosoftWindows.CrossDevice_cw5n1h2txyewy')
+$DomainOSDeprovisionedKey = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned'
+function Get-DomainOSDeprovisioned([string]$TasksDir) {
+    foreach ($yml in @(Get-ChildItem -LiteralPath $TasksDir -Filter '*.yml' -ErrorAction Stop | Sort-Object Name)) {
+        foreach ($line in Get-Content -LiteralPath $yml.FullName -Encoding UTF8 -ErrorAction Stop) {
+            if ($line.TrimStart().StartsWith('#') -or $line -notmatch "!registryKey:\s*\{path:\s*'([^']+)\\([^'\\]+)',\s*operation:\s*add") { continue }
+            if ($Matches[1] -ne $DomainOSDeprovisionedKey) { continue }
+            $mark = $Matches[2]
+            [pscustomobject]@{ name = $mark; option = $(if ($line -match "\boption:\s*'([^']+)'") { $Matches[1] } else { '' }) }
+        }
+    }
+}
+
+# A registry value's data as the task files write it: numbers unsigned decimal, binary as hex. For comparing.
+function ConvertTo-DomainOSDataText([string]$Kind, $Data) {
+    switch ($Kind) {
+        'DWord' { return [string][BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$Data), 0) }
+        'QWord' { return [string][BitConverter]::ToUInt64([BitConverter]::GetBytes([long]$Data), 0) }
+        'Binary' { return ((@($Data) | ForEach-Object { '{0:X2}' -f [byte]$_ }) -join '') }
+        'MultiString' { return ((@($Data) | ForEach-Object { [string]$_ }) -join '\0') }
+        default { return [string]$Data }
+    }
 }
 
 # The allow-list as lines "R|<path>|<value>", "S|<service>", "T|<task path>": the task files plus the legacy lists.
@@ -312,8 +410,8 @@ function New-DomainOSAllowListLines([string]$TasksDir) {
     foreach ($i in Get-DomainOSPlaybookItems $TasksDir) {
         switch ($i.kind) { 'R' { $lines.Add("R|$($i.path)|$($i.name)") } 'S' { $lines.Add("S|$($i.name)") } 'T' { $lines.Add("T|$($i.path)") } }
     }
-    foreach ($r in $DomainOSLegacyRegistry) { $lines.Add("R|$($r[0])|$($r[1])") }
-    foreach ($s in $DomainOSLegacyServices) { $lines.Add("S|$s") }
+    foreach ($r in @($DomainOSLegacyRegistry) + @($DomainOSDroppedRegistry) + @($DomainOSUndoOnlyRegistry)) { $lines.Add("R|$($r[0])|$($r[1])") }
+    foreach ($s in @($DomainOSLegacyServices) + @($DomainOSReturnedServices.Keys)) { $lines.Add("S|$s") }
     foreach ($t in $DomainOSLegacyTasks) { $lines.Add("T|$t") }
     return @($lines | Select-Object -Unique)
 }
@@ -332,6 +430,49 @@ function Get-DomainOSAllowList([string]$ScriptDir) {
         foreach ($l in New-DomainOSAllowListLines $tasks) { $set[$l] = $true }
     } else { return $null }
     return $set
+}
+
+# ---- scheduled tasks, read in one go ----------------------------------------------------------------------------------
+# Get-ScheduledTask with a name asks the Task Scheduler every time; the list of all tasks is read once instead. When Windows
+# could not list everything (one damaged task is enough), a task missing from the list is asked for by name.
+function Get-DomainOSTaskTable {
+    $table = @{ tasks = @{}; complete = $false }
+    $problems = $null
+    foreach ($t in @(Get-ScheduledTask -ErrorAction SilentlyContinue -ErrorVariable problems)) { $table.tasks["$($t.TaskPath)$($t.TaskName)"] = $t }
+    $table.complete = ($table.tasks.Count -gt 0 -and -not $problems)
+    return $table
+}
+function Get-DomainOSTask($Table, [string]$Path) {
+    $t = $Table.tasks[$Path]
+    if ($t -or $Table.complete) { return $t }
+    $n = $Path.LastIndexOf('\')
+    return (Get-ScheduledTask -TaskPath ($Path.Substring(0, $n + 1)) -TaskName ($Path.Substring($n + 1)) -ErrorAction SilentlyContinue)
+}
+
+# ---- the record for updates (Undo\upgrade.json, since 2.5.11) -----------------------------------------------------------
+# machine / user   options that are on from earlier installs, for the two runs of Restore-Defaults.ps1; '*' = not known
+# putBack          what Restore-Defaults.ps1 has put back (once each: a later choice of the user stays)
+# seen             how many versions the saved state listed then (an older version applied since can set them again)
+function New-DomainOSUpgrade { return [pscustomobject]@{ machine = @(); user = @(); putBack = @(); seen = 0 } }
+function Read-DomainOSUpgrade([string]$UndoDir) {
+    $u = New-DomainOSUpgrade
+    $f = Join-Path $UndoDir 'upgrade.json'
+    if (-not (Test-Path -LiteralPath $f) -or -not (Test-DomainOSFile $f)) { return $u }
+    try { $j = Get-Content -LiteralPath $f -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop } catch { return $u }
+    foreach ($n in 'machine', 'user', 'putBack') { $u.$n = @(@($j.$n) | Where-Object { $_ } | ForEach-Object { [string]$_ }) }
+    if ($j.seen) { $u.seen = [int]$j.seen }
+    return $u
+}
+function Write-DomainOSUpgrade([string]$UndoDir, $Upgrade) {
+    $f = Join-Path $UndoDir 'upgrade.json'
+    [IO.File]::WriteAllText("$f.tmp", ($Upgrade | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false))
+    Move-Item -LiteralPath "$f.tmp" -Destination $f -Force
+}
+# The options recorded by the last install (HKLM\SOFTWARE\Domain OS\Options); $null when there is no record.
+function Get-DomainOSRecordedOptions {
+    $k = Get-Item -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Options' -ErrorAction SilentlyContinue
+    if (-not $k) { return $null }
+    return , @($k.GetValueNames() | Where-Object { [string]$k.GetValue($_) -eq '1' })
 }
 
 # ---- saved .reg exports --------------------------------------------------------------------------------------
@@ -449,6 +590,40 @@ function Get-DomainOSUserDir([string]$Kind) {
     return $dir
 }
 
+# ---- taskbar pins (saved by Set-Taskbar.ps1 for this account) ----------------------------------------------------------
+# Puts the saved pins back: @{ text; error }. -OnlyWhenEmpty (an update without the option "taskbar-clean"): only while the
+# taskbar is still as Domain OS left it; pins the user made since stay.
+function Restore-DomainOSTaskbarPins([switch]$OnlyWhenEmpty) {
+    $res = @{ text = ''; error = '' }
+    $tb = Get-DomainOSUserDir 'Taskbar'
+    if (-not (Test-DomainOSFile (Join-Path $tb 'saved.txt'))) { return $res }
+    $pins = Join-Path (Get-DomainOSUserFolder 'ApplicationData') 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
+    $bandPs = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband'
+    if ($OnlyWhenEmpty) {
+        # An empty taskbar: no shortcut in the folder, and the pin list (Favorites) missing or only its end mark (1 byte).
+        $fav = (Get-ItemProperty -LiteralPath $bandPs -Name 'Favorites' -ErrorAction SilentlyContinue).Favorites
+        if (@(Get-ChildItem -LiteralPath $pins -Filter '*.lnk' -Force -ErrorAction SilentlyContinue).Count -gt 0 -or @($fav | Where-Object { $null -ne $_ }).Count -gt 1) {
+            $res.text = 'Taskbar: programs were pinned since, they stay; the pins from before Domain OS are not put back'
+            return $res
+        }
+    }
+    New-Item -ItemType Directory -Force -Path $pins | Out-Null
+    foreach ($lnk in @(Get-ChildItem -LiteralPath (Join-Path $tb 'pins') -Filter '*.lnk' -Force -ErrorAction SilentlyContinue)) {
+        if (Test-DomainOSFile $lnk.FullName) { Copy-Item -LiteralPath $lnk.FullName -Destination $pins -Force }
+    }
+    # The saved pin order is checked completely before the current one is replaced.
+    $bandKey = 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband'
+    $band = Join-Path $tb 'Taskband.reg'
+    try {
+        if (Test-Path -LiteralPath $band) { [void](Import-DomainOSRegFile $band $bandKey -ValidateOnly) }
+        Remove-Item -LiteralPath $bandPs -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $band) { [void](Import-DomainOSRegFile $band $bandKey) }
+    } catch { $res.error = $_.Exception.Message }
+    Restart-DomainOSExplorer      # this session only; Windows starts Explorer again as the user, with the restored pins
+    if (-not $res.error) { Remove-Item -Recurse -Force -LiteralPath $tb -ErrorAction SilentlyContinue; $res.text = 'Taskbar pins put back.' }
+    return $res
+}
+
 # ---- Explorer --------------------------------------------------------------------------------------------------
 # Ends Explorer of THIS session only and lets Windows start it again as the user (AutoRestartShell). It is never
 # started from an elevated process (that would give an elevated desktop): if it has not come back after 10 s, a
@@ -497,6 +672,68 @@ function Register-DomainOSOpenAtLogon([string]$TaskName, [string]$Page, [string]
     $principal = New-ScheduledTaskPrincipal -GroupId ((New-Object Security.Principal.SecurityIdentifier('S-1-5-32-545')).Translate([Security.Principal.NTAccount]).Value) -RunLevel Limited
     $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -DeleteExpiredTaskAfter (New-TimeSpan -Days 1) -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
     Register-ScheduledTask -TaskName $TaskName -TaskPath '\Domain OS\' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
+}
+
+# ---- hardware helpers for Check Domain OS (2.3.6; pure functions, tested in tests/pester/Common.Tests.ps1) ----------
+# The speed a memory kit is sold at, read from its part number (most makers put it there: F5-6000J3038F16G,
+# CMK32GX5M2B6000C36, KF560C36BBE-16 = 6000, KF556C40BB-16 = 5600, KF432C16BB/8 = 3200). 0 when the part number does not say.
+# Type: SMBIOS memory type (26 = DDR4, 34 = DDR5); other types return 0.
+function Get-DomainOSRamRatedSpeed([string]$PartNumber, [int]$Type) {
+    if (-not $PartNumber) { return 0 }
+    $pn = $PartNumber.Trim().ToUpperInvariant()
+    if ($Type -eq 34) { $lo = 4800; $hi = 9600; $kf = 'KF5' } elseif ($Type -eq 26) { $lo = 2133; $hi = 5333; $kf = 'KF4' } else { return 0 }
+    $best = 0
+    foreach ($m in [regex]::Matches($pn, '(?<!\d)(\d{4})(?!\d)')) {
+        $v = [int]$m.Groups[1].Value
+        if ($v -ge $lo -and $v -le $hi -and $v -gt $best) { $best = $v }
+    }
+    # Kingston FURY: KF5 + two digits = hundreds (KF560 = 6000, KF556 = 5600), KF4 + two digits (KF436 = 3600)
+    $k = [regex]::Match($pn, '^' + $kf + '(\d{2})C')
+    if ($k.Success) { $v = [int]$k.Groups[1].Value * 100; if ($v -ge $lo -and $v -le $hi -and $v -gt $best) { $best = $v } }
+    return $best
+}
+
+# PCI Express link speed code (DEVPKEY_PciDevice_CurrentLinkSpeed / MaxLinkSpeed) as text: 1 = Gen1 2.5 GT/s ... 6 = Gen6.
+function ConvertTo-DomainOSPcieGen([int]$Code) {
+    $gt = @{ 1 = '2.5'; 2 = '5'; 3 = '8'; 4 = '16'; 5 = '32'; 6 = '64' }
+    if ($gt.ContainsKey($Code)) { return "Gen$Code ($($gt[$Code]) GT/s)" }
+    return "code $Code"
+}
+
+# Advice for a WHEA-Logger event ID (corrected hardware errors); '' for an ID without its own advice.
+function Get-DomainOSWheaKind([int]$Id) {
+    switch ($Id) {
+        19 { return 'CPU (machine check)' }
+        18 { return 'CPU (fatal machine check)' }
+        17 { return 'PCI Express link' }
+        47 { return 'memory' }
+        1 { return 'fatal hardware error' }
+        default { return "WHEA event $Id" }
+    }
+}
+
+# A blue screen's stop code ("0x0000001e") with its name and the usual cause, in brackets; '' for an unknown code.
+function Get-DomainOSStopCodeName([string]$Code) {
+    $n = 0
+    try { $n = [Convert]::ToInt64(($Code -replace '^0x', ''), 16) } catch { return '' }
+    $t = @{
+        0x0A  = 'IRQL_NOT_LESS_OR_EQUAL: a driver, or unstable memory'
+        0x1A  = 'MEMORY_MANAGEMENT: memory (XMP/EXPO, timings) or a driver'
+        0x1E  = 'KMODE_EXCEPTION_NOT_HANDLED: a driver, or an unstable overclock / undervolt / memory profile'
+        0x3B  = 'SYSTEM_SERVICE_EXCEPTION: a driver (often graphics or anti-cheat)'
+        0x50  = 'PAGE_FAULT_IN_NONPAGED_AREA: memory or a driver'
+        0x7E  = 'SYSTEM_THREAD_EXCEPTION_NOT_HANDLED: a driver'
+        0x9F  = 'DRIVER_POWER_STATE_FAILURE: a driver on sleep or wake'
+        0xD1  = 'DRIVER_IRQL_NOT_LESS_OR_EQUAL: a driver (often network or graphics)'
+        0xEF  = 'CRITICAL_PROCESS_DIED: a damaged Windows or a failing disk'
+        0x116 = 'VIDEO_TDR_FAILURE: the graphics driver or card (overclock, power limit, temperature)'
+        0x117 = 'VIDEO_TDR_TIMEOUT_DETECTED: the graphics driver or card'
+        0x124 = 'WHEA_UNCORRECTABLE_ERROR: hardware (processor, memory, overclock, undervolt)'
+        0x133 = 'DPC_WATCHDOG_VIOLATION: a driver (storage, network, audio)'
+        0x139 = 'KERNEL_SECURITY_CHECK_FAILURE: a driver or memory'
+    }
+    if ($t.ContainsKey([int]$n)) { return '(' + $t[[int]$n] + ')' }
+    return ''
 }
 
 # ---- Domain Net (2.4.12-2.5.2, postponed and taken out of Domain OS in 2.5.3) ------------------------------------

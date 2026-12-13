@@ -13,10 +13,11 @@
                      itself, it stays in Start > Domain OS > "First steps (drivers)"
     -Part WhatsNew   the page "What's new in Domain OS" (Guide\whats-new.html) opens once after the next sign-in,
                      the same way; once per version, so an update shows what changed
+    -Part Finish     the LAST step, after the final check: the line "applied <version>" in history.log
   Log: %ProgramData%\Domain OS\Logs\install.log
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Tools', 'Scheduler', 'Guide', 'WhatsNew')][string]$Part)
+param([Parameter(Mandatory)][ValidateSet('Tools', 'Scheduler', 'Guide', 'WhatsNew', 'Finish')][string]$Part)
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -52,7 +53,7 @@ try {
             try { [void](Remove-DomainOSNet { param($t) Write-Log $t }) } catch { Write-Log "WARN Domain Net: $($_.Exception.Message)" }
             $tools = Join-Path $app 'Tools'
             New-Item -ItemType Directory -Force -Path $tools | Out-Null
-            Copy-Item -Path (Join-Path $here 'DomainOS-Common.ps1'), (Join-Path $here 'Install-Runtimes.ps1'), (Join-Path $here 'Restore-Updates.ps1'), (Join-Path $here 'Undo-DomainOS.ps1'), (Join-Path $here 'Undo-AsSystem.ps1'), (Join-Path $here 'Set-PowerPlan.ps1'), (Join-Path $here 'Set-StartPins.ps1'), (Join-Path $here 'Set-Hypervisor.ps1'), (Join-Path $here 'Set-DriveLabel.ps1'), (Join-Path $here 'Set-DevicePower.ps1'), (Join-Path $here 'Set-Upkeep.ps1'), (Join-Path $here 'Set-KeepAfterUpdates.ps1'), (Join-Path $here 'Set-Wallpapers.ps1'), (Join-Path $here 'Remove-AppLeftovers.ps1'), (Join-Path $here 'Check-DomainOS.ps1'), (Join-Path $here 'Set-ContextMenu.ps1'), (Join-Path $here 'DomainOS-Menu.ps1') -Destination $tools -Force
+            Copy-Item -Path (Join-Path $here 'DomainOS-Common.ps1'), (Join-Path $here 'Install-Runtimes.ps1'), (Join-Path $here 'Restore-Updates.ps1'), (Join-Path $here 'Undo-DomainOS.ps1'), (Join-Path $here 'Undo-AsSystem.ps1'), (Join-Path $here 'Set-PowerPlan.ps1'), (Join-Path $here 'Set-StartPins.ps1'), (Join-Path $here 'Set-Hypervisor.ps1'), (Join-Path $here 'Set-DriveLabel.ps1'), (Join-Path $here 'Set-DevicePower.ps1'), (Join-Path $here 'Set-Capabilities.ps1'), (Join-Path $here 'Set-Appearance.ps1'), (Join-Path $here 'Set-Upkeep.ps1'), (Join-Path $here 'Set-KeepAfterUpdates.ps1'), (Join-Path $here 'Set-Wallpapers.ps1'), (Join-Path $here 'Remove-AppLeftovers.ps1'), (Join-Path $here 'Check-DomainOS.ps1'), (Join-Path $here 'Set-ContextMenu.ps1'), (Join-Path $here 'DomainOS-Menu.ps1') -Destination $tools -Force
             if (-not (Test-Path -LiteralPath (Join-Path $here 'expected.json'))) { throw 'expected.json is not in the playbook (built without tools/gen-expected.py)' }
             Copy-Item -LiteralPath (Join-Path $here 'expected.json') -Destination $tools -Force
             # What Undo may restore: the registry values, services and tasks of the task files (and of earlier versions).
@@ -133,7 +134,7 @@ try {
                 Remove-Item -LiteralPath $dockExe -Force -ErrorAction SilentlyContinue
                 Write-Log 'Domain Dock taken off: the Windows taskbar and Start are back, DomainDock.exe removed.'
             }
-            foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
+            foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-(5-21|12-1)-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
                 Remove-ItemProperty -Path "$root\Software\Microsoft\Windows\CurrentVersion\Run" -Name 'Domain Dock' -ErrorAction SilentlyContinue
             }
             Get-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Dock' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
@@ -192,6 +193,16 @@ try {
             # Once per account and per version: an update shows the page again, a second sign-in does not.
             Register-DomainOSOpenAtLogon "Open What's new" $page ("whatsnew-" + $(if ($version) { $version } else { 'x' }))
             Write-Log "The page What's new opens once at the next sign-in (scheduled task \Domain OS\Open What's new)"
+        }
+        'Finish' {
+            # Only now the install counts as done (Save-State.ps1 wrote "started" before the first change). Toolbox, Setup and
+            # Check read this line.
+            $version = ''
+            $conf = Join-Path $here '..\playbook.conf'
+            if ((Test-Path -LiteralPath $conf) -and ((Get-Content -Raw -Encoding UTF8 $conf) -match '<Version>([^<]+)</Version>')) { $version = $Matches[1] }
+            if (-not $version) { throw 'the version of this playbook is unknown' }
+            Add-Content -Path (Join-Path $data 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  applied  {1}' -f (Get-Date), $version) -Encoding UTF8 -ErrorAction Stop
+            Write-Log "Domain OS $version is applied (history.log)"
         }
     }
     exit 0

@@ -19,6 +19,12 @@
       original: it is recorded as "did not exist". A state.json / state.original.json that already records such a value
       as original (an install after an Undo, with the values still there) is corrected the same way, after a copy of
       the file is kept as <name>.bak. Otherwise Restore-Defaults.ps1 and Undo would put 50 / 2 back.
+    - Since 2.5.11: "deprovisioned" = the "do not provision again" marks of apps that were there before the first
+      install (Undo leaves them). upgrade.json next to the state: the options that are on from earlier installs (read
+      here, before Tasks\options.yml writes the new choice), so Restore-Defaults.ps1 can put back what an option that is
+      no longer ticked had changed; an install that stops half-way does not lose them.
+  history.log gets the line "started <version>" here; "applied <version>" is written by Install-DomainOS.ps1 -Part
+  Finish, after the final check.
 #>
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -105,6 +111,23 @@ function Repair-OwnLeftovers([string]$path) {
     foreach ($f in $fixed) { Write-Log "$leaf recorded $f as the original, but that is the value Domain OS 2.5.4-2.5.5 set (its leftover, not yours): now recorded as did not exist (copy before: $leaf.bak)" }
 }
 
+# Records which options earlier installs left switched on: the ones recorded in the registry now, plus those of an earlier
+# install that Restore-Defaults.ps1 has not put back yet. "machine" / "user" = the two runs of Restore-Defaults.ps1.
+function Save-EarlierOptions([bool]$HasState) {
+    $f = Join-Path $dir 'upgrade.json'
+    $u = Read-DomainOSUpgrade $dir
+    if (-not $HasState) { $u = New-DomainOSUpgrade }      # a first install: nothing of an earlier one
+    else {
+        $on = Get-DomainOSRecordedOptions
+        # No record on a PC with a saved state: installed by a version before 2.2.0. Every option counts then (what is put
+        # back must still hold Domain OS's own value).
+        if ($null -eq $on -and -not (Test-Path -LiteralPath $f)) { $on = @('*') }
+        $u.machine = @(@($u.machine) + @($on) | Where-Object { $_ } | Select-Object -Unique)
+        $u.user = @(@($u.user) + @($on) | Where-Object { $_ } | Select-Object -Unique)
+    }
+    Write-DomainOSUpgrade $dir $u
+}
+
 try {
     Protect-DomainOSData
     New-Item -ItemType Directory -Force -Path $dir, (Join-Path $DomainOSData 'Logs') | Out-Null
@@ -139,6 +162,7 @@ try {
         foreach ($t in $old.tasks) { $seen["T|$($t.path)"] = $true; $tasks += $t }
     }
     $before = $registry.Count + $services.Count + $tasks.Count
+    $allTasks = Get-DomainOSTaskTable
     foreach ($i in Get-DomainOSPlaybookItems (Join-Path $here '..\Configuration\Tasks')) {
         $key = "$($i.kind)|$($i.path)|$($i.name)"
         if ($i.kind -eq 'S') { $key = "S|$($i.name)" } elseif ($i.kind -eq 'T') { $key = "T|$($i.path)" }
@@ -146,6 +170,13 @@ try {
         switch ($i.kind) {
             'R' {
                 $e = Get-RegistryEntry $i.path $i.name
+                # 2.5.11 writes through CurrentControlSet what 2.2.6-2.5.10 wrote under ControlSet001 (the same key when
+                # that set is the current one): the original is the one recorded for the old path, not our own value now.
+                $twin = if ($old -and $i.path -like 'HKLM\SYSTEM\CurrentControlSet\*') { $old.registry | Where-Object { $_.path -eq ($i.path -replace '\\CurrentControlSet\\', '\ControlSet001\') -and $_.name -eq $i.name } | Select-Object -First 1 }
+                if ($twin -and [int](Get-RegistryEntry 'HKLM\SYSTEM\Select' 'Current').data -eq 1) {
+                    $e = $twin | Select-Object *
+                    $e.path = $i.path
+                }
                 if (Get-OwnLeftover $e) {
                     Write-Log "$($i.path)\$($i.name) = $($e.data) is the value Domain OS 2.5.4-2.5.5 set (its leftover, not yours): recorded as did not exist"
                     $e.exists = $false; $e.kind = ''; $e.data = $null
@@ -162,9 +193,8 @@ try {
                 $services += [ordered]@{ name = $i.name; start = [int]$start; running = $running }
             }
             'T' {
-                $full = $i.path; $n = $full.LastIndexOf('\')
-                $task = Get-ScheduledTask -TaskPath ($full.Substring(0, $n + 1)) -TaskName ($full.Substring($n + 1)) -ErrorAction SilentlyContinue
-                if ($task) { $tasks += [ordered]@{ path = $full; enabled = ($task.State -ne 'Disabled') } }
+                $task = Get-DomainOSTask $allTasks $i.path
+                if ($task) { $tasks += [ordered]@{ path = $i.path; enabled = ($task.State -ne 'Disabled') } }
             }
         }
     }
@@ -198,6 +228,12 @@ try {
     # An empty parent key does not switch the classic menu on, but it was there: Undo leaves it.
     $state['classicMenuKey'] = if ($old) { [bool]($old.classicMenuKey -or $old.classicMenu) } else { Test-Path -LiteralPath 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' }
 
+    # The marks "do not provision this app again" that were there before Domain OS (the user removed those apps himself).
+    # Not known for a state an earlier version saved: the key is left out then.
+    if ($old) { if ($old.PSObject.Properties.Name -contains 'deprovisioned') { $state['deprovisioned'] = @($old.deprovisioned) } }
+    else { $state['deprovisioned'] = @(Get-ChildItem -LiteralPath "Registry::$($DomainOSDeprovisionedKey -replace '^HKLM', 'HKEY_LOCAL_MACHINE')" -ErrorAction SilentlyContinue | ForEach-Object { $_.PSChildName }) }
+    Save-EarlierOptions ([bool]$old)
+
     # Written to a temporary file, read back and compared, then put in place in one step. (File.Replace without a
     # backup file: PowerShell turns a plain $null into "" for a string argument, which .NET refuses, so [NullString].)
     $state | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $tmp -Encoding UTF8
@@ -207,8 +243,8 @@ try {
     }
     if (Test-Path -LiteralPath $file) { [System.IO.File]::Replace($tmp, $file, [NullString]::Value) } else { Move-Item -LiteralPath $tmp -Destination $file -Force }
     if (-not (Test-Path -LiteralPath $original)) { Copy-Item -LiteralPath $file -Destination $original }
-    # The history of what was applied and undone on this PC (read by Toolbox for the playbook version).
-    Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  applied  {1}' -f (Get-Date), $version) -Encoding UTF8
+    # The history of what was applied and undone on this PC (Toolbox reads the "applied" line for the playbook version).
+    Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  started  {1}' -f (Get-Date), $version) -Encoding UTF8
 
     if ($old) { Write-Log ("The original state was kept; {0} items new in version {1} were added to it." -f ($registry.Count + $services.Count + $tasks.Count - $before), $version) }
     else { Write-Log ("Original state saved: {0} registry values, {1} services, {2} scheduled tasks." -f $registry.Count, $services.Count, $tasks.Count) }
