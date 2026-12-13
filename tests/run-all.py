@@ -30,7 +30,7 @@ Areas
 Paths can be changed with environment variables: DOS_SCRATCH (sample results, bot repo, site checkout), DOS_TOOLBOX,
 DOS_SCHEDTEST, DOS_PWSH, DOS_DOTNET_ROOT. Nothing here needs the network or a token; Pester comes from tests/.vendor.
 """
-import argparse, json, os, shutil, subprocess, sys, tempfile, threading, time, shlex
+import argparse, json, os, random, shutil, subprocess, sys, tempfile, threading, time, shlex
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'lib'))
@@ -110,6 +110,10 @@ def main():
     waits = {}
     if want('E') and ctx.pwsh:
         nunit = os.path.join(ctx.tmp, 'pester.xml')
+        # The random states of UndoRoundTrip.Tests.ps1: the seed is chosen and printed here, so every run can be repeated.
+        env.setdefault('DOS_PROP_SEED', str(random.randrange(1, 1000000000)))
+        print(f'  Undo round trip: repeat these random states with DOS_PROP_SEED={env["DOS_PROP_SEED"]} DOS_PROP_N={env.get("DOS_PROP_N", "200")}'
+              ' (a failure names the seed of its own case)\n', flush=True)
         w = background([ctx.pwsh, '-NoProfile', '-NonInteractive', '-File', os.path.join(HERE, 'pester', 'run.ps1'), '-Out', nunit], env, timeout=1200)
         waits['E'] = lambda w=w: (lambda r: (r[0], r[1], nunit, r[3]))(w())
     if want('G') and cargo and os.path.isfile(os.path.join(ctx.toolbox, 'core', 'Cargo.toml')):

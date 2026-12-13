@@ -63,6 +63,17 @@ Describe 'Save-State.ps1' {
         $global:DosCalls | Where-Object { $_ -like 'acl *' } | Should -Not -BeNullOrEmpty -Because 'the data folder gets its protected access list first'
     }
 
+    It 'the Windows version key cannot be read (property test, case seed 224619703): its values are "unreadable", the install goes on' {
+        $cv = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+        $global:DosRegDenied = @($cv.ToLower())
+        $r = Invoke-DosScript $script:ss
+        $r.Code | Should -Be 0 -Because $r.Out
+        $s = Get-Content -Raw $script:state | ConvertFrom-Json
+        @($s.registry | Where-Object { $_.path -eq $cv }).Count | Should -BeGreaterThan 0
+        $s.registry | Where-Object { $_.path -eq $cv } | ForEach-Object { $_.unreadable | Should -BeTrue }
+        $s.build | Should -Be ''
+    }
+
     It 'second install: the original state is kept, only new items are added, versions appended (File.Replace with [NullString])' {
         New-Item -ItemType Directory -Force -Path $script:sb.Undo | Out-Null
         $first = $script:items | Where-Object kind -eq 'R' | Select-Object -First 1

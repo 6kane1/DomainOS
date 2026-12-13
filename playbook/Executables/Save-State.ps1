@@ -213,7 +213,8 @@ try {
         $state = [ordered]@{
             saved     = (Get-Date).ToString('o')
             user      = (Get-DomainOSUser).Full
-            build     = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuild
+            # (for information only: a key that cannot be read must not stop the install here)
+            build     = [string](Get-RegistryEntry 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'CurrentBuild').data
             hibernate = [bool](Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -ErrorAction SilentlyContinue).HibernateEnabled
             oneDrive  = [bool](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).OneDrive -or (Test-Path (Join-Path (Get-DomainOSUserFolder 'LocalApplicationData') 'Microsoft\OneDrive\OneDrive.exe'))
             apps      = $apps

@@ -11,7 +11,7 @@ refuses to build on any failure, then checks the packed archive (area I) and del
 Areas: A playbook.conf, B YAML task files (AME schema + safety rules), C Undo consistency, D PowerShell static analysis
 (PS 5.1 compatibility, BOM, $null into .NET, %USERNAME%), E Pester tests that RUN Save-State / Restore-Defaults / Undo / Undo-AsSystem /
 Install-DomainOS / Run-Setup in a sandbox with a fake registry: updates from every published version (Upgrade), random
-states through save, install and Undo (UndoRoundTrip, 200 per run; DOS_PROP_N / DOS_PROP_SEED), the functions of Check, F guide pages in node, G Toolbox `cargo test` (toolbox/core with
+states through save, install and Undo (UndoRoundTrip, 200 per run; DOS_PROP_N / DOS_PROP_SEED; run-all.py prints the seed), the functions of Check, F guide pages in node, G Toolbox `cargo test` (toolbox/core with
 `--features testsupport`, toolbox/threadmap; 376 tests), H Discord bot,
 I built .apbx, J website + signed update feeds, K DomainSchedTest, L GitHub workflows + status card.
 Needs python3 (PyYAML, cryptography, Pillow), PowerShell 7 (~/sdk/pwsh or DOS_PWSH), Rust 1.100.0 (cargo, area G), the
