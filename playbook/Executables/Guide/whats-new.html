@@ -51,11 +51,79 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.11", date: "2026-12-13",
+    groups: [
+      { en: "Updates and Undo", ru: "Обновление и откат", items: [
+        { en: "Undo now covers every version ever published: settings left by 2.5.7, 2.5.8 and 2.2.x are put back on this update or by Undo. If Undo meets a saved item it does not know, it keeps the saved state instead of deleting it.",
+          ru: "Откат теперь покрывает все когда-либо вышедшие версии: то, что осталось от 2.5.7, 2.5.8 и 2.2.x, возвращается при этом обновлении или откатом. Если откат встречает сохранённый пункт, которого не знает, он не удаляет сохранённое состояние." },
+        { en: "An option you no longer tick is put back on the update: search, printing and other services, the 26H2 pin, drivers, notifications, hibernation, power plan, wallpapers, taskbar pins. What you changed yourself stays.",
+          ru: "Снятая при обновлении галочка возвращает то, что меняла опция: поиск, печать и другие службы, закрепление на 26H2, драйверы, уведомления, гибернацию, план питания, обои, значки панели задач. Изменённое вами самими остаётся." },
+        { en: "Device power saving: devices added after the first install are put back by Undo too. An install that was cut off is no longer shown as applied.",
+          ru: "Энергосбережение устройств: откат возвращает и те устройства, что появились после первой установки. Оборванная установка больше не считается применённой." },
+      ] },
+      { en: "UAC", ru: "UAC", items: [
+        { en: "Without the option \"no UAC prompt\" Windows asks Yes / No again, as it does by default. 2.2.6-2.5.10 asked for the password or PIN every time.",
+          ru: "Без опции «без окна UAC» Windows снова спрашивает «Да / Нет», как по умолчанию. 2.2.6-2.5.10 каждый раз просили пароль или PIN." },
+      ] },
+      { en: "Cleanup of 2.5.7 is back, always applied (without the look of 2.5.8)", ru: "Чистка из 2.5.7 возвращена, применяется всегда (без оформления 2.5.8)", items: [
+        { en: "Delivery Optimization downloads only from Microsoft; less advertising in Settings, Start and Explorer, the Home page of Settings is hidden; Edge without first-run window, shopping assistant, recommendations and sidebar; Find my device and the DiagTrack trace session off.",
+          ru: "Оптимизация доставки качает только с серверов Microsoft; меньше рекламы в Параметрах, Пуске и проводнике, главная страница Параметров скрыта; Edge без окна первого запуска, помощника покупок, рекомендаций и боковой панели; «Поиск устройства» и сессия трассировки DiagTrack выключены." },
+        { en: "Quick Assist is removed (scammers use it). Need it? Install it again from the Microsoft Store.",
+          ru: "Quick Assist удалён (им пользуются мошенники). Нужен? Поставьте его снова из Microsoft Store." },
+      ] },
+      { en: "Five hardware options are back, all off by default", ru: "Пять опций оборудования возвращены, все по умолчанию выключены", items: [
+        { en: "No printer (Print to PDF stops too), no file sharing from this PC, no sensors / fingerprint / smart cards / location, no face sign-in, no Fax and Scan. Undo puts every one back.",
+          ru: "Без принтера (не работает и «Печать в PDF»), без общего доступа к этому ПК, без датчиков, отпечатка, смарт-карт и геолокации, без входа по лицу, без факса и сканирования (Fax and Scan). Откат возвращает каждую." },
+      ] },
+      { en: "Check Domain OS", ru: "Check Domain OS", items: [
+        { en: "Your own choices (light theme, another power plan, an app you installed again) are INFO, not FAIL.",
+          ru: "Ваш собственный выбор (светлая тема, другой план питания, снова поставленное приложение) это INFO, а не FAIL." },
+        { en: "New section \"Hardware and stability\": WHEA errors with the processor number, graphics driver errors, PCIe link, Resizable BAR, memory speed, GPU scheduling. Blue screens are found even with error reporting off. Reads only.",
+          ru: "Новый раздел «Hardware and stability»: ошибки WHEA с номером процессора, ошибки видеодрайвера, линия PCIe, Resizable BAR, скорость памяти, планирование GPU. Синие экраны находятся и при выключенных отчётах об ошибках. Только чтение." },
+        { en: "Warns when the Weekly upkeep task is missing, about more harmful values left by other tools and about two network boosters at once.",
+          ru: "Предупреждает, если пропало задание Weekly upkeep, о новых вредных значениях от других программ и о двух сетевых ускорителях сразу." },
+      ] },
+      { en: "Install", ru: "Установка", items: [
+        { en: "A re-install is shorter: the lists of tasks and apps are read once, Visual C++ is not downloaded again when it is current.",
+          ru: "Повторная установка короче: списки заданий и приложений читаются один раз, Visual C++ не качается снова, если он свежий." },
+        { en: "Known and open: whether the new Windows Search of 26H2 obeys our \"no web results\" policy is not proven. Check shows both switches.",
+          ru: "Открытый вопрос: слушается ли новый поиск Windows 26H2 нашей политики «без веб-результатов», не доказано. Check показывает оба переключателя." },
+      ] },
+    ] },
   { v: "2.5.10", date: "2026-12-11",
     groups: [
       { en: "Test build", ru: "Тестовая сборка", items: [
         { en: "Same as 2.5.6 (the look and cleanup changes of 2.5.7/2.5.8 are not in this build). Long-DPC values left by earlier test builds are now removed even when they were recorded as original after an Undo.",
           ru: "То же, что 2.5.6 (изменения внешнего вида и очистки из 2.5.7/2.5.8 в эту сборку не входят). Значения длинных DPC, оставленные прошлыми тестовыми сборками, теперь удаляются, даже если после отката они были записаны как исходные." },
+      ] },
+    ] },
+  { v: "2.5.7", date: "2026-12-11",
+    groups: [
+      { en: "Cleanup, always applied", ru: "Чистка, применяется всегда", items: [
+        { en: "Delivery Optimization downloads only from Microsoft: the PC no longer shares updates with other PCs (DODownloadMode 0).",
+          ru: "Оптимизация доставки качает только с серверов Microsoft: ПК больше не раздаёт обновления другим ПК (DODownloadMode 0)." },
+        { en: "Less advertising: no online tips in Settings, Settings Home page hidden, no search highlights in Start, no account notifications in Start, no OneDrive / Microsoft 365 ads in Explorer.",
+          ru: "Меньше рекламы: нет онлайн-советов в Параметрах, главная страница Параметров скрыта, нет «интересного в поиске» в Пуске, нет уведомлений учётной записи в Пуске и рекламы OneDrive / Microsoft 365 в проводнике." },
+        { en: "Edge stays, without the first-run window, shopping assistant, recommendations and sidebar; Edge updates no longer put the desktop shortcut back.",
+          ru: "Edge остаётся, но без окна первого запуска, помощника покупок, рекомендаций и боковой панели; обновления Edge больше не возвращают ярлык на рабочий стол." },
+        { en: "The DiagTrack trace session (Diagtrack-Listener) no longer starts at boot; Find my device is off.",
+          ru: "Сессия трассировки DiagTrack (Diagtrack-Listener) больше не запускается при загрузке; «Поиск устройства» выключен." },
+        { en: "Quick Assist is removed (scammers use it). Need it? Install it again from the Microsoft Store.",
+          ru: "Quick Assist удалён (им пользуются мошенники). Нужен? Поставьте его снова из Microsoft Store." },
+      ] },
+      { en: "New options, all off by default", ru: "Новые опции, все по умолчанию выключены", items: [
+        { en: "No printer: print services off (printing and Print to PDF stop working).",
+          ru: "Без принтера: службы печати выключены (печать и «Печать в PDF» перестают работать)." },
+        { en: "No file sharing from this PC: the Server service off (other PCs' shares still open).",
+          ru: "Без общего доступа к этому ПК: служба «Сервер» выключена (чужие общие папки открываются)." },
+        { en: "No sensors, fingerprint, smart cards, location: breaks fingerprint sign-in, smart cards, automatic time zone, laptop rotation and brightness sensors.",
+          ru: "Без датчиков, отпечатка, смарт-карт, геолокации: перестают работать вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и датчик яркости ноутбука." },
+        { en: "No face sign-in: Windows Hello face removed (only for PCs without an IR camera).",
+          ru: "Без входа по лицу: распознавание лица Windows Hello удаляется (только для ПК без ИК-камеры)." },
+        { en: "No fax and scan: Windows Fax and Scan removed, Fax service off (some scanners need it).",
+          ru: "Без факса и сканирования: «Факсы и сканирование» удаляются, служба «Факс» выключена (некоторым сканерам это нужно)." },
+        { en: "Undo puts every service back and installs the two components again (needs Windows Update; otherwise Settings > System > Optional features).",
+          ru: "Откат возвращает все службы и ставит оба компонента снова (нужен Центр обновления; иначе Параметры > Система > Дополнительные компоненты)." },
       ] },
     ] },
   { v: "2.5.6", date: "2026-12-11",
