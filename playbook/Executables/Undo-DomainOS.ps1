@@ -140,13 +140,26 @@ if (-not $allowed) {
 # the PC's own Windows-key remapping (ScancodeMapBefore): it is read here, before the reset, for the block further down.
 $tbExe = Join-Path $env:ProgramFiles 'Domain OS\DomainScheduler.exe'
 $scancodeBefore = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Toolbox' -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue).ScancodeMapBefore
-$toolboxReset = $false
+$toolboxReset = $false; $toolboxKept = $false
+$toolboxData = Join-Path $env:ProgramData 'Domain OS Toolbox'
+$toolboxBackups = @('irq-backup.json', 'irq-auto-backup.json', 'device-boot-guard.json', 'nvidia-backup.json', 'reserved-cpusets.bak', 'system-changes-backup.json', 'startup-removed.json', 'gpu-undervolt.json')
 if ((Test-Path -LiteralPath $tbExe) -and $PSCmdlet.ShouldProcess('Domain OS app', 'full reset (priorities, power, overclocking, devices, its settings and data)')) {
     Get-Process -Name 'DomainScheduler' | Stop-Process -Force
     Start-Sleep -Seconds 1
     try {
         $p = Start-Process -FilePath $tbExe -ArgumentList '--uninstall' -PassThru -WindowStyle Hidden -ErrorAction Stop
-        if ($p.WaitForExit(90000)) { $toolboxReset = $true; $done++; Write-Log 'Toolbox: full reset done.' }
+        $null = $p.Handle   # Windows PowerShell 5.1 knows the exit code only when the handle was opened while it ran
+        if ($p.WaitForExit(90000)) {
+            # Toolbox 2.1.1-test7 and later: 0 = everything is back, 1 = something is not, its backup was kept (also when a game
+            # runs: the reset is refused then). Older versions always answer 0. No code: the backups left in the folder decide.
+            $toolboxReset = $true     # it ran or said no: the devices are not touched a second time below
+            $kept = @($toolboxBackups | Where-Object { Test-Path -LiteralPath (Join-Path $toolboxData $_) })
+            if ($p.ExitCode -eq 0 -or ($null -eq $p.ExitCode -and $kept.Count -eq 0)) { $done++; Write-Log 'Toolbox: full reset done.' }
+            else {
+                $toolboxKept = $true; $failed++
+                Write-Log "FAILED Toolbox full reset: not everything could be put back (graphics card, NVIDIA driver, interrupts, reserved cores, system changes or autostart entries). Its backups are KEPT in $toolboxData$(if ($kept.Count) { ': ' + ($kept -join ', ') }). If a game is running, close the game and run Undo Domain OS again."
+            }
+        }
         else { $failed++; Write-Log 'FAILED Toolbox full reset: no answer within 90 s' }
     } catch { $failed++; Write-Log "FAILED Toolbox full reset: $($_.Exception.Message)" }
 }
@@ -502,7 +515,7 @@ if ($complete -and (Test-Path -LiteralPath $optKey) -and $PSCmdlet.ShouldProcess
 
 # ---- after a COMPLETE undo: everything else Domain OS put on the PC (since 2.5.3) ------------------------------------
 $cleanupTask = 'Domain OS cleanup after Undo'
-$foldersGone = @((Join-Path $env:ProgramFiles 'Domain OS'), $DomainOSData, (Join-Path $env:ProgramData 'Domain OS Toolbox'))
+$foldersGone = @((Join-Path $env:ProgramFiles 'Domain OS'), $DomainOSData, $toolboxData)
 if ($complete -and $PSCmdlet.ShouldProcess('Domain OS', 'remove the Start menu folder, the \Domain OS\ tasks, HKLM\SOFTWARE\Domain OS and (after Undo ends) its folders')) {
     Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS') -Recurse -Force -ErrorAction SilentlyContinue
     # Every task left under \Domain OS\ is Domain OS' own (Setup check, one-time pages, Domain Net, Dock, upkeep): removed,
@@ -570,6 +583,7 @@ if (-not $WhatIfPreference) {
         Write-Log 'Restart the computer to finish. After the restart another version of the playbook can be applied like the first time.'
     } else {
         if ($failed -gt 0) { Write-Log "$failed item(s) could not be put back (see the FAILED lines above). The saved state is KEPT: restart the computer and run Undo Domain OS again." }
+        if ($toolboxKept) { Write-Log "Toolbox could not put everything back: close the game if one is running and run Undo Domain OS again. Its backups stay in $toolboxData and the program in `"C:\Program Files\Domain OS`"." }
         if ($skipped -gt 0) { Write-Log "$skipped saved item(s) are not known to this version of Undo (see the Skipped lines above), so they were left as they are. The saved state is KEPT: install the newest Domain OS and run its Undo, or set them by hand from state.json and then delete the folders." }
         Write-Log 'Kept for that: "C:\ProgramData\Domain OS" (the saved original state), "C:\Program Files\Domain OS" (Undo itself) and Start > Domain OS.'
         # recorded, so Check Domain OS reports an unfinished Undo instead of comparing with the playbook's changes

@@ -255,6 +255,47 @@ Describe 'Undo-DomainOS.ps1' {
         $r.Code | Should -Be 0 -Because $r.Out
     }
 
+    It 'Toolbox full reset ends with <code> (backups left: <left>): <what>' -TestCases @(
+        @{ code = 0; left = $false; complete = $true; what = 'a complete undo, the folders are scheduled for deletion' }
+        @{ code = 1; left = $true; complete = $false; what = 'nothing is deleted, the backups are named, close the game and run Undo again' }
+        @{ code = $null; left = $false; complete = $true; what = 'no exit code and no backup left counts as done' }
+        @{ code = $null; left = $true; complete = $false; what = 'no exit code and a backup left does not' }
+    ) {
+        $s = Get-Content -Raw $script:state | ConvertFrom-Json
+        $s.registry = @($s.registry | Where-Object { $_.kind -ne 'Weird' -and $_.path -ne 'HKLM\SOFTWARE\Evil' })
+        $s.services = @($s.services | Where-Object { $_.name -ne 'WinDefend' }); $s.tasks = @($s.tasks | Where-Object { $_.path -notlike '*Windows Defender*' })
+        $s | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $script:state -Encoding UTF8
+        Set-Content -LiteralPath (Join-Path $env:ProgramFiles 'Domain OS/DomainScheduler.exe') -Value 'exe'
+        $tbData = Join-Path $env:ProgramData 'Domain OS Toolbox'
+        New-Item -ItemType Directory -Force -Path $tbData | Out-Null
+        if ($left) { foreach ($f in 'nvidia-backup.json', 'irq-backup.json') { Set-Content -LiteralPath (Join-Path $tbData $f) -Value '{}' } }
+        $global:DosTbCode = $code
+        $keep = ${function:global:Start-Process}
+        try {
+            ${function:global:Start-Process} = {
+                [CmdletBinding()] param([Parameter(Position = 0)][string]$FilePath, [Parameter(Position = 1)]$ArgumentList, [string]$Verb, [switch]$PassThru, [switch]$Wait, [string]$WindowStyle)
+                $global:DosStarted.Add([pscustomobject]@{ FilePath = $FilePath; ArgumentList = $ArgumentList; Verb = $Verb })
+                [pscustomobject]@{ Handle = 1; ExitCode = $global:DosTbCode } | Add-Member -MemberType ScriptMethod -Name WaitForExit -Value { $true } -PassThru
+            }
+            $r = Invoke-DosScript $script:undo
+        } finally { ${function:global:Start-Process} = $keep }
+        @($global:DosStarted | Where-Object { $_.ArgumentList -eq '--uninstall' }).Count | Should -Be 1
+        @($global:DosStarted | Where-Object { $_.ArgumentList -eq '--revert-devices' }).Count | Should -Be 0
+        $cleanup = @($global:DosRegisteredTasks | Where-Object Name -eq 'Domain OS cleanup after Undo').Count
+        if ($complete) {
+            $r.Code | Should -Be 0 -Because $r.Out
+            $cleanup | Should -Be 1
+        } else {
+            $r.Code | Should -Be 1 -Because $r.Out
+            $cleanup | Should -Be 0
+            Test-Path -LiteralPath $script:state | Should -BeTrue
+            Test-Path -LiteralPath (Join-Path $tbData 'nvidia-backup.json') | Should -BeTrue
+            $r.Out | Should -Match 'FAILED Toolbox full reset: .*irq-backup\.json, nvidia-backup\.json'
+            $r.Out | Should -Match 'Toolbox could not put everything back: close the game if one is running and run Undo Domain OS again'
+            Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl' 'Win32PrioritySeparation' | Should -Be 38 -Because 'the playbook part is put back all the same'
+        }
+    }
+
     It 'an incomplete undo keeps the saved state, the tools and the Start menu folder, and schedules no deletion' {
         $menu = Join-Path $env:ProgramData 'Microsoft/Windows/Start Menu/Programs/Domain OS'
         Test-Path -LiteralPath $menu | Should -BeTrue
