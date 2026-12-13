@@ -50,6 +50,16 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'ShowRecommendationsEnabled', data: '0', type: REG_DWORD, errorAction: Log}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'HubsSidebarEnabled', data: '0', type: REG_DWORD, errorAction: Log}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate', value: 'CreateDesktopShortcutDefault', data: '0', type: REG_DWORD, errorAction: Log}
+  # Since 2.5.11 (documented Edge policies): no browsing data sent to personalise advertising and news, no collection of
+  # what is typed into other search engines, no offers and tips about Microsoft services (the changing new-tab background
+  # with its captions goes too).
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'PersonalizationReportingEnabled', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'Edge3PSerpTelemetryEnabled', data: '0', type: REG_DWORD, errorAction: Log}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Edge', value: 'SpotlightExperiencesAndRecommendationsEnabled', data: '0', type: REG_DWORD, errorAction: Log}
+  # Since 2.5.11: web sites do not get the list of the user's languages from Windows (Microsoft Learn, Manage connections
+  # from Windows operating system components, 18.1; the switch "Let websites show me locally relevant content" of
+  # Settings). A site may then open in another language. [check: warn] the user may turn it back on.
+  - !registryValue: {path: 'HKCU\Control Panel\International\User Profile', value: 'HttpAcceptLanguageOptOut', data: '1', type: REG_DWORD, errorAction: Log}
 
   # Scheduled data collection. The compatibility appraiser is known for long disk and CPU bursts.
   - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser', operation: disable, errorAction: Ignore}

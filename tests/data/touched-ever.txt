@@ -61,6 +61,7 @@ R|HKCU\Control Panel\Desktop|JPEGImportQuality
 R|HKCU\Control Panel\Desktop|TileWallpaper
 R|HKCU\Control Panel\Desktop|Wallpaper
 R|HKCU\Control Panel\Desktop|WallpaperStyle
+R|HKCU\Control Panel\International\User Profile|HttpAcceptLanguageOptOut
 R|HKCU\Control Panel\Mouse|MouseSpeed
 R|HKCU\Control Panel\Mouse|MouseThreshold1
 R|HKCU\Control Panel\Mouse|MouseThreshold2
@@ -145,10 +146,13 @@ R|HKLM\SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests
 R|HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate|CreateDesktopShortcutDefault
 R|HKLM\SOFTWARE\Policies\Microsoft\Edge|BackgroundModeEnabled
 R|HKLM\SOFTWARE\Policies\Microsoft\Edge|DiagnosticData
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|Edge3PSerpTelemetryEnabled
 R|HKLM\SOFTWARE\Policies\Microsoft\Edge|EdgeShoppingAssistantEnabled
 R|HKLM\SOFTWARE\Policies\Microsoft\Edge|HideFirstRunExperience
 R|HKLM\SOFTWARE\Policies\Microsoft\Edge|HubsSidebarEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|PersonalizationReportingEnabled
 R|HKLM\SOFTWARE\Policies\Microsoft\Edge|ShowRecommendationsEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|SpotlightExperiencesAndRecommendationsEnabled
 R|HKLM\SOFTWARE\Policies\Microsoft\Edge|StartupBoostEnabled
 R|HKLM\SOFTWARE\Policies\Microsoft\FindMyDevice|AllowFindMyDevice
 R|HKLM\SOFTWARE\Policies\Microsoft\InputPersonalization|AllowInputPersonalization

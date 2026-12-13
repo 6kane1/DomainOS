@@ -695,6 +695,11 @@ CLEAN_ALWAYS = [  # (file, path, value, data, type, check)
     ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'ShowRecommendationsEnabled', '0', 'REG_DWORD', 'fail'),
     ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'HubsSidebarEnabled', '0', 'REG_DWORD', 'fail'),
     ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate', 'CreateDesktopShortcutDefault', '0', 'REG_DWORD', 'fail'),
+    # 2.5.11 (owner 2026-12-14): the values of DomainOps/registry-clean/Clean-Registry.ps1
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'PersonalizationReportingEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'Edge3PSerpTelemetryEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'SpotlightExperiencesAndRecommendationsEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\Control Panel\\International\\User Profile', 'HttpAcceptLanguageOptOut', '1', 'REG_DWORD', 'warn'),
     ('privacy.yml', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener', 'Start', '0', 'REG_DWORD', 'warn'),
     ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice', 'AllowFindMyDevice', '0', 'REG_DWORD', 'fail'),
     ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer', 'SettingsPageVisibility', 'hide:home', 'REG_SZ', 'fail'),

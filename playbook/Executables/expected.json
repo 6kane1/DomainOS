@@ -1,6 +1,6 @@
 {
  "version": "2.5.11",
- "generated": "2026-12-13T19:21:25Z",
+ "generated": "2026-12-13T23:52:01Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -117,7 +117,7 @@
  "taskFiles": {
   "Tasks/options.yml": "C3098BD3AC61967E5DA62108E2ABB5F8A2858C74B213B73565A59B9E0FC6C07F",
   "Tasks/apps.yml": "3282453B15FEAECEA64E62379ED5E72615E05CC4717A330B73A55E5CE91917F5",
-  "Tasks/privacy.yml": "9B68B20DFCC7D227901B3483B5FA5374B8661C66A4CFDB7EA6864792FD187225",
+  "Tasks/privacy.yml": "32231F887861086C6FE227172EC0085EADBA8A3C3ADBF5A15DAC482C32BA7A99",
   "Tasks/services.yml": "5B3017DE6DA8307AB3028B6C3B9D6EF55CCD6E9EB7E7728FBB2C6D5B9ECF5B1F",
   "Tasks/services-extended.yml": "56851E2E0696B0C982D3E953ACCF51990E64B0325A6D359D12F020FD8E4045B1",
   "Tasks/updates.yml": "329695288DE8DF75287D5D65E1DF84DC0D6598686073E74FAFAC3EC8399C5993",
@@ -1595,9 +1595,69 @@
    "data": "0"
   },
   {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 56,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "PersonalizationReportingEnabled",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 57,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "Edge3PSerpTelemetryEnabled",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 58,
+   "option": "",
+   "builds": [],
+   "check": "fail",
+   "hive": "HKLM",
+   "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+   "sub": "SOFTWARE\\Policies\\Microsoft\\Edge",
+   "value": "SpotlightExperiencesAndRecommendationsEnabled",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "0"
+  },
+  {
+   "kind": "registryValue",
+   "file": "Tasks/privacy.yml",
+   "line": 62,
+   "option": "",
+   "builds": [],
+   "check": "warn",
+   "hive": "HKCU",
+   "path": "HKCU\\Control Panel\\International\\User Profile",
+   "sub": "Control Panel\\International\\User Profile",
+   "value": "HttpAcceptLanguageOptOut",
+   "type": "REG_DWORD",
+   "operation": "add",
+   "data": "1"
+  },
+  {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 55,
+   "line": 65,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1607,7 +1667,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 56,
+   "line": 66,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1617,7 +1677,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 58,
+   "line": 68,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1627,7 +1687,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 61,
+   "line": 71,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1642,7 +1702,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 62,
+   "line": 72,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1652,7 +1712,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 63,
+   "line": 73,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1662,7 +1722,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 64,
+   "line": 74,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1672,7 +1732,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 65,
+   "line": 75,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1682,7 +1742,7 @@
   {
    "kind": "scheduledTask",
    "file": "Tasks/privacy.yml",
-   "line": 66,
+   "line": 76,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1692,7 +1752,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 70,
+   "line": 80,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1707,7 +1767,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 71,
+   "line": 81,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1722,7 +1782,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 72,
+   "line": 82,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1737,7 +1797,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 73,
+   "line": 83,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1752,7 +1812,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 76,
+   "line": 86,
    "option": "",
    "builds": [],
    "check": "user",
@@ -1767,7 +1827,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 77,
+   "line": 87,
    "option": "",
    "builds": [],
    "check": "user",
@@ -1782,7 +1842,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 79,
+   "line": 89,
    "option": "",
    "builds": [],
    "check": "user",
@@ -1797,7 +1857,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 81,
+   "line": 91,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1812,7 +1872,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 82,
+   "line": 92,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1827,7 +1887,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 85,
+   "line": 95,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1842,7 +1902,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 87,
+   "line": 97,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1857,7 +1917,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 89,
+   "line": 99,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1872,7 +1932,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 90,
+   "line": 100,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1887,7 +1947,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 93,
+   "line": 103,
    "option": "",
    "builds": [],
    "check": "user",
@@ -1902,7 +1962,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 94,
+   "line": 104,
    "option": "",
    "builds": [],
    "check": "user",
@@ -1917,7 +1977,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 96,
+   "line": 106,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1932,7 +1992,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 99,
+   "line": 109,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1947,7 +2007,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 100,
+   "line": 110,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1962,7 +2022,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 103,
+   "line": 113,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -1977,7 +2037,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 108,
+   "line": 118,
    "option": "",
    "builds": [],
    "check": "warn",
@@ -1992,7 +2052,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 110,
+   "line": 120,
    "option": "",
    "builds": [],
    "check": "warn",
@@ -2007,7 +2067,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/privacy.yml",
-   "line": 114,
+   "line": 124,
    "option": "",
    "builds": [],
    "check": "warn",
