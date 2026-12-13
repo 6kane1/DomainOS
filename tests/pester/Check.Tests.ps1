@@ -77,7 +77,7 @@ Describe 'Check Domain OS' {
         It 'expected.json marks the ordinary settings, and only those' {
             $items = (Get-Content -Raw -Encoding UTF8 (Join-Path $script:sb.Exe 'expected.json') | ConvertFrom-Json).items
             foreach ($n in 'AppsUseLightTheme', 'ToastEnabled', 'MouseSpeed', 'ShowTaskViewButton', 'ConsentPromptBehaviorAdmin') { @($items | Where-Object { $_.value -eq $n } | ForEach-Object { $_.check } | Select-Object -Unique) | Should -Be @('user') -Because $n }
-            @($items | Where-Object { $_.check -eq 'user' -and $_.hive -eq 'HKLM' -and $_.kind -eq 'registryValue' -and @('ConsentPromptBehaviorAdmin', 'PromptOnSecureDesktop') -notcontains $_.value }).Count | Should -Be 0
+            @($items | Where-Object { $_.check -eq 'user' -and $_.hive -eq 'HKLM' -and $_.kind -eq 'registryValue' -and $_.value -ne 'ConsentPromptBehaviorAdmin' }).Count | Should -Be 0
             @($items | Where-Object { $_.check -eq 'user' -and $_.path -like 'HKCU\Software\Policies\*' }).Count | Should -Be 0
         }
     }
@@ -190,6 +190,20 @@ Describe 'Check Domain OS' {
             $global:DosEvents = @((New-Event 41 'Microsoft-Windows-Kernel-Power' $t @{ BugcheckCode = 30 }), (New-Event 1001 'Microsoft-Windows-WER-SystemErrorReporting' $t.AddMinutes(1) @{} 'The bugcheck was: 0x0000001e (...)'))
             (Find (Invoke-Check { Test-WindowsHealth }) 'Blue screens (7 days)').Actual | Should -Match '^1:'
         }
+    }
+
+    It 'administrator prompt without our option: <v> is shown as "<text>", never a failure' -TestCases @(
+        @{ v = 0; text = 'without asking' }, @{ v = 2; text = 'stricter than the Windows default' }, @{ v = 5; text = 'the Windows default' }, @{ v = $null; text = 'the Windows default' }
+    ) {
+        $k = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+        if ($null -ne $v) { Set-DosRegValue $k 'ConsentPromptBehaviorAdmin' 'DWord' $v }
+        Set-DosRegValue $k 'PromptOnSecureDesktop' 'DWord' 0
+        $x = Find (Invoke-Check { Test-Notes }) 'Administrator prompt (UAC)'
+        $x.Status | Should -Be 'INFO'
+        $x.Actual | Should -Match $text
+        $x.Actual | Should -Match 'PromptOnSecureDesktop = 0'
+        $script:options = @('uac-no-prompt')
+        (Find (Invoke-Check { Test-Notes }) 'Administrator prompt (UAC)').Count | Should -Be 0 -Because 'the expected value is compared then'
     }
 
     It 'web search: shows the policy and the Windows switch, judges neither, and says it is not tested' {

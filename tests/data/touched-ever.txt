@@ -324,7 +324,6 @@ D|Microsoft.WindowsAlarms_8wekyb3d8bbwe
 D|Microsoft.WindowsCamera_8wekyb3d8bbwe
 D|Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe
 F|upgrade.json
-R|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|PromptOnSecureDesktop
 R|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile|DisableNotifications
 R|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile|EnableFirewall
 R|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile|DisableNotifications

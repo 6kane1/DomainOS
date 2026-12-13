@@ -1,6 +1,6 @@
 {
  "version": "2.5.11",
- "generated": "2026-12-13T18:47:09Z",
+ "generated": "2026-12-13T19:21:25Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -122,7 +122,7 @@
   "Tasks/services-extended.yml": "56851E2E0696B0C982D3E953ACCF51990E64B0325A6D359D12F020FD8E4045B1",
   "Tasks/updates.yml": "329695288DE8DF75287D5D65E1DF84DC0D6598686073E74FAFAC3EC8399C5993",
   "Tasks/gaming.yml": "DABBAACCFB915F72EAE6878D1D4FDC2C1AD168964826A5FB802DBB8E884DBEFE",
-  "Tasks/interface.yml": "FF220CA44EC9F46A9EEA286FBB51EDEFD8EF72BA8ACAACE8932B400F8D128A52",
+  "Tasks/interface.yml": "B00318D5129FD25F81A7E899AAB63B807948110CF2CA450C94B7BA9A96E2783B",
   "Tasks/software.yml": "57FCB511447F0D7E7023260DF9C7A431F2754FE10C618F24F7DE6C7906C9B6CC"
  },
  "items": [
@@ -3419,37 +3419,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 56,
-   "option": "!uac-no-prompt",
-   "builds": [],
-   "check": "user",
-   "hive": "HKLM",
-   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
-   "sub": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
-   "value": "ConsentPromptBehaviorAdmin",
-   "type": "REG_DWORD",
-   "operation": "add",
-   "data": "5"
-  },
-  {
-   "kind": "registryValue",
-   "file": "Tasks/interface.yml",
-   "line": 58,
-   "option": "!uac-no-prompt",
-   "builds": [],
-   "check": "user",
-   "hive": "HKLM",
-   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
-   "sub": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
-   "value": "PromptOnSecureDesktop",
-   "type": "REG_DWORD",
-   "operation": "add",
-   "data": "1"
-  },
-  {
-   "kind": "registryValue",
-   "file": "Tasks/interface.yml",
-   "line": 61,
+   "line": 57,
    "option": "",
    "builds": [],
    "check": "user",
@@ -3464,7 +3434,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 63,
+   "line": 59,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3479,7 +3449,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 68,
+   "line": 64,
    "option": "",
    "builds": [],
    "check": "user",
@@ -3494,7 +3464,7 @@
   {
    "kind": "run",
    "file": "Tasks/interface.yml",
-   "line": 73,
+   "line": 69,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3505,7 +3475,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 86,
+   "line": 82,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3520,7 +3490,7 @@
   {
    "kind": "registryValue",
    "file": "Tasks/interface.yml",
-   "line": 87,
+   "line": 83,
    "option": "",
    "builds": [],
    "check": "fail",
@@ -3535,7 +3505,7 @@
   {
    "kind": "run",
    "file": "Tasks/interface.yml",
-   "line": 88,
+   "line": 84,
    "option": "",
    "builds": [],
    "check": "fail",

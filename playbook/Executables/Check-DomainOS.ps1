@@ -758,6 +758,17 @@ function Test-Notes {
         $new = & $say (Read-RegValue $script:UserHive 'Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsWebSuggestionsEnabled')
         Add-Result 'INFO' $area 'Web results in Start search' '' "policy DisableSearchBoxSuggestions = $pol (Domain OS sets 1); Windows' own switch IsWebSuggestionsEnabled = $new (Domain OS does not set it). Not tested yet: whether the new Windows Search of 26H2 obeys the policy. If Start still shows web results, switch them off in Settings > Privacy & security > Search"
     } else { Add-Result 'SKIP' $area 'Web results in Start search' '' 'no signed-in user registry to read' }
+    # The administrator prompt without our option: Domain OS leaves what the user or a company set (Restore-Defaults.ps1).
+    if ($script:OnPc -and (Test-Option 'uac-no-prompt') -eq $false) {
+        $pk = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; $what = 'Administrator prompt (UAC)'
+        $c = Read-RegValue $hklm $pk 'ConsentPromptBehaviorAdmin'; $d = Read-RegValue $hklm $pk 'PromptOnSecureDesktop'
+        $v = if ($c.Exists) { [string]$c.Data } else { '5' }
+        $dim = if ($d.Exists -and [string]$d.Data -eq '0') { '; the desktop is not dimmed for it (PromptOnSecureDesktop = 0), Windows ships with 1' } else { '' }
+        if ($c.Error -or $d.Error) { Add-Result 'SKIP' $area $what '' "cannot be read: $($c.Error)$($d.Error)" }
+        elseif ($v -eq '0') { Add-Result 'INFO' $area $what '' "programs get administrator rights without asking (ConsentPromptBehaviorAdmin = 0), although the Domain OS option for that is not chosen: set by you or another program, left as it is. Windows' own Yes / No: Control Panel > User Account Control settings$dim" }
+        elseif ($v -eq '5') { Add-Result 'INFO' $area $what '' "Yes / No, the Windows default$dim" }
+        else { Add-Result 'INFO' $area $what '' "stricter than the Windows default (ConsentPromptBehaviorAdmin = $v): your own or a company setting, left as it is$dim" }
+    }
     # The version Windows is held on and the end of its security updates.
     $wu = 'SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
     $on = Read-RegValue $hklm $wu 'TargetReleaseVersion'; $to = Read-RegValue $hklm $wu 'TargetReleaseVersionInfo'

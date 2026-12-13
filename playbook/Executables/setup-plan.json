@@ -2688,27 +2688,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:56",
-   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
-   "value": "ConsentPromptBehaviorAdmin",
-   "data": "5",
-   "type": "REG_DWORD",
-   "option": "!uac-no-prompt",
-   "errorAction": "Log"
-  },
-  {
-   "kind": "registryValue",
-   "src": "Tasks/interface.yml:58",
-   "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
-   "value": "PromptOnSecureDesktop",
-   "data": "1",
-   "type": "REG_DWORD",
-   "option": "!uac-no-prompt",
-   "errorAction": "Log"
-  },
-  {
-   "kind": "registryValue",
-   "src": "Tasks/interface.yml:61",
+   "src": "Tasks/interface.yml:57",
    "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
    "value": "TaskbarEndTask",
    "data": "1",
@@ -2717,7 +2697,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:63",
+   "src": "Tasks/interface.yml:59",
    "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
    "value": "DisplayParameters",
    "data": "1",
@@ -2726,7 +2706,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:68",
+   "src": "Tasks/interface.yml:64",
    "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
    "value": "",
    "data": "",
@@ -2735,7 +2715,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:73",
+   "src": "Tasks/interface.yml:69",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-ContextMenu.ps1\"",
    "runas": "currentUserElevated",
@@ -2748,7 +2728,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:86",
+   "src": "Tasks/interface.yml:82",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
    "value": "RegisteredOwner",
    "data": "Domain OS",
@@ -2757,7 +2737,7 @@
   },
   {
    "kind": "registryValue",
-   "src": "Tasks/interface.yml:87",
+   "src": "Tasks/interface.yml:83",
    "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
    "value": "RegisteredOrganization",
    "data": "Domain OS",
@@ -2766,7 +2746,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/interface.yml:88",
+   "src": "Tasks/interface.yml:84",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-DriveLabel.ps1\"",
    "runas": "currentUserElevated",

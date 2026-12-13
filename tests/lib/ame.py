@@ -514,10 +514,11 @@ def check_forbidden(actions, conf):
                 silent = (val == 'consentpromptbehavioradmin' and num == 0) or (val == 'promptonsecuredesktop' and num == 0)
                 if silent and str(a.get('option')) != uac_opt:
                     p.append(f'{w}: {a.get("value")} = {num} (no UAC prompt) only behind option "{uac_opt}", has option {a.get("option")!r}')
-                # 0 = no prompt (only behind the option); 5 = the Windows Yes / No prompt without the tick (owner 2026-12-13;
-                # 2.2.6-2.5.10 set 3 there, a password or PIN at every elevation).
-                if val == 'consentpromptbehavioradmin' and num not in (0, 5):
-                    p.append(f'{w}: ConsentPromptBehaviorAdmin = {num}: only 0 (option) or 5 (the Windows prompt) are expected')
+                # Only 0, behind the option. Without the tick nothing is written: a 5 (or 1 for the secure desktop) for
+                # everybody would weaken a stricter setting of the user or a company (owner's review 2026-12-13).
+                # Restore-Defaults.ps1 (Restore-UacPrompt) replaces the values earlier versions wrote.
+                if not silent:
+                    p.append(f'{w}: {a.get("value")} = {num}: only ConsentPromptBehaviorAdmin 0 behind "{uac_opt}" may be written by a task file')
             if val == 'enablelua':
                 p.append(f'{w}: EnableLUA must never be written')
         if t == '!service':

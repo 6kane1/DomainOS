@@ -151,6 +151,56 @@ Describe 'Update over an earlier version (Save-State + options + Restore-Default
         Svc 'WSearch' | Should -Be 2
     }
 
+    It 'administrator prompt, <name>: <before> before Domain OS, <now> now -> <want>' -TestCases @(
+        @{ name = 'update, 3 is ours (2.2.6-2.5.10)'; versions = @('2.5.10'); before = 5; now = 3; on = @(); want = 5 }
+        @{ name = 'update, 3 is ours, nothing was set before'; versions = @('2.3.0'); before = $null; now = 3; on = @(); want = 5 }
+        @{ name = 'update, 3 is the original'; versions = @('2.5.10'); before = 3; now = 3; on = @(); want = 3 }
+        @{ name = 'update, 3 is ours over a stricter own value'; versions = @('2.5.10'); before = 2; now = 3; on = @(); want = 2 }
+        @{ name = 'tick on, then off'; versions = @('2.5.10'); before = 5; now = 0; on = @('uac-no-prompt'); want = 5 }
+        @{ name = 'tick on, then off, stricter before'; versions = @('2.5.10'); before = 1; now = 0; on = @('uac-no-prompt'); want = 1 }
+        @{ name = 'tick on, then off, 0 before already'; versions = @('2.5.10'); before = 0; now = 0; on = @('uac-no-prompt'); want = 0 }
+        @{ name = 'last install ticked, 3 set by the user since'; versions = @('2.5.10'); before = 5; now = 3; on = @('uac-no-prompt'); want = 3 }
+        @{ name = 'not ticked before, 0 set by somebody else'; versions = @('2.5.10'); before = 5; now = 0; on = @(); want = 0 }
+        @{ name = 'own stricter value set after the install'; versions = @('2.5.10'); before = 5; now = 2; on = @(); want = 2 }
+        @{ name = '3 with a version that never wrote it'; versions = @('2.1.1'); before = 5; now = 3; on = @(); want = 3 }
+        @{ name = '2.2.4 wrote 5 over a stricter own value'; versions = @('2.2.4'); before = 2; now = 5; on = @(); want = 2 }
+        @{ name = 'the saved original could not be read'; versions = @('2.5.10'); before = 'unreadable'; now = 3; on = @(); want = 3 }
+    ) {
+        $k = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+        $e = if ($before -eq 'unreadable') { [ordered]@{ path = $k; name = 'ConsentPromptBehaviorAdmin'; exists = $null; unreadable = $true } } else { Reg $k 'ConsentPromptBehaviorAdmin' $before }
+        Save-TestState $versions @($e)
+        Set-DosRegValue $k 'ConsentPromptBehaviorAdmin' 'DWord' $now
+        Set-DosRegValue $k 'PromptOnSecureDesktop' 'DWord' 0
+        Set-Options ($script:defaults + $on)
+        $out = Update-DomainOS $script:defaults
+        Get-DosRegValue $k 'ConsentPromptBehaviorAdmin' | Should -Be $want -Because $out
+        Get-DosRegValue $k 'PromptOnSecureDesktop' | Should -Be 0 -Because 'no version ever wrote it'
+        if ($want -eq $now -and $now -ne 5) { $out | Should -Match 'Administrator prompt: .*left as it is' }
+    }
+
+    It 'administrator prompt: fresh install with <now> and no tick: left alone and logged' -TestCases @(@{ now = 2 }, @{ now = 3 }, @{ now = 0 }) {
+        $k = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+        Set-DosRegValue $k 'ConsentPromptBehaviorAdmin' 'DWord' $now
+        $out = Update-DomainOS $script:defaults
+        Get-DosRegValue $k 'ConsentPromptBehaviorAdmin' | Should -Be $now
+        $out | Should -Match 'Administrator prompt: .*left as it is'
+    }
+
+    It 'administrator prompt: put right once; a 3 the user sets afterwards stays on the next update' {
+        $k = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+        Save-TestState @('2.5.10') @((Reg $k 'ConsentPromptBehaviorAdmin' 5))
+        Set-DosRegValue $k 'ConsentPromptBehaviorAdmin' 'DWord' 3
+        Set-Options $script:defaults
+        $global:DosRegProtected = @($k.ToLower())
+        (Update-DomainOS $script:defaults) | Should -Match 'NOT PUT BACK: the administrator prompt'
+        $global:DosRegProtected = @()
+        $null = Update-DomainOS $script:defaults
+        Get-DosRegValue $k 'ConsentPromptBehaviorAdmin' | Should -Be 5 -Because 'the first try was refused, the second is not'
+        Set-DosRegValue $k 'ConsentPromptBehaviorAdmin' 'DWord' 3
+        $null = Update-DomainOS $script:defaults
+        Get-DosRegValue $k 'ConsentPromptBehaviorAdmin' | Should -Be 3
+    }
+
     It 'what Windows refuses is kept for the next install, named in the log, and the install goes on' {
         Save-TestState @('2.5.10') @() @([ordered]@{ name = 'WSearch'; start = 2; running = $true })
         Set-Svc 'WSearch' 4

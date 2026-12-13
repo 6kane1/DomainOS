@@ -8,7 +8,8 @@
        coming back; in the second run the per-user values, the wallpapers and the taskbar pins. Again only while it still
        holds Domain OS's own value. Removed apps, OneDrive, the runtimes and Toolbox are not installed or uninstalled here.
     3. (2.5.11) What the look of 2.5.8 left: drive and folder icon, the About entry, the theme files, the light pictures.
-    4. The long DPC thresholds of 2.5.4–2.5.5, only while they hold 50 / 2 (since 2.5.10 also when an install after an
+    4. The administrator prompt, without the option uac-no-prompt: only a value Domain OS wrote (see Restore-UacPrompt).
+    5. The long DPC thresholds of 2.5.4–2.5.5, only while they hold 50 / 2 (since 2.5.10 also when an install after an
        Undo recorded them as the original).
 
   main.yml runs it twice, right after the new options were recorded (Tasks\options.yml) and before the first change:
@@ -159,6 +160,10 @@ $up = Read-DomainOSUpgrade $undoDir
 # The versions applied before this install ("versions" ends with this one).
 $earlier = @(@($state.versions) | Where-Object { $_ }) ; if ($earlier.Count) { $earlier = @($earlier | Select-Object -First ($earlier.Count - 1)) }
 function Test-Older($list, [string]$than) { foreach ($v in $list) { try { if ([version]("$v" -replace '[^\d\.].*$', '') -lt [version]$than) { return $true } } catch { } } return $false }
+function Test-Between($list, [string]$from, [string]$to) {
+    foreach ($v in $list) { try { $x = [version]("$v" -replace '[^\d\.].*$', ''); if ($x -ge [version]$from -and $x -le [version]$to) { return $true } } catch { } }
+    return $false
+}
 # An older version applied after the last put-back may have set everything again: the "once" marks no longer count.
 if (Test-Older @($earlier | Select-Object -Skip $up.seen) '2.5.11') { $up.putBack = @() }
 $up.seen = $earlier.Count
@@ -171,6 +176,44 @@ function Test-On([string]$opt) {       # does an action with this option run in 
 }
 # The task files change this item in this install, whatever is put back here: it is left to them.
 function Test-Applied($i) { foreach ($x in $items) { if ($x.kind -eq $i.kind -and $x.path -eq $i.path -and $x.name -eq $i.name -and (Test-On $x.option)) { return $true } } return $false }
+
+# The administrator prompt (ConsentPromptBehaviorAdmin) when the option is not ticked. Domain OS wrote 0 (option ticked; up to
+# 2.1.8 ticked by default), 5 (2.1.9-2.2.4) and 3 (2.2.6-2.5.10). Only such a value is replaced: by the original when that was a
+# stricter one (1-4), else by Windows' own 5 (Yes / No). It counts as ours only when a version that wrote it was applied here and
+# the saved original is another value. Everything else is the user's or a company's: left alone and logged, never weakened.
+# PromptOnSecureDesktop was never written by any version, so it is not touched. Returns $false when a write failed.
+function Restore-UacPrompt {
+    $key = 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; $name = 'ConsentPromptBehaviorAdmin'
+    if ($null -eq $ticked -or $ticked -contains 'uac-no-prompt') { return $true }
+    $now = Get-Now $key $name
+    if (-not $now.exists -or $now.kind -ne 'DWord') { return $true }
+    $r = $state.registry | Where-Object { $_.path -eq $key -and $_.name -eq $name } | Select-Object -First 1
+    $was = if ($r -and -not $r.unreadable) { if ($r.exists) { ConvertTo-DomainOSDataText $r.kind $r.data } else { 'not set' } } else { $null }   # $null = not known
+    $lastTicked = @($up.machine) -contains 'uac-no-prompt'
+    $checked = Test-PutBack 'U|uac'      # looked at by an earlier 2.5.11+: a 3 or 5 set since then is the user's
+    $ours = $false
+    if ($null -ne $was -and $was -ne $now.text) {
+        switch ($now.text) {
+            '0' { $ours = $lastTicked -or (@($up.machine) -contains '*' -and (Test-Between $earlier '0.0' '2.1.8')) }
+            '3' { $ours = -not $checked -and -not $lastTicked -and (Test-Between $earlier '2.2.6' '2.5.10') }
+            '5' { $ours = -not $checked -and -not $lastTicked -and (Test-Between $earlier '2.1.9' '2.2.4') -and @('1', '2', '3', '4') -contains $was }
+        }
+    }
+    if (-not $ours) {
+        if ($now.text -eq '0') { Write-Log 'Administrator prompt: programs get administrator rights without asking (ConsentPromptBehaviorAdmin = 0). Not known to be set by Domain OS: left as it is' }
+        elseif ($now.text -ne '5') { Write-Log "Administrator prompt: ConsentPromptBehaviorAdmin = $($now.text) is stricter than the Windows default and not known to be set by Domain OS: left as it is" }
+        return $true
+    }
+    $to = if (@('1', '2', '3', '4') -contains $was) { [int]$was } else { 5 }
+    if ([string]$to -eq $now.text) { return $true }
+    try {
+        Set-ItemProperty -LiteralPath (PsPath $key) -Name $name -Value $to -Type DWord -ErrorAction Stop
+        if ((Get-Now $key $name).text -ne [string]$to) { throw 'the value did not change' }
+        $script:done++
+        Write-Log "Administrator prompt: ConsentPromptBehaviorAdmin $($now.text) (set by Domain OS) -> $to ($(if ($to -eq 5) { 'Yes / No, the Windows default' } else { 'your own setting from before Domain OS' }))"
+        return $true
+    } catch { $script:left++; Write-Log "NOT PUT BACK: the administrator prompt, ConsentPromptBehaviorAdmin is still $($now.text) ($($_.Exception.Message))"; return $false }
+}
 
 # The per-user values of the saved state belong to the account that made the first install (names saved by versions up to
 # 2.1.8 are the computer account: those are used).
@@ -215,6 +258,7 @@ if (-not $User) {
         Set-PutBack 'D|kept apps'
     }
 }
+if (-not $User -and (Restore-UacPrompt)) { Set-PutBack 'U|uac' }
 foreach ($v in @($DomainOSDroppedRegistry | Where-Object { $_[0] -like $hive })) {
     $id = "R|$($v[0])|$($v[1])"
     if (Test-PutBack $id) { continue }
@@ -236,6 +280,7 @@ else {
         Write-Log "Option '$opt' was on and is not ticked now ($part settings):"
         foreach ($i in @($items | Where-Object { $_.option -eq $opt })) {
             if (Test-Applied $i) { continue }
+            if ($i.name -eq 'ConsentPromptBehaviorAdmin') { continue }   # Restore-UacPrompt above
             if ($i.kind -eq 'R' -and $i.path -like $hive) {
                 $ours = @($i.data) + @($DomainOSEarlierData["$($i.path)|$($i.name)"] | Where-Object { $_ })
                 [void](Restore-Ours $i.path $i.name $typeKind[$i.type] $ours)
@@ -279,7 +324,7 @@ else {
                 }
             }
         }
-        if ($left -gt $before) { $stillOn.Add($opt) }
+        if ($left -gt $before -or ($opt -eq 'uac-no-prompt' -and -not $User -and -not (Test-PutBack 'U|uac'))) { $stillOn.Add($opt) }
     }
 }
 $up.$part = @($stillOn | Select-Object -Unique)

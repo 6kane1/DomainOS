@@ -933,7 +933,7 @@ def _C_touched_ever(R, ctx, d, allow, ours, un):
     probs = []
     if len(ever) != len(lines):
         probs.append('touched-ever.txt: duplicate lines')
-    if len(ever) < 322:
+    if len(ever) < 321:
         probs.append(f'touched-ever.txt has {len(ever)} lines: the file is append-only, lines were removed')
     for l in sorted(ever):
         kind, rest = l.split('|', 1)
