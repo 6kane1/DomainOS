@@ -745,6 +745,11 @@ footer nav{flex-wrap:wrap}
 .ingame .still{display:none;width:100%;aspect-ratio:16/9;height:auto;border-radius:6px}
 @media (prefers-reduced-motion:reduce){.ingame video{display:none}.ingame .still{display:block}}
 </style><div class="wrap sec"><div class="rail"><h2>CS2 на Domain OS</h2><p>Deathmatch на Mirage, записано на ПК автора, на экране оверлей RivaTuner.</p><p class="sub scope-foot"><b>1280x960, MSAA 2x, Ryzen 7 7800X3D, RTX 5060.</b> Один ПК: у вас цифры будут другими.</p></div><div class="body"><figure><video autoplay muted loop playsinline preload="metadata" poster="../media/cs2-loop.jpg" aria-label="Игровой процесс CS2 с оверлеем RivaTuner"><source src="../media/cs2-loop.mp4" type="video/mp4"></video><img class="still" src="../media/cs2-loop.jpg" alt="Кадр из CS2 с оверлеем RivaTuner" loading="lazy"><figcaption>15 секунд, по кругу. График фреймтайма и FPS в левом верхнем углу.</figcaption></figure></div></div></section>
+<section class="block rays64" id="rays64"><style>
+.rays64 figure{margin:0}
+.rays64 video{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#F3F3EF;border:1px solid var(--line, rgba(255,255,255,.12));border-radius:6px}
+.rays64 figcaption{margin-top:12px;font-size:14px;opacity:.7}
+</style><div class="wrap sec"><div class="rail"><h2>Минута CS2, кадр за кадром</h2><p>44 253 кадра одной записи PresentMon. Каждый столбик это кадр, его высота это время процессора. Один оборот диска равен одной секунде, поэтому такт игры 64 Гц виден как 64 луча.</p><p class="sub scope-foot"><b>Deathmatch, Ryzen 7 7800X3D, RTX 5060, MSAA 2x.</b> Одна запись на одном ПК, это не сравнение до и после.</p></div><div class="body"><figure><video controls playsinline preload="none" poster="../media/rays64.jpg" aria-label="Видео: минута CS2 в виде диска из 44 253 столбиков"><source src="../media/rays64.mp4" type="video/mp4"></video><figcaption>24 секунды, со звуком, подписи на английском. 7 кадров шли дольше одного обновления экрана 240 Гц, все в моменты трёх смертей игрока.</figcaption></figure></div></div></section>
 <section class="block" id="otzyvy"><style>
 .rvh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.rvh{grid-template-columns:1fr}}
