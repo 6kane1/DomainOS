@@ -50,7 +50,7 @@ sleep 12; shot "1-checks-$LANGX"
 "$W" "$LAB/labprobe.exe" windows 2>/dev/null | tr -d '\r' | grep -a "DomainOSSetup" > "$OUT/window.txt"
 echo "window: $(cat "$OUT/window.txt")"
 # Clicks in screen pixels of the 1920x1080 display (the window is 1280x800 at 320,166).
-NX=1205; NY=333
+NX=1205; NY=302
 click 900 250; click $NX $NY; sleep 2; shot "2-options-$LANGX"
 click 1235 822; click 700 598; sleep 1; shot "3-option-selected-$LANGX"
 click $NX $NY; sleep 25; shot "4-install-$LANGX"
