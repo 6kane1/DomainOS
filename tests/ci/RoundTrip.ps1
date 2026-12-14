@@ -475,6 +475,8 @@ foreach ($k in $before.Keys) {
     if ($a -eq $b) { $same++; continue }
     if ($k.EndsWith('|status')) {
         $svc = $k.Split('|')[1]
+        # An option dropped by the update: the start type is back at once, the service itself runs after the restart.
+        if ($Setup -and @($manifest.items | Where-Object { $_.kind -eq 'service' -and $_.name -eq $svc -and $_.option -in $dropped }).Count) { Note "service ${svc}: '$a' before, '$b' now; it starts with the restart"; continue }
         if ($stopped -contains $svc) { Fail "service $svc running state: before '$a', after Undo '$b'" }
         else { Note "service $svc running state changed by Windows (not touched by the test): '$a' -> '$b'" }
         continue

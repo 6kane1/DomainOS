@@ -178,8 +178,9 @@ if ($Restore) {
     }
     $bad = 0
     # What the desktop gets must not be the copy in our own folder: Undo deletes that folder at its end, and the desktop
-    # turned black at the next start (2.5.1). The file the desktop used before, when it is still there and the same
-    # picture; else a copy among the account's own themes.
+    # turned black at the next start (2.5.1). The file the desktop used before (the main saved state names it), when
+    # it is still there; else a copy among the account's own themes. (The saved copy itself is often Windows' re-encoded
+    # TranscodedWallpaper, so it is not compared with that file.)
     function Get-LastingPicture([string]$copy) {
         $was = ''
         $main = Join-Path $data 'Undo\state.json'
@@ -189,8 +190,8 @@ if ($Restore) {
                 $was = [Environment]::ExpandEnvironmentVariables([string]($ms.registry | Where-Object { $_.path -eq 'HKCU\Control Panel\Desktop' -and $_.name -eq 'Wallpaper' -and $_.exists } | Select-Object -First 1).data)
             } catch { Write-Log "The main saved state could not be read for the wallpaper: $($_.Exception.Message)" }
         }
-        if ($was -and -not $was.StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) -and -not $was.StartsWith($data + '\', [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $was -PathType Leaf)) {
-            try { if ((Get-FileHash -LiteralPath $was -ErrorAction Stop).Hash -eq (Get-FileHash -LiteralPath $copy -ErrorAction Stop).Hash) { return $was } } catch { }
+        if ($was -and -not $was.StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) -and -not $was.StartsWith($data + '\', [StringComparison]::OrdinalIgnoreCase) -and $was -notlike '*\Themes\TranscodedWallpaper*' -and (Test-Path -LiteralPath $was -PathType Leaf)) {
+            return $was
         }
         New-Item -ItemType Directory -Force -Path $themesDir | Out-Null
         $own = Join-Path $themesDir ('Wallpaper before Domain OS' + [IO.Path]::GetExtension($copy))

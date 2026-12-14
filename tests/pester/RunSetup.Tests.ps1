@@ -38,7 +38,7 @@ BeforeAll {
         return $r
     }
 }
-AfterAll { $env:SystemDrive = $script:realDrive; Remove-Item -LiteralPath Function:\cmd.exe, Function:\Stop-Service, Function:\Remove-AppxPackage, Function:\Remove-AppxProvisionedPackage, Function:\Get-AppxProvisionedPackage -ErrorAction SilentlyContinue }
+AfterAll { $env:SystemDrive = $script:realDrive; Remove-Item -LiteralPath Function:\cmd.exe, Function:\Set-Service, Function:\Stop-Service, Function:\Remove-AppxPackage, Function:\Remove-AppxProvisionedPackage, Function:\Get-AppxProvisionedPackage -ErrorAction SilentlyContinue }
 
 Describe 'Run-Setup.ps1' {
     BeforeEach {
@@ -55,10 +55,13 @@ Describe 'Run-Setup.ps1' {
         $t = [IO.File]::ReadAllText($script:rs)
         ([regex]::Matches($t, '\[Microsoft\.Win32\.Registry\]::(LocalMachine|Users)')).Count | Should -Be 3
         $t = $t.Replace('[Microsoft.Win32.Registry]::LocalMachine', '$global:DosRegRoot.Hive(''HKLM'')').Replace('[Microsoft.Win32.Registry]::Users', '$global:DosRegRoot.Hive(''HKEY_USERS'')')
-        $t = $t.Replace("& (Join-Path `$env:SystemRoot 'System32\sc.exe')", 'Invoke-DosSc')
         [IO.File]::WriteAllText($script:rs, $t, (New-Object Text.UTF8Encoding($true)))
         $global:DosScWorks = $true
-        function global:Invoke-DosSc { $global:DosCalls.Add("sc $args"); if ($global:DosScWorks) { Set-DosRegValue "HKLM\SYSTEM\CurrentControlSet\Services\$($args[1])" 'Start' 'DWord' @{ auto = 2; demand = 3; disabled = 4 }[[string]$args[3]] } }
+        function global:Set-Service { [CmdletBinding()] param([string]$Name, [string]$StartupType)
+            $global:DosCalls.Add("Set-Service $Name $StartupType")
+            if (-not $global:DosScWorks) { throw 'access denied' }
+            Set-DosRegValue "HKLM\SYSTEM\CurrentControlSet\Services\$Name" 'Start' 'DWord' @{ Automatic = 2; Manual = 3; Disabled = 4 }[$StartupType]
+        }
     }
     AfterEach { Remove-DosSandbox $script:sb }
 
@@ -137,8 +140,8 @@ Describe 'Run-Setup.ps1' {
         $r = Invoke-Plan $acts
         $r.Code | Should -Be 0 -Because $r.Out
         $r.Progress.warnings | Should -Be 0 -Because $r.Out
-        $global:DosCalls | Should -Contain 'sc config WSearch start= disabled'
-        [array]::IndexOf($global:DosCalls.ToArray(), 'sc config WSearch start= disabled') | Should -BeLessThan ([array]::IndexOf($global:DosCalls.ToArray(), 'Stop-Service WSearch'))
+        $global:DosCalls | Should -Contain 'Set-Service WSearch Disabled'
+        [array]::IndexOf($global:DosCalls.ToArray(), 'Set-Service WSearch Disabled') | Should -BeLessThan ([array]::IndexOf($global:DosCalls.ToArray(), 'Stop-Service WSearch'))
         Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WSearch' 'Start' | Should -Be 4
         Set-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WSearch' 'Start' 'DWord' 2
         $global:DosScWorks = $false

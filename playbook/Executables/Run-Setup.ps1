@@ -222,8 +222,9 @@ function Invoke-Action($a) {
                 'change' {
                     # Through the service manager first: it keeps its own copy of the start type and reads the registry only at
                     # boot, so with the registry alone a trigger could still start the service until the restart.
-                    $word = @{ '2' = 'auto'; '3' = 'demand'; '4' = 'disabled' }[[string]$a.startup]
-                    if ($word -and -not $WhatIf) { & (Join-Path $env:SystemRoot 'System32\sc.exe') config $name start= $word | Out-Null }
+                    # Set-Service, not sc.exe: sc.exe also clears the "delayed start" flag, which Undo does not know about.
+                    $word = @{ '2' = 'Automatic'; '3' = 'Manual'; '4' = 'Disabled' }[[string]$a.startup]
+                    if ($word -and -not $WhatIf) { try { Set-Service -Name $name -StartupType $word -ErrorAction Stop } catch { } }
                     if ($WhatIf -or [string](Get-ItemProperty -LiteralPath $key).Start -ne [string]$a.startup) { Set-RegValue "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$name" 'Start' 'REG_DWORD' ([string]$a.startup) }
                 }
                 'stop' { if ($WhatIf) { Write-Log "  (WhatIf) stop $name" } else { Stop-Service -Name $name -Force -ErrorAction Stop } }
