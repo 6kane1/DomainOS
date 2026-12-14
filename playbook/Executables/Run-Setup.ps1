@@ -291,7 +291,7 @@ function Invoke-Action($a) {
                 foreach ($k in $h.PSObject.Properties.Name) {
                     if (Test-ExitCode $k $code) {
                         $what = [string]$h.$k
-                        if ($what -eq 'Halt') { throw "HALT: exit code $code" }
+                        if ($what -eq 'Halt') { throw "HALT: exit code $code$(Get-CheckFails $arguments)" }
                         if ($what -eq 'Error') { throw "exit code $code" }
                         Write-Log "  exit code $code ($what)"; break
                     }
@@ -300,6 +300,17 @@ function Invoke-Action($a) {
         }
         default { throw "unknown action $($a.kind)" }
     }
+}
+# The install ends with Check-DomainOS.ps1 -AfterInstall: when it stops the install, the differences it found go into the
+# log and the error text, so nobody is left with a bare exit code.
+function Get-CheckFails([string]$arguments) {
+    if ($arguments -notlike '*Check-DomainOS.ps1*') { return '' }
+    $all = @(Get-Content -LiteralPath (Join-Path $env:ProgramData 'Domain OS\Logs\check.log') -Encoding UTF8 -ErrorAction SilentlyContinue)
+    $from = 0; for ($i = 0; $i -lt $all.Count; $i++) { if ($all[$i] -like '-----*') { $from = $i } }
+    $bad = @($all | Select-Object -Skip $from | Where-Object { $_ -match '^\s*FAIL\s' } | ForEach-Object { $_.Trim() })
+    foreach ($b in $bad) { Write-Log "  $b" }
+    if ($bad.Count -eq 0) { return '' }
+    return '; ' + (@($bad | Select-Object -First 3) -join '; ')
 }
 function Test-ExitCode([string]$key, [int]$code) {
     $neg = $key.StartsWith('!'); if ($neg) { $key = $key.Substring(1) }

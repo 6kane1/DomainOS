@@ -10,6 +10,9 @@ export PATH="${MINGW:-$HOME/sdk/llvm-mingw-20260922-ucrt-ubuntu-22.04-x86_64/bin
 VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$ROOT/playbook/playbook.conf" | head -1)
 IFS=. read -r V1 V2 V3 <<< "$VER"
 OUT=out; OBJ=out/obj; mkdir -p "$OBJ"
+# expected.json is built from the task files: one left over from an earlier version makes the built-in check stop every
+# install ("expected.json belongs to this playbook").
+python3 "$ROOT/tools/gen-expected.py" >/dev/null
 python3 "$ROOT/tools/gen-setup.py" >/dev/null
 python3 tools-pack.py "$ROOT" "$OBJ/payload.bin"
 TB=$ROOT/toolbox/app

@@ -2,7 +2,7 @@
 # Domain OS Setup under Wine on a virtual display (Xvfb :79), screenshots of each page. Uses the Toolbox lab's Wine,
 # Xvfb, xshot.py and labprobe.exe (~/threadPriority/ToolboxNative/lab). Wine has no PowerShell 5.1: the install part
 # stops (that shows the "stopped" page); the real install is tested on Windows.
-#   setup/lab/setuplab.sh <out dir> [ru|en]
+#   setup/lab/setuplab.sh <out dir> [ru|en] [installed]
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); LAB=$HOME/threadPriority/ToolboxNative/lab
 OUT=${1:-$HERE/out}; LANGX=${2:-ru}; mkdir -p "$OUT"
@@ -24,6 +24,26 @@ K='HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 EXE=$(ls -t "$HERE"/../out/DomainOS-Setup-*.exe | head -1)
 shot() { python3 "$HERE/xshot24.py" "$OUT/$1.png" > /dev/null 2>&1 && python3 -c "from PIL import Image;Image.open('$OUT/$1.png').crop((320,165,1600,940)).save('$OUT/$1.png')"; }
 click() { "$W" "$LAB/labprobe.exe" click "$1" "$2" > /dev/null 2>&1; sleep 1.2; }
+# The sections of a PC that has Domain OS: a history line and a saved state are planted, Check cannot run here (no PowerShell).
+if [ "${3:-}" = installed ]; then
+  D="$WINEPREFIX/drive_c/ProgramData/Domain OS"; mkdir -p "$D/Undo" "$WINEPREFIX/drive_c/Program Files/Domain OS/Tools"
+  echo "2026-12-14 23:05:11  applied  2.5.1" > "$D/history.log"
+  python3 -c "
+import json;json.dump({'saved':'2026-12-14T23:01:07','registry':[{}]*128,'services':[{}]*21,'tasks':[{}]*25},open('$D/Undo/state.json','w'))"
+  touch "$WINEPREFIX/drive_c/Program Files/Domain OS/Tools/Undo-DomainOS.ps1"
+  "$WS" -k > /dev/null 2>&1; sleep 1
+  ("$W" "$EXE" --lang $LANGX ${FEED:-} > "$OUT/setup-stdout.txt" 2>&1 &)
+  sleep 13; shot "i1-options-$LANGX"
+  # the tabs, in screen pixels: Setup, Check, Update, Undo
+  click ${TX2:-895} 193; sleep 3; shot "i2-check-$LANGX"
+  click ${TX3:-1010} 193; sleep 4; shot "i3-update-$LANGX"
+  click ${TX4:-1110} 193; sleep 2; shot "i4-undo-$LANGX"
+  click ${AX:-1301} ${AY:-512}; sleep 1; shot "i5-undo-ack-$LANGX"
+  # an update from a signed list file (FEED="--feed-file C:\\feed.signed", UX UY = the button Update)
+  if [ -n "${FEED:-}" ]; then click ${TX3:-1010} 193; sleep 1; click ${UX:-1190} 300; sleep ${UWAIT:-9}; shot "i6-update-run-$LANGX"; fi
+  "$WS" -k > /dev/null 2>&1; rm -rf "$D" "$WINEPREFIX/drive_c/Program Files/Domain OS"
+  echo "lab done"; exit 0
+fi
 "$WS" -k > /dev/null 2>&1; sleep 1
 ("$W" "$EXE" --lang $LANGX > "$OUT/setup-stdout.txt" 2>&1 &)
 sleep 12; shot "1-checks-$LANGX"

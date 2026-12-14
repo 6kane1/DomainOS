@@ -915,7 +915,8 @@ def _C_cleanup_257(R, ctx, allow, d):
     if not m or m.group(1) != pb.conf.version:
         probs.append(f'whats-new.html: newest entry {m.group(1) if m else None}, playbook {pb.conf.version}')
     else:
-        top = wn[m.start():wn.find('{ v: "', m.end())]
+        at = wn.find('{ v: "2.5.1"')       # the release that brought the cleanup
+        top = wn[at:wn.find('{ v: "', at + 5)] if at >= 0 else ''
         for w in ('Quick Assist', 'Delivery Optimization', 'Edge', 'printer', 'face', 'Fax', 'off by default', 'по умолчанию выключены'):
             if w.lower() not in top.lower():
                 probs.append(f'whats-new.html {pb.conf.version}: does not mention "{w}"')
@@ -1213,8 +1214,8 @@ def area_D(R, ctx):
     probs = []
     for f in files:
         b = os.path.basename(f)
-        if b == 'Run-Setup.ps1':
-            continue  # the entry point of Domain OS Setup (DomainOS-Setup.exe starts it), not of AME Wizard
+        if b in ('Run-Setup.ps1', 'Support-Archive.ps1'):
+            continue  # the entry point of Domain OS Setup and its archive for support (DomainOS-Setup.exe starts both), not of AME Wizard
         if b not in alltext.replace(open(f, encoding='utf-8-sig', errors='replace').read(), ''):
             probs.append(f'{rel(ctx, f)} is not used by any task file or script')
     R.check(D, 'every script is used by a task file or another script', probs)
