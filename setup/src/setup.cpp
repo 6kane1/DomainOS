@@ -14,6 +14,10 @@
 //   --after  the task removes itself, Check-DomainOS.ps1 (installed in %ProgramFiles%\Domain OS\Tools) runs with
 //            -Quick -Json, the window shows the result by area; "Full check" runs it again with DISM and sfc;
 //            "Drivers" opens the First steps page.
+//   --silent the same checks and the same install without the window: --options default | all | a,b,c (none given: the
+//            earlier choice of this PC, else the defaults). The text goes to standard output when there is one. Exit
+//            code: 0 installed (restart Windows; the check window comes at the next sign-in), 1 the install stopped
+//            (Logs\setup.log), 2 a check says no, 3 a bad option or a damaged file. tests/ci/RoundTrip.ps1 -Setup uses it.
 // Russian when the Windows display language is Russian, English otherwise.
 #include <windows.h>
 #include <windowsx.h>
@@ -1273,7 +1277,7 @@ InstallGuard::~InstallGuard()
 {
 	SetThreadExecutionState(ES_CONTINUOUS);
 	g_running = false;
-	PostMessageW(g_hwnd, WM_INSTALL_ENDED, 0, 0);
+	if (g_hwnd) PostMessageW(g_hwnd, WM_INSTALL_ENDED, 0, 0);
 }
 /// The text Windows shows when somebody restarts during the install. Only from the window's own thread.
 void BlockShutdown(bool on)
@@ -2124,9 +2128,70 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
 } // namespace
 
+/// --silent: no window (see the top of this file).
+static int SilentMain()
+{
+	HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+	auto say = [&](const std::string& s) {
+		DWORD n = 0;
+		std::string l = s + "\r\n";
+		if (out && out != INVALID_HANDLE_VALUE) WriteFile(out, l.data(), (DWORD)l.size(), &n, nullptr);
+	};
+	g_ru = false;   // read by scripts
+	HANDLE one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
+	if (!one || GetLastError() == ERROR_ALREADY_EXISTS) { say("Domain OS Setup is already open"); return 2; }
+	if (!LoadPayload() || !LoadPlan()) { say("Setup: " + g_payloadError); return 3; }
+	std::string choice;
+	int argc = 0;
+	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+	bool given = false, bad = false;
+	for (int i = 1; argv && i < argc; i++)
+	{
+		if (!wcscmp(argv[i], L"--silent")) continue;
+		if (!wcscmp(argv[i], L"--options") && i + 1 < argc) { choice = U(argv[++i]); given = true; }
+		else { say("unknown argument: " + U(argv[i])); bad = true; }
+	}
+	if (argv) LocalFree(argv);
+	if (bad) return 3;
+	if (given)
+	{
+		std::set<std::string> want;
+		for (size_t i = 0; i <= choice.size();)
+		{
+			size_t e = std::min(choice.find(',', i), choice.size());
+			if (e > i) want.insert(choice.substr(i, e - i));
+			i = e + 1;
+		}
+		const bool all = choice == "all", def = choice == "default";
+		for (const json::Value& page : g_plan["pages"].Arr())
+			for (const json::Value& o : page["options"].Arr())
+				for (Option& op : g_opts)
+					if (op.name == o["name"].Str()) { op.on = all || (def ? o["default"].Bool(true) : want.count(op.name) > 0); want.erase(op.name); }
+		if (!all && !def && !want.empty()) { say("unknown option: " + *want.begin()); return 3; }
+	}
+	say("Domain OS Setup " + g_version);
+	RunChecks();
+	bool stop = false;
+	for (const CheckRow& r : g_checks)
+	{
+		say(Fmt("  %s  %s: %s", r.level == 0 ? "ok  " : r.level == 1 ? "warn" : "STOP", r.title.c_str(), r.state.c_str()) + (r.level ? ". " + r.detail + " " + r.fix : ""));
+		stop = stop || r.level == 2;
+	}
+	if (stop) { say("Nothing was changed."); return 2; }
+	std::string opts;
+	for (const Option& o : g_opts)
+		if (o.on) opts += (opts.empty() ? "" : ",") + o.name;
+	say("Options: " + opts);
+	InstallThread(opts);
+	say(g_prog.state == "done" ? Fmt("Installed, %d warnings. Restart Windows.", g_prog.warnings) : "Stopped: " + g_prog.error);
+	if (!g_afterTaskError.empty()) say("The check after the restart could not be set up: " + g_afterTaskError);
+	return g_prog.state == "done" ? 0 : 1;
+}
+
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 {
 	if (!wcsncmp(cmd, L"--ti", 4)) return TiMain(cmd);
+	if (!wcsncmp(cmd, L"--silent", 8)) return SilentMain();
 	g_ru = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN;
 	if (wcsstr(cmd, L"--lang en")) g_ru = false;
 	if (wcsstr(cmd, L"--lang ru")) g_ru = true;

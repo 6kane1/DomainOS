@@ -5,7 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT=$(cd .. && pwd)
-export PATH="$HOME/sdk/llvm-mingw-20260922-ucrt-ubuntu-22.04-x86_64/bin:$PATH"
+# MINGW: set by .github/actions/native-toolchain on GitHub; the author's PC otherwise (as in toolbox/build.sh)
+export PATH="${MINGW:-$HOME/sdk/llvm-mingw-20260922-ucrt-ubuntu-22.04-x86_64/bin}:$PATH"
 VER=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$ROOT/playbook/playbook.conf" | head -1)
 IFS=. read -r V1 V2 V3 <<< "$VER"
 OUT=out; OBJ=out/obj; mkdir -p "$OBJ"
