@@ -8,11 +8,11 @@
   "notes_ru": "Toolbox 1.16.1: список изменений — на сайте."
  },
  "playbook": {
-  "version": "2.5.0",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.5.0/Domain-OS-2.5.0.apbx",
-  "sha256": "3ee1b9107f8af9d3089886504fcb169619c0cd355cad9de7dde198b690b4cb0e",
-  "size": 25855201,
-  "notes_en": "Domain OS 2.5.0 brings Toolbox 2.1.0. Install the playbook with AME Wizard over your Domain OS: it replaces the Toolbox program, your settings stay. See the changelog on the site.",
-  "notes_ru": "Domain OS 2.5.0 приносит Toolbox 2.1.0. Поставьте плейбук через AME Wizard поверх вашей Domain OS: он заменит программу Toolbox, настройки сохранятся. Список изменений на сайте."
+  "version": "2.5.1",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.5.1/Domain-OS-2.5.1.apbx",
+  "sha256": "7e97808e28f0c61caac99d6bd53c75061f5841e6d926f9a31ba9dbb6d50481b8",
+  "size": 25446945,
+  "notes_en": "Domain OS 2.5.1 brings Toolbox 2.1.1. Install the playbook with AME Wizard over your Domain OS: it replaces the Toolbox program, your settings stay. See the changelog on the site.",
+  "notes_ru": "Domain OS 2.5.1 приносит Toolbox 2.1.1. Поставьте плейбук через AME Wizard поверх вашей Domain OS: он заменит программу Toolbox, настройки сохранятся. Список изменений на сайте."
  }
 }
