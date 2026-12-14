@@ -159,9 +159,13 @@ $ticked = Get-DomainOSRecordedOptions
 $up = Read-DomainOSUpgrade $undoDir
 # The versions applied before this install ("versions" ends with this one).
 $earlier = @(@($state.versions) | Where-Object { $_ }) ; if ($earlier.Count) { $earlier = @($earlier | Select-Object -First ($earlier.Count - 1)) }
-function Test-Older($list, [string]$than) { foreach ($v in $list) { try { if ([version]("$v" -replace '[^\d\.].*$', '') -lt [version]$than) { return $true } } catch { } } return $false }
+# Stable numbers go on from the last stable one, so the stable 2.5.1 (14.12.2026) came after the test builds 2.5.2-2.5.11 and
+# holds what 2.5.11 held: it counts as 2.5.11 here. A later stable number below 2.5.11 must be added.
+$stableAs = @{ '2.5.1' = '2.5.11' }
+function Get-Order($v) { $n = "$v" -replace '[^\d\.].*$', ''; if ($stableAs.ContainsKey($n)) { $n = $stableAs[$n] }; return [version]$n }
+function Test-Older($list, [string]$than) { foreach ($v in $list) { try { if ((Get-Order $v) -lt [version]$than) { return $true } } catch { } } return $false }
 function Test-Between($list, [string]$from, [string]$to) {
-    foreach ($v in $list) { try { $x = [version]("$v" -replace '[^\d\.].*$', ''); if ($x -ge [version]$from -and $x -le [version]$to) { return $true } } catch { } }
+    foreach ($v in $list) { try { $x = Get-Order $v; if ($x -ge [version]$from -and $x -le [version]$to) { return $true } } catch { } }
     return $false
 }
 # An older version applied after the last put-back may have set everything again: the "once" marks no longer count.

@@ -301,7 +301,7 @@ impl INative for WinNative {
     }
 
     fn processes(&self) -> IndexMap<u32, (String, u32)> {
-        win::processes()
+        win::process_list()
     }
 
     fn system_snapshot(&self) -> (IndexMap<u32, (String, u32)>, IndexMap<u32, Vec<u32>>) {
@@ -325,6 +325,9 @@ mod tests {
         let helper = std::thread::spawn(|| std::thread::sleep(std::time::Duration::from_millis(1500)));
         let (procs, tids) = win::system_snapshot();
         let old_procs = win::processes();
+        let alone = win::process_list();
+        assert_eq!(old_procs.get(&pid), alone.get(&pid));
+        assert!(alone.len() >= 2);
         let old_tids = win::threads_by_pid();
         assert!(procs.len() >= 2, "{} processes", procs.len());
         // this process: the same name and parent, the same threads
