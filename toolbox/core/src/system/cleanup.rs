@@ -335,7 +335,15 @@ mod tests {
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         let mut f = File::create(p).unwrap();
         f.write_all(&vec![7u8; bytes]).unwrap();
-        f.set_modified(SystemTime::now() - Duration::from_secs(age_days * DAY)).unwrap();
+        let when = SystemTime::now() - Duration::from_secs(age_days * DAY);
+        #[cfg(not(windows))]
+        f.set_modified(when).unwrap();
+        // the age counts from the later of the two dates, and on Windows a file made here was created just now
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::FileTimesExt;
+            f.set_times(std::fs::FileTimes::new().set_modified(when).set_created(when)).unwrap();
+        }
     }
 
     #[test]

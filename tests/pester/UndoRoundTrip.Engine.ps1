@@ -487,13 +487,15 @@ function global:Invoke-DosPropCases([int]$FirstSeed, [int]$Count) {
                 if ((Test-PropChance $rng 0.25)) {
                     $global:DosProp.Stats.second++
                     if ((Test-PropChance $rng 0.5)) { Invoke-PropUserEdits $rng $u $case }
-                    $regBefore = @($st.registry | ForEach-Object { ConvertTo-Json -InputObject $_ -Depth 4 -Compress })
+                    # 5.1 may have written an array as {"value":[...],"Count":n}; the second install writes the plain array: the same original
+                    $plain = { param($j) $j -replace '"data":\{"value":(\[.*\]),"Count":\d+\}', '"data":$1' }
+                    $regBefore = @($st.registry | ForEach-Object { & $plain (ConvertTo-Json -InputObject $_ -Depth 4 -Compress) })
                     $r = Invoke-DosScript $global:DosProp.Save
                     if ($r.Code -ne 0) { Add-PropFail 'secondInstall' $seed $case "second Save-State exit $($r.Code): $($r.Out)" }
                     else {
                         if ((Get-PropFileHash $global:DosProp.OrigFile) -ne $origHash) { Add-PropFail 'secondInstall' $seed $case 'state.original.json was changed by the second install' }
                         $st2 = Get-Content -LiteralPath $global:DosProp.StateFile -Raw -Encoding UTF8 | ConvertFrom-Json
-                        $regAfter = @($st2.registry | ForEach-Object { ConvertTo-Json -InputObject $_ -Depth 4 -Compress })
+                        $regAfter = @($st2.registry | ForEach-Object { & $plain (ConvertTo-Json -InputObject $_ -Depth 4 -Compress) })
                         if ($regAfter.Count -ne $regBefore.Count) { Add-PropFail 'secondInstall' $seed $case "registry entries $($regBefore.Count) -> $($regAfter.Count)" }
                         for ($i = 0; $i -lt [Math]::Min($regAfter.Count, $regBefore.Count); $i++) {
                             if ($regAfter[$i] -cne $regBefore[$i]) { Add-PropFail 'secondInstall' $seed $case "the saved original changed: $($regBefore[$i]) -> $($regAfter[$i])"; break }
