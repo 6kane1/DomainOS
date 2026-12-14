@@ -79,8 +79,12 @@ if ($Setup) {
     $Setup = (Resolve-Path -LiteralPath $Setup).Path
     $real = Get-ItemProperty $cvKey
     Write-Host "The runner is $($real.ProductName) $($real.EditionID) $($real.CurrentBuild); labelled as Windows 11 Pro 25H2 for Setup"
+}
+# Windows' licensing writes EditionID back after a while: the label is set before every run of Setup.
+function Set-Label {
     foreach ($v in @(@('EditionID', 'Professional'), @('DisplayVersion', '25H2'), @('CurrentBuild', '26200'), @('CurrentBuildNumber', '26200'))) { Set-ItemProperty $cvKey -Name $v[0] -Value $v[1] }
 }
+if ($Setup) { Set-Label }
 $cv = Get-ItemProperty $cvKey
 $build = [string]$cv.CurrentBuild
 Write-Host "Windows: $($cv.ProductName) $($cv.EditionID) build $build.$($cv.UBR); PowerShell $($PSVersionTable.PSVersion); option set: $OptionSet"
@@ -173,7 +177,7 @@ function Get-Snapshot {
         $p = $l.Split('|')
         switch ($p[0]) {
             'R' { $s[$l] = Read-Value $p[1] $p[2] }
-            'S' { $st = Get-ServiceState $p[1]; $s[$l] = "start=$($st.Start)"; $s["$l|status"] = $st.Status }
+            'S' { $st = Get-ServiceState $p[1]; $s[$l] = "start=$($st.Start) delayed=$(Read-Value "HKLM\SYSTEM\CurrentControlSet\Services\$($p[1])" 'DelayedAutostart')"; $s["$l|status"] = $st.Status }
             'T' { $s[$l] = Get-TaskState $p[1] }
         }
     }
@@ -213,6 +217,7 @@ $setupLog = Join-Path $data 'Logs\setup.log'
 function Invoke-Setup([string]$Options, [string]$Name) {
     $o = Join-Path (Split-Path -Parent $Out) "$Name.txt"
     $skip = if (Test-Path -LiteralPath $setupLog) { @(Get-Content -LiteralPath $setupLog -Encoding UTF8).Count } else { 0 }
+    Set-Label
     $t0 = Get-Date
     $p = Start-Process -FilePath $Setup -ArgumentList '--silent', '--options', $Options -RedirectStandardOutput $o -PassThru
     $null = $p.Handle   # keeps the exit code readable
@@ -478,6 +483,9 @@ foreach ($k in $before.Keys) {
     Fail "$k`: before '$a', after Undo '$b'"
 }
 Write-Host "$same of $($before.Count) entries identical"
+# The desktop must not point at a file that is gone (2.5.1: the copy in ProgramData\Domain OS, deleted by Undo).
+$wallNow = [string](Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper
+if ($wallNow -and -not (Test-Path -LiteralPath $wallNow)) { Fail "the desktop picture after Undo is a file that does not exist: $wallNow" } else { Write-Host "Desktop picture after Undo: $wallNow" }
 foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') {
     $k = "R|$cdmKey|$n"
     Write-Host ("Lock screen {0}: before '{1}', after Undo '{2}'" -f $n, $lockBefore[$n], $after[$k])

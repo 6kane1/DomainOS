@@ -177,6 +177,26 @@ if ($Restore) {
         }
     }
     $bad = 0
+    # What the desktop gets must not be the copy in our own folder: Undo deletes that folder at its end, and the desktop
+    # turned black at the next start (2.5.1). The file the desktop used before, when it is still there and the same
+    # picture; else a copy among the account's own themes.
+    function Get-LastingPicture([string]$copy) {
+        $was = ''
+        $main = Join-Path $data 'Undo\state.json'
+        if (Test-DomainOSFile $main) {
+            try {
+                $ms = Get-Content -LiteralPath $main -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+                $was = [Environment]::ExpandEnvironmentVariables([string]($ms.registry | Where-Object { $_.path -eq 'HKCU\Control Panel\Desktop' -and $_.name -eq 'Wallpaper' -and $_.exists } | Select-Object -First 1).data)
+            } catch { Write-Log "The main saved state could not be read for the wallpaper: $($_.Exception.Message)" }
+        }
+        if ($was -and -not $was.StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) -and -not $was.StartsWith($data + '\', [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $was -PathType Leaf)) {
+            try { if ((Get-FileHash -LiteralPath $was -ErrorAction Stop).Hash -eq (Get-FileHash -LiteralPath $copy -ErrorAction Stop).Hash) { return $was } } catch { }
+        }
+        New-Item -ItemType Directory -Force -Path $themesDir | Out-Null
+        $own = Join-Path $themesDir ('Wallpaper before Domain OS' + [IO.Path]::GetExtension($copy))
+        Copy-Item -LiteralPath $copy -Destination $own -Force -ErrorAction Stop
+        return $own
+    }
     # The picture: a copy in the saved folder, or one of Windows' own pictures.
     $picture = [string]$s.picture
     if ($picture) {
@@ -190,6 +210,7 @@ if ($Restore) {
         if ($s.backgroundType -eq 1) {
             [DomainOS.Wallpaper]::SetBackgroundColor([uint32]$s.color); [DomainOS.Wallpaper]::Enable($false)
         } elseif ($picture -and (Test-Path -LiteralPath $picture)) {
+            if ($picture.StartsWith($undo + '\', [StringComparison]::OrdinalIgnoreCase)) { $picture = Get-LastingPicture $picture }
             [DomainOS.Wallpaper]::SetWallpaper($picture); [DomainOS.Wallpaper]::SetPosition([int]$s.position)
         }
         if ($s.backgroundType -eq 2 -and (Test-DomainOSFile (Join-Path $undo 'slideshow.ini'))) {

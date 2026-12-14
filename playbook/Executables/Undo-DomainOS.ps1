@@ -258,7 +258,13 @@ foreach ($s in $state.services) {
     try {
         if ($PSCmdlet.ShouldProcess($s.name, "start-up type $now -> $($s.start)")) {
             Set-ItemProperty -LiteralPath $key -Name 'Start' -Value ([int]$s.start) -Type DWord -ErrorAction Stop
-            if ($s.running) { Start-Service -Name $s.name }
+            if ($s.running) {
+                # The service manager keeps its own copy of the start type (Domain OS Setup changes it through the manager):
+                # with the registry alone it still says "disabled" until the restart and refuses the start.
+                $type = @{ 2 = 'Automatic'; 3 = 'Manual' }[[int]$s.start]
+                if ($type) { try { Set-Service -Name $s.name -StartupType $type -ErrorAction Stop } catch { } }
+                Start-Service -Name $s.name
+            }
             $done++
         }
     } catch {
