@@ -2754,6 +2754,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"Domain OS Setup", WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX, wa.left + (wa.right - wa.left - w) / 2,
 	                         wa.top + (wa.bottom - wa.top - h) / 2, w, h, nullptr, nullptr, inst, nullptr);
 	if (!g_hwnd) return 1;
+	// The frame is computed again with WM_NCCALCSIZE = 0: without it Windows keeps its own title bar, and its close and
+	// minimize buttons show next to ours (as in Toolbox, main.cpp).
+	SetWindowPos(g_hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 	chrome::Dwm(g_hwnd);
 	ui::SetDpi(GetDpiForWindow(g_hwnd) / 96.0f);
 	if (!CreateDevice()) { MessageBoxW(g_hwnd, L"Direct3D 11 is not available.", L"Domain OS Setup", MB_ICONERROR); return 1; }
