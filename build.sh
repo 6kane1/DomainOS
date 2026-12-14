@@ -22,15 +22,9 @@ else
 fi
 if [ -f "$EXE" ]; then cp "$EXE" playbook/Executables/DomainScheduler.exe; else echo "DomainScheduler.exe not found: the playbook is built without it"; fi
 # Domain Dock is put aside since 2.4.16 (owner 2026-12-09): not shipped; Install-DomainOS.ps1 only takes an old one off.
-# Domain Net (since 2.4.12): Discord / YouTube without the provider's slowdown, its own program (DomainNet.exe, the
-# console domain-net.exe, the unmodified WinDivert 2.2.2 driver and the licences); DOMAINNET_DIR or the default build output.
-NET=${DOMAINNET_DIR:-$HOME/threadPriority/DomainNet/out}
+# Domain Net (2.4.12-2.5.2) is postponed (owner 2026-12-10) and no longer shipped: a folder left by an earlier build is
+# removed so it cannot end up in the archive. Install-DomainOS.ps1 -Part Tools takes an installed Domain Net off.
 rm -rf playbook/Executables/DomainNet
-if [ -f "$NET/DomainNet.exe" ]; then
-    mkdir -p playbook/Executables/DomainNet
-    for f in DomainNet.exe domain-net.exe WinDivert.dll WinDivert64.sys LICENSE THIRD-PARTY-NOTICES.txt README.md; do cp "$NET/$f" playbook/Executables/DomainNet/; done
-    cp -r "$NET/licenses" playbook/Executables/DomainNet/
-else echo "DomainNet.exe not found: the playbook is built without Domain Net"; fi
 # Checks before packing: every task file must parse as YAML (AME Wizard stops on the first error), a checkbox
 # page holds at most 4 options and a page description is 50-85 characters; <Title> and the newest entry of
 # Guide/whats-new.html name the version in playbook.conf.

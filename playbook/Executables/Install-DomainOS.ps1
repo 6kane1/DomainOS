@@ -13,10 +13,11 @@
                      itself, it stays in Start > Domain OS > "First steps (drivers)"
     -Part WhatsNew   the page "What's new in Domain OS" (Guide\whats-new.html) opens once after the next sign-in,
                      the same way; once per version, so an update shows what changed
+    -Part Finish     the LAST step, after the final check: the line "applied <version>" in history.log
   Log: %ProgramData%\Domain OS\Logs\install.log
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Tools', 'Scheduler', 'Guide', 'WhatsNew')][string]$Part)
+param([Parameter(Mandatory)][ValidateSet('Tools', 'Scheduler', 'Guide', 'WhatsNew', 'Finish')][string]$Part)
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -44,9 +45,15 @@ try {
     New-Item -ItemType Directory -Force -Path $app, (Join-Path $data 'Logs'), $menu | Out-Null
     switch ($Part) {
         'Tools' {
+            # A new install after "Undo Domain OS" without a restart in between: the cleanup Undo left for the next start
+            # (it would delete these folders) goes. (It also checks for a fresh Undo\state.json itself.)
+            Unregister-ScheduledTask -TaskName 'Domain OS cleanup after Undo' -Confirm:$false -ErrorAction SilentlyContinue
+            # Domain Net (2.4.12-2.5.2) is no longer part of Domain OS: an installed one is taken off on every install/update
+            # (DomainOS-Common.ps1, Remove-DomainOSNet). Never stops the install: a problem is logged as WARN.
+            try { [void](Remove-DomainOSNet { param($t) Write-Log $t }) } catch { Write-Log "WARN Domain Net: $($_.Exception.Message)" }
             $tools = Join-Path $app 'Tools'
             New-Item -ItemType Directory -Force -Path $tools | Out-Null
-            Copy-Item -Path (Join-Path $here 'DomainOS-Common.ps1'), (Join-Path $here 'Install-Runtimes.ps1'), (Join-Path $here 'Restore-Updates.ps1'), (Join-Path $here 'Undo-DomainOS.ps1'), (Join-Path $here 'Undo-AsSystem.ps1'), (Join-Path $here 'Set-PowerPlan.ps1'), (Join-Path $here 'Set-StartPins.ps1'), (Join-Path $here 'Set-Hypervisor.ps1'), (Join-Path $here 'Set-DriveLabel.ps1'), (Join-Path $here 'Set-DevicePower.ps1'), (Join-Path $here 'Set-Upkeep.ps1'), (Join-Path $here 'Set-KeepAfterUpdates.ps1'), (Join-Path $here 'Set-Wallpapers.ps1'), (Join-Path $here 'Remove-AppLeftovers.ps1'), (Join-Path $here 'Check-DomainOS.ps1'), (Join-Path $here 'Set-ContextMenu.ps1'), (Join-Path $here 'DomainOS-Menu.ps1') -Destination $tools -Force
+            Copy-Item -Path (Join-Path $here 'DomainOS-Common.ps1'), (Join-Path $here 'Install-Runtimes.ps1'), (Join-Path $here 'Restore-Updates.ps1'), (Join-Path $here 'Undo-DomainOS.ps1'), (Join-Path $here 'Undo-AsSystem.ps1'), (Join-Path $here 'Set-PowerPlan.ps1'), (Join-Path $here 'Set-StartPins.ps1'), (Join-Path $here 'Set-Hypervisor.ps1'), (Join-Path $here 'Set-DriveLabel.ps1'), (Join-Path $here 'Set-DevicePower.ps1'), (Join-Path $here 'Set-Capabilities.ps1'), (Join-Path $here 'Set-Appearance.ps1'), (Join-Path $here 'Set-Upkeep.ps1'), (Join-Path $here 'Set-KeepAfterUpdates.ps1'), (Join-Path $here 'Set-Wallpapers.ps1'), (Join-Path $here 'Remove-AppLeftovers.ps1'), (Join-Path $here 'Check-DomainOS.ps1'), (Join-Path $here 'Set-ContextMenu.ps1'), (Join-Path $here 'DomainOS-Menu.ps1') -Destination $tools -Force
             if (-not (Test-Path -LiteralPath (Join-Path $here 'expected.json'))) { throw 'expected.json is not in the playbook (built without tools/gen-expected.py)' }
             Copy-Item -LiteralPath (Join-Path $here 'expected.json') -Destination $tools -Force
             # What Undo may restore: the registry values, services and tasks of the task files (and of earlier versions).
@@ -62,7 +69,7 @@ try {
             New-Shortcut 'Install runtimes' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Install-Runtimes.ps1')`"" 'Visual C++, DirectX runtime, 7-Zip'
             New-Shortcut 'Give Windows Update back its defaults' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Restore-Updates.ps1')`"" 'Feature updates, drivers and restarts as in stock Windows'
             New-Shortcut 'Check Domain OS' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Check-DomainOS.ps1')`"" 'Checks that the Domain OS changes are in place and that Windows is healthy; changes nothing'
-            New-Shortcut 'Undo Domain OS' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Undo-DomainOS.ps1')`"" 'Put Windows back to what it was before the playbook'
+            New-Shortcut 'Undo Domain OS' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Undo-DomainOS.ps1')`"" 'Put Windows back to what it was before the playbook and remove Domain OS'
             Write-Log "Tools copied to $app ($($allow.Count) items Undo may restore)"
         }
         'Scheduler' {
@@ -127,7 +134,7 @@ try {
                 Remove-Item -LiteralPath $dockExe -Force -ErrorAction SilentlyContinue
                 Write-Log 'Domain Dock taken off: the Windows taskbar and Start are back, DomainDock.exe removed.'
             }
-            foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
+            foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-(5-21|12-1)-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
                 Remove-ItemProperty -Path "$root\Software\Microsoft\Windows\CurrentVersion\Run" -Name 'Domain Dock' -ErrorAction SilentlyContinue
             }
             Get-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Dock' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
@@ -153,31 +160,6 @@ try {
                 }
                 Remove-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
                 Write-Log 'Windows keys: the Toolbox key remapping is put back (the keys work again after the restart).'
-            }
-            # Domain Net (since 2.4.12): Discord and YouTube without the provider's slowdown. Copied to Program Files\Domain OS\Net
-            # with a Start menu shortcut; it stays OFF and does not start with Windows until the user turns that on in it.
-            # A running older copy is closed first and its driver stopped (the driver file cannot be replaced while loaded).
-            $netSrc = Join-Path $here 'DomainNet'
-            if (Test-Path (Join-Path $netSrc 'DomainNet.exe')) {
-                $netDir = Join-Path $app 'Net'
-                $old = Join-Path $netDir 'domain-net.exe'
-                $hadRun = @(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue)
-                if ($hadRun.Count -gt 0) {
-                    $hadRun | Stop-Process -Force -ErrorAction SilentlyContinue
-                    $hadRun | Wait-Process -Timeout 15 -ErrorAction SilentlyContinue
-                    if (Test-Path $old) { $p = Start-Process -FilePath $old -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction SilentlyContinue; if ($p) { $null = $p.WaitForExit(20000) } }
-                    Write-Log "A running Domain Net was closed ($($hadRun.Count)) and its driver stopped"
-                }
-                New-Item -ItemType Directory -Path $netDir -Force | Out-Null
-                foreach ($f in Get-ChildItem -LiteralPath $netSrc -Recurse -File) {
-                    $rel = $f.FullName.Substring($netSrc.Length + 1); $dst = Join-Path $netDir $rel
-                    New-Item -ItemType Directory -Path (Split-Path -Parent $dst) -Force | Out-Null
-                    # the same file already there (a loaded driver keeps its file locked): nothing to copy
-                    if ((Test-Path -LiteralPath $dst) -and (Get-FileHash -LiteralPath $dst).Hash -eq (Get-FileHash -LiteralPath $f.FullName).Hash) { continue }
-                    Copy-Item -LiteralPath $f.FullName -Destination $dst -Force
-                }
-                New-Shortcut 'Domain Net' (Join-Path $netDir 'DomainNet.exe') '' 'Discord and YouTube without the provider''s slowdown (off until you turn it on)'
-                Write-Log "Domain Net copied to $netDir (off, no autostart until it is turned on in Domain Net)"
             }
         }
         'Guide' {
@@ -211,6 +193,16 @@ try {
             # Once per account and per version: an update shows the page again, a second sign-in does not.
             Register-DomainOSOpenAtLogon "Open What's new" $page ("whatsnew-" + $(if ($version) { $version } else { 'x' }))
             Write-Log "The page What's new opens once at the next sign-in (scheduled task \Domain OS\Open What's new)"
+        }
+        'Finish' {
+            # Only now the install counts as done (Save-State.ps1 wrote "started" before the first change). Toolbox, Setup and
+            # Check read this line.
+            $version = ''
+            $conf = Join-Path $here '..\playbook.conf'
+            if ((Test-Path -LiteralPath $conf) -and ((Get-Content -Raw -Encoding UTF8 $conf) -match '<Version>([^<]+)</Version>')) { $version = $Matches[1] }
+            if (-not $version) { throw 'the version of this playbook is unknown' }
+            Add-Content -Path (Join-Path $data 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  applied  {1}' -f (Get-Date), $version) -Encoding UTF8 -ErrorAction Stop
+            Write-Log "Domain OS $version is applied (history.log)"
         }
     }
     exit 0

@@ -51,6 +51,65 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.1", date: "2026-12-14",
+    groups: [
+      { en: "Privacy", ru: "Приватность", items: [
+        { en: "Edge no longer sends browsing data to personalise advertising and news, does not collect what you type into other search engines and shows no offers or tips about Microsoft services. The changing new-tab background goes with them.",
+          ru: "Edge больше не отправляет данные просмотра для подбора рекламы и новостей, не собирает запросы из других поисковиков и не показывает предложения и советы о службах Microsoft. Вместе с ними пропадает меняющийся фон новой вкладки." },
+        { en: "Web sites no longer get the list of your languages from Windows. If a site opens in the wrong language: Settings, Privacy & security, \"Let websites show me locally relevant content by accessing my language list\".",
+          ru: "Сайты больше не получают от Windows список ваших языков. Если сайт открылся не на том языке: Параметры, Конфиденциальность и защита, разрешить веб-сайтам доступ к списку языков." },
+      ] },
+      { en: "Cleanup, always applied", ru: "Чистка, применяется всегда", items: [
+        { en: "Delivery Optimization downloads only from Microsoft; less advertising in Settings, Start and Explorer, the Home page of Settings is hidden; Edge without first-run window, shopping assistant, recommendations and sidebar; Find my device and the DiagTrack trace session off.",
+          ru: "Оптимизация доставки качает только с серверов Microsoft; меньше рекламы в Параметрах, Пуске и проводнике, главная страница Параметров скрыта; Edge без окна первого запуска, помощника покупок, рекомендаций и боковой панели; «Поиск устройства» и сессия трассировки DiagTrack выключены." },
+        { en: "Quick Assist is removed (scammers use it). Need it? Install it again from the Microsoft Store.",
+          ru: "Quick Assist удалён (им пользуются мошенники). Нужен? Поставьте его снова из Microsoft Store." },
+      ] },
+      { en: "Five new hardware options, all off by default", ru: "Пять новых опций оборудования, все по умолчанию выключены", items: [
+        { en: "No printer (Print to PDF stops too), no file sharing from this PC, no sensors / fingerprint / smart cards / location, no face sign-in, no Fax and Scan. Undo puts every one back.",
+          ru: "Без принтера (не работает и «Печать в PDF»), без общего доступа к этому ПК, без датчиков, отпечатка, смарт-карт и геолокации, без входа по лицу, без факса и сканирования (Fax and Scan). Откат возвращает каждую." },
+      ] },
+      { en: "Domain Net is removed", ru: "Domain Net убрана", items: [
+        { en: "Domain Net is no longer part of Domain OS. The update takes an installed one off with its driver: Discord and YouTube then work the way your provider delivers them.",
+          ru: "Domain Net больше не входит в Domain OS. Обновление снимает установленную вместе с её драйвером: Discord и YouTube дальше работают так, как их отдаёт провайдер." },
+      ] },
+      { en: "Updates and Undo", ru: "Обновление и откат", items: [
+        { en: "Undo removes everything Domain OS added, the app, tasks and folders too, and covers every version ever published. What could not be put back is named, and the saved state is kept so Undo can run again.",
+          ru: "Откат убирает всё, что добавил Domain OS, вместе с приложением, заданиями и папками, и покрывает все вышедшие версии. Что вернуть не удалось, он называет, а сохранённое состояние оставляет, чтобы откат можно было повторить." },
+        { en: "An option you no longer tick is put back on the update: search, printing and other services, the 26H2 pin, drivers, notifications, hibernation, power plan, wallpapers, taskbar pins. What you changed yourself stays.",
+          ru: "Снятая при обновлении галочка возвращает то, что меняла опция: поиск, печать и другие службы, закрепление на 26H2, драйверы, уведомления, гибернацию, план питания, обои, значки панели задач. Изменённое вами самими остаётся." },
+        { en: "Fixed: the lock screen kept a fixed picture after Undo; Windows Spotlight comes back.",
+          ru: "Исправлено: после отката на экране блокировки оставалась одна картинка; «Windows: интересное» возвращается." },
+      ] },
+      { en: "UAC", ru: "UAC", items: [
+        { en: "Without the option \"no UAC prompt\" there is no password or PIN question from Domain OS any more: your own stricter setting from before comes back, or else the Windows Yes / No.",
+          ru: "Без опции «без окна UAC» Domain OS больше не спрашивает пароль или PIN: возвращается ваша прежняя более строгая настройка, а если её не было, обычное «Да / Нет»." },
+      ] },
+      { en: "Check Domain OS", ru: "Check Domain OS", items: [
+        { en: "New section \"Third-party tweaks\": finds leftovers of other tools that slow games down or do nothing and names the command that puts each value back. It changes nothing itself.",
+          ru: "Новый раздел «Third-party tweaks»: находит остатки чужих твиков, которые мешают играм или ничего не дают, и называет команду возврата. Сам ничего не меняет." },
+        { en: "Your own choices (light theme, another power plan, an app you installed again) are INFO, not FAIL.",
+          ru: "Ваш собственный выбор (светлая тема, другой план питания, снова поставленное приложение) это INFO, а не FAIL." },
+        { en: "New section \"Hardware and stability\": WHEA errors with the processor number, graphics driver errors, PCIe link, Resizable BAR, memory speed, GPU scheduling. Blue screens are found even with error reporting off. Reads only.",
+          ru: "Новый раздел «Hardware and stability»: ошибки WHEA с номером процессора, ошибки видеодрайвера, линия PCIe, Resizable BAR, скорость памяти, планирование GPU. Синие экраны находятся и при выключенных отчётах об ошибках. Только чтение." },
+        { en: "Warns when the Weekly upkeep task is missing, about more harmful values left by other tools and about two network boosters at once.",
+          ru: "Предупреждает, если пропало задание Weekly upkeep, о новых вредных значениях от других программ и о двух сетевых ускорителях сразу." },
+      ] },
+      { en: "Install", ru: "Установка", items: [
+        { en: "The install no longer stops when Windows Search restarts itself. A re-install is shorter, and Visual C++ is not downloaded again when it is current.",
+          ru: "Установка больше не останавливается, когда поиск Windows перезапускает себя сам. Повторная установка короче, и Visual C++ не качается снова, если он свежий." },
+        { en: "Known and open: whether the new Windows Search of 26H2 obeys our \"no web results\" policy is not proven. Check shows both switches.",
+          ru: "Открытый вопрос: слушается ли новый поиск Windows 26H2 нашей политики «без веб-результатов», не доказано. Check показывает оба переключателя." },
+      ] },
+      { en: "Toolbox 2.1.1", ru: "Toolbox 2.1.1", items: [
+        { en: "NVIDIA undervolt mode with a check for driver resets: less power and heat. On the author's RTX 5060 it gave 10% less power and no extra frames in CS2. Try it on your own card and go back if anything flickers.",
+          ru: "Андервольт NVIDIA с проверкой на сбросы драйвера: меньше мощности и нагрева. На RTX 5060 автора дал минус 10% мощности и ни одного лишнего кадра в CS2. Проверяйте на своей карте и возвращайте назад, если что-то мерцает." },
+        { en: "All Toolbox settings can be saved to a file and loaded on another PC, with a preview and Undo import. Game threads is remembered after a restart.",
+          ru: "Все настройки Toolbox можно сохранить в файл и перенести на другой ПК, с предпросмотром и отменой. «Потоки игры» помнятся после перезагрузки." },
+        { en: "Less own work in a game: after the first two minutes it checks the game's threads every 10 s instead of every 2 s.",
+          ru: "Меньше своей работы во время игры: после первых двух минут потоки игры проверяются раз в 10 с, а не каждые 2 с." },
+      ] },
+    ] },
   { v: "2.5.0", date: "2026-12-09",
     groups: [
       { en: "Windows", ru: "Windows", items: [

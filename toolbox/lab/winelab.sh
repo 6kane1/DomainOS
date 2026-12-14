@@ -1,5 +1,6 @@
 #!/bin/bash
-# winelab.sh: automatic tests of Toolbox and Domain Dock under Wine on a virtual display (Xvfb :77, software OpenGL).
+# winelab.sh: automatic tests of Toolbox under Wine on a virtual display (Xvfb :77, software OpenGL). WINELAB_DISPLAY and
+# WINELAB_PREFIX give a run its own display and Wine prefix, so several can run at once.
 # Run before every test build:  lab/winelab.sh [out-dir]   -> PASS/FAIL per test, screenshots in out-dir, exit 1 on a FAIL.
 # Nothing here touches the real system: a private Wine prefix, a private display. What Wine cannot show (Windows' own
 # Start menu, real elevation, anti-cheats) still needs a Windows PC.
@@ -10,6 +11,7 @@ LIBS=$HOME/sdk/libs; X=$LIBS/xvfb/root; WINEBIN=$HOME/sdk/wine-11.18-amd64-wow64
 TB=$ROOT/out/DomainScheduler.exe; DOCK=$ROOT/dock/out/DomainDock.exe; PROBE=$HERE/labprobe.exe
 DN=${WINELAB_DISPLAY:-77}
 export WINEDEBUG=-all DISPLAY=:$DN WINELAB_DISPLAY=$DN LD_LIBRARY_PATH=$X/usr/lib/x86_64-linux-gnu:$LIBS/root/usr/lib/x86_64-linux-gnu
+export XDG_DATA_HOME=$HOME/.cache/winelab/xdg   # Wine's Recycle Bin is the trash of XDG_DATA_HOME: never the real one
 export LIBGL_DRIVERS_PATH=$X/usr/lib/x86_64-linux-gnu/dri __EGL_VENDOR_LIBRARY_DIRS=$X/usr/share/glvnd/egl_vendor.d __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_ALWAYS_SOFTWARE=1
 export WINEPREFIX=${WINELAB_PREFIX:-$HOME/.cache/winelab/prefix$( [ "$DN" = 77 ] || echo "-$DN")}
 W=$WINEBIN/wine; WS=$WINEBIN/wineserver
@@ -19,7 +21,8 @@ fails=0; pass() { echo "PASS  $1"; echo "PASS  $1" >> "$OUT/result.txt"; }; fail
 # an overlay that adds the unpacked xkbcomp (no root, nothing on the system changes)
 if [ ! -S /tmp/.X11-unix/X$DN ]; then
   OV=$HOME/.cache/winelab/ov$DN; mkdir -p "$OV/up" "$OV/work"; cp -f "$X/usr/bin/xkbcomp" "$OV/up/"
-  (setsid unshare --user --map-root-user --mount sh -c "mount -t overlay overlay -o lowerdir=/usr/bin,upperdir=$OV/up,workdir=$OV/work /usr/bin && exec $X/usr/bin/Xvfb :$DN -screen 0 1920x1080x24 -xkbdir $X/usr/share/X11/xkb -nolisten tcp" > "$OUT/xvfb.txt" 2>&1 &)
+  (setsid unshare --user --map-root-user --mount sh -c "mount -t overlay overlay -o lowerdir=/usr/bin,upperdir=$OV/up,workdir=$OV/work /usr/bin && exec $X/usr/bin/Xvfb :$DN -screen 0 1920x1080x24 -xkbdir $X/usr/share/X11/xkb -nolisten tcp" > "$OUT/xvfb.txt" 2>&1 & echo $! > "$OUT/xvfb.pid")
+  XPID=$(cat "$OUT/xvfb.pid")   # ours: ended with the tests
   for i in $(seq 1 20); do [ -S /tmp/.X11-unix/X$DN ] && break; sleep 0.5; done
 fi
 [ -S /tmp/.X11-unix/X$DN ] || { echo "FAIL  no virtual display"; exit 1; }
@@ -28,29 +31,65 @@ fi
 C=$WINEPREFIX/drive_c; PD="$C/ProgramData/Domain OS"; U=$(ls "$C/users" | grep -v -i public | head -1)
 APPDATA="$C/users/$U/AppData/Roaming"; LAD="$C/users/$U/AppData/Local"; DLOG="$LAD/Domain OS/Dock/dock.log"
 shot() { python3 "$HERE/xshot.py" "$OUT/$1.png" > /dev/null 2>&1; }
-reset() { [ -f "$DLOG" ] && cp -f "$DLOG" "$OUT/dock-before-$(date +%s%N).log.txt"; "$WS" -k > /dev/null 2>&1; "$WS" -w 2>/dev/null; sleep 1; rm -rf "$PD" "$APPDATA/Domain OS" "$LAD/Domain OS"; }
+reset() { [ -f "$DLOG" ] && cp -f "$DLOG" "$OUT/dock-before-$(date +%s%N).log.txt"; "$WS" -k > /dev/null 2>&1; "$WS" -w 2>/dev/null; sleep 1; rm -rf "$PD" "$APPDATA/Domain OS" "$LAD/Domain OS" "$C/dos-lab-state"; "$W" reg delete 'HKCU\Software\DomainScheduler' /f > /dev/null 2>&1; }
 marks() { mkdir -p "$PD/Undo"; printf '\xef\xbb\xbf2026-12-05 10:00:00  applied  2.4.11\r\n' > "$PD/history.log"; }
 windows() { "$W" "$PROBE" windows 2>/dev/null | tr -d '\r' | tee -a "$OUT/windows.txt"; }
 tbwidth() { windows | awk -F' [|] ' '$1=="window: DomainOSToolbox"{split($3,a,"x"); print a[1]; exit}'; }
 labstate() { local before; before=$(grep -ac "lab: our Start" "$DLOG" 2>/dev/null); "$W" "$DOCK" --labstate > /dev/null 2>&1
   for i in $(seq 1 30); do [ "$(grep -ac "lab: our Start" "$DLOG" 2>/dev/null)" != "$before" ] && return; sleep 0.5; done; }   # waits for the dump
-# message boxes Toolbox shows; Wine-only: ProgramData has no Windows owner/ACL there, so the state-folder check refuses it
-dialogs() { windows | grep -a "^  text:" | grep -v "is not safe to use: its owner or permissions" ; }
+dialogs() { windows | grep -a "window: #32770\|^  text:"; }   # any message box: the window's loop stands still behind it
+alive() { [ "$("$W" "$PROBE" alive DomainOSToolbox 2>/dev/null | tr -d '\r')" = alive ]; }
+start() { ("$W" "$TB" > /dev/null 2>&1 &); for i in $(seq 1 60); do [ -n "$(tbwidth)" ] && break; sleep 0.5; done; sleep 2; }
+tbpids() { for p in $(ps -eo pid,args | grep -i '[D]omainScheduler.exe' | awk '{print $1}'); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "WINEPREFIX=$WINEPREFIX" && echo $p; done; }   # this lab's only
+tbcount() { tbpids | wc -l; }
+tbrss() { for p in $(tbpids); do awk '/VmRSS/{print int($2/1024)}' /proc/$p/status 2>/dev/null; done | sort -n | tail -1; }
 
 # 1. no Domain OS: the lock screen only (a small window), and nothing written to Toolbox's settings
-reset
-("$W" "$TB" > /dev/null 2>&1 &); sleep 20; shot 1-lock; w=$(tbwidth)
+reset; start; shot 1-lock; w=$(tbwidth)
 if [ -n "$w" ] && [ "$w" -lt 1100 ]; then pass "Toolbox without Domain OS shows the lock screen (window ${w}px wide)"; else fail "lock screen" "Toolbox window width '${w}' (expected the small lock window)"; fi
 
-# 2. Domain OS marks: the normal window
-reset; marks
-("$W" "$TB" > /dev/null 2>&1 &); sleep 25; shot 2-normal; w=$(tbwidth)
-d=$(dialogs)
-if [ -n "$w" ] && [ "$w" -ge 1100 ] && [ -z "$d" ]; then pass "Toolbox on Domain OS opens normally (window ${w}px wide, no error box)"; else fail "normal start" "Toolbox window width '${w}', error boxes: ${d}"; fi
+# 2. Domain OS marks: the normal window. Wine has no Windows owners, so the state folder is refused at every start: an
+#    error from the first second on. It must stand in the window and not in a box that stops the window.
+reset; marks; start; sleep 4; shot 2-normal; w=$(tbwidth); d=$(dialogs)
+if [ -n "$w" ] && [ "$w" -ge 1100 ] && [ -z "$d" ] && alive; then pass "Toolbox on Domain OS opens normally (window ${w}px wide), an error opens no box and the window answers"; else fail "normal start" "Toolbox window width '${w}', answers: $("$W" "$PROBE" alive DomainOSToolbox | tr -d '\r'), boxes: ${d}"; fi
 
-# 3. 2.1.0-test70 (owner 2026-12-09: the dock is put aside): a dock set up by an earlier version is taken off by
-#    Toolbox: it is running, starts with Windows and the Windows keys are remapped to F24; after Toolbox starts the dock
-#    is closed, its autostart value, the remapping and DomainDock.exe are gone
+# 2a. the product itself: the error strip is closed, the tools of the list are opened one after the other
+"$W" "$PROBE" clickin DomainOSToolbox 985 745 > /dev/null 2>&1; sleep 1; shot 2a-strip-closed
+for y in 262 318 374 430 486 542 598 654 710 766; do "$W" "$PROBE" clickin DomainOSToolbox 420 $y > /dev/null 2>&1; sleep 0.7; done; shot 2a-tools
+if alive && [ -z "$(dialogs)" ]; then pass "ten tools of the list opened with the mouse, the window answers"; else fail "tools of the list" "answers: $("$W" "$PROBE" alive DomainOSToolbox | tr -d '\r'), boxes: $(dialogs)"; fi
+
+# 2b. a double click on the tray icon (UP, DBLCLK, UP): the window opens, the small panel does not lie over it
+T=0x8029   # WM_APP_TRAY
+"$W" "$PROBE" msg DomainOSToolbox 0x10 0 0 > /dev/null 2>&1; sleep 1; h=$(tbwidth)
+for m in 0x202 0x203 0x202; do "$W" "$PROBE" msg DomainOSToolbox $T 0 $m > /dev/null 2>&1; done; sleep 1
+l=$(windows); shot 2b-tray
+if [ -z "$h" ] && echo "$l" | grep -q "window: DomainOSToolbox" && ! echo "$l" | grep -q "window: DosTrayPanel"; then pass "a double click on the tray icon opens the window without the panel"; else fail "tray double click" "hidden before: '${h:-yes}'; $(echo "$l" | tr '\n' ';')"; fi
+
+# 2c. the end of the session: Windows asks, another program refuses: Toolbox goes on. Then it really ends.
+q=$("$W" "$PROBE" msg DomainOSToolbox 0x11 0 0 2>/dev/null | tr -d '\r'); "$W" "$PROBE" msg DomainOSToolbox 0x16 0 0 > /dev/null 2>&1; sleep 2
+if [ "$q" = "result 1" ] && alive; then pass "a shutdown that is cancelled leaves Toolbox running"; else fail "cancelled shutdown" "answer '$q', then: $("$W" "$PROBE" alive DomainOSToolbox | tr -d '\r')"; fi
+"$W" "$PROBE" msg DomainOSToolbox 0x16 1 0 > /dev/null 2>&1; for i in $(seq 1 30); do [ "$(tbcount)" = 0 ] && break; sleep 0.5; done
+if [ "$(tbcount)" = 0 ]; then pass "a session that ends closes Toolbox"; else fail "session end" "still running"; fi
+
+# 2d. 1920 x 1080 at 125 % and 150 %: the whole window, its title bar first, lies on the screen
+for dpi in 120 144; do
+  reset; marks; "$W" reg add 'HKCU\Control Panel\Desktop' /v LogPixels /t REG_DWORD /d $dpi /f > /dev/null 2>&1
+  start; sleep 2; shot 2d-$dpi; l=$(windows | grep "window: DomainOSToolbox" | tail -1)
+  if echo "$l" | python3 -c "import re,sys; m=re.search(r'(\d+)x(\d+) \| (-?\d+),(-?\d+)', sys.stdin.read()); w,h,x,y=map(int,m.groups()); sys.exit(0 if x>=0 and y>=0 and x+w<=1920 and y+h<=1080 and w>=1400 else 1)" 2>/dev/null; then pass "at $((dpi * 100 / 96)) % the window is on the screen ($(echo "$l" | sed 's/.*Domain OS | //'))"; else fail "window at $((dpi * 100 / 96)) %" "$l"; fi
+done
+"$W" reg delete 'HKCU\Control Panel\Desktop' /v LogPixels /f > /dev/null 2>&1
+
+# 2e. every tool, every control of it, every entry of its lists (out/lab.exe, app/src/lab_smoke.cpp): an assert of ImGui, a
+#     read of freed data or a crash ends it. Found this way: the crash of test6 when a list of Game profile was changed.
+reset; marks; LABEXE=$ROOT/out/lab.exe
+if [ ! -f "$LABEXE" ] || [ -n "$(find "$ROOT/app/src" "$ROOT/core/src" -newer "$LABEXE" -name '*.[crh]*' | head -1)" ]; then (cd "$ROOT" && LAB=1 ./build.sh --no-test) > "$OUT/lab-build.txt" 2>&1 || fail "lab build" "see lab-build.txt"; fi
+DOS_SMOKE=1 DOS_SHOT_TOOLPAGE=gpu DOS_SHOT_H=3600 DOS_LAB_STATE='C:\dos-lab-state' timeout 900 "$W" "$LABEXE" > "$OUT/smoke.txt" 2>&1; rc=$?
+n=$(grep -a "smoke: ok" "$OUT/smoke.txt" | tr -d '\r' | grep -o '[0-9]*')
+if [ $rc = 0 ] && [ -n "$n" ] && [ "$n" -ge 250 ]; then pass "every tool opened, $n controls clicked"; else fail "every control" "exit $rc, controls ${n:-?}, last: $(tail -3 "$OUT/smoke.txt" | tr -d '\r' | tr '\n' ';')"; fi
+
+# 3. a Domain Dock of a test build (05 - 09.12.2026) is taken off by Toolbox: it is running, starts with Windows and the
+#    Windows keys are remapped to F24; after Toolbox starts the dock is closed, its autostart value, the remapping and
+#    DomainDock.exe are gone
 reset; marks; mkdir -p "$C/Program Files/Domain OS"
 DEXE="$C/Program Files/Domain OS/DomainDock.exe"; DSRC=$ROOT/dock/out/DomainDock.exe
 [ -f "$DSRC" ] || (cd "$ROOT/dock" && sh ./build.sh > /dev/null 2>&1)
@@ -61,13 +100,22 @@ cp -f "$DSRC" "$DEXE"
 ("$W" "C:\\Program Files\\Domain OS\\DomainDock.exe" > /dev/null 2>&1 &); sleep 12
 dockcount() { for p in $(ps -eo pid,args | grep -i '[D]omainDock.exe' | awk '{print $1}'); do tr '\0' '\n' < /proc/$p/environ 2>/dev/null | grep -qx "WINEPREFIX=$WINEPREFIX" && echo $p; done | wc -l; }   # this lab's docks only
 before=$(dockcount)
-("$W" "$TB" > /dev/null 2>&1 &); sleep 40; shot 3-dock-removed
+start; for i in $(seq 1 30); do [ -f "$DEXE" ] || break; sleep 1; done; sleep 2; shot 3-dock-removed
 after=$(dockcount)
 run=$("$W" reg query 'HKCU\Software\Microsoft\Windows\CurrentVersion\Run' /v 'Domain Dock' 2>/dev/null | tr -d '\r' | grep -c 'Domain Dock')
 map=$("$W" reg query 'HKLM\SYSTEM\CurrentControlSet\Control\Keyboard Layout' /v 'Scancode Map' 2>/dev/null | tr -d '\r' | grep -c 'Scancode Map')
 w=$(tbwidth); d=$(dialogs)
-if [ "$before" -gt 0 ] && [ "$after" -eq 0 ] && [ "$run" -eq 0 ] && [ "$map" -eq 0 ] && [ ! -f "$DEXE" ] && [ -n "$w" ] && [ -z "$d" ]; then pass "Toolbox takes an old Domain Dock off: closed, no autostart, Windows keys back, DomainDock.exe gone"
+if [ "$before" -gt 0 ] && [ "$after" -eq 0 ] && [ "$run" -eq 0 ] && [ "$map" -eq 0 ] && [ ! -f "$DEXE" ] && [ -n "$w" ] && [ -z "$d" ] && alive; then pass "Toolbox takes an old Domain Dock off: closed, no autostart, Windows keys back, DomainDock.exe gone"
 else fail "dock removal" "dock processes before $before after $after, autostart $run, key map $map, exe $( [ -f "$DEXE" ] && echo left || echo gone ), window '${w}', boxes: ${d}"; fi
+
+# 4. started in the tray (the logon task): no window, and without fonts and Direct3D; both come with the first show
+reset; marks; ("$W" "$TB" --autostart > /dev/null 2>&1 &); sleep 12; a=$(tbrss); w=$(tbwidth)
+# one click: the panel (Wine without a window manager shows it once per run, hence here and not after 2b)
+"$W" "$PROBE" msg DomainOSToolbox $T 0 0x202 > /dev/null 2>&1; sleep 1
+if windows | grep -q "window: DosTrayPanel"; then pass "a click on the tray icon opens the panel"; else fail "tray click" "no panel"; fi
+"$W" "$PROBE" msg DomainOSToolbox $T 0 0x203 > /dev/null 2>&1; sleep 4; b=$(tbrss); shot 4-from-tray
+echo "Toolbox under Wine: ${a} MB in the tray after a logon start, ${b} MB with the window open" | tee -a "$OUT/result.txt"
+if [ -z "$w" ] && [ -n "$(tbwidth)" ] && alive && [ "${a:-0}" -lt "${b:-0}" ]; then pass "a start in the tray shows nothing, the first show opens the window"; else fail "start in the tray" "width before '${w}', after '$(tbwidth)', ${a} -> ${b} MB"; fi
 
 # The dock's own checks (3-6 before test70) run only with LAB_DOCK=1: the dock is put aside, its sources stay.
 if [ -n "${LAB_DOCK:-}" ]; then
@@ -327,5 +375,6 @@ else fail "dock load" "dock process not found"; fi
 fi   # LAB_DOCK
 cp -f "$DLOG" "$OUT/dock.log.txt" 2>/dev/null
 "$WS" -k > /dev/null 2>&1
+[ -n "${XPID:-}" ] && kill "$XPID" 2>/dev/null
 echo "---- $( [ $fails -eq 0 ] && echo 'all passed' || echo "$fails failed" ), screenshots in $OUT"
 exit $(( fails > 0 ))

@@ -12,7 +12,8 @@
 //   Done     a one-shot logon task "\Domain OS\Domain OS Setup check" starts this exe with --after at the next
 //            sign-in of this account; "Restart now" restarts.
 //   --after  the task removes itself, Check-DomainOS.ps1 (installed in %ProgramFiles%\Domain OS\Tools) runs with
-//            -Json, the window shows the result by area; "Drivers" opens the First steps page.
+//            -Quick -Json, the window shows the result by area; "Full check" runs it again with DISM and sfc;
+//            "Drivers" opens the First steps page.
 // Russian when the Windows display language is Russian, English otherwise.
 #include <windows.h>
 #include <windowsx.h>
@@ -325,17 +326,17 @@ const OptText kOptText[] = {
 	 "Toolbox: потоки игры, профили, очистка. Запускается вместе с Windows и сидит в трее. Удаляется как обычная программа.",
 	 "Toolbox: game threads, profiles, cleanup. Starts with Windows and stays in the tray. Removed like any program.", "как программу", "as a program", nullptr, nullptr},
 	{"install-runtimes", "Visual C++, DirectX и 7-Zip", "Visual C++, DirectX and 7-Zip", "Библиотеки, без которых не запускаются игры", "Runtimes games need to start",
-	 "Ставит Visual C++ (все версии), DirectX June 2010 и 7-Zip с сайтов Microsoft и 7-Zip. Нужен интернет.",
-	 "Installs Visual C++ (all versions), the DirectX June 2010 runtime and 7-Zip from the Microsoft and 7-Zip sites. Needs internet.", "как программы", "as programs", nullptr, nullptr},
+	 "Ставит Visual C++ 2015-2022 (x64 и x86), DirectX June 2010 и 7-Zip с сайтов Microsoft и 7-Zip. Нужен интернет.",
+	 "Installs Visual C++ 2015-2022 (x64 and x86), the DirectX June 2010 runtime and 7-Zip from the Microsoft and 7-Zip sites. Needs internet.", "как программы", "as programs", nullptr, nullptr},
 	{"wallpaper", "Обои Domain OS", "Domain OS wallpapers", "Рабочий стол и экран блокировки", "Desktop slideshow and lock screen",
 	 "Слайд-шоу обоев Domain OS на рабочем столе и картинка на экране блокировки. Ваши текущие обои сохраняются для отката.",
 	 "A Domain OS wallpaper slideshow on the desktop and a lock screen picture. Your current wallpaper is saved for Undo.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
-	{"updates-no-feature", "Остаться на текущей версии", "Hold the Windows version", "Без новых версий Windows, обновления безопасности идут", "No feature updates, security updates still come",
-	 "Windows остаётся на своей версии (25H2 или 26H2) и не переходит на следующую сама. Обновления безопасности и накопительные обновления приходят как обычно.",
-	 "Windows stays on its version (25H2 or 26H2) and does not move to the next one by itself. Security and cumulative updates come as usual.", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
+	{"updates-no-feature", "Остаться на Windows 26H2", "Hold Windows on 26H2", "Без новых версий Windows, обновления безопасности идут", "No feature updates, security updates still come",
+	 "Windows остаётся на 26H2 (с 25H2 один раз обновится до неё) и не переходит на следующую сама. Обновления безопасности и накопительные обновления приходят как обычно, у 26H2 до октября 2028.",
+	 "Windows stays on 26H2 (a PC on 25H2 gets that one update) and does not move to the next version by itself. Security and cumulative updates come as usual, for 26H2 until October 2028.", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
 	{"updates-no-drivers", "Без драйверов из Windows Update", "No drivers from Windows Update", "Драйверы ставите сами, с сайтов производителей", "You install drivers from the makers' sites",
-	 "Windows Update перестаёт ставить и подменять драйверы. Драйверы видеокарты, чипсета и сети ставите с сайтов производителей: после перезагрузки откроется инструкция.",
-	 "Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites: a guide opens after the restart.", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
+	 "Windows Update перестаёт ставить и подменять драйверы. Драйверы видеокарты, чипсета и сети ставите с сайтов производителей. Инструкция: Пуск > Domain OS > First steps (drivers).",
+	 "Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites. The guide: Start > Domain OS > First steps (drivers).", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
 	{"taskbar-clean", "Чистая панель задач", "Clean taskbar", "Только кнопка Пуск, без закреплённых значков", "Only the Start button, no pins",
 	 "Убирает с панели задач поиск, виджеты, представление задач и закреплённые значки. Закрепить своё можно как обычно.",
 	 "Removes search, widgets, task view and the pinned icons from the taskbar. You can pin your own as usual.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -345,8 +346,8 @@ const OptText kOptText[] = {
 	 "Выключает уведомления и центр уведомлений целиком. Сообщения из Discord и браузера тоже не будут всплывать.",
 	 "Turns off notifications and the notification center. Messages from Discord and browsers will not pop up either.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 	{"uac-no-prompt", "Без окна UAC", "No UAC prompt", "Права администратора без подтверждения", "Administrator rights without asking",
-	 "Программы получают права администратора без окна подтверждения. Удобно, но любая программа, которую вы запустили, сможет менять систему молча. Мы советуем оставить выключенным.",
-	 "Programs get administrator rights without the prompt. Convenient, but any program you start can change the system silently. We suggest leaving it off.", "Undo Domain OS", "Undo Domain OS", "безопасность", "security"},
+	 "Программы получают права администратора без окна подтверждения. Удобно, но любая программа, которую вы запустили, сможет менять систему молча. Мы советуем оставить выключенным: тогда Windows спрашивает разрешение, как у вас настроено (обычно Да / Нет).",
+	 "Programs get administrator rights without the prompt. Convenient, but any program you start can change the system silently. We suggest leaving it off: Windows then asks first, the way you have it set (normally Yes / No).", "Undo Domain OS", "Undo Domain OS", "безопасность", "security"},
 	{"apps-basic", "Убрать предустановленные приложения", "Remove preinstalled apps", "Новости, Teams, Copilot и другие. Store, Xbox и Edge остаются", "News, Teams, Copilot and more. Store, Xbox and Edge stay",
 	 "Убирает рекламные и редко нужные приложения у всех пользователей и из образа для новых. Store, Xbox, Edge, Калькулятор и Блокнот остаются.",
 	 "Removes ad and rarely used apps for every user and from the image new users get. Store, Xbox, Edge, Calculator and Notepad stay.", "из Store", "from the Store", nullptr, nullptr},
@@ -361,9 +362,24 @@ const OptText kOptText[] = {
 	 "Turns off data collection jobs and unused background services; Edge no longer runs after you close it. SysMain and everything games need stays.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 	{"svc-search", "Выключить индексацию файлов", "Switch off file indexing", "Поиск файлов станет медленнее", "File search gets slow",
 	 "Выключает службу индексации. Поиск по файлам в Пуске и в проводнике станет медленным.", "Switches off the indexing service. File search in Start and Explorer gets slow.", "Undo Domain OS", "Undo Domain OS", "поиск", "search"},
+	{"svc-no-printer", "Без принтера", "No printer", "Печать и «Печать в PDF» перестанут работать", "Printing and Print to PDF stop working",
+	 "Выключает диспетчер печати, PrintNotify и PrintWorkflowUserSvc. Не работает ни один принтер, ни «Microsoft Print to PDF»; некоторые программы ждут диспетчер печати при нажатии «Печать».",
+	 "Switches off the print spooler, PrintNotify and PrintWorkflowUserSvc. No printer works, nor \"Microsoft Print to PDF\"; some programs wait for the spooler when you press Print.", "Undo Domain OS", "Undo Domain OS", "печать", "printing"},
+	{"svc-no-sharing", "Без общего доступа к этому ПК", "No file sharing from this PC", "Чужие общие папки открываются как раньше", "Other PCs' shares still open",
+	 "Выключает службу «Сервер» (LanmanServer): другие компьютеры не откроют общие папки и принтеры этого ПК, порт 445 закрыт. Открывать чужие общие папки можно.",
+	 "Switches off the Server service (LanmanServer): other computers cannot open this PC's shared folders and printers, port 445 closes. Opening other PCs' shares still works.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
+	{"svc-no-sensors", "Без датчиков, отпечатка, смарт-карт", "No sensors, fingerprint, smart cards", "И без геолокации и автоматического часового пояса", "Also no location and automatic time zone",
+	 "Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.",
+	 "Switches off the sensor, biometric, smart card, location, maps and wallet services. Fingerprint sign-in, smart cards, automatic time zone, laptop auto-rotation and brightness stop working.", "Undo Domain OS", "Undo Domain OS", "ноутбук", "laptop"},
+	{"cap-no-face", "Без входа по лицу", "No face sign-in", "Удаляет Windows Hello Face, только без ИК-камеры", "Removes Windows Hello face, only without an IR camera",
+	 "Удаляет компонент распознавания лица Windows Hello. Имеет смысл только на ПК без инфракрасной камеры. Откат ставит его снова через Центр обновления.",
+	 "Removes the Windows Hello face recognition component. Only makes sense on a PC without an infrared camera. Undo installs it again through Windows Update.", "Undo / Параметры", "Undo / Settings", nullptr, nullptr},
+	{"cap-no-fax", "Без факса и сканирования", "No fax and scan", "Некоторым сканерам он нужен", "Some scanners need it",
+	 "Удаляет «Факсы и сканирование Windows» и выключает службу «Факс». Некоторые сканеры сканируют только через этот компонент.",
+	 "Removes Windows Fax and Scan and switches off the Fax service. Some scanners scan only through this component.", "Undo / Параметры", "Undo / Settings", nullptr, nullptr},
 	{"power-plan", "План питания Domain OS", "Domain OS power plan", "Сбалансированный, без экономии USB и PCIe", "Balanced, no USB and PCIe power saving",
-	 "Сбалансированный план без засыпания USB и PCIe. Процессор управляется как задумал производитель.",
-	 "A balanced plan without USB and PCIe sleep. The processor is managed the way its maker intended.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
+	 "Сбалансированный план без засыпания USB и PCIe. Настройки процессора остаются как в обычном «Сбалансированном» плане Windows.",
+	 "A balanced plan without USB and PCIe sleep. Processor settings stay as in Windows' own Balanced plan.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 	{"hibernate-off", "Выключить гибернацию", "Switch off hibernation", "И быстрый запуск Windows", "And Windows Fast Startup",
 	 "Выключает гибернацию и быстрый запуск: каждое включение ПК становится полной загрузкой, место hiberfil.sys освобождается.",
 	 "Switches off hibernation and Fast Startup: every power-on is a full boot and hiberfil.sys space is freed.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -377,10 +393,10 @@ const OptText* TextOf(const std::string& name)
 		if (name == t.name) return &t;
 	return nullptr;
 }
-const char* kSecRu[] = {"ПРОГ", "ОБН", "ВИД", "ПРИЛ", "ФОН", "ПИТ"};
-const char* kSecEn[] = {"TOOLS", "UPD", "LOOK", "APPS", "BG", "PWR"};
-const char* kSecLongRu[] = {"программы", "обновления", "вид windows", "приложения", "фон", "питание"};
-const char* kSecLongEn[] = {"tools", "updates", "windows look", "apps", "background", "power"};
+const char* kSecRu[] = {"ПРОГ", "ОБН", "ВИД", "ПРИЛ", "ФОН", "ЖЕЛЕЗ", "КОМП", "ПИТ"};
+const char* kSecEn[] = {"TOOLS", "UPD", "LOOK", "APPS", "BG", "HW", "PARTS", "PWR"};
+const char* kSecLongRu[] = {"программы", "обновления", "вид windows", "приложения", "фон", "оборудование", "компоненты", "питание"};
+const char* kSecLongEn[] = {"tools", "updates", "windows look", "apps", "background", "hardware", "components", "power"};
 
 struct StatusText {
 	const char *en, *ru;
@@ -416,7 +432,10 @@ std::string AreaTr(const std::string& en)
 {
 	if (!g_ru) return en;
 	static const std::map<std::string, std::string> m = {{"Expected changes", "Ожидаемые изменения"}, {"Data folder and Undo", "Данные и откат"},
-	                                                     {"Security", "Безопасность"}, {"Windows health", "Здоровье Windows"}};
+	                                                     {"Security", "Безопасность"}, {"Windows health", "Здоровье Windows"},
+	                                                     {"Script results", "Результаты шагов"}, {"Installed version and logs", "Версия и журналы"}, {"Domain OS data folder", "Папка данных Domain OS"},
+	                                                     {"Domain OS scheduled tasks", "Задачи Domain OS"}, {"Third-party tweaks", "Настройки других программ"}, {"Good to know", "К сведению"},
+	                                                     {"Hardware and stability", "Железо и стабильность"}, {"Errors in the event logs (24 h)", "Ошибки в журналах за сутки"}};
 	auto it = m.find(en);
 	return it == m.end() ? en : it->second;
 }
@@ -569,7 +588,7 @@ struct CheckResult {
 };
 std::vector<CheckResult> g_results;
 std::map<std::string, int> g_count;
-std::atomic<bool> g_afterRunning{false};
+std::atomic<bool> g_afterRunning{false}, g_afterQuick{true};
 std::string g_afterError;
 int g_selArea = 0;
 ULONGLONG g_afterStart = 0;
@@ -740,7 +759,7 @@ void RunChecks()
 		std::string h = LastHistory();
 		r.title = Tr("Domain OS на этом ПК", "Domain OS on this PC");
 		std::string ver;
-		bool applied = false;
+		bool applied = false, unfinished = false;
 		if (!h.empty())
 		{
 			std::vector<std::string> t;
@@ -753,17 +772,27 @@ void RunChecks()
 				i = e + 1;
 			}
 			applied = t.size() >= 3 && t[2] == "applied";
-			if (applied && t.size() >= 4) ver = t[3];
+			unfinished = t.size() >= 3 && t[2] == "started";   // Save-State.ps1 ran, the last step did not
+			if ((applied || unfinished) && t.size() >= 4) ver = t[3];
 		}
 		g_installed = applied ? ver : "";
-		int cmp = applied ? CompareVer(ver, g_version) : -1;
-		r.desc = !applied ? Tr("Новая установка", "A new install")
+		int cmp = applied || unfinished ? CompareVer(ver, g_version) : -1;
+		r.desc = unfinished && cmp <= 0 ? Fmt(Tr("Установка %s не закончилась", "The install of %s did not finish"), ver.c_str())
+		         : !applied && !unfinished ? Tr("Новая установка", "A new install")
 		         : cmp < 0 ? Fmt(Tr("Стоит %s, обновится до %s", "%s is installed, it will be updated to %s"), ver.c_str(), g_version.c_str())
 		         : cmp == 0 ? Fmt(Tr("Стоит та же версия %s: установка заново", "The same version %s is installed: a reinstall"), ver.c_str())
 		                    : Fmt(Tr("Стоит более новая %s", "A newer %s is installed"), ver.c_str());
 		r.state = applied ? ver : Tr("нет", "none");
 		if (applied) r.facts = {{Tr("Стоит", "Installed"), ver}, {Tr("Будет", "Will be"), g_version}, {Tr("Опции", "Options"), Tr("как в прошлый раз", "as last time")}};
-		bool newer = applied && cmp > 0;
+		bool newer = (applied || unfinished) && cmp > 0;
+		if (unfinished && !newer)
+		{
+			r.level = 1;
+			r.state = Tr("не закончена", "unfinished");
+			r.facts = {{Tr("Начата", "Started"), ver}, {Tr("Будет", "Will be"), g_version}};
+			r.fix = Tr("Поставьте Domain OS снова: установка пройдёт с начала. Либо верните всё назад: Пуск > Domain OS > Undo Domain OS.",
+			           "Install Domain OS again: it starts from the beginning. Or put everything back: Start > Domain OS > Undo Domain OS.");
+		}
 		if (newer)
 		{
 			r.level = 2;
@@ -773,8 +802,10 @@ void RunChecks()
 		}
 		r.detail = newer ? Tr("На этом ПК стоит более новая версия Domain OS, чем в этом установщике. Старая версия поверх новой может вернуть то, что новая уже исправила.",
 		                      "This PC has a newer Domain OS than this Setup carries. An older version over a newer one can bring back what the newer one fixed.")
-		         : applied ? Tr("Установка поверх: прошлые настройки Domain OS заменятся настройками этой версии, сохранённое для отката состояние останется прежним (до первой установки).",
-		                        "An update: the settings of the earlier version are replaced by this one; the state saved for Undo stays the one from before the first install.")
+		         : unfinished ? Tr("Прошлая установка оборвалась, часть изменений могла остаться. Состояние до первой установки сохранено.",
+		                           "The last install was cut off, some changes may be in place. The state from before the first install is saved.")
+		         : applied ? Tr("Установка поверх: прошлые настройки Domain OS заменятся настройками этой версии, а то, что меняла снятая теперь опция, вернётся как было. Сохранённое для отката состояние останется прежним (до первой установки).",
+		                        "An update: the settings of the earlier version are replaced by this one, and what an option you now switch off had changed is put back. The state saved for Undo stays the one from before the first install.")
 		                   : Tr("Перед первым изменением сохранится всё, что Domain OS может тронуть. Undo Domain OS в меню Пуск вернёт это.",
 		                        "Everything Domain OS may touch is saved before the first change. Undo Domain OS in Start puts it back.");
 		rows.push_back(r);
@@ -912,8 +943,17 @@ bool RegisterAfterTask(std::string& err)
 	return true;
 }
 
+/// Set while the install runs: no sleep (nobody touches the mouse during a slow download), and Windows is asked not to
+/// restart (WM_QUERYENDSESSION). Ends with the thread, on every way out.
+const UINT WM_INSTALL_ENDED = WM_APP + 1;
+struct InstallGuard {
+	InstallGuard() { SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED); }
+	~InstallGuard();
+};
+
 void InstallThread(std::string options)
 {
+	InstallGuard guard;
 	{
 		std::lock_guard<std::mutex> l(g_mx);
 		g_installStage = "unpack";
@@ -924,7 +964,6 @@ void InstallThread(std::string options)
 		std::lock_guard<std::mutex> l(g_mx);
 		g_prog.state = "halted";
 		g_prog.error = "Setup: " + err;
-		g_running = false;
 		return;
 	}
 	MakeDirs(DataDir() + L"\\Setup");
@@ -943,7 +982,6 @@ void InstallThread(std::string options)
 		std::lock_guard<std::mutex> l(g_mx);
 		g_prog.state = "halted";
 		g_prog.error = "Setup: PowerShell did not start";
-		g_running = false;
 		return;
 	}
 	while (WaitForSingleObject(proc, 300) == WAIT_TIMEOUT) ReadProgress();
@@ -959,9 +997,10 @@ void InstallThread(std::string options)
 		ok = code == 0 && g_prog.state == "done";
 		if (!ok && g_prog.state != "halted")
 		{
+			const bool neverRan = g_prog.state.empty();   // no progress.json: the runner did not get to its first line
 			g_prog.state = "halted";
 			if (g_prog.error.empty())
-				g_prog.error = g_prog.state.empty() ? Fmt("Windows PowerShell 5.1 did not run the installer (exit code %lu): nothing was changed", (unsigned long)code)
+				g_prog.error = neverRan ? Fmt("Windows PowerShell 5.1 did not run the installer (exit code %lu): nothing was changed", (unsigned long)code)
 				                                    : Fmt("Run-Setup.ps1 ended with exit code %lu", (unsigned long)code);
 		}
 	}
@@ -977,7 +1016,8 @@ void InstallThread(std::string options)
 		if (h != INVALID_HANDLE_VALUE)
 		{
 			do
-				if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && wcscmp(f.cFileName, L".") && wcscmp(f.cFileName, L"..") && W(g_version) != f.cFileName)
+				// the unpacked playbook too (this version's): only the exe is needed for the check after the restart
+				if ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && wcscmp(f.cFileName, L".") && wcscmp(f.cFileName, L".."))
 					DeleteTree(AppDir() + L"\\Setup\\" + f.cFileName);
 			while (FindNextFileW(h, &f));
 			FindClose(h);
@@ -988,8 +1028,9 @@ void InstallThread(std::string options)
 		std::lock_guard<std::mutex> l(g_mx);
 		g_afterTaskError = err;
 	}
-	g_running = false;
 }
+
+void BlockShutdown(bool on);
 
 void StartInstall()
 {
@@ -1005,6 +1046,7 @@ void StartInstall()
 	}
 	g_startTick = GetTickCount64();
 	g_running = true;
+	BlockShutdown(true);
 	g_page = Page::Install;
 	std::thread(InstallThread, opts).detach();
 }
@@ -1051,7 +1093,7 @@ int RunToFile(const std::wstring& exe, const std::wstring& args, const std::wstr
 }
 std::wstring CheckLiveFile() { return DataDir() + L"\\Setup\\check-live.txt"; }
 
-void AfterThread()
+void AfterThread(bool quick)
 {
 	Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Delete /TN \"") + kAfterTask + L"\" /F", L"", true);
 	std::wstring check = AppDir() + L"\\Tools\\Check-DomainOS.ps1";
@@ -1062,7 +1104,7 @@ void AfterThread()
 	else
 	{
 		MakeDirs(DataDir() + L"\\Setup");
-		RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause -Json \"" + out + L"\"", AppDir() + L"\\Tools", CheckLiveFile());
+		RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause" + (quick ? L" -Quick" : L"") + L" -Json \"" + out + L"\"", AppDir() + L"\\Tools", CheckLiveFile());
 		std::string text;
 		json::Value v;
 		if (ReadAll(out, text)) v = json::Parse(text);
@@ -1082,6 +1124,15 @@ void AfterThread()
 	std::lock_guard<std::mutex> l(g_mx);
 	g_afterError = err;
 	g_afterRunning = false;
+}
+/// The first check leaves DISM and sfc out: they are about Windows, not about Domain OS, and take minutes right after the
+/// first sign-in. "Full check" runs everything.
+void StartAfter(bool quick)
+{
+	if (g_afterRunning.exchange(true)) return;
+	g_afterQuick = quick;
+	g_afterStart = GetTickCount64();
+	std::thread(AfterThread, quick).detach();
 }
 
 // ================================================================================================================
@@ -1218,6 +1269,18 @@ using ui::C;
 using ui::S;
 ImDrawList* g_dl = nullptr;
 HWND g_hwnd = nullptr;
+InstallGuard::~InstallGuard()
+{
+	SetThreadExecutionState(ES_CONTINUOUS);
+	g_running = false;
+	PostMessageW(g_hwnd, WM_INSTALL_ENDED, 0, 0);
+}
+/// The text Windows shows when somebody restarts during the install. Only from the window's own thread.
+void BlockShutdown(bool on)
+{
+	if (on) ShutdownBlockReasonCreate(g_hwnd, g_ru ? L"Идёт установка Domain OS. Перезагрузка сейчас оставит её незаконченной." : L"Domain OS is being installed. A restart now would leave it unfinished.");
+	else ShutdownBlockReasonDestroy(g_hwnd);
+}
 
 ImFont* F(ui::Face f, ui::Weight w) { return ui::Font(f, w); }
 float Px(ui::Face f, float em) { return ui::FontPx(f, em); }
@@ -1618,7 +1681,7 @@ void PageOptions()
 		std::string mark = o.isNew ? Tr("новое", "new") : t && t->markRu ? Tr(t->markRu, t->markEn) : "";
 		RowText(a, rh, i + 1, title, desc, !o.on, mark, a.x + (colSec - g_L.c0.x) - S(16));
 		float my = a.y + (rh - Px(ui::Face::Mono, 10.5f)) / 2;
-		int pg = std::min(o.page, 5);
+		int pg = std::min(o.page, (int)std::size(kSecEn) - 1);
 		Caps(ImVec2(a.x + (colSec - g_L.c0.x), my), g_ru ? kSecRu[pg] : kSecEn[pg], 10.5f, C("Dim"), 0.12f);
 		State(ImVec2(a.x + (colState - g_L.c0.x), my), o.on ? "on" : "", o.on ? Tr("включено", "on") : Tr("выключено", "off"));
 		Toggle(ImVec2(b.x - S(24) - S(34), a.y + (rh - S(18)) / 2), o.on);
@@ -1626,7 +1689,7 @@ void PageOptions()
 	if (g_selOpt >= (int)g_opts.size()) return;
 	const Option& o = g_opts[g_selOpt];
 	const OptText* t = TextOf(o.name);
-	int pg = std::min(o.page, 5);
+	int pg = std::min(o.page, (int)std::size(kSecEn) - 1);
 	float dy = DetailsTop();
 	dy = DetTitle(dy, Fmt("%02d / %s", g_selOpt + 1, g_ru ? kSecLongRu[pg] : kSecLongEn[pg]), t ? Tr(t->titleRu, t->titleEn) : o.text, "", 0);
 	dy = DetPara(dy, t ? Tr(t->detRu, t->detEn) : o.text);
@@ -1722,7 +1785,7 @@ void PageDone()
 	struct N { const char *t, *d, *w; };
 	N n[3] = {{Tr("Перезагрузка", "Restart"), Tr("Новые настройки Windows применяются при старте", "New Windows settings apply at startup"), Tr("сейчас", "now")},
 	          {"Check Domain OS", Tr("Запустится сама после входа и сверит каждое изменение", "Starts by itself after sign-in and checks every change"), Tr("после входа", "after sign-in")},
-	          {Tr("Драйверы", "Drivers"), Tr("Видеокарта, чипсет и сеть с сайтов производителей: откроется инструкция", "Graphics, chipset and network from the makers' sites: a guide opens"), Tr("после входа", "after sign-in")}};
+	          {Tr("Драйверы", "Drivers"), Tr("Видеокарта, чипсет и сеть с сайтов производителей: кнопка в окне проверки", "Graphics, chipset and network from the makers' sites: a button in the check window"), Tr("после входа", "after sign-in")}};
 	float rh = S(56);
 	List("next", y, 3, rh, [&](int i, ImVec2 a, ImVec2 b) {
 		RowFrame(a, b, i == 0, false);
@@ -1806,16 +1869,15 @@ void PageAfter()
 	Frame(4, 3, s0, running ? Tr("идёт проверка", "checking") : Tr("проверка завершена", "check finished"));
 	float bt;
 	std::string title = running ? Tr("Проверяем", "Checking") : !err.empty() ? Tr("Не проверено", "Not checked") : c["FAIL"] ? Tr("Есть расхождения", "Mismatches found") : Tr("Всё на месте", "Everything in place");
-	std::string meta = running ? Fmt(Tr("идёт %d с · dism и sfc могут занять до 10 минут", "%d s · dism and sfc can take up to 10 minutes"), (int)((GetTickCount64() - g_afterStart) / 1000))
+	const int secs = (int)((GetTickCount64() - g_afterStart) / 1000);
+	std::string meta = running ? g_afterQuick ? Fmt(Tr("идёт %d с", "%d s"), secs)
+	                                          : Fmt(Tr("идёт %d с · dism и sfc могут занять до 10 минут", "%d s · dism and sfc can take up to 10 minutes"), secs)
 	                           : Fmt(Tr("проверено: %d · расхождений: %d · предупреждений: %d", "checked: %d · mismatches: %d · warnings: %d"), checked, c["FAIL"], c["WARN"]);
 	float y = Header("05 — check domain os", title, meta, &bt);
 	float l, right = g_L.c1.x - S(24);
-	std::wstring guide = Known(FOLDERID_LocalAppData) + L"\\Domain OS\\Guide\\guide.html";
-	if (Button("drivers", right, bt, Tr("Драйверы", "Drivers guide"), true, !running, &l))
-	{
-		if (GetFileAttributesW(guide.c_str()) != INVALID_FILE_ATTRIBUTES) OpenAsUser(guide);
-		else OpenAsUser(AppDir() + L"\\Guide");
-	}
+	// The Start menu shortcut builds the page for this PC's hardware and opens it, with the user's normal rights.
+	std::wstring guide = Known(FOLDERID_ProgramData) + L"\\Microsoft\\Windows\\Start Menu\\Programs\\Domain OS\\First steps (drivers).lnk";
+	if (Button("drivers", right, bt, Tr("Драйверы", "Drivers guide"), true, !running && GetFileAttributesW(guide.c_str()) != INVALID_FILE_ATTRIBUTES, &l)) OpenAsUser(guide);
 	if (Button("report", l - S(12), bt, Tr("Открыть отчёт", "Open the report"), false, !running, &l)) OpenAsUser(Known(FOLDERID_Desktop));
 	y = TableHead(y, {{"№", g_L.c0.x + S(24)}, {Tr("раздел", "area"), g_L.c0.x + S(68)}, {Tr("итог", "result"), g_L.c1.x - S(200)}});
 	if (running)
@@ -1868,6 +1930,7 @@ void PageAfter()
 	if (g_selArea >= (int)areas.size()) return;
 	const Area& ar = areas[g_selArea];
 	float dy = DetailsTop();
+	const bool quick = g_afterQuick;
 	dy = DetTitle(dy, Fmt("%02d / %s", g_selArea + 1, Tr("раздел", "area")), AreaTr(ar.name), "", 0);
 	dy = DetKv(dy - S(6), "PASS", Fmt("%d", ar.pass));
 	dy = DetKv(dy, "WARN", Fmt("%d", ar.warn));
@@ -1877,10 +1940,12 @@ void PageAfter()
 	for (auto& r : rs)
 	{
 		if (r.area != ar.name || (r.status != "FAIL" && r.status != "WARN")) continue;
-		if (dy > g_L.H - g_L.status - S(60)) break;
+		if (dy > g_L.H - g_L.status - S(quick ? 170 : 60)) break;
 		dy = DetMono(dy, r.status + "  " + r.what, r.status == "FAIL" ? "Error" : "Warn");
 		if (!r.advice.empty()) dy = DetPara(dy - S(2), r.advice, "Dim") - S(6);
 	}
+	// with DISM and sfc this time: about Windows itself, several minutes
+	if (quick && Button("full", g_L.d1.x - S(16), g_L.H - g_L.status - S(56), Tr("Полная проверка Windows", "Full check of Windows"), false, true, &l)) StartAfter(false);
 }
 
 void Draw()
@@ -2043,6 +2108,11 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		if (g_running) return 0;   // the install runs: closing would leave it without a window
 		DestroyWindow(hwnd);
 		return 0;
+	case WM_QUERYENDSESSION:
+		return !g_running;   // FALSE: Windows shows the reason above and lets the user decide
+	case WM_INSTALL_ENDED:
+		BlockShutdown(false);
+		return 0;
 	case WM_DESTROY:
 		g_quit = true;
 		PostQuitMessage(0);
@@ -2074,9 +2144,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	if (g_afterMode)
 	{
 		g_page = Page::After;
-		g_afterRunning = true;
-		g_afterStart = GetTickCount64();
-		std::thread(AfterThread).detach();
+		StartAfter(true);
 	}
 	else StartChecks();
 

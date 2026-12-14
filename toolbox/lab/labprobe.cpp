@@ -4,7 +4,10 @@
 //   labprobe fullscreen <seconds>  a borderless window over the whole screen in front, like a full-screen game
 //   labprobe post <message name>   posts a registered window message to Domain Dock (as Toolbox does)
 //   labprobe click <x> <y>         a left click there (screen pixels)
-//   labprobe windows               lists the visible top-level windows: class | title | width x height
+//   labprobe windows               lists the visible top-level windows: class | title | width x height | left,top
+//   labprobe alive <class>         asks the first window of the class for an answer within 5 s: alive, hung or none
+//   labprobe msg <class> <message> <wp> <lp>   sends a message (numbers in C notation) and prints the result
+//   labprobe clickin <class> <x> <y>           a left click at a point of the window (from its top left corner)
 #include <windows.h>
 #include <shellapi.h>
 #include <cstdio>
@@ -76,7 +79,7 @@ static BOOL CALLBACK ListProc(HWND w, LPARAM)
 	RECT r{};
 	GetWindowRect(w, &r);
 	for (wchar_t* p = t; *p; ++p) if (*p == L'\r' || *p == L'\n') *p = L' ';
-	wprintf(L"window: %s | %s | %ldx%ld\n", c, t, r.right - r.left, r.bottom - r.top);
+	wprintf(L"window: %s | %s | %ldx%ld | %ld,%ld\n", c, t, r.right - r.left, r.bottom - r.top, r.left, r.top);
 	if (!wcscmp(c, L"#32770"))   // a message box: its text too
 	{
 		HWND ch = nullptr;
@@ -93,6 +96,7 @@ static BOOL CALLBACK ListProc(HWND w, LPARAM)
 
 int wmain(int argc, wchar_t** argv)
 {
+	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);   // real pixels, as Toolbox has them
 	if (argc >= 4 && !wcscmp(argv[1], L"tray"))
 	{
 		g_created = RegisterWindowMessageW(L"TaskbarCreated");
@@ -325,6 +329,38 @@ int wmain(int argc, wchar_t** argv)
 		BOOL ok = d && PostMessageW(d, RegisterWindowMessageW(argv[2]), 0, 0);
 		wprintf(L"post %s: %s\n", argv[2], ok ? L"sent" : L"no dock");
 		return ok ? 0 : 1;
+	}
+	if (argc >= 3 && !wcscmp(argv[1], L"alive"))
+	{
+		HWND w = FindWindowW(argv[2], nullptr);
+		DWORD_PTR r = 0;
+		wprintf(L"%s\n", !w ? L"none" : SendMessageTimeoutW(w, WM_NULL, 0, 0, SMTO_ABORTIFHUNG, 5000, &r) ? L"alive" : L"hung");
+		return 0;
+	}
+	if (argc >= 6 && !wcscmp(argv[1], L"msg"))
+	{
+		HWND w = FindWindowW(argv[2], nullptr);
+		DWORD_PTR r = 0;
+		BOOL ok = w && SendMessageTimeoutW(w, (UINT)wcstoul(argv[3], nullptr, 0), (WPARAM)wcstoull(argv[4], nullptr, 0), (LPARAM)wcstoull(argv[5], nullptr, 0), SMTO_NORMAL, 20000, &r);
+		wprintf(L"%s %llu\n", ok ? L"result" : L"failed", (unsigned long long)r);
+		return 0;
+	}
+	if (argc >= 5 && !wcscmp(argv[1], L"clickin"))
+	{
+		RECT r{};
+		HWND w = FindWindowW(argv[2], nullptr);
+		if (!w || !GetWindowRect(w, &r)) return 1;
+		SetForegroundWindow(w);
+		SetCursorPos(r.left + _wtoi(argv[3]), r.top + _wtoi(argv[4]));
+		Sleep(80);
+		INPUT in[2]{};
+		in[0].type = in[1].type = INPUT_MOUSE;
+		in[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN;
+		in[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+		SendInput(1, &in[0], sizeof(INPUT));
+		Sleep(60);
+		SendInput(1, &in[1], sizeof(INPUT));
+		return 0;
 	}
 	if (argc >= 2 && !wcscmp(argv[1], L"windows"))
 	{

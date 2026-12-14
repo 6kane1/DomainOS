@@ -6,9 +6,10 @@
   devices are not put into a low-power state between uses. The power plan's USB selective suspend setting does not
   cover these. Recommended by valleyofdoom/PC-Tuning (section 11.37) and Calypto's latency guide; the expected effect is
   fewer wake-up delays on idle devices, measured as DPC/ISR tails and mouse polling jitter.
-  The devices it switched are saved first (once, the first original wins) to %ProgramData%\Domain OS\Undo\devicepower.json;
-  "Undo Domain OS" (or -Restore) switches exactly those back on. A device plugged into another port later is a new
-  device to Windows and keeps Windows' default.
+  The devices it switches are saved first to %ProgramData%\Domain OS\Undo\devicepower.json; a later install adds the devices
+  that are new since (until 2.5.10 only the first list was kept, so Undo missed those). "Undo Domain OS" (or -Restore)
+  switches exactly the saved ones back on. A device plugged into another port later is a new device to Windows and
+  keeps Windows' default until the next install.
 
   Exit code: 0 = done or nothing to do (a device that refuses is logged, never stops the install);
              -Restore: 0 = put back or nothing saved, 1 = not every saved device could be put back (the list is kept).
@@ -46,9 +47,16 @@ try {
     }
     $on = @($all | Where-Object { $_.Enable })
     if ($on.Count -eq 0) { Write-Log 'No device has power saving on: nothing to do'; exit 0 }
-    if (-not (Test-Path $saved)) {
-        $json = @{ devices = @($on | ForEach-Object { $_.InstanceName }) } | ConvertTo-Json -Compress
-        [System.IO.File]::WriteAllText($saved, $json, (New-Object System.Text.UTF8Encoding($false)))
+    $names = @()
+    if (Test-Path -LiteralPath $saved) {
+        if (-not (Test-DomainOSFile $saved)) { throw "$saved was not written by Domain OS: nothing is changed" }
+        $names = @((Get-Content -LiteralPath $saved -Raw -Encoding UTF8 | ConvertFrom-Json).devices)
+    }
+    $new = @($on | ForEach-Object { $_.InstanceName } | Where-Object { $names -notcontains $_ })
+    if ($new.Count -gt 0) {
+        $json = @{ devices = @($names + $new | Where-Object { $_ }) } | ConvertTo-Json -Compress
+        [System.IO.File]::WriteAllText("$saved.tmp", $json, (New-Object System.Text.UTF8Encoding($false)))
+        Move-Item -LiteralPath "$saved.tmp" -Destination $saved -Force
     }
     $done = 0
     foreach ($d in $on) {

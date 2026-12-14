@@ -8,7 +8,6 @@
   Variants, interleaved, a different order every round:
     N    the Toolbox is not running
     G    the game threads optimizer
-    GS   the game threads optimizer and the system threads optimizer
   After the runs the script checks what must hold (see "Checks" at the end) and exits with 1 when a check fails.
   Output: lab-results.json, lab-summary.md (also appended to the GitHub step summary), per-run json and Toolbox log parts.
   Changes only the Toolbox's own switches and the watchlist of this account.
@@ -33,8 +32,7 @@ $logFile = Join-Path $env:ProgramData 'Domain OS Toolbox\log.txt'
 $switches = @()
 $variants = [ordered]@{
     'N' = $null
-    'G' = @{ SysThreadsStrict = 'False' }
-    'GS' = @{ SysThreadsStrict = 'True'; SysThreadsConfirmed = 'True' }
+    'G' = @{}
 }
 function Log([string]$t) { Write-Host ("{0:HH:mm:ss}  {1}" -f (Get-Date), $t) }
 function Tb([string]$what) { (Start-Process -FilePath $Toolbox -ArgumentList '--auto', $what -PassThru -Wait -WindowStyle Hidden).ExitCode }
@@ -103,7 +101,7 @@ try {
                 Round = $r; Variant = $v; Fps = $d.fps; Low1 = $d.low1; Low01 = $d.low01; P99 = $d.p99_ms; Max = $d.max_ms; Over2x = $d.over2x; Over4x = $d.over4x
                 AudioP99 = $d.audio_late_p99_us; AudioMax = $d.audio_late_max_us; Class = $d.class; MainPrio = $d.main.prio; RenderPrio = $d.render.prio; AudioPrio = $d.audio.prio
                 MainCpuChanges = $d.main.cpu_changes; Took = $took; Front = $d.in_front_share
-                SysOn = [bool]($logPart -match 'System threads: on \('); SysBack = [bool]($logPart -match 'System threads: off, |Reverted \([A-Za-z]+\): [1-9]'); Bad = [bool]($logPart -cmatch 'could not be put back|ERROR|panicked')
+                Bad = [bool]($logPart -cmatch 'could not be put back|ERROR|panicked')
                 ToolboxCpuPct = $(if ($null -ne $tbCpu0 -and $null -ne $tbCpu1) { [math]::Round(($tbCpu1 - $tbCpu0) / $Seconds * 100, 2) } else { 0 })
             })
             Log ("  fps {0}  1% low {1}  0.1% low {2}  frames over 2x median {3}  audio late p99 {4} us  class {5}  main prio {6}  taken by Toolbox: {7}" -f $d.fps, $d.low1, $d.low01, $d.over2x, $d.audio_late_p99_us, $d.class, $d.main.prio, $took)
@@ -113,7 +111,6 @@ try {
     # then keeps the ended process in its table): the new one must be taken.
     Log 'The game restarted, a handle to the ended one is held'
     Stop-Tb
-    foreach ($kv in @{ SysThreadsStrict = 'False'; SysThreadsMode = 'game' }.GetEnumerator()) { Set-ItemProperty -LiteralPath $key -Name $kv.Key -Value $kv.Value -Type String }
     $mark = if (Test-Path -LiteralPath $logFile) { (Get-Item -LiteralPath $logFile).Length } else { 0 }
     Start-Tb
     $g1 = Start-Process -FilePath $Game -ArgumentList '--seconds', 60, '--skip', 5, '--out', "`"$(Join-Path $Out 're1.json')`"" -PassThru
@@ -171,26 +168,25 @@ try {
     }
     Stop-Tb
     foreach ($kv in @{ EacGames = 'False'; EacConfirmed = 'False'; GameSetsOn = 'False'; WatchList = $(if ($watchWas) { $watchWas } else { 'cs2.exe' }) }.GetEnumerator()) { Set-ItemProperty -LiteralPath $key -Name $kv.Key -Value $kv.Value -Type String }
-    # System threads without a game ("always while on"): lowered with no game running; after a hard kill of the Toolbox
-    # (a crash) the next start, with the switch off, gives everything back.
-    Log 'System threads without a game'
+    # Nothing in the background is lowered for the game (that optimizer was removed on 2026-12-09). An old switch that is
+    # still on changes nothing.
+    Log 'Background threads while a game is handled'
     Stop-Tb
-    function Prios { $h = @{}; foreach ($p in Get-Process -Name explorer, svchost, conhost, dwm, RuntimeBroker, sihost -ErrorAction SilentlyContinue) { foreach ($t in $p.Threads) { try { $h["$($p.Id)/$($t.Id)"] = [int]$t.BasePriority } catch { } } }; $h }
+    function Prios { $h = @{}; foreach ($p in Get-Process -Name dosbg, explorer, svchost, conhost, dwm, RuntimeBroker, sihost -ErrorAction SilentlyContinue) { foreach ($t in $p.Threads) { try { $h["$($p.Id)/$($t.Id)"] = [int]$t.BasePriority } catch { } } }; $h }
+    $b = Start-Process -FilePath $bg -ArgumentList '--bg', 120 -PassThru -WindowStyle Hidden
+    try { $b.PriorityClass = 'Normal' } catch { }
+    Start-Sleep -Seconds 3
     $p0 = Prios
-    foreach ($kv in @{ SysThreadsStrict = 'True'; SysThreadsConfirmed = 'True'; SysThreadsMode = 'always'; SysAlwaysConfirmed = 'True' }.GetEnumerator()) { Set-ItemProperty -LiteralPath $key -Name $kv.Key -Value $kv.Value -Type String }
-    Start-Process -FilePath $Toolbox -ArgumentList '--autostart' | Out-Null
-    Start-Sleep -Seconds 35
-    $p1 = Prios
-    Get-Process -Name DomainScheduler | Stop-Process -Force
-    Start-Sleep -Seconds 2
-    Set-ItemProperty -LiteralPath $key -Name 'SysThreadsStrict' -Value 'False' -Type String
-    Set-ItemProperty -LiteralPath $key -Name 'SysThreadsMode' -Value 'game' -Type String
-    Start-Process -FilePath $Toolbox -ArgumentList '--autostart' | Out-Null
+    foreach ($kv in @{ SysThreadsStrict = 'True'; SysThreadsConfirmed = 'True' }.GetEnumerator()) { Set-ItemProperty -LiteralPath $key -Name $kv.Key -Value $kv.Value -Type String }
+    Start-Tb
+    $g = Start-Process -FilePath $Game -ArgumentList '--seconds', 40, '--skip', 5, '--out', "`"$(Join-Path $Out 'bg.json')`"" -PassThru
     Start-Sleep -Seconds 25
-    $p2 = Prios
-    $alwaysLow = @($p0.Keys | Where-Object { $p1.ContainsKey($_) -and $p1[$_] -lt $p0[$_] })
-    $alwaysLeft = @($alwaysLow | Where-Object { $p2.ContainsKey($_) -and $p2[$_] -ne $p0[$_] })
-    Log ("  threads seen {0}, lowered {1}, not back {2}" -f $p0.Count, $alwaysLow.Count, $alwaysLeft.Count)
+    $p1 = Prios
+    if (-not $g.HasExited) { $g.Kill() }
+    if (-not $b.HasExited) { $b.Kill() }
+    $bgSeen = @($p0.Keys | Where-Object { $p1.ContainsKey($_) })
+    $bgLow = @($bgSeen | Where-Object { $p1[$_] -lt $p0[$_] })
+    Log ("  threads seen {0}, lowered {1}" -f $bgSeen.Count, $bgLow.Count)
 }
 finally { Stop-Tb }
 
@@ -219,21 +215,17 @@ function Check([string]$name, [bool]$ok, [string]$detail) {
     Write-Host ("{0}  {1}  {2}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $name, $detail)
     if (-not $ok) { $fail.Add($name) }
 }
-$n = @($rows | Where-Object Variant -eq 'N'); $g = @($rows | Where-Object Variant -eq 'G'); $gs = @($rows | Where-Object Variant -eq 'GS')
-Check 'every variant produced results' ($n.Count -eq $Rounds -and $g.Count -eq $Rounds -and $gs.Count -eq $Rounds) ("N {0}, G {1}, GS {2} of {3}" -f $n.Count, $g.Count, $gs.Count, $Rounds)
+$n = @($rows | Where-Object Variant -eq 'N'); $g = @($rows | Where-Object Variant -eq 'G')
+Check 'every variant produced results' ($n.Count -eq $Rounds -and $g.Count -eq $Rounds) ("N {0}, G {1} of {2}" -f $n.Count, $g.Count, $Rounds)
 Check 'without the Toolbox the main thread keeps its priority' (@($n | Where-Object { $_.MainPrio -ne 0 }).Count -eq 0) (($n | ForEach-Object MainPrio) -join ',')
-Check 'the game is taken by its name in every run' (@(@($g) + @($gs) | Where-Object { -not $_.Took }).Count -eq 0) ''
-Check 'the factory rule puts the main thread on Highest' (@(@($g) + @($gs) | Where-Object { $_.MainPrio -ne 2 }).Count -eq 0) ((@($g) + @($gs) | ForEach-Object MainPrio) -join ',')
-Check 'a thread without a rule keeps its priority' (@(@($g) + @($gs) | Where-Object { $_.RenderPrio -ne 0 }).Count -eq 0) ((@($g) + @($gs) | ForEach-Object RenderPrio) -join ',')
-Check 'the process class stays Normal' (@(@($g) + @($gs) | Where-Object { $_.Class -ne 32 }).Count -eq 0) ((@($g) + @($gs) | ForEach-Object Class | Sort-Object -Unique) -join ',')
-Check 'the system threads optimizer stays off unless switched on' (@($g | Where-Object SysOn).Count -eq 0) ''
-Check 'the system threads optimizer works when switched on' (@($gs | Where-Object { -not $_.SysOn }).Count -eq 0) ''
-Check 'the system threads optimizer puts everything back' (@($gs | Where-Object { -not $_.SysBack }).Count -eq 0) ''
+Check 'the game is taken by its name in every run' (@($g | Where-Object { -not $_.Took }).Count -eq 0) ''
+Check 'the factory rule puts the main thread on Highest' (@($g | Where-Object { $_.MainPrio -ne 2 }).Count -eq 0) (($g | ForEach-Object MainPrio) -join ',')
+Check 'a thread without a rule keeps its priority' (@($g | Where-Object { $_.RenderPrio -ne 0 }).Count -eq 0) (($g | ForEach-Object RenderPrio) -join ',')
+Check 'the process class stays Normal' (@($g | Where-Object { $_.Class -ne 32 }).Count -eq 0) (($g | ForEach-Object Class | Sort-Object -Unique) -join ',')
 Check 'the game mask keeps the game on its processors' ($maskRows['mask'] -ge 90 -and $maskRows['none'] -lt 80) ("without {0}%, with {1}%" -f $maskRows['none'], $maskRows['mask'])
 Check 'the process affinity keeps the game on its processors' ($maskRows['affinity'] -ge 90) ("{0}%" -f $maskRows['affinity'])
 Check 'a game started again is taken while the ended one is still held' ($re1 -and $re2) ("first {0}, second {1}" -f $re1, $re2)
-Check 'system threads are lowered without a game in the always mode' ($alwaysLow.Count -gt 0) ("{0} threads" -f $alwaysLow.Count)
-Check 'after a crash the next start gives those threads back' ($alwaysLeft.Count -eq 0) ("{0} left" -f $alwaysLeft.Count)
+Check 'background threads keep their priority' ($bgSeen.Count -gt 0 -and $bgLow.Count -eq 0) ("{0} seen, {1} lowered" -f $bgSeen.Count, $bgLow.Count)
 Check 'an Easy Anti-Cheat game is left alone without consent' (-not $eacRows['off'].Took -and $eacRows['off'].Cpu -lt 80) ("taken {0}, {1}%" -f $eacRows['off'].Took, $eacRows['off'].Cpu)
 Check 'with consent it is taken and gets the mask' ($eacRows['on'].Took -and $eacRows['on'].Cpu -ge 90) ("taken {0}, {1}%" -f $eacRows['on'].Took, $eacRows['on'].Cpu)
 Check 'no error and nothing left behind in the log' (@($rows | Where-Object Bad).Count -eq 0) ''

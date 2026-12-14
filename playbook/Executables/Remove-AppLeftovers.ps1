@@ -56,6 +56,14 @@ $maxList = @(
 )
 $names = if ($Max) { $maxList } else { $basic }
 $removed = 0; $failed = 0
+# The lists are read once, not once per app (the provisioned list opens a DISM session every time). After a removal for the
+# signed-in account the list for every account is read again; a failed removal always asks Windows again.
+$mine = @(Get-AppxPackage -ErrorAction SilentlyContinue)
+$everyone = @(); $provisioned = @()
+if (-not $UserOnly) {
+    $everyone = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue)
+    $provisioned = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue)
+}
 # A failed removal counts only when the package is still there afterwards and is not one Windows refuses to remove.
 function Test-StillThere([string]$fullName, [switch]$All) {
     $p = if ($All) { Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | Where-Object { $_.PackageFullName -eq $fullName } } else { Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object { $_.PackageFullName -eq $fullName } }
@@ -66,7 +74,8 @@ function Test-StillThere([string]$fullName, [switch]$All) {
 foreach ($n in $names) {
     $pattern = "$n*"
     # 1. the signed-in account
-    foreach ($p in @(Get-AppxPackage -Name $pattern -ErrorAction SilentlyContinue)) {
+    $hits = @($mine | Where-Object { $_.Name -like $pattern })
+    foreach ($p in $hits) {
         try { Remove-AppxPackage -Package $p.PackageFullName -ErrorAction Stop; $removed++; Write-Log "removed for $((Get-DomainOSUser).Name)`: $($p.PackageFullName)" }
         catch {
             if (Test-StillThere $p.PackageFullName) { $failed++; Write-Log "FAILED to remove for $((Get-DomainOSUser).Name)`: $($p.PackageFullName) ($($_.Exception.Message))" }
@@ -75,7 +84,8 @@ foreach ($n in $names) {
     }
     if ($UserOnly) { continue }
     # 2. every account, staged copies included
-    foreach ($p in @(Get-AppxPackage -AllUsers -Name $pattern -ErrorAction SilentlyContinue)) {
+    if ($hits.Count -gt 0) { $everyone = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue) }
+    foreach ($p in @($everyone | Where-Object { $_.Name -like $pattern })) {
         try { Remove-AppxPackage -Package $p.PackageFullName -AllUsers -ErrorAction Stop; $removed++; Write-Log "removed for all accounts: $($p.PackageFullName)" }
         catch {
             if (Test-StillThere $p.PackageFullName -All) { $failed++; Write-Log "FAILED to remove for all accounts: $($p.PackageFullName) ($($_.Exception.Message))" }
@@ -83,7 +93,7 @@ foreach ($n in $names) {
         }
     }
     # 3. new accounts
-    foreach ($p in @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like $pattern })) {
+    foreach ($p in @($provisioned | Where-Object { $_.DisplayName -like $pattern })) {
         try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -AllUsers -ErrorAction Stop | Out-Null; $removed++; Write-Log "removed for new accounts: $($p.PackageName)" }
         catch {
             if (@(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.PackageName -eq $p.PackageName }).Count -gt 0) { $failed++; Write-Log "FAILED to remove for new accounts: $($p.PackageName) ($($_.Exception.Message))" }

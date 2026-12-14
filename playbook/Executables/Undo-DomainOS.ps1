@@ -1,13 +1,31 @@
 ﻿<#
-  Domain OS — puts Windows back to what it was before the playbook, without reinstalling.
+  Domain OS — puts Windows back to what it was before the playbook and removes everything Domain OS added, without
+  reinstalling.
 
   Restored from the state saved before the first change: every registry value, service start-up type and
   scheduled task the playbook touched, hibernation, and OneDrive. Removed apps are NOT part of Windows any more:
   the script lists them for you to install from the Microsoft Store, and installs the Store itself again if it
-  was removed.
+  was removed. The lock screen goes back to what it was; when that was Windows Spotlight (the Windows default),
+  Spotlight is switched on again and no fixed picture is left behind (since 2.5.3).
 
-      -RemoveTools   also removes the Domain OS app (its own full reset runs first), its autostart task and its
-                     Start menu folder
+  Removed (since 2.5.3 always, no switch needed): the Domain OS app (Toolbox; its own full reset runs FIRST: priorities,
+  power, devices, its settings and data), its autostart task and desktop shortcut, Domain Net if a version up to 2.5.2
+  installed it (closed, its driver unloaded, its task, shortcut and folders), the Domain OS Setup after-restart task, the right-click menu entries, the Weekly upkeep
+  and Keep after updates tasks, the pictures in C:\Windows\Web\Wallpaper\Domain OS. After a COMPLETE Undo (no FAILED
+  line) also: the Start menu folder "Domain OS", every task under \Domain OS\ and the folder itself,
+  HKLM\SOFTWARE\Domain OS, and the folders "C:\Program Files\Domain OS", "C:\ProgramData\Domain OS" and
+  "C:\ProgramData\Domain OS Toolbox". Undo runs from Program Files\Domain OS, so those folders are deleted right after
+  it ends by a one-shot SYSTEM scheduled task ("Domain OS cleanup after Undo"); what is still in use then goes at the
+  next start of Windows, after which the task removes itself. The task deletes nothing when a new install has saved
+  a fresh state meanwhile.
+  The log is copied to the desktop first: "Domain OS undo log.txt".
+  Updates from every released version are covered (the lists in DomainOS-Common.ps1). A saved item this version of Undo does
+  not know is never written (it could be planted) and, when it differs from what is there now, Undo is NOT complete: the
+  saved state stays, as with a FAILED line (since 2.5.11; until 2.5.10 such items were skipped and the state deleted).
+  When something FAILED, the saved original state (ProgramData\Domain OS), the tools (Program Files\Domain OS) and the
+  Start menu folder are KEPT: restart and run Undo again.
+
+      -RemoveTools   accepted for old shortcuts; has no effect any more (the removal above is the default)
       -WhatIf        shows what would be done, changes nothing (also when the script asks for administrator rights;
                      "Check Domain OS" runs it this way as a dry run)
 
@@ -17,18 +35,21 @@
   written only under the key they came from.
   Services and tasks that administrators may not change back (they belong to TrustedInstaller or SYSTEM) are
   restored by Undo-AsSystem.ps1, started once as SYSTEM through a one-shot scheduled task that is removed again.
-  When something fails, the saved state is kept: restart and run Undo again.
+  Defender, SmartScreen, VBS/HVCI and SysMain are not touched beyond putting back what the playbook changed.
 
   Per-user settings (HKCU) are restored for the account that runs this script only. AME Wizard writes the playbook's
   per-user settings into every account on the PC and into the default profile for new accounts; other accounts keep
   them (see README, "Undo").
+  Windows components removed by the options "No face sign-in" / "No fax and scan" (2.5.7) are installed again with
+  Add-WindowsCapability (needs Windows Update); when that is not possible they are listed for Settings > System >
+  Optional features. Quick Assist (removed always since 2.5.7) is an app: listed, install it from the Microsoft Store.
   Not restored: OneDrive for accounts created later, Windows Update's to-do entries for Dev Home / Outlook /
   Cross Device (they come back with the next feature update), installed runtimes (uninstall them in Settings > Apps
-  if you want), the Domain OS pictures in C:\Windows\Web\Wallpaper\Domain OS.
-  Log: %ProgramData%\Domain OS\Logs\undo.log
+  if you want).
+  Log: %ProgramData%\Domain OS\Logs\undo.log while it runs, then on the desktop ("Domain OS undo log.txt").
 #>
 [CmdletBinding(SupportsShouldProcess)]
-param([switch]$RemoveTools)
+param([switch]$RemoveTools)   # kept so shortcuts of versions up to 2.5.2 still work; the full removal is the default now
 
 $ErrorActionPreference = 'SilentlyContinue'
 $common = Join-Path $PSScriptRoot 'DomainOS-Common.ps1'
@@ -55,7 +76,7 @@ if (-not (Test-Path -LiteralPath $file)) {
     exit 1
 }
 $state = $null
-if (Test-DomainOSFile $file) { try { $state = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop } catch { $state = $null } }
+if (Test-DomainOSFile $file) { try { $state = Repair-DomainOSState (Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop) } catch { $state = $null } }
 if (-not $state -or -not $state.saved) {
     Write-Log 'The saved state cannot be used (see the line above, or the file is damaged): nothing was changed. state.original.json in the same folder is a second copy of the original.'
     Start-Sleep -Seconds 10
@@ -65,7 +86,7 @@ Write-Log "--- Undo Domain OS $(@($state.versions) -join ', ') (state saved $($s
 if ($state.user -ne (Get-DomainOSUser).Full -and $state.user -ne "$env:USERDOMAIN\$env:COMPUTERNAME`$") { Write-Log "Note: the state was saved for $($state.user). Per-user settings are restored for $env:USERDOMAIN\$env:USERNAME." }
 
 function PsPath([string]$p) { $p -replace '^HKLM\\', 'Registry::HKEY_LOCAL_MACHINE\' -replace '^HKCU\\', 'Registry::HKEY_CURRENT_USER\' }
-$done = 0; $failed = 0
+$done = 0; $failed = 0; $skipped = 0
 $sysWork = New-Object System.Collections.Generic.List[object]
 
 # Runs Undo-AsSystem.ps1 as SYSTEM for the given items; returns @{ Done; Failed } and logs every item.
@@ -114,24 +135,52 @@ if (-not $allowed) {
     Write-Log 'FAILED: the list of what Undo may restore (undo-allowlist.txt next to this script) is missing or not trusted, so registry values, services and tasks are not restored. Apply the playbook again (it reinstalls the tools; the original state is kept) and run Undo again.'
 }
 
-# ---- Toolbox: with -RemoveTools its own full reset runs FIRST, so the playbook's values below are the last word --
+# ---- Toolbox: its own full reset runs FIRST, so the playbook's values below are the last word --------------------
+# (always since 2.5.3; before, only with -RemoveTools). The reset deletes HKLM\SOFTWARE\Domain OS\Toolbox, which holds
+# the PC's own Windows-key remapping (ScancodeMapBefore): it is read here, before the reset, for the block further down.
 $tbExe = Join-Path $env:ProgramFiles 'Domain OS\DomainScheduler.exe'
-$toolboxReset = $false
-if ($RemoveTools -and (Test-Path -LiteralPath $tbExe) -and $PSCmdlet.ShouldProcess('Domain OS app', 'full reset (priorities, power, overclocking, devices)')) {
+$scancodeBefore = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Toolbox' -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue).ScancodeMapBefore
+$toolboxReset = $false; $toolboxKept = $false
+$toolboxData = Join-Path $env:ProgramData 'Domain OS Toolbox'
+$toolboxBackups = @('irq-backup.json', 'irq-auto-backup.json', 'device-boot-guard.json', 'nvidia-backup.json', 'reserved-cpusets.bak', 'system-changes-backup.json', 'startup-removed.json', 'gpu-undervolt.json')
+if ((Test-Path -LiteralPath $tbExe) -and $PSCmdlet.ShouldProcess('Domain OS app', 'full reset (priorities, power, overclocking, devices, its settings and data)')) {
     Get-Process -Name 'DomainScheduler' | Stop-Process -Force
     Start-Sleep -Seconds 1
     try {
         $p = Start-Process -FilePath $tbExe -ArgumentList '--uninstall' -PassThru -WindowStyle Hidden -ErrorAction Stop
-        if ($p.WaitForExit(90000)) { $toolboxReset = $true; $done++; Write-Log 'Toolbox: full reset done.' }
+        $null = $p.Handle   # Windows PowerShell 5.1 knows the exit code only when the handle was opened while it ran
+        if ($p.WaitForExit(90000)) {
+            # Toolbox 2.1.1-test7 and later: 0 = everything is back, 1 = something is not, its backup was kept (also when a game
+            # runs: the reset is refused then). Older versions always answer 0. No code: the backups left in the folder decide.
+            $toolboxReset = $true     # it ran or said no: the devices are not touched a second time below
+            $kept = @($toolboxBackups | Where-Object { Test-Path -LiteralPath (Join-Path $toolboxData $_) })
+            if ($p.ExitCode -eq 0 -or ($null -eq $p.ExitCode -and $kept.Count -eq 0)) { $done++; Write-Log 'Toolbox: full reset done.' }
+            else {
+                $toolboxKept = $true; $failed++
+                Write-Log "FAILED Toolbox full reset: not everything could be put back (graphics card, NVIDIA driver, interrupts, reserved cores, system changes or autostart entries). Its backups are KEPT in $toolboxData$(if ($kept.Count) { ': ' + ($kept -join ', ') }). If a game is running, close the game and run Undo Domain OS again."
+            }
+        }
         else { $failed++; Write-Log 'FAILED Toolbox full reset: no answer within 90 s' }
     } catch { $failed++; Write-Log "FAILED Toolbox full reset: $($_.Exception.Message)" }
+}
+
+# A saved entry that is not on the allow-list is not written. It only counts when Windows does not hold that state already.
+function Test-AsSaved($r) {
+    if ($r.path -notmatch '^(HKLM|HKCU)\\') { return $false }
+    $k = Get-Item -LiteralPath (PsPath $r.path)
+    $has = $k -and $k.GetValueNames() -contains $r.name
+    if (-not $r.exists) { return (-not $has) }
+    return ($has -and $k.GetValueKind($r.name).ToString() -eq $r.kind -and (ConvertTo-DomainOSDataText $r.kind $k.GetValue($r.name, $null, 'DoNotExpandEnvironmentNames')) -ceq (ConvertTo-DomainOSDataText $r.kind $r.data))
 }
 
 # ---- registry: the value it had, or no value if it had none -------------------------------------------------
 $kinds = @('String', 'ExpandString', 'DWord', 'QWord', 'MultiString', 'Binary')
 foreach ($r in $state.registry) {
     if (-not $allowed) { break }
-    if (-not $allowed["R|$($r.path)|$($r.name)"] -or $r.path -notmatch '^(HKLM|HKCU)\\') { Write-Log "Skipped $($r.path)\$($r.name): not a value Domain OS changes"; continue }
+    if (-not $allowed["R|$($r.path)|$($r.name)"] -or $r.path -notmatch '^(HKLM|HKCU)\\') {
+        if ($r.unreadable -or (Test-AsSaved $r)) { continue }
+        $skipped++; Write-Log "Skipped $($r.path)\$($r.name): not a value this version of Undo knows; it is not put back"; continue
+    }
     if ($r.unreadable) { Write-Log "Skipped $($r.path)\$($r.name): it could not be read when the state was saved, so it is left as it is"; continue }
     $path = PsPath $r.path
     try {
@@ -162,6 +211,14 @@ foreach ($r in $state.registry) {
     }
 }
 
+# The key of the CrossDeviceResume switch is Domain OS's own. Windows can add a value to it (TelemetryFlags, seen on 26H2): the
+# key goes when nothing else is left in it. Best effort, an empty switch changes nothing.
+$ovKey = 'Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943'
+$ovWas = $state.registry | Where-Object { $_.path -like '*\Overrides\8\1387020943' -and $_.name -eq 'EnabledState' } | Select-Object -First 1
+if ($allowed -and $ovWas -and $ovWas.exists -eq $false -and (Test-Path -LiteralPath $ovKey) -and @((Get-Item -LiteralPath $ovKey).GetValueNames() | Where-Object { $_ -ne 'TelemetryFlags' }).Count -eq 0) {
+    if ($PSCmdlet.ShouldProcess($ovKey, 'delete (the empty switch Domain OS made)')) { Remove-Item -LiteralPath $ovKey -Force }
+}
+
 # ---- the link tracking service, deleted by versions 1.6.7-2.1.0: registered again from its backup --------------
 $trk = Join-Path $undoDir 'TrkWks.reg'
 if ((Test-Path -LiteralPath $trk) -and -not (Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Services\TrkWks') -and $PSCmdlet.ShouldProcess('TrkWks', 'register the service again')) {
@@ -171,10 +228,29 @@ if ((Test-Path -LiteralPath $trk) -and -not (Test-Path 'HKLM:\SYSTEM\CurrentCont
     } catch { $failed++; Write-Log "FAILED service TrkWks: the backup was not used ($($_.Exception.Message))" }
 }
 
+# ---- Windows components removed by the options cap-no-face / cap-no-fax (Set-Capabilities.ps1, since 2.5.7) -------
+# Before the services, so the Fax service that comes back with "Fax and Scan" gets its saved start type below.
+# Add-WindowsCapability needs Windows Update; a component it cannot install is listed (Settings > System > Optional
+# features > Add) and does not count as a failure: Undo cannot do more for it and must still finish.
+$capScript = Join-Path $PSScriptRoot 'Set-Capabilities.ps1'
+$capLeft = $false
+if ((Test-Path (Join-Path $undoDir 'capabilities.json')) -and (Test-Path $capScript) -and $PSCmdlet.ShouldProcess('removed Windows components (face sign-in, Fax and Scan)', 'install again')) {
+    & $ps -NoProfile -ExecutionPolicy Bypass -File $capScript -Restore
+    switch ($LASTEXITCODE) {
+        0 { $done++; Write-Log 'Removed Windows components installed again.' }
+        2 { $capLeft = $true; Write-Log 'Some removed Windows components could not be installed again (no Windows Update connection?): add them in Settings > System > Optional features > "Add an optional feature" (Windows Hello Face, Windows Fax and Scan). See install.log.' }
+        default { $failed++; Write-Log "FAILED removed Windows components (exit code $LASTEXITCODE, see install.log)" }
+    }
+}
+
 # ---- services: the start-up type they had -------------------------------------------------------------------
 foreach ($s in $state.services) {
     if (-not $allowed) { break }
-    if (-not $allowed["S|$($s.name)"] -or $s.name -notmatch '^[\w\.\-]+$') { Write-Log "Skipped service $($s.name): not one Domain OS changes"; continue }
+    if (-not $allowed["S|$($s.name)"] -or $s.name -notmatch '^[\w\.\-]+$') {
+        $there = if ($s.name -match '^[\w\.\-]+$') { (Get-ItemProperty -LiteralPath "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$($s.name)").Start }
+        if ($s.unreadable -or ($null -ne $there -and $there -eq $s.start)) { continue }
+        $skipped++; Write-Log "Skipped service $($s.name): not one this version of Undo knows; it is not put back"; continue
+    }
     if ($s.unreadable -or $null -eq $s.start -or [int]$s.start -lt 0 -or [int]$s.start -gt 4) { Write-Log "Skipped service $($s.name): no usable saved start type"; continue }
     $key = "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$($s.name)"
     $now = (Get-ItemProperty -LiteralPath $key).Start
@@ -193,14 +269,15 @@ foreach ($s in $state.services) {
 }
 
 # ---- scheduled tasks ----------------------------------------------------------------------------------------
+$allTasks = Get-DomainOSTaskTable
 foreach ($t in $state.tasks) {
     if (-not $allowed) { break }
-    if (-not $allowed["T|$($t.path)"]) { Write-Log "Skipped task $($t.path): not one Domain OS changes"; continue }
-    $i = $t.path.LastIndexOf('\')
-    $task = Get-ScheduledTask -TaskPath ($t.path.Substring(0, $i + 1)) -TaskName ($t.path.Substring($i + 1))
+    if ([string]$t.path -notlike '\*') { $skipped++; Write-Log "Skipped task $($t.path): not a task path"; continue }
+    $task = Get-DomainOSTask $allTasks $t.path
     if (-not $task) { continue }
     $enabled = $task.State -ne 'Disabled'
     if ($enabled -eq [bool]$t.enabled) { continue }
+    if (-not $allowed["T|$($t.path)"]) { $skipped++; Write-Log "Skipped task $($t.path): not one this version of Undo knows; it is not put back"; continue }
     try {
         if ($PSCmdlet.ShouldProcess($t.path, $(if ($t.enabled) { 'enable' } else { 'disable' }))) {
             if ($t.enabled) { $task | Enable-ScheduledTask -ErrorAction Stop | Out-Null } else { $task | Disable-ScheduledTask -ErrorAction Stop | Out-Null }
@@ -241,8 +318,10 @@ if (($state.classicMenu -eq $false) -and (Test-Path -LiteralPath $classic) -and 
 # Removed apps were marked "do not provision again" (apps.yml, Deprovisioned): the marks go, so the Store and feature
 # updates can bring the apps back.
 $depro = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned'
-$ours = @('clipchamp.clipchamp_yxz26nhyzhsrt', 'Microsoft.BingNews_8wekyb3d8bbwe', 'Microsoft.BingWeather_8wekyb3d8bbwe', 'Microsoft.BingSearch_8wekyb3d8bbwe', 'Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe', 'MSTeams_8wekyb3d8bbwe', 'MicrosoftTeams_8wekyb3d8bbwe', 'Microsoft.Copilot_8wekyb3d8bbwe', 'Microsoft.OutlookForWindows_8wekyb3d8bbwe', 'Microsoft.Windows.DevHome_8wekyb3d8bbwe', 'Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe', 'Microsoft.GetHelp_8wekyb3d8bbwe', 'Microsoft.Getstarted_8wekyb3d8bbwe', 'Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe', 'Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe', 'Microsoft.Todos_8wekyb3d8bbwe', 'Microsoft.ZuneVideo_8wekyb3d8bbwe', 'Microsoft.549981C3F5F10_8wekyb3d8bbwe', 'Microsoft.WindowsMaps_8wekyb3d8bbwe', 'microsoft.windowscommunicationsapps_8wekyb3d8bbwe', 'MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe', 'Microsoft.YourPhone_8wekyb3d8bbwe', 'MicrosoftWindows.CrossDevice_cw5n1h2txyewy', 'MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy', 'SpotifyAB.SpotifyMusic_zpdnekdrzrea0', 'Disney.37853FC22B2CE_6rarf9sa4v8jt', '7EE7776C.LinkedInforWindows_w1wdnht996qgy', 'Microsoft.Windows.AIHub_8wekyb3d8bbwe', 'Microsoft.PCManager_8wekyb3d8bbwe', 'Microsoft.MicrosoftPCManager_8wekyb3d8bbwe', 'Microsoft.M365Companions_8wekyb3d8bbwe')
-foreach ($f in $ours) {
+$ours = @('clipchamp.clipchamp_yxz26nhyzhsrt', 'Microsoft.BingNews_8wekyb3d8bbwe', 'Microsoft.BingWeather_8wekyb3d8bbwe', 'Microsoft.BingSearch_8wekyb3d8bbwe', 'Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe', 'MSTeams_8wekyb3d8bbwe', 'MicrosoftTeams_8wekyb3d8bbwe', 'Microsoft.Copilot_8wekyb3d8bbwe', 'Microsoft.OutlookForWindows_8wekyb3d8bbwe', 'Microsoft.Windows.DevHome_8wekyb3d8bbwe', 'Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe', 'Microsoft.GetHelp_8wekyb3d8bbwe', 'Microsoft.Getstarted_8wekyb3d8bbwe', 'Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe', 'Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe', 'Microsoft.Todos_8wekyb3d8bbwe', 'Microsoft.ZuneVideo_8wekyb3d8bbwe', 'Microsoft.549981C3F5F10_8wekyb3d8bbwe', 'Microsoft.WindowsMaps_8wekyb3d8bbwe', 'microsoft.windowscommunicationsapps_8wekyb3d8bbwe', 'MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe', 'Microsoft.YourPhone_8wekyb3d8bbwe', 'MicrosoftWindows.CrossDevice_cw5n1h2txyewy', 'MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy', 'SpotifyAB.SpotifyMusic_zpdnekdrzrea0', 'Disney.37853FC22B2CE_6rarf9sa4v8jt', '7EE7776C.LinkedInforWindows_w1wdnht996qgy', 'Microsoft.Windows.AIHub_8wekyb3d8bbwe', 'Microsoft.PCManager_8wekyb3d8bbwe', 'Microsoft.MicrosoftPCManager_8wekyb3d8bbwe', 'Microsoft.M365Companions_8wekyb3d8bbwe', 'MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe',
+    'Microsoft.GamingApp_8wekyb3d8bbwe', 'Microsoft.Windows.Photos_8wekyb3d8bbwe', 'Microsoft.WindowsCamera_8wekyb3d8bbwe', 'Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe', 'Microsoft.WindowsAlarms_8wekyb3d8bbwe', 'Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe')
+# Marks that were there before the first install (recorded since 2.5.11) belong to apps the user removed himself: they stay.
+foreach ($f in @($ours | Where-Object { @($state.deprovisioned) -notcontains $_ })) {
     $k = Join-Path $depro $f
     if ((Test-Path -LiteralPath $k) -and $PSCmdlet.ShouldProcess($k, 'delete')) {
         try { Remove-Item -LiteralPath $k -Force -ErrorAction Stop; $done++ } catch { $failed++; Write-Log "Could not delete $k ($($_.Exception.Message))" }
@@ -272,30 +351,40 @@ foreach ($v in 'DomainOS-AppLeftovers', 'DomainOS-AppLeftovers-Max') {
 }
 
 # ---- taskbar pins (saved by Set-Taskbar.ps1 for this user) -------------------------------------------------
-$tb = Get-DomainOSUserDir 'Taskbar'
-if ((Test-DomainOSFile (Join-Path $tb 'saved.txt')) -and $PSCmdlet.ShouldProcess('taskbar pins', 'put back')) {
-    $tbFailed = $false
-    $pins = Join-Path (Get-DomainOSUserFolder 'ApplicationData') 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
-    New-Item -ItemType Directory -Force -Path $pins | Out-Null
-    foreach ($lnk in @(Get-ChildItem -LiteralPath (Join-Path $tb 'pins') -Filter '*.lnk' -Force)) {
-        if (Test-DomainOSFile $lnk.FullName) { Copy-Item -LiteralPath $lnk.FullName -Destination $pins -Force }
-    }
-    # The saved pin order is checked completely before the current one is replaced.
-    $bandKey = 'HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband'
-    $band = Join-Path $tb 'Taskband.reg'
-    try {
-        if (Test-Path -LiteralPath $band) { [void](Import-DomainOSRegFile $band $bandKey -ValidateOnly) }
-        Remove-Item -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband' -Recurse -Force
-        if (Test-Path -LiteralPath $band) { [void](Import-DomainOSRegFile $band $bandKey) }
-    } catch { $tbFailed = $true; Write-Log "FAILED taskbar pin order: $($_.Exception.Message)" }
-    Restart-DomainOSExplorer      # this session only; Windows starts Explorer again as the user, with the restored pins
-    if ($tbFailed) { $failed++ } else { Remove-Item -Recurse -Force -LiteralPath $tb; $done++; Write-Log 'Taskbar pins put back.' }
+if ((Test-DomainOSFile (Join-Path (Get-DomainOSUserDir 'Taskbar') 'saved.txt')) -and $PSCmdlet.ShouldProcess('taskbar pins', 'put back')) {
+    $r = Restore-DomainOSTaskbarPins
+    if ($r.error) { $failed++; Write-Log "FAILED taskbar pin order: $($r.error)" } else { $done++; Write-Log $r.text }
 }
 
 # ---- wallpapers: desktop and lock screen (saved by Set-Wallpapers.ps1 for this user) ---------------------------
 $wpScript = Join-Path $PSScriptRoot 'Set-Wallpapers.ps1'
 if ((Test-Path (Join-Path (Get-DomainOSUserDir 'Wallpaper') 'state.json')) -and (Test-Path $wpScript) -and $PSCmdlet.ShouldProcess('wallpapers', 'put back the desktop and lock screen pictures')) {
     Invoke-Restore $wpScript 'Desktop and lock screen pictures'
+    $wpRestored = ($LASTEXITCODE -eq 0)
+} else { $wpRestored = $true }   # nothing was saved for this account: Set-Wallpapers did not change its look
+
+# ---- what the look of 2.5.8 changed for the whole PC (drive and folder icon, About entry) --------------------------------
+# Normally put back by the update to a later version already; this covers an Undo right after one that could not.
+$lookScript = Join-Path $PSScriptRoot 'Set-Appearance.ps1'
+if ((Test-Path (Join-Path $undoDir 'appearance.json')) -and (Test-Path $lookScript) -and $PSCmdlet.ShouldProcess('the look of 2.5.8', 'put back')) {
+    Invoke-Restore $lookScript 'The look of 2.5.8 (icons, About entry)'
+}
+
+# ---- the Domain OS pictures (C:\Windows\Web\Wallpaper\Domain OS, since 2.5.3; "Domain OS Light" of 2.5.8) ---------------
+# Deleted only when the desktop and the lock screen were put back (above) and this account's desktop does not use a
+# picture from there any more; Windows keeps its own copy of the lock screen picture, so nothing turns black.
+foreach ($wpDir in (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS'), (Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS Light')) {
+    if ((Test-Path -LiteralPath $wpDir) -and $PSCmdlet.ShouldProcess($wpDir, 'delete the Domain OS pictures')) {
+        $deskNow = [string](Get-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name 'Wallpaper' -ErrorAction SilentlyContinue).Wallpaper
+        $item = Get-Item -LiteralPath $wpDir -Force
+        if (-not $wpRestored) { Write-Log "The Domain OS pictures are kept ($wpDir): the desktop or lock screen was not put back (see above)." }
+        elseif ($deskNow.StartsWith($wpDir + '\', [StringComparison]::OrdinalIgnoreCase)) { Write-Log "The Domain OS pictures are kept ($wpDir): the desktop still shows one of them. Pick another picture in Settings > Personalization, then delete the folder." }
+        elseif ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { Write-Log "The Domain OS pictures folder is a link, it is left alone: $wpDir" }
+        else {
+            try { Remove-Item -LiteralPath $wpDir -Recurse -Force -ErrorAction Stop; $done++; Write-Log "Domain OS pictures deleted ($wpDir)." }
+            catch { Write-Log "The Domain OS pictures could not be deleted now ($($_.Exception.Message)); delete the folder after a restart." }
+        }
+    }
 }
 
 # ---- Start menu pins (saved by Set-StartPins.ps1 for this user) ---------------------------------------------
@@ -341,7 +430,7 @@ if ((Test-Path (Join-Path $undoDir 'hypervisorlaunchtype.txt')) -and (Test-Path 
 }
 
 # ---- Toolbox: device changes (interrupt layout, MSI, power saving) go back to what they were --------------------
-# Not needed after the full reset of -RemoveTools above, which includes them.
+# Not needed after the Toolbox full reset above, which includes them.
 if (-not $toolboxReset -and (Test-Path -LiteralPath $tbExe) -and $PSCmdlet.ShouldProcess('Toolbox device changes', 'revert')) {
     try {
         $p = Start-Process -FilePath $tbExe -ArgumentList '--revert-devices' -PassThru -WindowStyle Hidden -ErrorAction Stop
@@ -357,7 +446,7 @@ if ((Test-Path -LiteralPath $dockExe) -and $PSCmdlet.ShouldProcess('Domain Dock'
         $p = Start-Process -FilePath $dockExe -ArgumentList '--restore' -PassThru -WindowStyle Hidden -ErrorAction Stop
         if (-not $p.WaitForExit(15000)) { Write-Log 'Domain Dock --restore: no answer within 15 s' }
         Get-Process -Name 'DomainDock' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue   # its guard restores too
-        foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
+        foreach ($root in @('HKCU:') + @(Get-ChildItem 'Registry::HKEY_USERS' -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -match '^S-1-(5-21|12-1)-[\d-]+$' } | ForEach-Object { "Registry::HKEY_USERS\$($_.PSChildName)" })) {
             Remove-ItemProperty -Path "$root\Software\Microsoft\Windows\CurrentVersion\Run" -Name 'Domain Dock' -ErrorAction SilentlyContinue
         }
         $done++; Write-Log 'Domain Dock closed, the Windows taskbar and Start menu are back, its autostart removed.'
@@ -374,8 +463,7 @@ $entries = @()
 if ($map -and $map.Length -ge 16) { $n = [BitConverter]::ToUInt32($map, 8); for ($i = 0; $i -lt $n - 1 -and 12 + $i * 4 + 4 -le $map.Length; $i++) { $entries += [BitConverter]::ToUInt32($map, 12 + $i * 4) } }
 if ((@($entries | Where-Object { $remapOurs -contains $_ }).Count -gt 0) -and $PSCmdlet.ShouldProcess('Windows keys', 'remove the Toolbox key remapping (Scancode Map)')) {
     try {
-        $before = Get-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
-        if ($before -and $before.ScancodeMapBefore -is [byte[]]) { Set-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -Value ([byte[]]$before.ScancodeMapBefore) -Type Binary -ErrorAction Stop }
+        if ($scancodeBefore -is [byte[]]) { Set-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -Value ([byte[]]$scancodeBefore) -Type Binary -ErrorAction Stop }
         else {
             $rest = @($entries | Where-Object { $remapOurs -notcontains $_ })
             if ($rest.Count -eq 0) { Remove-ItemProperty -LiteralPath $kbKey -Name 'Scancode Map' -ErrorAction Stop }
@@ -390,21 +478,11 @@ if ((@($entries | Where-Object { $remapOurs -contains $_ }).Count -gt 0) -and $P
     } catch { $failed++; Write-Log "FAILED Windows keys (Scancode Map): $($_.Exception.Message)" }
 }
 
-# ---- Domain Net (since 2.4.12): close it, stop and unload its driver (WinDivert), remove its autostart -----------------
-$netDir = Join-Path $env:ProgramFiles 'Domain OS\Net'
-if ((Test-Path -LiteralPath (Join-Path $netDir 'DomainNet.exe')) -and $PSCmdlet.ShouldProcess('Domain Net', 'close, unload its driver, remove its autostart')) {
-    try {
-        Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-        Start-Sleep -Milliseconds 800
-        $cli = Join-Path $netDir 'domain-net.exe'
-        if (Test-Path -LiteralPath $cli) {
-            $p = Start-Process -FilePath $cli -ArgumentList 'stop' -PassThru -WindowStyle Hidden -ErrorAction Stop
-            if (-not $p.WaitForExit(20000)) { Write-Log 'Domain Net stop: no answer within 20 s' }
-        }
-        Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain Net' -Confirm:$false -ErrorAction SilentlyContinue
-        if ($RemoveTools) { Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Domain OS\Net') -Recurse -Force -ErrorAction SilentlyContinue }
-        $done++; Write-Log 'Domain Net closed, its driver stopped, its autostart removed (it changes nothing else in Windows).'
-    } catch { $failed++; Write-Log "FAILED Domain Net: $($_.Exception.Message)" }
+# ---- Domain Net (2.4.12-2.5.2; no longer part of Domain OS since 2.5.3): closed, its driver unloaded, removed ---------
+# The same steps as an update (DomainOS-Common.ps1, Remove-DomainOSNet). A file still in use goes at the next restart.
+if ($PSCmdlet.ShouldProcess('Domain Net', 'close, unload its driver, remove its task, shortcut and folders (if it is there)')) {
+    $netProblems = Remove-DomainOSNet { param($t) Write-Log $t }
+    if ($netProblems -gt 0) { Write-Log 'Domain Net: see the WARN lines above (it changes nothing in Windows; delete what is left after the restart).' }
 }
 
 # ---- Domain OS Setup: its after-restart task (if the check never ran) and its record --------------------------------
@@ -413,45 +491,124 @@ if ($PSCmdlet.ShouldProcess('Domain OS Setup', 'remove its after-restart task an
     Remove-Item -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Setup' -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# ---- the tools ----------------------------------------------------------------------------------------------
-if ($RemoveTools -and $PSCmdlet.ShouldProcess('Domain OS app', 'remove autostart, shortcuts and Start menu folder')) {
-    Unregister-ScheduledTask -TaskName 'DomainScheduler' -Confirm:$false
-    Remove-Item -Recurse -Force (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS')
-    Remove-Item -Force (Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Domain OS Toolbox.lnk')
-    Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSGuide'
-    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSGuide'
-    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSWhatsNew'
+# ---- the Domain OS app (Toolbox): autostart, shortcuts, one-time pages (always since 2.5.3) ------------------------
+# Its program file goes with Program Files\Domain OS at the end. The Start menu shortcuts of Undo and Check stay until
+# Undo is complete (they are needed to run it again).
+if ($PSCmdlet.ShouldProcess('Domain OS app', 'remove its autostart task, desktop and Start menu shortcut, one-time pages')) {
+    Get-Process -Name 'DomainScheduler' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Unregister-ScheduledTask -TaskName 'DomainScheduler' -Confirm:$false -ErrorAction SilentlyContinue
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Domain OS Toolbox.lnk')
+    Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS\Domain OS Toolbox.lnk')
+    Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSGuide' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSGuide' -ErrorAction SilentlyContinue
+    Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSWhatsNew' -ErrorAction SilentlyContinue
     foreach ($t in 'Open the driver guide', "Open What's new") { Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName $t -Confirm:$false -ErrorAction SilentlyContinue }
-    Write-Log 'Domain OS app: autostart, desktop shortcut and Start menu folder removed. Delete "Program Files\Domain OS" after the restart.'
+    Write-Log 'Domain OS app: autostart, desktop shortcut and one-time pages removed.'
 }
 
 # ---- the record of the chosen options (Tasks\options.yml): gone after a complete undo, as Domain OS is no longer applied
-# (only HKLM\SOFTWARE\Domain OS\Options; Toolbox keeps its own settings under HKLM\SOFTWARE\Domain OS\Toolbox) ------
+$complete = ($failed -eq 0 -and $skipped -eq 0)
 $optKey = 'HKLM:\SOFTWARE\Domain OS\Options'
-if ($failed -eq 0 -and (Test-Path -LiteralPath $optKey) -and $PSCmdlet.ShouldProcess('HKLM\SOFTWARE\Domain OS\Options', 'delete (the record of the chosen options)')) {
-    try { Remove-Item -LiteralPath $optKey -Recurse -Force -ErrorAction Stop; $done++ } catch { $failed++; Write-Log "FAILED HKLM\SOFTWARE\Domain OS\Options: $($_.Exception.Message)" }
+if ($complete -and (Test-Path -LiteralPath $optKey) -and $PSCmdlet.ShouldProcess('HKLM\SOFTWARE\Domain OS\Options', 'delete (the record of the chosen options)')) {
+    try { Remove-Item -LiteralPath $optKey -Recurse -Force -ErrorAction Stop; $done++ } catch { $failed++; $complete = $false; Write-Log "FAILED HKLM\SOFTWARE\Domain OS\Options: $($_.Exception.Message)" }
 }
 
-Write-Log ("Restored: {0} items. Failed: {1}." -f $done, $failed)
+# ---- after a COMPLETE undo: everything else Domain OS put on the PC (since 2.5.3) ------------------------------------
+$cleanupTask = 'Domain OS cleanup after Undo'
+$foldersGone = @((Join-Path $env:ProgramFiles 'Domain OS'), $DomainOSData, $toolboxData)
+if ($complete -and $PSCmdlet.ShouldProcess('Domain OS', 'remove the Start menu folder, the \Domain OS\ tasks, HKLM\SOFTWARE\Domain OS and (after Undo ends) its folders')) {
+    Remove-Item -LiteralPath (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS') -Recurse -Force -ErrorAction SilentlyContinue
+    # Every task left under \Domain OS\ is Domain OS' own (Setup check, one-time pages, Domain Net, Dock, upkeep): removed,
+    # then the empty task folder.
+    foreach ($t in @(Get-ScheduledTask -TaskPath '\Domain OS\' -ErrorAction SilentlyContinue)) { Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName $t.TaskName -Confirm:$false -ErrorAction SilentlyContinue }
+    try { $svcCom = New-Object -ComObject 'Schedule.Service'; $svcCom.Connect(); $svcCom.GetFolder('\').DeleteFolder('Domain OS', 0) } catch { }
+    # Domain OS' own registry key (Options and Setup are gone above; Toolbox removed its part in its reset).
+    Remove-Item -LiteralPath 'HKLM:\SOFTWARE\Domain OS' -Recurse -Force -ErrorAction SilentlyContinue
+    # This account's marks of the one-time pages (%LOCALAPPDATA%\Domain OS).
+    try { Remove-Item -LiteralPath (Join-Path (Get-DomainOSUserFolder 'LocalApplicationData') 'Domain OS') -Recurse -Force -ErrorAction SilentlyContinue } catch { }
+    Write-Log 'Start menu folder "Domain OS", the \Domain OS\ scheduled tasks and HKLM\SOFTWARE\Domain OS removed.'
+}
+
+Write-Log ("Restored: {0} items. Failed: {1}. Not known to this version and not put back: {2}." -f $done, $failed, $skipped)
 if ($missing.Count -gt 0) {
     Write-Log ("Apps that were removed and are not restored automatically ({0}); install the ones you want from the Microsoft Store:" -f $missing.Count)
     $missing | ForEach-Object { Write-Log "   $_" }
 }
+if ($capLeft) { Write-Log 'Windows components to add back by hand: Settings > System > Optional features > "Add an optional feature" (see above).' }
+
+# Registers (and starts) the one-shot SYSTEM task that deletes the Domain OS folders once this process has ended: Undo
+# runs from Program Files\Domain OS and writes its log to ProgramData\Domain OS. What is still in use then is deleted at
+# the next start of Windows; the task removes itself when every folder is gone. Its command is fixed text (no file that
+# could be changed), the paths are checked again by the task itself, and it deletes nothing when a new install has
+# saved a fresh state meanwhile (Undo\state.json). rd /s does not follow links, so nothing outside the folders goes.
+function Register-DomainOSCleanup {
+    $q = { param($s) "'" + ([string]$s).Replace("'", "''") + "'" }
+    $me = Get-Process -Id $PID -ErrorAction SilentlyContinue
+    $started = if ($me -and $me.StartTime) { $me.StartTime.ToUniversalTime().Ticks } else { 0 }
+    $script = @"
+`$ErrorActionPreference = 'SilentlyContinue'
+`$p = Get-Process -Id $PID
+if (`$p -and `$p.StartTime -and `$p.StartTime.ToUniversalTime().Ticks -eq $started) { `$p.WaitForExit(600000) | Out-Null }
+`$dirs = @($((@($foldersGone) | ForEach-Object { & $q $_ }) -join ', '))
+if (Test-Path -LiteralPath (Join-Path $(& $q $DomainOSData) 'Undo\state.json')) { Unregister-ScheduledTask -TaskName $(& $q $cleanupTask) -Confirm:`$false; exit 0 }
+foreach (`$d in `$dirs) {
+    if (-not (Test-Path -LiteralPath `$d)) { continue }
+    `$i = Get-Item -LiteralPath `$d -Force
+    if (`$i.Attributes -band [IO.FileAttributes]::ReparsePoint) { [IO.Directory]::Delete(`$d); continue }
+    & (Join-Path `$env:SystemRoot 'System32\cmd.exe') /d /c rd /s /q `$d 2>&1 | Out-Null
+}
+if (@(`$dirs | Where-Object { Test-Path -LiteralPath `$_ }).Count -eq 0) { Unregister-ScheduledTask -TaskName $(& $q $cleanupTask) -Confirm:`$false }
+"@
+    $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
+    Unregister-ScheduledTask -TaskName $cleanupTask -Confirm:$false -ErrorAction SilentlyContinue
+    $action = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand $enc"
+    $trigger = New-ScheduledTaskTrigger -AtStartup
+    $principal = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount -RunLevel Highest
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 15)
+    Register-ScheduledTask -TaskName $cleanupTask -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Description 'Domain OS: deletes the Domain OS folders after "Undo Domain OS", then removes itself.' -Force -ErrorAction Stop | Out-Null
+    Start-ScheduledTask -TaskName $cleanupTask -ErrorAction SilentlyContinue
+}
+
 if (-not $WhatIfPreference) {
-    if ($failed -eq 0) {
+    if ($complete) {
         # The saved state is used up: the next version of the playbook saves a fresh one when it is applied.
         $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
         Rename-Item -LiteralPath $file -NewName "state-restored-$stamp.json"
         $orig = Join-Path $undoDir 'state.original.json'
         if (Test-Path -LiteralPath $orig) { Rename-Item -LiteralPath $orig -NewName "state.original-restored-$stamp.json" }
+        Remove-Item -LiteralPath (Join-Path $undoDir 'upgrade.json') -Force
         Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  undone   {1}' -f (Get-Date), (@($state.versions) -join ', ')) -Encoding UTF8
+        Write-Log 'Domain OS is undone. Its folders are deleted when this window closes (what is in use, at the next start of Windows):'
+        foreach ($d in $foldersGone) { Write-Log "   $d" }
         Write-Log 'Restart the computer to finish. After the restart another version of the playbook can be applied like the first time.'
     } else {
-        Write-Log "$failed item(s) could not be put back (see the FAILED lines above). The saved state is KEPT: restart the computer and run Undo Domain OS again."
+        if ($failed -gt 0) { Write-Log "$failed item(s) could not be put back (see the FAILED lines above). The saved state is KEPT: restart the computer and run Undo Domain OS again." }
+        if ($toolboxKept) { Write-Log "Toolbox could not put everything back: close the game if one is running and run Undo Domain OS again. Its backups stay in $toolboxData and the program in `"C:\Program Files\Domain OS`"." }
+        if ($skipped -gt 0) { Write-Log "$skipped saved item(s) are not known to this version of Undo (see the Skipped lines above), so they were left as they are. The saved state is KEPT: install the newest Domain OS and run its Undo, or set them by hand from state.json and then delete the folders." }
+        Write-Log 'Kept for that: "C:\ProgramData\Domain OS" (the saved original state), "C:\Program Files\Domain OS" (Undo itself) and Start > Domain OS.'
         # recorded, so Check Domain OS reports an unfinished Undo instead of comparing with the playbook's changes
-        Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  undo-incomplete  {1} failed' -f (Get-Date), $failed) -Encoding UTF8
+        Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  undo-incomplete  {1} failed, {2} skipped' -f (Get-Date), $failed, $skipped) -Encoding UTF8
     }
-    Write-Log 'The log is in %ProgramData%\Domain OS\Logs\undo.log'
+    # The log goes to the desktop first (the folder it is in may be deleted next). Its last line is the saved original
+    # state in one line, for tests\Verify-Undo.ps1.
+    $deskLog = $null
+    try {
+        $deskLog = Join-Path (Get-DomainOSUserFolder 'Desktop') 'Domain OS undo log.txt'
+        Copy-Item -LiteralPath $log -Destination $deskLog -Force -ErrorAction Stop
+        $origNow = @(Get-ChildItem -LiteralPath $undoDir -Filter 'state.original*.json' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)[0]
+        if ($origNow -and (Test-DomainOSFile $origNow.FullName)) {
+            $one = (Get-Content -LiteralPath $origNow.FullName -Raw -Encoding UTF8 | ConvertFrom-Json) | ConvertTo-Json -Depth 6 -Compress
+            Add-Content -LiteralPath $deskLog -Value @('', '---- saved original state (one line, read by tests\Verify-Undo.ps1) ----', $one) -Encoding UTF8
+        }
+        Write-Host "The log is on the desktop: $deskLog"
+    } catch { $deskLog = $null; Write-Log "The log could not be copied to the desktop ($($_.Exception.Message)); it stays in %ProgramData%\Domain OS\Logs\undo.log" }
+    if ($complete) {
+        if (-not $deskLog) { Write-Log 'The Domain OS folders are KEPT because the log could not be saved elsewhere: delete them by hand after reading it.' }
+        else {
+            try { Register-DomainOSCleanup }
+            catch { Write-Host "The folders could not be scheduled for deletion ($($_.Exception.Message)): delete them by hand after the restart." }
+        }
+    } else { Write-Host 'The log is also in %ProgramData%\Domain OS\Logs\undo.log' }
 }
 Start-Sleep -Seconds 10
-if ($failed -eq 0) { exit 0 } else { exit 1 }
+if ($complete) { exit 0 } else { exit 1 }

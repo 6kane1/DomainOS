@@ -47,11 +47,11 @@ actions:
   # administrator rights gets them without the "Do you want to allow this app to make changes?" window
   # (Settings → UAC slider "Never notify" for administrators). Store apps, Xbox and anti-cheats keep working.
   # Any program you start that asks for rights now gets them silently. Option, OFF by default since 2.1.9 (a silent
-  # elevation is a real security cost); Undo restores the prompt.
+  # elevation is a real security cost); Undo restores the prompt. [check: user]
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'ConsentPromptBehaviorAdmin', data: '0', type: REG_DWORD, option: 'uac-no-prompt', errorAction: Log}
-  # Option not ticked (since 2.2.6): 3 = UAC asks for the account's credentials (password or PIN) at every elevation.
-  # Versions up to 2.1.8 ticked the option by default, so an update without the tick brings a prompt back.
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'ConsentPromptBehaviorAdmin', data: '3', type: REG_DWORD, option: '!uac-no-prompt', errorAction: Log}
+  # Option not ticked: nothing is written here (since 2.5.11). Versions 2.2.6-2.5.10 wrote 3 (password or PIN at every
+  # elevation) and an earlier tick left 0: Restore-Defaults.ps1 (Restore-UacPrompt) replaces exactly those with the original
+  # or with Windows' own Yes / No (5). A value the user or a company policy set is never weakened.
 
   # "End task" in the taskbar's right-click menu (Settings > System > For developers): a frozen game is closed in two clicks.
   - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings', value: 'TaskbarEndTask', data: '1', type: REG_DWORD, errorAction: Log}

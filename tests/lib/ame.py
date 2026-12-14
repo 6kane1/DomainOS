@@ -514,10 +514,11 @@ def check_forbidden(actions, conf):
                 silent = (val == 'consentpromptbehavioradmin' and num == 0) or (val == 'promptonsecuredesktop' and num == 0)
                 if silent and str(a.get('option')) != uac_opt:
                     p.append(f'{w}: {a.get("value")} = {num} (no UAC prompt) only behind option "{uac_opt}", has option {a.get("option")!r}')
-                # 0 = no prompt (only behind the option); 3 = ask for credentials, the playbook's value without the tick
-                # since 2.2.6 (owner's decision 2026-11-21); 5 = Windows default, used up to 2.2.4.
-                if val == 'consentpromptbehavioradmin' and num not in (0, 3, 5):
-                    p.append(f'{w}: ConsentPromptBehaviorAdmin = {num}: only 0 (option), 3 (credentials) or 5 (Windows default) are expected')
+                # Only 0, behind the option. Without the tick nothing is written: a 5 (or 1 for the secure desktop) for
+                # everybody would weaken a stricter setting of the user or a company (owner's review 2026-12-13).
+                # Restore-Defaults.ps1 (Restore-UacPrompt) replaces the values earlier versions wrote.
+                if not silent:
+                    p.append(f'{w}: {a.get("value")} = {num}: only ConsentPromptBehaviorAdmin 0 behind "{uac_opt}" may be written by a task file')
             if val == 'enablelua':
                 p.append(f'{w}: EnableLUA must never be written')
         if t == '!service':

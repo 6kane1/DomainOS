@@ -24,6 +24,11 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'apps-max', data: '1', type: REG_DWORD, option: 'apps-max', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-basic', data: '1', type: REG_DWORD, option: 'svc-basic', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-search', data: '1', type: REG_DWORD, option: 'svc-search', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-no-printer', data: '1', type: REG_DWORD, option: 'svc-no-printer', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-no-sharing', data: '1', type: REG_DWORD, option: 'svc-no-sharing', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'svc-no-sensors', data: '1', type: REG_DWORD, option: 'svc-no-sensors', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'cap-no-face', data: '1', type: REG_DWORD, option: 'cap-no-face', errorAction: Halt}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'cap-no-fax', data: '1', type: REG_DWORD, option: 'cap-no-fax', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'power-plan', data: '1', type: REG_DWORD, option: 'power-plan', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'hibernate-off', data: '1', type: REG_DWORD, option: 'hibernate-off', errorAction: Halt}
   - !registryValue: {path: 'HKLM\SOFTWARE\Domain OS\Options', value: 'bg-apps', data: '1', type: REG_DWORD, option: 'bg-apps', errorAction: Halt}

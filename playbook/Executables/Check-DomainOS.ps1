@@ -4,7 +4,7 @@
   writes are its own reports (below).
 
   Modes
-    -AfterInstall   the LAST step of the playbook (main.yml, as the signed-in user, elevated). Checks expected.json
+    -AfterInstall   the last check of the playbook (main.yml, as the signed-in user, elevated). Checks expected.json
                     (written at build time by tools/gen-expected.py from the task files) against the system, for the
                     options recorded in HKLM\SOFTWARE\Domain OS\Options (Tasks\options.yml), plus the results of the
                     scripts that have one to check (power plan, hibernation, Toolbox autostart). A service, task or app
@@ -17,7 +17,15 @@
                     "Undo Domain OS -WhatIf", the \Domain OS\ scheduled tasks, the Toolbox autostart and version, the
                     installed version, FAILED lines of the last install, Domain OS errors in the event logs, and a
                     "Windows health" section (DISM CheckHealth, sfc /verifyonly, devices with a driver problem, pending
-                    restart, Windows Update, disks, unexpected shutdowns, recent errors, free space).
+                    restart, Windows Update, disks, unexpected shutdowns, recent errors, free space), leftovers of
+                    third-party tweaks, and (since 2.5.11) "Hardware and stability": hardware errors (WHEA), graphics driver
+                    errors and resets, the graphics card's PCIe link, Resizable BAR (NVIDIA), memory speed against the
+                    kit's rating, hardware GPU scheduling, Wi-Fi.
+                    An ordinary Windows setting (marked "user" in expected.json), the power plan or a removed app that is
+                    not as Domain OS set it is INFO here, not FAIL: changing it in Settings is the user's own choice.
+                    What cannot be read is reported as "cannot be read", never as a pass.
+                    After a complete "Undo Domain OS" (2.5.3+) the Domain OS folders and tools are gone (or their removal
+                    is pending until the next start): that is reported as INFO, not as a failure.
                     Report on screen and as a text file on the desktop ("Domain OS check <date>.txt").
     -Quick          (with no mode switch) leaves out the two slow health checks, DISM and sfc.
     -NoPause        does not wait for Enter at the end.
@@ -119,17 +127,27 @@ try {
 } catch { }
 $hklm = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
 
-# history.log: the version applied last, or "undone".
+# history.log: the version applied last, "started" (an install that did not finish) or "undone".
 $history = [pscustomobject]@{ State = 'none'; Version = ''; When = '' }
 $historyFile = Join-Path $DomainOSData 'history.log'
 if (Test-Path -LiteralPath $historyFile) {
     foreach ($l in @(Get-Content -LiteralPath $historyFile -Encoding UTF8 -ErrorAction SilentlyContinue)) {
         $t = @($l -split '\s+' | Where-Object { $_ })
         if ($t.Count -ge 3 -and $t[2] -eq 'applied') { $history = [pscustomobject]@{ State = 'applied'; Version = $(if ($t.Count -ge 4) { $t[3] } else { '' }); When = "$($t[0]) $($t[1])" } }
+        elseif ($t.Count -ge 3 -and $t[2] -eq 'started') { $history = [pscustomobject]@{ State = 'started'; Version = $(if ($t.Count -ge 4) { $t[3] } else { '' }); When = "$($t[0]) $($t[1])" } }
         elseif ($t.Count -ge 3 -and $t[2] -eq 'undo-incomplete') { $history = [pscustomobject]@{ State = 'undo-incomplete'; Version = (($t | Select-Object -Skip 3) -join ' '); When = "$($t[0]) $($t[1])" } }
         elseif ($t.Count -ge 3 -and $t[2] -like 'undo*') { $history = [pscustomobject]@{ State = 'undone'; Version = (($t | Select-Object -Skip 3) -join ' '); When = "$($t[0]) $($t[1])" } }
     }
 }
+
+# Domain OS is on this PC: applied, or an install that did not finish (its changes are there up to the step that stopped).
+$script:OnPc = ($history.State -eq 'applied' -or $history.State -eq 'started')
+
+# Since 2.5.3 a complete Undo removes Domain OS itself: ProgramData\Domain OS and Program Files\Domain OS are deleted
+# by the one-shot SYSTEM task "Domain OS cleanup after Undo" (right after Undo, the rest at the next start). Neither a
+# missing data folder nor missing tools is a failure then.
+$cleanupPending = $false
+try { $cleanupPending = [bool](Get-ScheduledTask -TaskPath '\' -TaskName 'Domain OS cleanup after Undo' -ErrorAction Stop) } catch { }
 
 # The recorded options.
 $script:OptionsKnown = $false
@@ -229,6 +247,19 @@ function Show([string]$Kind, [string]$Text) {
     return $Text
 }
 
+# How a difference counts. Right after the install everything must be in place. Later an ordinary Windows setting may have
+# been changed by the user himself, and nothing tells that apart from a program or an update doing it: INFO, with that said.
+$script:Changed = 0
+function Get-Bad([string]$Check) {
+    if ($Check -eq 'warn') { return 'WARN' }
+    if ($Check -eq 'user' -and -not $AfterInstall) { return 'INFO' }
+    return 'FAIL'
+}
+function Add-Difference([string]$Status, [string]$Area, [string]$What, [string]$Expected, [string]$Actual, [string]$Source) {
+    if ($Status -eq 'INFO') { $script:Changed++; $Actual += ' (changed since the install)' }
+    Add-Result $Status $Area $What $Expected $Actual $Source
+}
+
 # ---- the expected state: which actions are in effect, then each one checked ----------------------------------------
 function Test-ExpectedState {
     if (-not $manifest) { return }
@@ -288,7 +319,7 @@ function Test-ExpectedState {
         $it = $e.Item; $src = Get-Source $it
         $name = if ([string]$it.value) { [string]$it.value } else { '(Default)' }
         $what = "$($it.path)\$name"
-        $bad = if ($it.check -eq 'warn') { 'WARN' } else { 'FAIL' }
+        $bad = Get-Bad ([string]$it.check)
         if ($e.Unknown) { $undecided++; Add-Result 'SKIP' $area $what '' 'the options are not recorded on this PC' $src; continue }
         $base = Get-HiveBase $it.hive
         if (-not $base) { Add-Result 'SKIP' $area $what '' 'no signed-in user registry to read' $src; continue }
@@ -296,22 +327,22 @@ function Test-ExpectedState {
         if ($r.Error) { Add-Result 'WARN' $area $what '' "cannot be read: $($r.Error)" $src; continue }
         $kind = $kindOf[[string]$it.type]
         if ($it.operation -eq 'delete') {
-            if ($r.Exists) { Add-Result $bad $area $what 'not there' (Show $r.Kind (Format-RegData $r.Kind $r.Data)) $src }
+            if ($r.Exists) { Add-Difference $bad $area $what 'not there' (Show $r.Kind (Format-RegData $r.Kind $r.Data)) $src }
             else { Add-Result 'PASS' $area $what 'not there' 'not there' $src }
             continue
         }
         $want = Format-Expected $it
         $expText = "$($it.type) " + (Show $kind $want)
-        if (-not $r.Exists) { Add-Result $bad $area $what $expText 'not there' $src; continue }
+        if (-not $r.Exists) { Add-Difference $bad $area $what $expText 'not there' $src; continue }
         $have = Format-RegData $r.Kind $r.Data
-        if ($r.Kind -ne $kind) { Add-Result $bad $area $what $expText ("$($r.Kind) " + (Show $r.Kind $have)) $src; continue }
-        if ($have -cne $want) { Add-Result $bad $area $what $expText (Show $kind $have) $src; continue }
+        if ($r.Kind -ne $kind) { Add-Difference $bad $area $what $expText ("$($r.Kind) " + (Show $r.Kind $have)) $src; continue }
+        if ($have -cne $want) { Add-Difference $bad $area $what $expText (Show $kind $have) $src; continue }
         Add-Result 'PASS' $area $what $expText (Show $kind $have) $src
     }
     # Registry keys
     foreach ($e in $keys.Values) {
         $it = $e.Item; $src = Get-Source $it
-        $bad = if ($it.check -eq 'warn') { 'WARN' } else { 'FAIL' }
+        $bad = Get-Bad ([string]$it.check)
         if ($e.Unknown) { $undecided++; Add-Result 'SKIP' $area "$($it.path) (key)" '' 'the options are not recorded on this PC' $src; continue }
         $base = Get-HiveBase $it.hive
         if (-not $base) { Add-Result 'SKIP' $area "$($it.path) (key)" '' 'no signed-in user registry to read' $src; continue }
@@ -320,7 +351,7 @@ function Test-ExpectedState {
         $want = ($it.operation -eq 'add')
         $wantText = if ($want) { 'there' } else { 'not there' }
         $haveText = if ($there) { 'there' } else { 'not there' }
-        if ($there -eq $want) { Add-Result 'PASS' $area "$($it.path) (key)" $wantText $haveText $src } else { Add-Result $bad $area "$($it.path) (key)" $wantText $haveText $src }
+        if ($there -eq $want) { Add-Result 'PASS' $area "$($it.path) (key)" $wantText $haveText $src } else { Add-Difference $bad $area "$($it.path) (key)" $wantText $haveText $src }
     }
     # Services
     foreach ($s in $services.Values) {
@@ -338,6 +369,10 @@ function Test-ExpectedState {
             $r = Read-RegValue $hklm $key 'Start'
             $now = if ($r.Exists) { [int]$r.Data } else { $null }
             if ($now -eq $s.Startup) { Add-Result 'PASS' $area "$what start type" "$($s.Startup)" "$now" (Get-Source $s.StartupItem) }
+            # [check: warn] in the task file (2.5.7: the per-user service templates, whose Start value some builds refuse to change)
+            elseif ($s.StartupItem.check -eq 'warn') { Add-Result 'WARN' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) 'Windows did not let the start type of this per-user service template change; the function stays available. Nothing to do.' }
+            # A service an option switched off, and somebody switched on again later: not broken, but worth a look.
+            elseif ($s.StartupItem.option -and -not $AfterInstall) { Add-Result 'WARN' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) "The option '$($s.StartupItem.option)' switched it off and it was switched on again since: by you, a program or a Windows update. If it was not you: apply the playbook again." }
             else { Add-Result 'FAIL' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) }
         }
         if ($null -ne $s.Stopped) {
@@ -346,19 +381,25 @@ function Test-ExpectedState {
             if (-not $status) { Add-Result 'SKIP' $area "$what running" '' 'state not readable' (Get-Source $s.StopItem) }
             elseif ($s.Stopped -and $status -eq 'Running') {
                 # Only a disabled service must stay stopped; any other may be started again by Windows when needed.
-                $st = if ($s.Startup -eq 4) { 'FAIL' } else { 'WARN' }
-                Add-Result $st $area "$what running" 'stopped' $status (Get-Source $s.StopItem)
+                # A service that is already disabled (Start = 4) but still running was started again by a trigger or
+                # a dependency during the install (seen with WSearch on 26300.10251): it stops after the restart, so
+                # WARN. FAIL only when the Start value itself is not 4 (also reported by the start type line above).
+                $st = 'WARN'; $adv = ''
+                if ($s.Startup -eq 4) {
+                    $r = Read-RegValue $hklm $key 'Start'
+                    if ($r.Exists -and [int64]$r.Data -eq 4) { $adv = 'disabled, stops after the restart' } else { $st = 'FAIL' }
+                }
+                Add-Result $st $area "$what running" 'stopped' $status (Get-Source $s.StopItem) $adv
             } elseif (-not $s.Stopped -and $status -ne 'Running') { Add-Result 'WARN' $area "$what running" 'running' $status (Get-Source $s.StopItem) }
             else { Add-Result 'PASS' $area "$what running" $(if ($s.Stopped) { 'stopped' } else { 'running' }) $status (Get-Source $s.StopItem) }
         }
     }
-    # Scheduled tasks
+    # Scheduled tasks (the list of all tasks is read once)
+    $taskTable = Get-DomainOSTaskTable
     foreach ($e in $tasks.Values) {
         $it = $e.Item; $src = Get-Source $it; $what = "task $($it.path)"
         if ($e.Unknown) { $undecided++; Add-Result 'SKIP' $area $what '' 'the options are not recorded on this PC' $src; continue }
-        $full = [string]$it.path; $n = $full.LastIndexOf('\')
-        $task = $null
-        try { $task = Get-ScheduledTask -TaskPath ($full.Substring(0, $n + 1)) -TaskName ($full.Substring($n + 1)) -ErrorAction Stop } catch { $task = $null }
+        $task = Get-DomainOSTask $taskTable ([string]$it.path)
         switch ([string]$it.operation) {
             'delete' { if ($task) { Add-Result 'FAIL' $area $what 'removed' 'still there' $src } else { Add-Result 'PASS' $area $what 'removed' 'not there' $src } }
             'disable' {
@@ -393,7 +434,11 @@ function Test-ExpectedState {
                 else { $staged += $p.PackageFullName }
             }
             $provHit = @(); if ($prov) { $provHit = @($prov | Where-Object { $_.DisplayName -like $pat } | ForEach-Object { $_.PackageName }) }
-            if ($installed.Count -gt 0) { Add-Result 'FAIL' $area $what 'removed' ('installed: ' + ($installed -join ', ')) $src }
+            # Later an app can be there because the user installed it again (Quick Assist from the Store), or because a feature
+            # update brought it back.
+            if ($installed.Count -gt 0 -and -not $AfterInstall) { Add-Result 'INFO' $area $what 'removed' ('installed again: ' + ($installed -join ', ') + ' (by you, or by a Windows update)') $src }
+            elseif ($provHit.Count -gt 0 -and -not $AfterInstall) { Add-Result 'WARN' $area $what 'removed for new accounts' ('provisioned again: ' + ($provHit -join ', ')) $src 'Windows installs it for new accounts; applying the playbook again removes it.' }
+            elseif ($installed.Count -gt 0) { Add-Result 'FAIL' $area $what 'removed' ('installed: ' + ($installed -join ', ')) $src }
             elseif ($provHit.Count -gt 0) { Add-Result 'FAIL' $area $what 'removed for new accounts' ('still provisioned: ' + ($provHit -join ', ')) $src }
             elseif ($staged.Count -gt 0) { Add-Result 'WARN' $area $what 'removed' ('staged, not installed for any account: ' + ($staged -join ', ')) $src 'Windows keeps a staged copy; it is removed by the check at the next sign-in or by the next install.' }
             elseif ($system.Count -gt 0) { Add-Result 'SKIP' $area $what 'removed' ('Windows marks it as part of the system: ' + ($system -join ', ')) $src }
@@ -409,14 +454,30 @@ function Test-ExpectedState {
             $r = Invoke-Tool (Join-Path $env:SystemRoot 'System32\powercfg.exe') '/getactivescheme' 30
             if ($r.TimedOut) { Add-Result 'WARN' $sarea 'Active power plan' $plan 'powercfg did not answer' (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) }
             elseif ($r.Output -match $plan) { Add-Result 'PASS' $sarea 'Active power plan' 'Domain OS' 'Domain OS' (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) }
-            else { Add-Result 'FAIL' $sarea 'Active power plan' "Domain OS ($plan)" ($r.Output.Trim() -replace '\s+', ' ') (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) 'Settings > System > Power, or run the playbook again.' }
+            else { Add-Difference (Get-Bad 'user') $sarea 'Active power plan' "Domain OS ($plan)" ($r.Output.Trim() -replace '\s+', ' ') (Get-Source (Get-RunItem 'Set-PowerPlan.ps1')) }
         }
         if ($script:Selected.Contains('hibernate-off')) {
             $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Control\Power' 'HibernateEnabled'
             $now = if ($r.Exists) { [string]$r.Data } else { 'not there' }
             if ($r.Exists -and [int]$r.Data -eq 0) { Add-Result 'PASS' $sarea 'Hibernation (HibernateEnabled)' '0' $now (Get-Source (Get-RunItem '' 'powercfg.exe')) }
             elseif (-not $r.Exists) { Add-Result 'PASS' $sarea 'Hibernation (HibernateEnabled)' '0' 'not there (no hibernation on this PC)' (Get-Source (Get-RunItem '' 'powercfg.exe')) }
-            else { Add-Result 'FAIL' $sarea 'Hibernation (HibernateEnabled)' '0' $now (Get-Source (Get-RunItem '' 'powercfg.exe')) 'Run "powercfg /hibernate off" as administrator.' }
+            else { Add-Difference (Get-Bad 'user') $sarea 'Hibernation (HibernateEnabled)' '0' $now (Get-Source (Get-RunItem '' 'powercfg.exe')) }
+        }
+        # Windows components removed by Set-Capabilities.ps1 (options cap-no-face / cap-no-fax, since 2.5.7). Only WARN: a
+        # removal can finish only after the restart, and an error there never stops the install. Read with a time limit.
+        $capGroups = @(@('cap-no-face', 'Face', 'Hello.Face.*', 'Windows Hello face'), @('cap-no-fax', 'FaxScan', 'Print.Fax.Scan~*', 'Windows Fax and Scan'))
+        $capWanted = @($capGroups | Where-Object { $script:Selected.Contains($_[0]) })
+        if ($capWanted.Count -gt 0) {
+            $caps = Invoke-WithTimeout { @(Get-WindowsCapability -Online -ErrorAction Stop | Where-Object { [string]$_.State -eq 'Installed' } | ForEach-Object { [string]$_.Name }) } 180
+            foreach ($g in $capWanted) {
+                $src = ''
+                foreach ($i in $manifest.items) { if ($i.kind -eq 'run' -and $i.script -eq 'Set-Capabilities.ps1' -and $i.args -match "-Group $($g[1])\b") { $src = Get-Source $i } }
+                $what = "Windows component $($g[3]) ($($g[2]))"
+                if (-not $caps.Ok) { Add-Result 'WARN' $sarea $what 'removed' "cannot be read: $($caps.Error)" $src; continue }
+                $left = @(@($caps.Data) | Where-Object { [string]$_ -like $g[2] })
+                if ($left.Count -gt 0) { Add-Result 'WARN' $sarea $what 'removed' ('installed: ' + ($left -join ', ')) $src 'It may finish only after the restart. If it stays, see install.log ([Capabilities]); remove it in Settings > System > Optional features.' }
+                else { Add-Result 'PASS' $sarea $what 'removed' 'not installed' $src }
+            }
         }
         if ($script:Selected.Contains('install-scheduler')) {
             $exe = Join-Path $env:ProgramFiles 'Domain OS\DomainScheduler.exe'
@@ -429,6 +490,7 @@ function Test-ExpectedState {
             else { Add-Result 'PASS' $sarea 'Toolbox autostart task \DomainScheduler' $exe $exe $src }
         }
     }
+    if ($script:Changed -gt 0) { Add-Result 'INFO' $area "$($script:Changed) ordinary setting(s) are no longer as Domain OS set them (listed here as INFO)" '' 'changed by you, a program or a Windows update. If it was not you: apply the playbook again' }
     if ($notChosen -gt 0) { Add-Result 'INFO' $area "$notChosen action(s) belong to options that were not chosen (or to another Windows build): not expected" }
     if ($undecided -gt 0) { Add-Result 'WARN' $area "$undecided item(s) depend on options, and the chosen options are not recorded on this PC" '' '' '' 'Installed by a version before the options were recorded: apply the playbook again to check everything.' }
 }
@@ -439,7 +501,10 @@ function Test-ExpectedState {
 function Test-DataFolder {
     $area = 'Domain OS data folder'
     $d = $DomainOSData
-    if (-not (Test-Path -LiteralPath $d)) { Add-Result 'FAIL' $area $d 'there' 'not there' '' 'Apply the playbook: it creates the folder with its protection.'; return }
+    if (-not (Test-Path -LiteralPath $d)) {
+        if (-not $script:OnPc) { Add-Result 'INFO' $area $d '' 'not there: Domain OS is not applied on this PC (never, or removed by Undo Domain OS)'; return }
+        Add-Result 'FAIL' $area $d 'there' 'not there' '' 'Apply the playbook: it creates the folder with its protection.'; return
+    }
     $root = Get-Item -LiteralPath $d -Force
     if (-not $root.PSIsContainer -or ($root.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Add-Result 'FAIL' $area $d 'a folder' 'a link or a file' '' 'Remove it and apply the playbook again.'; return }
     $owner = Get-DomainOSOwner $d
@@ -479,7 +544,7 @@ function Test-DataFolder {
 
 function Test-UndoReadiness {
     $area = 'Undo Domain OS'
-    $applied = ($history.State -eq 'applied')
+    $applied = $script:OnPc
     # Saved state
     $undo = Join-Path $DomainOSData 'Undo'
     foreach ($f in 'state.json', 'state.original.json') {
@@ -499,7 +564,10 @@ function Test-UndoReadiness {
     # Tools
     foreach ($f in 'Undo-DomainOS.ps1', 'Undo-AsSystem.ps1', 'DomainOS-Common.ps1', 'Check-DomainOS.ps1', 'expected.json', 'undo-allowlist.txt') {
         $p = Join-Path $toolsDir $f
-        if (-not (Test-Path -LiteralPath $p)) { Add-Result 'FAIL' $area "tool $f" "in $toolsDir" 'not there' '' 'Apply the playbook again: it installs the tools first, before any change.' }
+        if (-not (Test-Path -LiteralPath $p)) {
+            if (-not $applied) { Add-Result 'INFO' $area "tool $f" '' "not in $toolsDir (Domain OS is not applied, or was removed by Undo)" }
+            else { Add-Result 'FAIL' $area "tool $f" "in $toolsDir" 'not there' '' 'Apply the playbook again: it installs the tools first, before any change.' }
+        }
         elseif (-not (Test-DomainOSFile $p)) { Add-Result 'FAIL' $area "tool $f" 'trusted owner' 'refused (see the notes)' '' 'Apply the playbook again.' }
         else { Add-Result 'PASS' $area "tool $f" 'there, trusted owner' (Get-DomainOSOwner $p) }
     }
@@ -535,9 +603,11 @@ function Test-UndoReadiness {
             # case-sensitive (-cmatch): the summary line "Failed: 0" is not a failure
             $failedLines = @($lines | Where-Object { $_ -cmatch '\bFAILED\b' })
             $would = @($lines | Where-Object { $_ -match '^What if:' -and $_ -notmatch 'Add Content' }).Count
-            $skipped = @($lines | Where-Object { $_ -match '^Skipped ' }).Count
+            $unknown = @($lines | Where-Object { $_ -match '^Skipped .*not put back$' })
+            $skipped = @($lines | Where-Object { $_ -match '^Skipped ' }).Count - $unknown.Count
+            foreach ($l in $unknown) { Add-Result 'WARN' $area 'Undo dry run' 'every saved item is known' $l.Trim() '' 'Undo would keep the saved state and say so. Apply the newest Domain OS: its Undo knows every released version.' }
             foreach ($l in $failedLines) { Add-Result 'FAIL' $area 'Undo dry run' 'no failure' $l.Trim() '' 'Undo would not put this back: run the check again after a restart; if it stays, apply the playbook again (the original state is kept) or ask for help.' }
-            if ($r.ExitCode -ne 0 -and $failedLines.Count -eq 0) { Add-Result 'FAIL' $area 'Undo dry run' 'exit code 0' "exit code $($r.ExitCode): $((($lines | Where-Object { $_.Trim() }) | Select-Object -Last 2) -join ' ')" }
+            if ($r.ExitCode -ne 0 -and $failedLines.Count -eq 0 -and $unknown.Count -eq 0) { Add-Result 'FAIL' $area 'Undo dry run' 'exit code 0' "exit code $($r.ExitCode): $((($lines | Where-Object { $_.Trim() }) | Select-Object -Last 2) -join ' ')" }
             if ($r.ExitCode -eq 0 -and $failedLines.Count -eq 0) { Add-Result 'PASS' $area 'Undo dry run (-WhatIf)' 'no failure' "$would change(s) it would make, $skipped saved item(s) it skips" }
         }
     }
@@ -546,20 +616,25 @@ function Test-UndoReadiness {
 function Test-DomainOSTasks {
     $area = 'Domain OS scheduled tasks'
     $usersSid = $DomainOSSidUsers
-    $list = @()
-    try { $list = @(Get-ScheduledTask -TaskPath '\Domain OS\' -ErrorAction Stop) } catch { $list = @() }
-    if ($list.Count -eq 0) { Add-Result 'INFO' $area '\Domain OS\ holds no task' '' 'the one-time pages (driver guide, What''s new) were shown or expired after 14 days' }
+    $list = @(); $listError = ''
+    try { $list = @(Get-ScheduledTask -TaskPath '\Domain OS\' -ErrorAction Stop) } catch { if ([string]$_.CategoryInfo.Category -ne 'ObjectNotFound') { $listError = $_.Exception.Message } }
+    if ($listError) { Add-Result 'WARN' $area '\Domain OS\' '' "the tasks cannot be read: $listError" }
+    elseif ($list.Count -eq 0) { Add-Result 'INFO' $area '\Domain OS\ holds no task' '' 'the one-time pages (driver guide, What''s new) were shown or expired after 14 days' }
     foreach ($t in $list) {
         $what = "\Domain OS\$($t.TaskName)"
         if ($t.TaskName -eq 'Weekly upkeep' -or $t.TaskName -eq 'Keep after updates') {
             # Set-Upkeep.ps1 / Set-KeepAfterUpdates.ps1: SYSTEM by design (defrag, component cleanup, a Defender scan, HKLM
             # feature overrides need it), cmd.exe, no window.
             $uid = [string]$t.Principal.UserId
-            $sys = $uid -eq 'S-1-5-18' -or $uid -eq 'SYSTEM' -or $uid -like '*\SYSTEM'
+            # The account name is localized ('СИСТЕМА' on a Russian Windows): compare the SID.
+            $usid = ''
+            try { $usid = (New-Object Security.Principal.NTAccount($uid)).Translate([Security.Principal.SecurityIdentifier]).Value } catch { }
+            $sys = $uid -eq 'S-1-5-18' -or $usid -eq 'S-1-5-18' -or $uid -eq 'SYSTEM' -or $uid -like '*\SYSTEM'
             if ($sys) { Add-Result 'PASS' $area $what 'SYSTEM (by design)' 'as expected' }
             else { Add-Result 'FAIL' $area $what 'SYSTEM (by design)' "runs for '$uid'" '' 'Apply the playbook again: it registers this task again.' }
             continue
         }
+        if ($t.TaskName -eq 'Domain Net') { continue }   # reported below as a Domain Net leftover
         if ($t.TaskName -eq 'Domain OS Setup check') { Add-Result 'INFO' $area $what '' 'Domain OS Setup: opens the check once after the restart, then removes itself'; continue }
         $gid = [string]$t.Principal.GroupId; $gsid = ''
         try { $gsid = (New-Object Security.Principal.NTAccount($gid)).Translate([Security.Principal.SecurityIdentifier]).Value } catch { try { $gsid = (New-Object Security.Principal.SecurityIdentifier($gid)).Value } catch { } }
@@ -571,6 +646,32 @@ function Test-DomainOSTasks {
         if ($problems.Count -eq 0) { Add-Result 'PASS' $area $what 'Users, normal rights, conhost --headless' 'as expected' }
         else { Add-Result 'FAIL' $area $what 'Users, normal rights, conhost --headless' ($problems -join '; ') '' 'Apply the playbook again: it registers these tasks again.' }
     }
+    # The two tasks Domain OS needs itself: their marks say they were made. Automatic maintenance is off, so without "Weekly
+    # upkeep" nothing trims the drives or cleans the component store.
+    if ($script:OnPc -and -not $listError) {
+        foreach ($p in @(@('upkeep.flag', 'Weekly upkeep', 'Automatic maintenance is off, so drives are not trimmed and the component store is not cleaned.'),
+                         @('keep.flag', 'Keep after updates', 'A Windows update can switch Cross Device Resume on again.'))) {
+            $flag = Join-Path $DomainOSData "Undo\$($p[0])"
+            if (-not (Test-Path -LiteralPath $flag)) { continue }
+            $t = @($list | Where-Object { $_.TaskName -eq $p[1] }) | Select-Object -First 1
+            if (-not $t) { Add-Result 'WARN' $area "\Domain OS\$($p[1])" 'there' 'not there' '' "$($p[2]) Apply the playbook again: it makes the task again."; continue }
+            if ([string]$t.State -eq 'Disabled') { Add-Result 'WARN' $area "\Domain OS\$($p[1])" 'enabled' 'disabled' '' "$($p[2]) Enable it in Task Scheduler > Domain OS."; continue }
+            if ($p[1] -ne 'Weekly upkeep') { continue }
+            $last = $null
+            try { $last = (Get-ScheduledTaskInfo -TaskPath '\Domain OS\' -TaskName $p[1] -ErrorAction Stop).LastRunTime } catch { Add-Result 'WARN' $area 'Weekly upkeep: last run' '' "cannot be read: $($_.Exception.Message)"; continue }
+            $old = (Get-Date).AddDays(-30)
+            $ran = ($last -and ([datetime]$last).Year -gt 2000)        # Windows answers 1999 for "never"
+            if ($ran -and [datetime]$last -ge $old) { Add-Result 'PASS' $area 'Weekly upkeep: last run' 'within 30 days' ([datetime]$last).ToString('yyyy-MM-dd') }
+            elseif (-not $ran -and (Get-Item -LiteralPath $flag).LastWriteTime -ge $old) { Add-Result 'INFO' $area 'Weekly upkeep: last run' 'within 30 days' 'not yet (made less than 30 days ago; it needs 10 idle minutes)' }
+            else { Add-Result 'WARN' $area 'Weekly upkeep: last run' 'within 30 days' $(if ($ran) { ([datetime]$last).ToString('yyyy-MM-dd') } else { 'never' }) '' 'It runs on Sundays, or later, when the PC is idle for 10 minutes. Start it once: Task Scheduler > Domain OS > Weekly upkeep > Run, and leave the PC alone.' }
+        }
+    }
+    # Domain Net (2.4.12-2.5.2) is no longer part of Domain OS: the install / an update removes it (Remove-DomainOSNet).
+    $netLeft = @((Join-Path $env:ProgramFiles 'Domain OS\Net'), (Join-Path $env:ProgramData 'Domain OS\Net'), (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS\Domain Net.lnk') | Where-Object { Test-Path -LiteralPath $_ })
+    if (@($list | Where-Object { $_.TaskName -eq 'Domain Net' }).Count) { $netLeft += '\Domain OS\Domain Net (task)' }
+    if (@(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue).Count) { $netLeft += 'a running DomainNet / domain-net process' }
+    if ($netLeft.Count) { Add-Result 'WARN' $area 'Domain Net left over' 'not there (removed since 2.5.3)' ($netLeft -join '; ') '' 'Apply the playbook again (an install or update removes Domain Net), or run Undo Domain OS; a file still in use goes after a restart.' }
+    else { Add-Result 'PASS' $area 'Domain Net (no longer part of Domain OS)' 'not there' 'not there' }
     foreach ($n in 'Domain OS Undo (SYSTEM, one-shot)', 'Domain OS start Explorer', 'Domain OS Start pins cleanup') {
         $t = $null; try { $t = Get-ScheduledTask -TaskPath '\' -TaskName $n -ErrorAction Stop } catch { }
         if ($t) { Add-Result 'WARN' $area "left-over task \$n" 'not there' 'there' '' 'A one-time helper that should have removed itself: delete it in Task Scheduler.' }
@@ -599,12 +700,17 @@ function Test-InstallRecord {
             if ($manifest -and $history.Version -eq [string]$manifest.version) { Add-Result 'PASS' $area 'Version applied last (history.log)' ([string]$manifest.version) "$($history.Version), $($history.When)" }
             elseif ($manifest) { Add-Result 'WARN' $area 'Version applied last (history.log)' ([string]$manifest.version) "$($history.Version), $($history.When)" '' 'The check and the applied playbook are different versions: apply the newest playbook again.' }
         }
+        'started' { Add-Result 'WARN' $area 'The last install did not finish' 'finished' "$($history.Version), started $($history.When)" '' 'It was stopped or cut off on the way (see the FAILED lines of install.log). Install Domain OS again, or run Undo Domain OS: the state from before is saved.' }
         'undone' { Add-Result 'INFO' $area 'Domain OS was undone' '' "$($history.When): $($history.Version)" }
         'undo-incomplete' { Add-Result 'WARN' $area 'Undo did not finish' 'all items put back' "$($history.When): $($history.Version)" '' 'Restart and run Undo Domain OS again (the saved state is kept); see %ProgramData%\Domain OS\Logs\undo.log. The playbook changes are not compared until Undo has finished or the playbook is applied again.' }
-        default { Add-Result 'INFO' $area 'history.log' '' 'no install recorded' }
+        default {
+            if (-not (Test-Path -LiteralPath $DomainOSData)) { Add-Result 'INFO' $area 'Domain OS on this PC' '' 'not there: never applied, or removed by Undo Domain OS' }
+            else { Add-Result 'INFO' $area 'history.log' '' 'no install recorded' }
+        }
     }
+    if ($cleanupPending) { Add-Result 'INFO' $area 'Removal of the Domain OS folders after Undo' '' 'pending: the task "Domain OS cleanup after Undo" deletes them at the next start of Windows, then removes itself' }
     if ($script:OptionsKnown) { Add-Result 'INFO' $area 'Options chosen at the install' '' $(if ($script:Selected.Count) { (@($script:Selected) | Sort-Object) -join ', ' } else { 'none' }) }
-    elseif ($history.State -eq 'applied') { Add-Result 'WARN' $area 'Options chosen at the install' 'recorded in HKLM\SOFTWARE\Domain OS\Options' 'not recorded' '' 'Installed by an earlier version: apply the playbook again so everything can be checked.' }
+    elseif ($script:OnPc) { Add-Result 'WARN' $area 'Options chosen at the install' 'recorded in HKLM\SOFTWARE\Domain OS\Options' 'not recorded' '' 'Installed by an earlier version: apply the playbook again so everything can be checked.' }
     # FAILED lines of the last install (install.log, from the last "[Edition]" line on)
     $log = Join-Path $logDir 'install.log'
     if (Test-Path -LiteralPath $log) {
@@ -615,6 +721,8 @@ function Test-InstallRecord {
         $bad = @($lines[$start..($lines.Count - 1)] | Where-Object { $_ -cmatch '\bFAILED\b' })
         foreach ($l in ($bad | Select-Object -First 20)) { Add-Result 'FAIL' $area 'install.log (last install)' 'no FAILED line' $l.Trim() '' 'The install stopped or a step failed here: fix the cause named in the line and apply the playbook again.' }
         if ($bad.Count -eq 0) { Add-Result 'PASS' $area 'install.log (last install)' 'no FAILED line' 'none' }
+        # What an update should have put back (an option no longer ticked, a setting of an earlier version) and could not.
+        foreach ($l in @($lines[$start..($lines.Count - 1)] | Where-Object { $_ -cmatch 'NOT PUT BACK:' } | Select-Object -First 20)) { Add-Result 'WARN' $area 'install.log: an earlier setting was not put back' 'put back' $l.Trim() '' 'Nothing is lost, the original is still saved: the next install tries again, and so does Undo.' }
     }
     $rlog = Join-Path $logDir 'runtimes.log'
     if (Test-Path -LiteralPath $rlog) {
@@ -639,6 +747,37 @@ function Test-InstallRecord {
     } catch { Add-Result 'WARN' $area 'Event logs' '' "cannot be read: $($_.Exception.Message)" }
 }
 
+# ---- two facts to know, nothing to compare (2.5.11) ---------------------------------------------------------------------
+function Test-Notes {
+    $area = 'Good to know'
+    # Web results in Start. Domain OS sets the policy; whether the rewritten Windows Search of 26H2 obeys it is not proven, and
+    # that Search has a switch of its own (Settings > Privacy & security > Search). Both are shown, neither is judged.
+    if ($script:UserHive) {
+        $say = { param($r) if ($r.Error) { "cannot be read ($($r.Error))" } elseif ($r.Exists) { [string]$r.Data } else { 'not set' } }
+        $pol = & $say (Read-RegValue $script:UserHive 'Software\Policies\Microsoft\Windows\Explorer' 'DisableSearchBoxSuggestions')
+        $new = & $say (Read-RegValue $script:UserHive 'Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsWebSuggestionsEnabled')
+        Add-Result 'INFO' $area 'Web results in Start search' '' "policy DisableSearchBoxSuggestions = $pol (Domain OS sets 1); Windows' own switch IsWebSuggestionsEnabled = $new (Domain OS does not set it). Not tested yet: whether the new Windows Search of 26H2 obeys the policy. If Start still shows web results, switch them off in Settings > Privacy & security > Search"
+    } else { Add-Result 'SKIP' $area 'Web results in Start search' '' 'no signed-in user registry to read' }
+    # The administrator prompt without our option: Domain OS leaves what the user or a company set (Restore-Defaults.ps1).
+    if ($script:OnPc -and (Test-Option 'uac-no-prompt') -eq $false) {
+        $pk = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; $what = 'Administrator prompt (UAC)'
+        $c = Read-RegValue $hklm $pk 'ConsentPromptBehaviorAdmin'; $d = Read-RegValue $hklm $pk 'PromptOnSecureDesktop'
+        $v = if ($c.Exists) { [string]$c.Data } else { '5' }
+        $dim = if ($d.Exists -and [string]$d.Data -eq '0') { '; the desktop is not dimmed for it (PromptOnSecureDesktop = 0), Windows ships with 1' } else { '' }
+        if ($c.Error -or $d.Error) { Add-Result 'SKIP' $area $what '' "cannot be read: $($c.Error)$($d.Error)" }
+        elseif ($v -eq '0') { Add-Result 'INFO' $area $what '' "programs get administrator rights without asking (ConsentPromptBehaviorAdmin = 0), although the Domain OS option for that is not chosen: set by you or another program, left as it is. Windows' own Yes / No: Control Panel > User Account Control settings$dim" }
+        elseif ($v -eq '5') { Add-Result 'INFO' $area $what '' "Yes / No, the Windows default$dim" }
+        else { Add-Result 'INFO' $area $what '' "stricter than the Windows default (ConsentPromptBehaviorAdmin = $v): your own or a company setting, left as it is$dim" }
+    }
+    # The version Windows is held on and the end of its security updates.
+    $wu = 'SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+    $on = Read-RegValue $hklm $wu 'TargetReleaseVersion'; $to = Read-RegValue $hklm $wu 'TargetReleaseVersionInfo'
+    if ($on.Exists -and [int64]$on.Data -eq 1 -and [string]$to.Data -eq '26H2') {
+        if ((Get-Date) -ge [datetime]'2028-04-01') { Add-Result 'WARN' $area 'Windows is held on 26H2' 'a version with security updates' 'its security updates end in October 2028' '' 'Apply a newer Domain OS (it moves the pin), or run "Give Windows Update back its defaults" from the Start menu folder Domain OS.' }
+        else { Add-Result 'INFO' $area 'Windows is held on 26H2' '' 'security updates until October 2028' }
+    }
+}
+
 # ---- Windows health (interactive only; read-only, each with a time limit) -------------------------------------------
 # 2.3.2: AME Wizard asks to switch Windows Security off for the install; this tells the user when it is still off.
 # Another antivirus registered and on (Security Center) counts as protected. Only reads.
@@ -657,6 +796,136 @@ function Test-Defender {
     else { Add-Result 'FAIL' 'Security' 'Microsoft Defender real-time protection' 'on' 'off' '' ('Domain OS keeps Defender: it was only switched off for the install. ' + $how) }
     if ($st.IsTamperProtected) { Add-Result 'PASS' 'Security' 'Tamper Protection' 'on' 'on' }
     else { Add-Result 'WARN' 'Security' 'Tamper Protection' 'on' 'off' '' $how }
+}
+
+# ---- leftovers of third-party tweaks (2.5.1, from the binary research of 26300.10248: DomainOps/docs/ida) --------------
+# Read-only: nothing is changed. Every finding is a WARN or INFO with the command that puts the Windows value back.
+# Domain OS itself sets none of these values.
+function Test-TweakLeftovers {
+    $area = 'Third-party tweaks'
+    $mm = 'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
+    $r = Read-RegValue $hklm $mm 'NoLazyMode'
+    if ($r.Exists -and [int64]$r.Data -ne 0) { Add-Result 'WARN' $area 'MMCSS NoLazyMode' '0 or missing' "$($r.Data)" '' "Harmful: MMCSS stops detecting starved threads and drops its own threads to priority 1-7 every period. Put back: reg delete `"HKLM\$mm`" /v NoLazyMode /f" }
+    else { Add-Result 'PASS' $area 'MMCSS NoLazyMode' '0 or missing' $(if ($r.Exists) { "$($r.Data)" } else { 'missing' }) }
+    $r = Read-RegValue $hklm $mm 'SystemResponsiveness'
+    if ($r.Exists -and [int64]$r.Data -lt 10) { Add-Result 'INFO' $area 'MMCSS SystemResponsiveness' '10-100' "$($r.Data)" '' "Values below 10 are invalid: Windows uses 20 instead, so the tweak does nothing. Put back: reg add `"HKLM\$mm`" /v SystemResponsiveness /t REG_DWORD /d 20 /f" }
+    $k = 'SYSTEM\CurrentControlSet\Control\Session Manager\kernel'
+    $r = Read-RegValue $hklm $k 'ForceForegroundBoostDecay'
+    if ($r.Exists -and [int64]$r.Data -ne 0) { Add-Result 'WARN' $area 'ForceForegroundBoostDecay' '0 or missing' "$($r.Data)" '' "The game in front loses its lasting +2 priority boost. Put back: reg delete `"HKLM\$k`" /v ForceForegroundBoostDecay /f" }
+    # long DPC thresholds left by Domain OS 2.5.4-2.5.5 (removed in 2.5.6; the install removes them while they hold 50 / 2)
+    foreach ($p in @(@('LongDpcRuntimeThreshold', 50), @('LongDpcQueueThreshold', 2))) {
+        $r = Read-RegValue $hklm $k $p[0]
+        if ($r.Exists -and [int64]$r.Data -eq $p[1]) { Add-Result 'WARN' $area $p[0] 'missing' "$($r.Data)" '' "Left from Domain OS 2.5.4/2.5.5 (no measured effect, removed in 2.5.6). Put back: reg delete `"HKLM\$k`" /v $($p[0]) /f, then restart" }
+    }
+    # 2.5.11: more values other tools write, all read by the 26300.10248 kernel or the mouse / keyboard class drivers
+    $kt = { param($v) "Put back: reg delete `"HKLM\$k`" /v $v /f, then restart" }
+    $r = Read-RegValue $hklm $k 'ThreadDpcEnable'
+    if ($r.Exists -and [int64]$r.Data -eq 0) { Add-Result 'WARN' $area 'ThreadDpcEnable' '1 or missing' '0' '' "Driver work that Windows can normally interrupt (threaded DPCs) then runs without a break on top of the thread it stopped, the game's included. $(& $kt 'ThreadDpcEnable')" }
+    $r = Read-RegValue $hklm $k 'EnablePerCpuClockTickScheduling'
+    if ($r.Exists -and [int64]$r.Data -eq 2) { Add-Result 'WARN' $area 'EnablePerCpuClockTickScheduling' '0, 1 or missing' '2' '' "Switches off the clock tick per processor: more clock interrupts on the game's cores. $(& $kt 'EnablePerCpuClockTickScheduling')" }
+    $r = Read-RegValue $hklm $k 'CacheAwareScheduling'
+    if ($r.Exists -and ([int64]$r.Data -band 0x10) -ne 0) { Add-Result 'WARN' $area 'CacheAwareScheduling' 'missing (0x2F)' ('0x{0:X}' -f [int64]$r.Data) '' "Bit 0x10 asks Windows to empty a program's memory (working set) when its processors change. $(& $kt 'CacheAwareScheduling')" }
+    $r = Read-RegValue $hklm $k 'DisableLowQosTimerResolution'
+    if ($r.Exists) { Add-Result 'INFO' $area 'DisableLowQosTimerResolution' 'missing' "$($r.Data) (does nothing for the game in front; the kernel keeps this value in one byte and the registry writes four). $(& $kt 'DisableLowQosTimerResolution')" }
+    $r = Read-RegValue $hklm $k 'GlobalTimerResolutionRequests'
+    if ($r.Exists -and [int64]$r.Data -eq 1) { Add-Result 'WARN' $area 'GlobalTimerResolutionRequests' 'missing' '1' '' "One program's timer request then counts for the whole PC: more wake-ups, no measured gain (games ask for the timer they need themselves). $(& $kt 'GlobalTimerResolutionRequests')" }
+    foreach ($p in @(@('mouclass', 'MouseDataQueueSize', 'mouse'), @('kbdclass', 'KeyboardDataQueueSize', 'keyboard'))) {
+        $qk = "SYSTEM\CurrentControlSet\Services\$($p[0])\Parameters"
+        $r = Read-RegValue $hklm $qk $p[1]
+        if ($r.Exists -and [int64]$r.Data -gt 0 -and [int64]$r.Data -lt 100) { Add-Result 'WARN' $area $p[1] '100 or missing' "$($r.Data)" '' "The queue only fills when the PC is busy: a small one loses $($p[2]) input then and makes nothing faster. Put back: reg delete `"HKLM\$qk`" /v $($p[1]) /f, then restart" }
+    }
+    # processor security workarounds (KB4073119: FeatureSettingsOverride counts only together with its mask)
+    $mmo = 'SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management'
+    $fo = Read-RegValue $hklm $mmo 'FeatureSettingsOverride'; $fm = Read-RegValue $hklm $mmo 'FeatureSettingsOverrideMask'
+    $fback = "Put back the Windows default: reg delete `"HKLM\$mmo`" /v FeatureSettingsOverride /f and the same for FeatureSettingsOverrideMask, then restart"
+    if ($fo.Error -or $fm.Error) { Add-Result 'SKIP' $area 'Processor security workarounds (FeatureSettingsOverride)' '' "cannot be read: $($fo.Error)$($fm.Error)" }
+    elseif (-not $fo.Exists -or -not $fm.Exists) { Add-Result 'PASS' $area 'Processor security workarounds (FeatureSettingsOverride)' 'the Windows default' 'the Windows default' }
+    elseif (([int64]$fo.Data -band [int64]$fm.Data -band 3) -ne 0) { Add-Result 'WARN' $area 'Processor security workarounds (FeatureSettingsOverride)' 'the Windows default' "switched off ($($fo.Data), mask $($fm.Data))" '' "Another tool switched off protection against Spectre / Meltdown. On current processors that gains next to nothing, and an anti-cheat may object. $fback" }
+    else { Add-Result 'INFO' $area 'Processor security workarounds (FeatureSettingsOverride)' 'the Windows default' "set by another tool or an administrator ($($fo.Data), mask $($fm.Data)): other values than the default, some cost speed. Keep them if you set them on purpose. $fback" }
+    $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Control\CI\Config' 'VulnerableDriverBlocklistEnable'
+    if ($r.Exists -and [int64]$r.Data -eq 0) { Add-Result 'WARN' $area "Windows' list of vulnerable drivers (VulnerableDriverBlocklistEnable)" '1 or missing' '0' '' 'Off: Windows no longer refuses drivers known to be abused (with memory integrity on it uses the list anyway). Neither Domain OS nor Toolbox sets this. Put back: reg add "HKLM\SYSTEM\CurrentControlSet\Control\CI\Config" /v VulnerableDriverBlocklistEnable /t REG_DWORD /d 1 /f, then restart' }
+    # power: AC values of the active plan
+    $pc = Join-Path $env:SystemRoot 'System32\powercfg.exe'
+    foreach ($p in @(@('PERFBOOSTMODE', 'Processor boost mode', @(1, 2), 'On AMD every value other than 1 or 2 turns the CPU boost off in hardware (amdppm.sys).', 'powercfg /setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2'),
+                     @('IDLEDISABLE', 'Processor idle disable', @(0), 'Cores never sleep: less power and heat budget for boost on the game cores.', 'powercfg /setacvalueindex scheme_current sub_processor IDLEDISABLE 0'))) {
+        $t = Invoke-Tool $pc "/qh scheme_current sub_processor $($p[0])" 20 $null
+        # powercfg output is localized: the AC and DC indexes are the last two hex values of the block, in that order
+        $hex = [regex]::Matches([string]$t.Output, '0x([0-9a-fA-F]{8})')
+        if ($hex.Count -lt 2) { Add-Result 'SKIP' $area "$($p[1]) (plugged in)" '' 'not readable'; continue }
+        $v = [Convert]::ToInt32($hex[$hex.Count - 2].Groups[1].Value, 16)
+        if ($p[2] -contains $v) { Add-Result 'PASS' $area "$($p[1]) (plugged in)" ($p[2] -join ' or ') "$v" }
+        else { Add-Result 'WARN' $area "$($p[1]) (plugged in)" ($p[2] -join ' or ') "$v" '' "$($p[3]) Put back: $($p[4]); powercfg /setactive scheme_current" }
+    }
+    # memory
+    $svc = Get-Service SysMain -ErrorAction SilentlyContinue
+    if (-not $svc) { Add-Result 'WARN' $area 'SysMain service' 'Automatic, running' 'not installed' }
+    elseif ($svc.StartType -ne 'Automatic' -or $svc.Status -ne 'Running') { Add-Result 'WARN' $area 'SysMain service' 'Automatic, running' "$($svc.StartType), $($svc.Status)" '' 'Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Put back: services.msc > SysMain > Startup type Automatic > Start.' }
+    else { Add-Result 'PASS' $area 'SysMain service' 'Automatic, running' 'Automatic, running' }
+    try { $mc = (Get-MMAgent -ErrorAction Stop).MemoryCompression
+          if ($mc) { Add-Result 'PASS' $area 'Memory compression' 'on' 'on' } else { Add-Result 'WARN' $area 'Memory compression' 'on' 'off' '' 'Compressed pages are far cheaper than the page file on disk. Put back (PowerShell as administrator): Enable-MMAgent -MemoryCompression, then restart' } } catch { }
+    $pf = 'SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters'
+    $r = Read-RegValue $hklm $pf 'EnablePrefetcher'
+    if ($r.Exists -and [int64]$r.Data -ne 3) { Add-Result 'WARN' $area 'EnablePrefetcher' '3 or missing' "$($r.Data)" '' "Launch prefetch is reduced (bit 0 AppLaunch, bit 1 Activity). Put back: reg add `"HKLM\$pf`" /v EnablePrefetcher /t REG_DWORD /d 3 /f" }
+    $r = Read-RegValue $hklm $pf 'EnableSuperfetch'
+    if ($r.Exists -and ([int64]$r.Data -eq 0 -or [int64]$r.Data -gt 3)) { Add-Result 'WARN' $area 'EnableSuperfetch' '3 or missing' "$($r.Data)" '' "0 turns Superfetch off; above 3 the kernel rejects the whole prefetch block. Put back: reg add `"HKLM\$pf`" /v EnableSuperfetch /t REG_DWORD /d 3 /f" }
+    $mmk = 'SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management'
+    $r = Read-RegValue $hklm $mmk 'ClearPageFileAtShutdown'
+    if ($r.Exists -and [int64]$r.Data -ne 0) { Add-Result 'WARN' $area 'ClearPageFileAtShutdown' '0 or missing' "$($r.Data)" '' "Every shutdown zeroes the page file: slow shutdown and SSD writes, no gaming gain (keep it only if you set it for security). Put back: reg add `"HKLM\$mmk`" /v ClearPageFileAtShutdown /t REG_DWORD /d 0 /f" }
+    try {
+        $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
+        $files = @(Get-CimInstance Win32_PageFileUsage -ErrorAction Stop)
+        $max = [int64]((@(Get-CimInstance Win32_PageFileSetting -ErrorAction SilentlyContinue) | Measure-Object -Property MaximumSize -Sum).Sum)
+        if (-not $cs.AutomaticManagedPagefile -and $files.Count -eq 0) { Add-Result 'WARN' $area 'Page file' 'present (system managed)' 'none' '' 'Without a page file games can crash when memory runs out and no crash dumps are written. Put back: System properties > Advanced > Performance > Virtual memory > System managed size, then restart' }
+        elseif (-not $cs.AutomaticManagedPagefile -and $max -gt 0 -and $max -lt 4096) { Add-Result 'WARN' $area 'Page file' 'system managed, or 4 GB and more' "fixed, at most $max MB" '' 'A small fixed page file can end in "out of memory" while RAM still looks free. Put back: System properties > Advanced > Performance > Virtual memory > System managed size, then restart' }
+        else { Add-Result 'PASS' $area 'Page file' 'present' $(if ($cs.AutomaticManagedPagefile) { 'system managed' } else { "$($files.Count) file(s)" }) }
+    } catch { Add-Result 'SKIP' $area 'Page file' '' "cannot be read: $($_.Exception.Message)" }
+    $cleaners = @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(Intelligent standby list cleaner|ISLC|memreduct)$' } | ForEach-Object { $_.ProcessName } | Sort-Object -Unique)
+    $cleaners += @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { ($_.Actions | ForEach-Object { "$($_.Execute) $($_.Arguments)" }) -match 'EmptyStandbyList|ISLC|memreduct' } | ForEach-Object { "task $($_.TaskPath)$($_.TaskName)" })
+    if ($cleaners.Count) { Add-Result 'WARN' $area 'Memory cleaners' 'none' ($cleaners -join ', ') '' 'Purging the standby list drops the file cache (the game reads it from disk again) and emptying working sets trims the running game. Remove them or turn their auto-clean off.' }
+    else { Add-Result 'PASS' $area 'Memory cleaners' 'none' 'none' }
+    # network boosters: each one sends the game's traffic through its own driver and its own servers
+    try {
+        $run = @(Get-CimInstance -ClassName Win32_BaseService -Filter "State='Running'" -OperationTimeoutSec 30 -ErrorAction Stop | ForEach-Object { $_.Name }) + @(Get-Process -ErrorAction Stop | ForEach-Object { $_.ProcessName })
+        $boosters = @(foreach ($b in @(@('ExitLag', 'exitlag|^n[df]extlag'), @('GearUP Booster', '^gearup|^gunetfilter'), @('NoPing', '^noping'), @('WTFast', '^wtfast'), @('LagoFast', '^lagofast'), @('Mudfish', '^mud(fish|run|wd)'))) { if (@($run | Where-Object { $_ -match $b[1] }).Count) { $b[0] } })
+        if ($boosters.Count -ge 2) { Add-Result 'WARN' $area 'Network boosters running at the same time' 'one at most' ($boosters -join ', ') '' 'Each hooks the network with its own driver and picks its own route: two at once can work against each other. Keep one, close the other and take it out of autostart.' }
+        else { Add-Result 'PASS' $area 'Network boosters running at the same time' 'one at most' $(if ($boosters.Count) { $boosters[0] } else { 'none' }) }
+    } catch { Add-Result 'SKIP' $area 'Network boosters' '' "cannot be read: $($_.Exception.Message)" }
+    # network
+    $ifs = 'SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces'
+    try {
+        $kk = $hklm.OpenSubKey($ifs, $false)
+        if ($kk) { foreach ($g in $kk.GetSubKeyNames()) {
+            $r = Read-RegValue $hklm "$ifs\$g" 'TcpDelAckTicks'
+            if ($r.Exists -and [int64]$r.Data -eq 0) { Add-Result 'INFO' $area "TcpDelAckTicks = 0 ($g)" '1-6 or missing' '0' '' "0 is invalid: tcpip drops both TcpDelAckTicks and TcpAckFrequency for this interface, the tweak does nothing (and TCP does not matter for UDP games). Put back: reg delete `"HKLM\$ifs\$g`" /v TcpDelAckTicks /f" }
+        }; $kk.Close() }
+    } catch { }
+    $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Services\Ndis\Parameters' 'MaxNumRssCpus'
+    if ($r.Exists -and [int64]$r.Data -lt 2) { Add-Result 'WARN' $area 'MaxNumRssCpus' '2 or more, or missing' "$($r.Data)" '' 'All network receive work on one core. Put back: reg delete "HKLM\SYSTEM\CurrentControlSet\Services\Ndis\Parameters" /v MaxNumRssCpus /f, then restart' }
+    $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Services\AFD\Parameters' 'FastSendDatagramThreshold'
+    if ($r.Exists -and [int64]$r.Data -lt 1500) { Add-Result 'WARN' $area 'FastSendDatagramThreshold' 'missing (65536 on this Windows)' "$($r.Data)" '' 'Game packets bigger than this take the slow send path. Put back: reg delete "HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters" /v FastSendDatagramThreshold /f, then restart' }
+    try { $g = Get-NetOffloadGlobalSetting -ErrorAction Stop
+          if ($g.ReceiveSideScaling -ne 'Enabled') { Add-Result 'WARN' $area 'Receive-side scaling (global)' 'Enabled' "$($g.ReceiveSideScaling)" '' 'Put back (PowerShell as administrator): Set-NetOffloadGlobalSetting -ReceiveSideScaling Enabled' } } catch { }
+    # boot timer tweaks and TRIM
+    $t = Invoke-Tool (Join-Path $env:SystemRoot 'System32\bcdedit.exe') '/enum {current}' 20 $null
+    $bad = @('useplatformclock', 'useplatformtick', 'disabledynamictick', 'tscsyncpolicy') | Where-Object { [string]$t.Output -match "(?im)^\s*$_\s" }
+    if ($bad) { Add-Result 'WARN' $area 'Boot timer tweaks (bcdedit)' 'none' ($bad -join ', ') '' ("useplatformclock forces the slow HPET clock (about 1 us per read instead of tens of ns). Put back (as administrator): " + (($bad | ForEach-Object { "bcdedit /deletevalue $_" }) -join '; ') + ', then restart') }
+    elseif ($t.Output) { Add-Result 'PASS' $area 'Boot timer tweaks (bcdedit)' 'none' 'none' }
+    $t = Invoke-Tool (Join-Path $env:SystemRoot 'System32\fsutil.exe') 'behavior query DisableDeleteNotify' 20 $null
+    if ([string]$t.Output -match 'NTFS DisableDeleteNotify\s*=\s*1') { Add-Result 'WARN' $area 'SSD TRIM (NTFS)' 'on (DisableDeleteNotify = 0)' 'off' '' 'Without TRIM the SSD slows down over time and the weekly retrim does nothing. Put back (as administrator): fsutil behavior set DisableDeleteNotify NTFS 0' }
+    # NVIDIA driver age (the 24H2+ regression of older drivers)
+    try { foreach ($v in @(Get-CimInstance Win32_VideoController -ErrorAction Stop | Where-Object { $_.Name -match 'NVIDIA' })) {
+        $d = ($v.DriverVersion -replace '\.', ''); if ($d.Length -ge 5) { $nv = [double]('{0}.{1}' -f $d.Substring($d.Length - 5, 3), $d.Substring($d.Length - 2))
+            if ($nv -lt 581.94) { Add-Result 'INFO' $area "NVIDIA driver $nv" '581.94 or newer' "$nv" '' 'Older drivers lose FPS in some games on 24H2 and newer. Update from nvidia.com.' } } } } catch { }
+}
+
+# Events of a log: "no events" is an empty list, anything else that goes wrong is an error (never taken for "none").
+function Get-Events([hashtable]$Filter) {
+    try { return @(Get-WinEvent -FilterHashtable $Filter -ErrorAction Stop) }
+    catch { if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { return @() }; throw }
+}
+function Get-EventField($Event, [string]$Name) {
+    foreach ($d in @(([xml]$Event.ToXml()).Event.EventData.Data)) { if ($d.Name -eq $Name) { return $d.'#text' } }
+    return $null
 }
 
 function Test-WindowsHealth {
@@ -768,15 +1037,24 @@ function Test-WindowsHealth {
         else { Add-Result 'PASS' $area "Free space on $($env:SystemDrive)" 'at least 20 GB' $txt }
     } catch { Add-Result 'WARN' $area 'Free space' '' "cannot be read: $($_.Exception.Message)" }
 
-    # Unexpected shutdowns and blue screens (7 days)
+    # Unexpected shutdowns and blue screens (7 days). Event 1001 is written by error reporting, which Domain OS switches off;
+    # Kernel-Power 41 carries the stop code too (BugcheckCode, 0 = the power went or the PC was reset).
     try {
-        $ev = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 41, 6008, 1001; StartTime = (Get-Date).AddDays(-7) } -ErrorAction SilentlyContinue | Where-Object {
+        $ev = @(Get-Events @{ LogName = 'System'; Id = 41, 6008, 1001; StartTime = (Get-Date).AddDays(-7) } | Where-Object {
             ($_.Id -eq 41 -and $_.ProviderName -eq 'Microsoft-Windows-Kernel-Power') -or ($_.Id -eq 6008 -and $_.ProviderName -eq 'EventLog') -or ($_.Id -eq 1001 -and $_.ProviderName -match 'WER-SystemErrorReporting|BugCheck') })
-        $bsod = @($ev | Where-Object { $_.Id -eq 1001 })
-        $lost = @($ev | Where-Object { $_.Id -ne 1001 })
-        if ($bsod.Count -gt 0) { Add-Result 'FAIL' $area 'Blue screens (7 days)' 'none' ("$($bsod.Count): " + (($bsod | Select-Object -First 5 | ForEach-Object { $_.TimeCreated.ToString('yyyy-MM-dd HH:mm') }) -join ', ')) '' 'The stop code is in the event (Event Viewer > System, ID 1001); a driver, overclock or memory (XMP/EXPO) is the usual cause.' }
+        $bsod = @(); $lost = @()
+        foreach ($e in @($ev | Where-Object { $_.Id -eq 1001 })) { $bsod += [pscustomobject]@{ Time = $e.TimeCreated; Code = $(if ([string]$e.Message -match '0x[0-9a-fA-F]{8}') { $Matches[0] } else { '' }) } }
+        foreach ($e in @($ev | Where-Object { $_.Id -ne 1001 })) {
+            $code = 0
+            if ($e.Id -eq 41) { try { $code = [int64](Get-EventField $e 'BugcheckCode') } catch { } }
+            if ($code -eq 0) { $lost += $e }
+            elseif (@($bsod | Where-Object { [math]::Abs(($_.Time - $e.TimeCreated).TotalMinutes) -lt 10 }).Count -eq 0) { $bsod += [pscustomobject]@{ Time = $e.TimeCreated; Code = ('0x{0:x8}' -f $code) } }
+        }
+        # A blue screen also leaves "the previous shutdown was unexpected" (6008): one event, reported once.
+        $lost = @($lost | Where-Object { $l = $_; @($bsod | Where-Object { [math]::Abs(($_.Time - $l.TimeCreated).TotalMinutes) -lt 10 }).Count -eq 0 })
+        if ($bsod.Count -gt 0) { Add-Result 'FAIL' $area 'Blue screens (7 days)' 'none' ("$($bsod.Count): " + (($bsod | Select-Object -First 5 | ForEach-Object { $_.Time.ToString('yyyy-MM-dd HH:mm') + $(if ($_.Code) { " stop code $($_.Code) $(Get-DomainOSStopCodeName $_.Code)" } else { '' }) }) -join ', ')) '' 'A driver, an overclock, an undervolt or the memory profile (XMP/EXPO) is the usual cause.' }
         if ($lost.Count -gt 0) { Add-Result 'WARN' $area 'Unexpected shutdowns (7 days)' 'none' ("$($lost.Count): " + (($lost | Select-Object -First 5 | ForEach-Object { $_.TimeCreated.ToString('yyyy-MM-dd HH:mm') + " ID $($_.Id)" }) -join ', ')) '' 'Power loss, a hard reset, or a crash without a blue screen (power supply, overclock, overheating).' }
-        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Blue screens and unexpected shutdowns (7 days)' 'none' 'none' }
+        if ($bsod.Count -eq 0 -and $lost.Count -eq 0) { Add-Result 'PASS' $area 'Blue screens and unexpected shutdowns (7 days)' 'none' 'none' }
     } catch { Add-Result 'WARN' $area 'Shutdown history' '' "cannot be read: $($_.Exception.Message)" }
 
     # Critical and error events of 24 h, grouped by source and ID (top 20)
@@ -791,6 +1069,219 @@ function Test-WindowsHealth {
         if ($ev.Count -eq 0) { Add-Result 'PASS' 'Errors in the event logs (24 h)' 'Critical and error events' '' 'none' }
         else { Add-Result 'INFO' 'Errors in the event logs (24 h)' "$($ev.Count) critical/error events in total" '' 'Many are harmless (services that time out at start, apps that close badly); look closer at ones that repeat or match a problem you see.' }
     } catch { Add-Result 'WARN' $area 'Event logs' '' "cannot be read: $($_.Exception.Message)" }
+}
+
+# ---- Hardware and stability (interactive only; written for 2.3.6-2.3.9, part of the check since 2.5.11) -----------------
+# Things Domain OS does not set but that decide how a game runs: hardware errors, graphics driver errors and resets, the
+# graphics card's PCIe link, Resizable BAR, memory speed against the kit's rating, hardware GPU scheduling, Wi-Fi. Read-only,
+# each part on its own; a part that cannot be read says so. How the PC is built (one memory module, 8 lanes, Wi-Fi) is
+# INFO: it is a fact, not a fault.
+function Test-Hardware {
+    $area = 'Hardware and stability'
+    $since = (Get-Date).AddDays(-7)
+
+    # 1. WHEA: hardware errors the processor, memory or PCIe corrected (or could not) in 7 days. Warnings and errors only:
+    # the source also writes information events.
+    try {
+        $ev = @(Get-Events @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WHEA-Logger'; Level = 1, 2, 3; StartTime = $since })
+        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Hardware errors (WHEA, 7 days)' 'none' 'none' }
+        foreach ($g in @($ev | Group-Object Id | Sort-Object Count -Descending)) {
+            $id = [int]$g.Name
+            $kind = Get-DomainOSWheaKind $id
+            $last = ($g.Group | Sort-Object TimeCreated -Descending | Select-Object -First 1).TimeCreated.ToString('yyyy-MM-dd HH:mm')
+            $txt = "$($g.Count) x ID $id, last $last"
+            if ($id -eq 18 -or $id -eq 19) {
+                $cpus = @($g.Group | ForEach-Object { try { Get-EventField $_ 'ApicId' } catch { } } | Where-Object { $null -ne $_ } | Group-Object | Sort-Object Count -Descending | Select-Object -First 4 | ForEach-Object { "$($_.Name) ($($_.Count) x)" })
+                if ($cpus.Count) { $txt += ', processor (APIC ID) ' + ($cpus -join ', ') }
+            }
+            $adv = switch ($id) {
+                { $_ -in 18, 19 } { 'The processor reports errors of its own: an unstable overclock, undervolt (PBO / Curve Optimizer) or too tight memory timings is the usual cause. Go back to stock settings and check again; the errors must stop.' }
+                17 { 'Errors on a PCI Express link (graphics card or NVMe drive): reseat the card, avoid a riser cable, or set that slot one generation lower in the BIOS and check again.' }
+                47 { 'Memory errors that were corrected: the XMP/EXPO profile or manual timings are not stable. Run a memory test (for example TestMem5 or OCCT) or go back to the plain profile.' }
+                default { 'Event Viewer > System > source WHEA-Logger shows which device. Usual causes: overclock, memory profile, power supply, temperature.' }
+            }
+            if ($id -eq 1 -or $id -eq 18 -or $id -eq 20) { Add-Result 'FAIL' $area "Fatal hardware errors: $kind" 'none' $txt '' $adv }
+            else { Add-Result 'WARN' $area "Hardware errors: $kind" 'none' $txt '' $adv }
+        }
+    } catch { Add-Result 'WARN' $area 'Hardware errors (WHEA)' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 2. Graphics driver errors and resets in 7 days: "Display" 4101 (the reset Windows does itself), NVIDIA nvlddmkm 13 / 14 /
+    # 153 (errors and resets the driver reports), the AMD and Intel drivers' own
+    try {
+        $ev = @(Get-Events @{ LogName = 'System'; StartTime = $since; Id = 4101, 13, 14, 153 } |
+            Where-Object { ($_.Id -eq 4101 -and $_.ProviderName -eq 'Display') -or ($_.ProviderName -match '^(nvlddmkm|amdkmdag|amdwddmg|igfx)') })
+        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Graphics driver errors and resets (7 days)' 'none' 'none' }
+        else {
+            $last = ($ev | Sort-Object TimeCreated -Descending | Select-Object -First 1).TimeCreated.ToString('yyyy-MM-dd HH:mm')
+            $src = (($ev | Group-Object { "$($_.ProviderName) $($_.Id)" } | ForEach-Object { "$($_.Count) x $($_.Name)" }) -join ', ')
+            Add-Result 'WARN' $area 'Graphics driver errors and resets (7 days)' 'none' "$src, last $last" '' 'The graphics driver reported errors or was restarted (often seen as a black screen or a game that closes). Usual causes: an unstable graphics overclock or undervolt, overheating, or a damaged driver install. Go back to stock clocks first; then reinstall the driver from the maker''s site.'
+        }
+    } catch { Add-Result 'WARN' $area 'Graphics driver resets' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 3. The graphics card's PCI Express link: lanes and generation now against what the card and the board allow.
+    # NVIDIA: nvidia-smi knows the card's own maximum (an RTX 5060 has 8 lanes, its PCI config space may still say 16).
+    # Others: the PCI device properties (DEVPKEY_PciDevice_* 9 current speed, 10 current width, 11 max speed, 12 max
+    # width); there x8 of x16 is only INFO, because many cards are built with 8 lanes.
+    $smi = Join-Path $env:SystemRoot 'System32\nvidia-smi.exe'
+    $nvDone = $false
+    if (Test-Path -LiteralPath $smi) {
+        $r = Invoke-Tool $smi '--query-gpu=name,pcie.link.width.current,pcie.link.width.max,pcie.link.gen.gpumax,pcie.link.gen.hostmax,pcie.link.gen.max --format=csv,noheader,nounits' 30
+        if (-not $r.TimedOut -and $r.ExitCode -eq 0) {
+            foreach ($line in @($r.Output -split "`n" | Where-Object { $_ -match ',' })) {
+                $f = @($line -split ',' | ForEach-Object { $_.Trim() })
+                if ($f.Count -lt 6) { continue }
+                $n = { param($x) if ($x -match '^\d+$') { [int]$x } else { 0 } }
+                $cw = & $n $f[1]; $mw = & $n $f[2]; $gg = & $n $f[3]; $hg = & $n $f[4]; $mg = & $n $f[5]
+                if (-not $cw -or -not $mw) { continue }
+                $nvDone = $true
+                # Cards built with 8 lanes (RTX 5060/4060, RX 7600 ...) still report a maximum of 16 (checked on an RTX 5060,
+                # 2.3.7): x8 of x16 cannot be told from a bad slot, so it is INFO; fewer than 8 lanes is always a WARN.
+                if ($cw -ge $mw) { Add-Result 'PASS' $area "PCIe lanes: $($f[0])" "x$mw" "x$cw" }
+                elseif ($cw -eq 8 -and $mw -eq 16) { Add-Result 'INFO' $area "PCIe lanes: $($f[0])" '' 'x8 of x16: normal for a card built with 8 lanes (RTX 5060 / 4060, RX 7600 and most entry and mid cards); a card with 16 lanes on x8 sits in the wrong slot or on a riser' }
+                else { Add-Result 'WARN' $area "PCIe lanes: $($f[0])" "x$mw" "x$cw" '' 'The card runs on fewer lanes than it can: a slot with fewer lanes, a riser, or dirty contacts. Put it in the top long slot (closest to the processor), without a riser, and reseat it. Some boards halve the slot when a second NVMe drive is used: see the board manual.' }
+                if ($gg -and $hg -and $hg -lt $gg) { Add-Result 'INFO' $area "PCIe generation: $($f[0])" '' "the card supports Gen$gg, this slot/board Gen${hg}: the link runs at Gen${hg} (normal for this board; on an x8 card it costs a few percent at most)" }
+                elseif ($mg) { Add-Result 'PASS' $area "PCIe generation: $($f[0])" "Gen$mg" "Gen$mg possible (the link slows down at rest to save power, that is normal)" }
+            }
+        }
+    }
+    if (-not $nvDone) {
+        try {
+            $gpus = @(Get-PnpDevice -Class Display -PresentOnly -ErrorAction Stop | Where-Object { $_.InstanceId -like 'PCI\*' -and $_.Status -eq 'OK' })
+            $key = '{3AB22E31-8264-4B4E-9AF5-A8D2D8E33E62}'
+            foreach ($g in $gpus) {
+                $p = @{}
+                foreach ($k in @(@(9, 'CurSpeed'), @(10, 'CurWidth'), @(11, 'MaxSpeed'), @(12, 'MaxWidth'))) {
+                    try { $p[$k[1]] = (Get-PnpDeviceProperty -InstanceId $g.InstanceId -KeyName ("$key " + $k[0]) -ErrorAction Stop).Data } catch { $p[$k[1]] = $null }
+                }
+                $name = $g.FriendlyName
+                if (-not $p.MaxWidth -or [int]$p.MaxWidth -eq 0 -or -not $p.CurWidth) { Add-Result 'SKIP' $area "PCIe link: $name" '' 'the card reports no PCI Express link (built into the processor)'; continue }
+                $txt = "x$($p.CurWidth) of x$($p.MaxWidth)"
+                if ($p.CurSpeed -and $p.MaxSpeed) { $txt += ', ' + (ConvertTo-DomainOSPcieGen ([int]$p.CurSpeed)) + ' of ' + (ConvertTo-DomainOSPcieGen ([int]$p.MaxSpeed)) }
+                if ([int]$p.CurWidth -ge [int]$p.MaxWidth) { Add-Result 'PASS' $area "PCIe link: $name" "x$($p.MaxWidth)" ($txt + ' (a lower speed at rest is normal)') }
+                elseif ([int]$p.CurWidth -eq 8 -and [int]$p.MaxWidth -eq 16) { Add-Result 'INFO' $area "PCIe link: $name" '' ($txt + ': normal for a card built with 8 lanes (most entry and mid cards); if yours has 16, check the slot (top long slot, no riser)') }
+                else { Add-Result 'WARN' $area "PCIe link: $name" "x$($p.MaxWidth)" $txt '' 'The card runs on fewer lanes than it supports: a slot with fewer lanes, a riser, or dirty contacts. Put it in the top long slot (closest to the processor), without a riser, and reseat it.' }
+            }
+            if ($gpus.Count -eq 0) { Add-Result 'SKIP' $area 'PCIe link of the graphics card' '' 'no graphics card with a working driver found' }
+        } catch { Add-Result 'WARN' $area 'PCIe link of the graphics card' '' "cannot be read: $($_.Exception.Message)" }
+    }
+
+    # 4. Resizable BAR: NVIDIA shows it as the BAR1 size (the whole video memory when it is on, 256 MB when off)
+    if (Test-Path -LiteralPath $smi) {
+        $r = Invoke-Tool $smi '-q -d MEMORY' 30
+        if ($r.TimedOut -or $r.ExitCode -ne 0) { Add-Result 'SKIP' $area 'Resizable BAR (NVIDIA)' '' 'nvidia-smi gave no answer' }
+        else {
+            $fb = 0; $bar = 0; $blk = ''
+            foreach ($line in ($r.Output -split "`n")) {
+                if ($line -match '^\s*FB Memory Usage') { $blk = 'fb' } elseif ($line -match '^\s*BAR1 Memory Usage') { $blk = 'bar' } elseif ($line -match '^\s*\S.*Memory Usage') { $blk = '' }
+                if ($line -match '^\s*Total\s*:\s*(\d+)\s*MiB') { if ($blk -eq 'fb' -and -not $fb) { $fb = [int]$Matches[1] } elseif ($blk -eq 'bar' -and -not $bar) { $bar = [int]$Matches[1] } }
+            }
+            if (-not $fb -or -not $bar) { Add-Result 'SKIP' $area 'Resizable BAR (NVIDIA)' '' 'the sizes were not found in the nvidia-smi output' }
+            elseif ($bar -ge [int]($fb * 0.9)) { Add-Result 'PASS' $area 'Resizable BAR (NVIDIA)' 'on' "on (BAR1 $bar MiB, video memory $fb MiB)" }
+            else { Add-Result 'WARN' $area 'Resizable BAR (NVIDIA)' 'on' "off (BAR1 $bar MiB, video memory $fb MiB)" '' 'Switch on Above 4G Decoding and Re-Size BAR Support in the BIOS (CSM must be off). The driver then uses it in the games it knows to gain from it.' }
+        }
+    } else { Add-Result 'SKIP' $area 'Resizable BAR' '' 'checked only on NVIDIA cards (nvidia-smi); on AMD see Adrenalin > Performance > Smart Access Memory' }
+
+    # 5. Memory: modules and speed now against the kit's rating (XMP / EXPO)
+    try {
+        $mods = @(Get-CimInstance -ClassName Win32_PhysicalMemory -OperationTimeoutSec 30 -ErrorAction Stop)
+        if ($mods.Count -gt 0) {
+            $type = [int]($mods[0].SMBIOSMemoryType)
+            $tname = switch ($type) { 34 { 'DDR5' } 26 { 'DDR4' } 35 { 'LPDDR5' } 30 { 'LPDDR4' } default { "type $type" } }
+            $gb = [math]::Round((($mods | Measure-Object -Property Capacity -Sum).Sum) / 1GB)
+            $cur = [int](($mods | Measure-Object -Property ConfiguredClockSpeed -Minimum).Minimum)
+            $rated = 0
+            foreach ($m in $mods) { $rated = [math]::Max($rated, [math]::Max([int]$m.Speed, (Get-DomainOSRamRatedSpeed ([string]$m.PartNumber) $type))) }
+            if ($rated -gt 0 -and $cur -gt 0 -and [math]::Abs($cur * 2 - $rated) -le 100) { $cur *= 2 }   # some boards report the clock (MHz), not the transfers
+            $pn = (($mods | ForEach-Object { ([string]$_.PartNumber).Trim() } | Where-Object { $_ } | Select-Object -Unique) -join ', ')
+            Add-Result 'INFO' $area 'Memory' '' ("$($mods.Count) x $([math]::Round($mods[0].Capacity / 1GB)) GB $tname ($gb GB), $cur MT/s now" + $(if ($pn) { ", $pn" } else { '' }))
+            $laptop = $false; try { $laptop = @(Get-CimInstance -ClassName Win32_Battery -OperationTimeoutSec 15 -ErrorAction Stop).Count -gt 0 } catch { }
+            if ($mods.Count -eq 1 -and -not $laptop) { Add-Result 'INFO' $area 'Memory channels' '' 'one module: single channel, half the memory bandwidth of two equal modules in the slots the board manual names (usually A2 and B2)' }
+            if ($rated -gt 0 -and $cur -gt 0 -and $cur -lt ($rated - 100)) {
+                Add-Result 'WARN' $area 'Memory speed' "$rated MT/s (the kit's rating)" "$cur MT/s" '' 'The memory runs slower than the kit is sold for: usually the XMP (Intel) or EXPO (AMD) profile is off in the BIOS. After switching it on, run a memory test. If you set the lower speed yourself (some boards need it with four modules), leave it.'
+            } elseif ($rated -gt 0) { Add-Result 'PASS' $area 'Memory speed' "$rated MT/s (the kit's rating)" "$cur MT/s" }
+            else { Add-Result 'SKIP' $area 'Memory speed against the rating' '' 'the kit''s rated speed is not known (the part number does not say it)' }
+        }
+    } catch { Add-Result 'WARN' $area 'Memory' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 6. Hardware-accelerated GPU scheduling really in use: asked from the graphics driver itself (D3DKMTQueryAdapterInfo,
+    # KMTQAITYPE_WDDM_2_7_CAPS = 70: HwSchSupported, HwSchEnabled). The registry value HwSchMode = 2 (checked above) is
+    # only the request; this says whether the card and driver took it (after a restart).
+    try {
+        if (-not ('DomainOS.Hags' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace DomainOS {
+  public static class Hags {
+    [StructLayout(LayoutKind.Sequential)] struct ENUM2 { public uint NumAdapters; public IntPtr pAdapters; }
+    [StructLayout(LayoutKind.Sequential)] struct INFO { public uint hAdapter; public uint LuidLow; public int LuidHigh; public uint NumOfSources; public int bPrecise; }
+    [StructLayout(LayoutKind.Sequential)] struct QUERY { public uint hAdapter; public int Type; public IntPtr pData; public uint Size; }
+    [StructLayout(LayoutKind.Sequential)] struct CLOSE { public uint hAdapter; }
+    [DllImport("gdi32.dll")] static extern int D3DKMTEnumAdapters2(ref ENUM2 p);
+    [DllImport("gdi32.dll")] static extern int D3DKMTQueryAdapterInfo(ref QUERY p);
+    [DllImport("gdi32.dll")] static extern int D3DKMTCloseAdapter(ref CLOSE p);
+    // name|caps per adapter; caps = -1 when the driver does not answer (older than WDDM 2.7)
+    public static string[] Read() {
+      var e = new ENUM2();
+      if (D3DKMTEnumAdapters2(ref e) != 0 || e.NumAdapters == 0) return new string[0];
+      int sz = Marshal.SizeOf(typeof(INFO));
+      e.pAdapters = Marshal.AllocHGlobal(sz * (int)e.NumAdapters);
+      var res = new System.Collections.Generic.List<string>();
+      try {
+        if (D3DKMTEnumAdapters2(ref e) != 0) return new string[0];
+        for (int i = 0; i < e.NumAdapters; i++) {
+          var a = (INFO)Marshal.PtrToStructure(new IntPtr(e.pAdapters.ToInt64() + i * sz), typeof(INFO));
+          string name = "";
+          IntPtr reg = Marshal.AllocHGlobal(4 * 260 * 2);
+          try {
+            var q = new QUERY { hAdapter = a.hAdapter, Type = 8, pData = reg, Size = 4 * 260 * 2 };
+            if (D3DKMTQueryAdapterInfo(ref q) == 0) name = Marshal.PtrToStringUni(reg);
+          } finally { Marshal.FreeHGlobal(reg); }
+          IntPtr caps = Marshal.AllocHGlobal(4);
+          int v = -1;
+          try {
+            Marshal.WriteInt32(caps, 0);
+            var q = new QUERY { hAdapter = a.hAdapter, Type = 70, pData = caps, Size = 4 };
+            if (D3DKMTQueryAdapterInfo(ref q) == 0) v = Marshal.ReadInt32(caps);
+          } finally { Marshal.FreeHGlobal(caps); }
+          var c = new CLOSE { hAdapter = a.hAdapter }; D3DKMTCloseAdapter(ref c);
+          res.Add(name + "|" + v);
+        }
+      } finally { Marshal.FreeHGlobal(e.pAdapters); }
+      return res.ToArray();
+    }
+  }
+}
+'@ -ErrorAction Stop
+        }
+        $seen = 0
+        $asked = (Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Control\GraphicsDrivers' 'HwSchMode').Data -eq 2
+        $lines = @([DomainOS.Hags]::Read())
+        $any = @($lines | Where-Object { [int]($_ -split '\|', 2)[1] -ge 0 -and ([int]($_ -split '\|', 2)[1] -band 2) }).Count -gt 0
+        foreach ($line in $lines) {
+            $name, $v = $line -split '\|', 2; $v = [int]$v
+            if (-not $name -or $name -match 'Basic Render|Basic Display') { continue }
+            $seen++
+            if ($v -lt 0) { Add-Result 'SKIP' $area "Hardware-accelerated GPU scheduling: $name" '' 'the driver does not report it (older than WDDM 2.7)'; continue }
+            $sup = ($v -band 1) -ne 0; $on = ($v -band 2) -ne 0
+            if ($on) { Add-Result 'PASS' $area "Hardware-accelerated GPU scheduling: $name" 'on' 'on (the driver uses it)' }
+            # (a second, built-in graphics unit may stay without it while the card uses it)
+            elseif ($sup -and ($any -or -not $asked)) { Add-Result 'INFO' $area "Hardware-accelerated GPU scheduling: $name" '' 'supported, not in use' }
+            elseif ($sup) { Add-Result 'WARN' $area "Hardware-accelerated GPU scheduling: $name" 'on' 'supported but off' '' 'Domain OS asks for it (HwSchMode = 2) and it starts after a restart. Still off after one: Settings > System > Display > Graphics > Advanced graphics settings, switch it on, restart; an old graphics driver can also refuse it.' }
+            else { Add-Result 'INFO' $area "Hardware-accelerated GPU scheduling: $name" '' 'not supported by this card or driver (needs NVIDIA GTX 10 or newer, AMD RX 5000 or newer, Intel Arc and a current driver)' }
+        }
+        if ($seen -eq 0) { Add-Result 'SKIP' $area 'Hardware-accelerated GPU scheduling' '' 'no graphics adapter answered' }
+    } catch { Add-Result 'SKIP' $area 'Hardware-accelerated GPU scheduling' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 7. Internet over Wi-Fi or cable (the route the PC uses to the internet)
+    try {
+        $rt = @(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction Stop | Sort-Object { $_.RouteMetric + $_.InterfaceMetric }) | Select-Object -First 1
+        if ($rt) {
+            $ad = Get-NetAdapter -InterfaceIndex $rt.ifIndex -ErrorAction Stop
+            if ([string]$ad.PhysicalMediaType -match '802\.11' -or [string]$ad.NdisPhysicalMedium -eq '9') { Add-Result 'INFO' $area 'Internet connection' '' "Wi-Fi ($($ad.InterfaceDescription)): the ping is less even than over a cable" }
+            else { Add-Result 'PASS' $area 'Internet connection' 'cable' "$($ad.InterfaceDescription)" }
+        } else { Add-Result 'INFO' $area 'Internet connection' '' 'no default route (offline)' }
+    } catch { Add-Result 'SKIP' $area 'Internet connection' '' "cannot be read: $($_.Exception.Message)" }
 }
 
 # ======================================================================================================================
@@ -822,7 +1313,7 @@ if ($AfterInstall) {
 } else {
     Write-Section 'Domain OS'
     Test-InstallRecord
-    if ($history.State -eq 'applied') {
+    if ($script:OnPc) {
         Write-Section 'Expected changes'
         Test-ExpectedState
     } else { Add-Result 'SKIP' 'Expected changes' 'The changes of the playbook' '' 'Domain OS is not applied on this PC (or was undone): nothing to compare' }
@@ -832,6 +1323,11 @@ if ($AfterInstall) {
     Test-DomainOSTasks
     Write-Section 'Security'
     Test-Defender
+    Write-Section 'Third-party tweaks'
+    Test-TweakLeftovers
+    Test-Notes
+    Write-Section 'Hardware and stability'
+    Test-Hardware
     Write-Section 'Windows health'
     Test-WindowsHealth
 }
