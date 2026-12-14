@@ -76,7 +76,7 @@ if (-not (Test-Path -LiteralPath $file)) {
     exit 1
 }
 $state = $null
-if (Test-DomainOSFile $file) { try { $state = Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop } catch { $state = $null } }
+if (Test-DomainOSFile $file) { try { $state = Repair-DomainOSState (Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop) } catch { $state = $null } }
 if (-not $state -or -not $state.saved) {
     Write-Log 'The saved state cannot be used (see the line above, or the file is damaged): nothing was changed. state.original.json in the same folder is a second copy of the original.'
     Start-Sleep -Seconds 10

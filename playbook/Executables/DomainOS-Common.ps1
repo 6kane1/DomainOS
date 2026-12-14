@@ -49,6 +49,11 @@ $DomainOSLegacyServices = @(
 $DomainOSReturnedServices = @{
     'Spooler' = '1.5.9'; 'PrintNotify' = '1.5.9'; 'PrintWorkflowUserSvc' = '1.5.9'; 'Fax' = '1.5.9'; 'MapsBroker' = '2.3.0'
 }
+# Tasks Domain OS does not touch, but Windows itself switches off once the policy AllowFindMyDevice = 0 is there (seen in the
+# round trip on Windows of 2026-12-14: three of them stayed off after Undo). Save-State.ps1 records them, Undo switches them
+# on again. They are on the allow-list through $DomainOSLegacyTasks.
+$DomainOSFollowTasks = @('IntegrityCheck', 'RegisterDeviceAccountChange', 'RegisterDevicePolicyChange', 'RegisterDeviceProtectionStateChanged',
+    'RegisterDeviceSettingChange', 'RegisterUserDevice' | ForEach-Object { "\Microsoft\Windows\DeviceDirectoryClient\$_" })
 $DomainOSLegacyTasks = @(
     '\Microsoft\Windows\Flighting\OneSettings\RefreshCache',
     '\Microsoft\Windows\Sustainability\PowerGridForecastTask',
@@ -430,6 +435,25 @@ function Get-DomainOSAllowList([string]$ScriptDir) {
         foreach ($l in New-DomainOSAllowListLines $tasks) { $set[$l] = $true }
     } else { return $null }
     return $set
+}
+
+# ---- the saved state, as it was meant ----------------------------------------------------------------------------------
+# Windows PowerShell 5.1 can write an array into JSON as { "value": [ ... ], "Count": n } when the array was itself read from
+# JSON (an update writes the old state again). A MultiString or Binary original could then not be put back (found by the
+# random round trips, 2026-12-14). Every script that reads the state takes such arrays apart here, also in states written by
+# earlier versions.
+function Repair-DomainOSState($State) {
+    if (-not $State) { return $State }
+    function Plain($o, [string]$n) {
+        while ($null -ne $o.$n -and $o.$n.PSObject.TypeNames[0] -eq 'System.Management.Automation.PSCustomObject') {
+            $names = @($o.$n.PSObject.Properties | ForEach-Object { $_.Name })
+            if ($names.Count -ne 2 -or $names -notcontains 'value' -or $names -notcontains 'Count') { return }
+            $o.$n = @($o.$n.value)
+        }
+    }
+    foreach ($n in @($State.PSObject.Properties | ForEach-Object { $_.Name })) { Plain $State $n }
+    foreach ($r in @($State.registry)) { if ($r -and $r.PSObject.Properties['data']) { Plain $r 'data' } }
+    return $State
 }
 
 # ---- scheduled tasks, read in one go ----------------------------------------------------------------------------------

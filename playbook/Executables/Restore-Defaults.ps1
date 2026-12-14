@@ -149,7 +149,7 @@ function Remove-GuardedLeftovers($saved) {
 
 if (-not (Test-Path $file)) { if (-not $User) { Remove-GuardedLeftovers $null }; Write-Log 'No saved state: nothing was changed by an earlier version'; exit 0 }
 if (-not (Test-DomainOSFile $file)) { Write-Log 'The saved state was not written by Domain OS: nothing put back'; exit 0 }
-$state = Get-Content -Path $file -Raw -Encoding UTF8 | ConvertFrom-Json
+$state = Repair-DomainOSState (Get-Content -Path $file -Raw -Encoding UTF8 | ConvertFrom-Json)
 if (-not $state) { Write-Log 'The saved state cannot be read: nothing put back'; exit 0 }
 
 $part = if ($User) { 'user' } else { 'machine' }

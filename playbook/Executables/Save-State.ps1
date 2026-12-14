@@ -43,7 +43,7 @@ function Write-Log([string]$text) {
 function Read-State([string]$path) {
     if (-not (Test-DomainOSFile $path)) { throw "$path was not written by Domain OS (see the log line above). It was left untouched. Check it, delete it if it is not yours, and run the playbook again." }
     $raw = [System.IO.File]::ReadAllText($path)
-    try { $s = $raw | ConvertFrom-Json } catch { $s = $null }
+    try { $s = Repair-DomainOSState ($raw | ConvertFrom-Json) } catch { $s = $null }
     if (-not $s -or -not ($s.PSObject.Properties.Name -contains 'registry') -or -not $s.saved) {
         throw "$path is there but cannot be read (damaged or cut short). It was left untouched so the original state is not lost. Restore it from state.original.json in the same folder, or delete it to save a new state, and run the playbook again."
     }
@@ -91,7 +91,7 @@ function Get-OwnLeftover($entry) {
 # put in place in one step. A file that is not Domain OS's or cannot be read is left as it is (Read-State decides).
 function Repair-OwnLeftovers([string]$path) {
     if (-not (Test-Path -LiteralPath $path) -or -not (Test-DomainOSFile $path)) { return }
-    try { $s = [System.IO.File]::ReadAllText($path) | ConvertFrom-Json } catch { return }
+    try { $s = Repair-DomainOSState ([System.IO.File]::ReadAllText($path) | ConvertFrom-Json) } catch { return }
     if (-not $s -or -not ($s.PSObject.Properties.Name -contains 'registry')) { return }
     $fixed = @()
     foreach ($r in @($s.registry)) {
@@ -105,7 +105,7 @@ function Repair-OwnLeftovers([string]$path) {
     Copy-Item -LiteralPath $path -Destination "$path.bak" -Force
     $t = "$path.tmp"
     $s | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $t -Encoding UTF8
-    $back = Get-Content -LiteralPath $t -Raw -Encoding UTF8 | ConvertFrom-Json
+    $back = Repair-DomainOSState (Get-Content -LiteralPath $t -Raw -Encoding UTF8 | ConvertFrom-Json)
     if (@($back.registry).Count -ne @($s.registry).Count -or $back.saved -ne $s.saved) { Remove-Item -LiteralPath $t -Force; throw "the corrected $leaf read back from $leaf.tmp differs from what was written" }
     [System.IO.File]::Replace($t, $path, [NullString]::Value)
     foreach ($f in $fixed) { Write-Log "$leaf recorded $f as the original, but that is the value Domain OS 2.5.4-2.5.5 set (its leftover, not yours): now recorded as did not exist (copy before: $leaf.bak)" }
@@ -163,7 +163,12 @@ try {
     }
     $before = $registry.Count + $services.Count + $tasks.Count
     $allTasks = Get-DomainOSTaskTable
-    foreach ($i in Get-DomainOSPlaybookItems (Join-Path $here '..\Configuration\Tasks')) {
+    # Where an earlier version already set the policy, Windows may have switched these tasks off: what they were is not known.
+    $follow = @()
+    if (-not $seen['R|HKLM\SOFTWARE\Policies\Microsoft\FindMyDevice|AllowFindMyDevice']) {
+        $follow = @($DomainOSFollowTasks | ForEach-Object { [pscustomobject]@{ kind = 'T'; path = $_; name = '' } })
+    }
+    foreach ($i in @(Get-DomainOSPlaybookItems (Join-Path $here '..\Configuration\Tasks')) + $follow) {
         $key = "$($i.kind)|$($i.path)|$($i.name)"
         if ($i.kind -eq 'S') { $key = "S|$($i.name)" } elseif ($i.kind -eq 'T') { $key = "T|$($i.path)" }
         if ($seen[$key]) { continue }; $seen[$key] = $true
@@ -238,7 +243,7 @@ try {
     # Written to a temporary file, read back and compared, then put in place in one step. (File.Replace without a
     # backup file: PowerShell turns a plain $null into "" for a string argument, which .NET refuses, so [NullString].)
     $state | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $tmp -Encoding UTF8
-    $check = Get-Content -LiteralPath $tmp -Raw -Encoding UTF8 | ConvertFrom-Json
+    $check = Repair-DomainOSState (Get-Content -LiteralPath $tmp -Raw -Encoding UTF8 | ConvertFrom-Json)
     if (@($check.registry).Count -ne $registry.Count -or @($check.services).Count -ne $services.Count -or @($check.tasks).Count -ne $tasks.Count -or $check.saved -ne $state.saved) {
         throw 'the state read back from state.json.tmp differs from what was written'
     }
