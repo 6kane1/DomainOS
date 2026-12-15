@@ -20,7 +20,7 @@ body:
     attributes:
       label: Domain OS Setup, Domain OS and Toolbox versions
       description: "Setup shows its own version and the Domain OS version in its window; Toolbox shows its version in its window"
-      placeholder: "Setup 1.0.0, Domain OS 2.5.13, Toolbox 2.1.2"
+      placeholder: "Setup 1.0.0, Domain OS 2.5.2, Toolbox 2.1.2"
     validations: { required: true }
   - type: dropdown
     id: where

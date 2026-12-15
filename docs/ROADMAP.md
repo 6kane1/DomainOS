@@ -11,7 +11,7 @@ the test builds have run for some days on testers' PCs with different hardware. 
 | Part | Version | Notes |
 |---|---|---|
 | Domain OS Setup | 1.0.0 | `DomainOS-Setup.exe`: the one way to install, check, update and undo Domain OS; works with Defender on; offers **Install again** after a Windows update |
-| Domain OS (playbook) | 2.5.13 | installed with Domain OS Setup; Check and Undo are sections of Setup |
+| Domain OS (playbook) | 2.5.2 | installed with Domain OS Setup; Check and Undo are sections of Setup |
 | Domain OS Toolbox | 2.1.2 | shipped with Domain OS; updates itself from the signed feed |
 | Knowledge base | 15.12.2026 | [docs/kb](kb/README.md), on the website under /kb/: start, reference of every change, Toolbox, research, guides, Check results, versions |
 

@@ -599,7 +599,7 @@ function Test-UndoReadiness {
         if (-not $AfterInstall) { Write-Host '  Dry run of Undo Domain OS (-WhatIf, changes nothing) ...' }
         $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
         $r = Invoke-Tool $ps "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$undoScript`" -WhatIf" 240
-        if ($r.TimedOut) { Add-Result 'WARN' $area 'Dry run of Undo (-WhatIf)' 'finishes' 'no answer within 4 minutes' '' 'Run Undo Domain OS with -WhatIf by hand to see where it stops.' }
+        if ($r.TimedOut) { Add-Result 'WARN' $area 'Dry run of Undo (-WhatIf)' 'finishes' 'no answer within 4 minutes' '' 'Run Check in Domain OS Setup again; if Undo still gives no answer, send the check report and setup.log.' }
         else {
             $lines = @($r.Output -split "\r?\n")
             # case-sensitive (-cmatch): the summary line "Failed: 0" is not a failure
@@ -734,7 +734,7 @@ function Test-InstallRecord {
         for ($i = $lines.Count - 1; $i -ge 0; $i--) { if ($lines[$i] -match '--- Domain OS runtimes ---') { $start = $i; break } }
         # case-sensitive (-cmatch): the summary line "Failed: 0" is not a failure
         $bad = @($lines[$start..($lines.Count - 1)] | Where-Object { $_ -cmatch '\bFAILED\b' })
-        foreach ($l in $bad) { Add-Result 'WARN' $area 'runtimes.log (last run)' 'no FAILED line' $l.Trim() '' 'Domain OS Setup, Apply with the runtimes option on, tries again.' }
+        foreach ($l in $bad) { Add-Result 'WARN' $area 'runtimes.log (last run)' 'no FAILED line' $l.Trim() '' 'Run DomainOS-Setup.exe --silent as administrator: it applies the same options again and downloads the runtimes again.' }
     }
     $clog = Join-Path $logDir 'check.log'
     if (Test-Path -LiteralPath $clog) {
@@ -776,7 +776,7 @@ function Test-Notes {
     $wu = 'SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
     $on = Read-RegValue $hklm $wu 'TargetReleaseVersion'; $to = Read-RegValue $hklm $wu 'TargetReleaseVersionInfo'
     if ($on.Exists -and [int64]$on.Data -eq 1 -and [string]$to.Data -eq '26H2') {
-        if ((Get-Date) -ge [datetime]'2028-04-01') { Add-Result 'WARN' $area 'Windows is held on 26H2' 'a version with security updates' 'its security updates end in October 2028' '' 'Apply a newer Domain OS (it moves the pin), or run "Give Windows Update back its defaults" from the Start menu folder Domain OS.' }
+        if ((Get-Date) -ge [datetime]'2028-04-01') { Add-Result 'WARN' $area 'Windows is held on 26H2' 'a version with security updates' 'its security updates end in October 2028' '' 'Apply a newer Domain OS (it moves the pin), or untick "Hold Windows on 26H2" in Domain OS Setup and apply.' }
         else { Add-Result 'INFO' $area 'Windows is held on 26H2' '' 'security updates until October 2028' }
     }
 }
@@ -1294,7 +1294,7 @@ $started = Get-Date
 if (-not $AfterInstall) {
     Write-Host 'Check Domain OS - reads only, changes nothing.' -ForegroundColor Cyan
 }
-if (-not $isAdmin) { Add-Result 'FAIL' 'Domain OS' 'Administrator rights' 'yes' 'no' '' 'Run the check as administrator (the Start menu shortcut asks for it).' }
+if (-not $isAdmin) { Add-Result 'FAIL' 'Domain OS' 'Administrator rights' 'yes' 'no' '' 'Run the check from Domain OS Setup (it runs as administrator).' }
 
 if ($AfterInstall) {
     # The manifest must belong to these task files and this version (a stale expected.json would check the wrong things).

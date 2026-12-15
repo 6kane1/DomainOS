@@ -12,8 +12,7 @@ generated: true
 
 | Версия | Часть | Кратко |
 |---|---|---|
-| [2.5.13](kb:versions/playbook-2-5-13) | Плейбук | У Domain OS Setup своя версия, с 1.0.0. |
-| [2.5.12](kb:versions/playbook-2-5-12) | Плейбук | Domain OS Setup — единственный способ установить, проверить, обновить и откатить Domain OS. |
+| [2.5.2](kb:versions/playbook-2-5-2) | Плейбук | Domain OS Setup — единственный способ установить, проверить, обновить и откатить Domain OS. |
 | [2.5.1](kb:versions/playbook-2-5-1) | Плейбук | Quick Assist удаляется всегда, при любых опциях; откат перечисляет его для Store. |
 | [2.4.17](kb:versions/playbook-2-4-17) | Плейбук | Keep after updates: задача (\Domain OS\Keep after updates, от SYSTEM, при каждом запуске) заново записывает 5 значений Cross Device Resume после того, как обновления Windows удаляют переключатель. |
 | [2.4.16](kb:versions/playbook-2-4-16) | Плейбук | Win32PrioritySeparation = 0x26 (решение владельца от 09.12.2026). |

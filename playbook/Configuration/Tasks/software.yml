@@ -27,7 +27,7 @@ actions:
     option: 'install-scheduler'
     handleExitCodes: {'!0': Halt}
 
-  # "What's new" and the driver guide are opened from Domain OS Setup (since 2.5.12 nothing is installed as loose files).
+  # "What's new" and the driver guide are opened from Domain OS Setup (since 2.5.2 nothing is installed as loose files).
 
   # The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account.
   # Ordinary settings (no policy is set): the user can change both in Settings at any time; the earlier look is saved

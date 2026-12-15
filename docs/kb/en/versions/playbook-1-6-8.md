@@ -3,7 +3,7 @@ id: "playbook-1-6-8"
 title: "Playbook 1.6.8"
 section: "versions"
 area: "playbook"
-order: 140
+order: 130
 summary: "Game Bar off (the app stays) and Xbox mode off."
 sources: ["CHANGELOG.md"]
 generated: true

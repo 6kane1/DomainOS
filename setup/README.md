@@ -42,5 +42,5 @@ The build runs `tools/gen-expected.py` and `tools/gen-setup.py` and needs the To
 `playbook/Executables/DomainScheduler.exe`. The window reuses the Toolbox look (Dear ImGui, DirectX 11, the Toolbox
 theme and fonts). Wine has no PowerShell 5.1, so the install itself is tested on Windows:
 `.github/workflows/setup.yml` builds the exe and runs install, update and undo on a Windows runner
-(`tests/ci/RoundTrip.ps1 -Setup`). That workflow does not attest or publish the exe. `tools/add-setup.py` puts a
+(`tests/ci/RoundTrip.ps1 -Setup`). That exe is a test artifact; the released one is built and attested by `.github/workflows/setup-release.yml` with the attested Toolbox inside. `tools/add-setup.py` puts a
 built exe into the stable or the sealed test update list.

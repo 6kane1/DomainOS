@@ -4,7 +4,7 @@ title: "Script Set-Wallpapers.ps1"
 section: "reference"
 area: "interface"
 order: 270
-summary: "\"What's new\" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.12 nothing is installed as loose files."
+summary: "\"What's new\" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.2 nothing is installed as loose files."
 sources: ["playbook/Configuration/Tasks/software.yml:39", "playbook/Executables/expected.json"]
 generated: true
 ---
@@ -21,7 +21,7 @@ Domain OS script `Set-Wallpapers.ps1` (`playbook/Executables/Set-Wallpapers.ps1`
 
 ## Why
 
-"What's new" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.12 nothing is installed as loose files. The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): you can change both in Settings at any time; the earlier look is saved and Undo puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow. Windows re-encodes every JPEG wallpaper at 85% quality by default, which shows as blocks and bands on dark gradients; JPEGImportQuality = 100 keeps the picture as it is (since 2.4.4).
+"What's new" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.2 nothing is installed as loose files. The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): you can change both in Settings at any time; the earlier look is saved and Undo puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow. Windows re-encodes every JPEG wallpaper at 85% quality by default, which shows as blocks and bands on dark gradients; JPEGImportQuality = 100 keeps the picture as it is (since 2.4.4).
 
 ## Option
 
