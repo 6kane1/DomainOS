@@ -1,0 +1,30 @@
+---
+id: "health-component-store-dism-checkhealth"
+title: "Хранилище компонентов повреждено"
+section: "check"
+area: "windows-health"
+order: 780
+summary: "Часть полной проверки: Check Domain OS из «Пуска» выполняет её (`-Quick` пропускает DISM и sfc)."
+sources: ["playbook/Executables/Check-DomainOS.ps1:936", "playbook/Executables/Check-DomainOS.ps1:940", "playbook/Executables/Check-DomainOS.ps1:941"]
+generated: true
+---
+
+**Область проверки:** Состояние Windows  
+**Статус:** WARN/FAIL  
+**Строка отчёта:** `Component store (DISM CheckHealth)`
+
+## Что это значит
+
+Часть полной проверки: Check Domain OS из «Пуска» выполняет её (`-Quick` пропускает DISM и sfc). Repair-WindowsImage -CheckHealth читает состояние хранилища компонентов. WARN: не удалось выполнить за 5 минут или произошла ошибка. FAIL Repairable: повреждения, которые DISM может исправить. FAIL другое состояние (NonRepairable): Windows не может восстановить себя сама.
+
+## Что делать
+
+WARN: запустите полную проверку ещё раз. FAIL Repairable: Выполните от администратора: DISM /Online /Cleanup-Image /RestoreHealth, затем sfc /scannow, затем перезагрузка. FAIL другое: Windows не может восстановить себя сама; помогает переустановка поверх (установщик Windows, «сохранить файлы и приложения»).
+
+## Ожидается
+
+`Healthy`
+
+## Источник
+
+`playbook/Executables/Check-DomainOS.ps1`, строки 936, 940, 941. Страница создана скриптом `tools/gen-kb.py`.
