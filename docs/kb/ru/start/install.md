@@ -3,7 +3,7 @@ id: install
 title: Установка через Domain OS Setup
 section: start
 order: 30
-summary: Чистая Windows 11 Pro, запрет драйверов до первого подключения, затем DomainOS-Setup.exe: проверка ПК, опции, «Установить» и перезагрузка.
+summary: "Чистая Windows 11 Pro, запрет драйверов до первого подключения, затем DomainOS-Setup.exe: проверка ПК, опции, «Установить» и перезагрузка."
 sources: [README.ru.md, playbook/playbook.conf, setup/src/setup.cpp]
 ---
 ## Шаги

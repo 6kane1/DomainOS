@@ -3,7 +3,7 @@ id: install
 title: Install with Domain OS Setup
 section: start
 order: 30
-summary: Clean Windows 11 Pro, the driver block before the first connection, then DomainOS-Setup.exe: the PC check, the options, Install and a restart.
+summary: "Clean Windows 11 Pro, the driver block before the first connection, then DomainOS-Setup.exe: the PC check, the options, Install and a restart."
 sources: [README.md, playbook/playbook.conf, setup/src/setup.cpp]
 ---
 ## Steps
