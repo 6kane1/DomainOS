@@ -51,13 +51,14 @@ Describe 'Save -> apply -> undo, property-based (random seeded starting states)'
         $undoText = Get-Content -Raw (Join-Path $global:DosPlaybook 'Executables\Undo-DomainOS.ps1')
         foreach ($k in $script:U.DeproKeys) { $undoText.Contains("'" + $k.Split('\')[-1] + "'") | Should -BeTrue -Because "Undo deletes the Deprovisioned mark $k" }
     }
-    It 'Undo runs under Windows PowerShell 5.1 (shortcut, elevation restart), which keeps date-like strings as strings' {
+    It 'Undo runs under Windows PowerShell 5.1 (Domain OS Setup, elevation restart), which keeps date-like strings as strings' {
         # ConvertFrom-Json of PowerShell 6+ turns date-like strings ("2026-01-01T00:00:00") into [DateTime]: a saved
         # REG_SZ / MULTI_SZ like that would come back as "01/01/2026 00:00:00" if Undo ran under pwsh (checked by hand
         # with the generator forced to make them). The scripts are started with powershell.exe, which keeps them.
-        $inst = Get-Content -Raw (Join-Path $global:DosPlaybook 'Executables\Install-DomainOS.ps1')
-        $inst | Should -Match ([regex]::Escape("`$ps = Join-Path `$env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'"))
-        $inst | Should -Match "New-Shortcut 'Undo Domain OS' \`$ps "
+        # Since 2.5.12 Domain OS Setup starts Undo (and Check) with powershell.exe of System32.
+        $setup = Get-Content -Raw (Join-Path $global:DosRepo 'setup/src/setup.cpp')
+        $setup | Should -Match ([regex]::Escape('std::wstring PowerShell() { return SysDir() + L"\\WindowsPowerShell\\v1.0\\powershell.exe"; }'))
+        $setup | Should -Match ([regex]::Escape('RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + undo'))
         $common = Get-Content -Raw (Join-Path $global:DosPlaybook 'Executables\DomainOS-Common.ps1')
         $common | Should -Match ([regex]::Escape("Start-Process -FilePath (Join-Path `$env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe')"))
     }

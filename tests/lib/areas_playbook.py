@@ -881,8 +881,8 @@ def _C_cleanup_257(R, ctx, allow, d):
             probs.append(f'Set-Capabilities.ps1 does not contain {need}')
     if sc.find('WriteAllText($saved') < 0 or sc.find('WriteAllText($saved') > sc.find('Remove-WindowsCapability -Online -Name'):
         probs.append('Set-Capabilities.ps1: the list is not saved before the first removal')
-    if 'Set-Capabilities.ps1' not in rd('Install-DomainOS.ps1'):
-        probs.append('Install-DomainOS.ps1 does not copy Set-Capabilities.ps1 to the tools (Undo runs it from there)')
+    if "Join-Path $PSScriptRoot 'Set-Capabilities.ps1'" not in rd('Undo-DomainOS.ps1'):
+        probs.append('Undo-DomainOS.ps1 does not run Set-Capabilities.ps1 from its own folder (Setup unpacks them together)')
     un = rd('Undo-DomainOS.ps1')
     i_cap, i_svc = un.find('-File $capScript -Restore'), un.find('# ---- services: the start-up type they had')
     if i_cap < 0 or i_svc < 0 or i_cap > i_svc:
@@ -1210,8 +1210,11 @@ def area_D(R, ctx):
     probs = []
     for f in files:
         b = os.path.basename(f)
-        if b in ('Run-Setup.ps1', 'Support-Archive.ps1'):
-            continue  # the entry point of Domain OS Setup and its archive for support (DomainOS-Setup.exe starts both), not of AME Wizard
+        if b in ('Run-Setup.ps1', 'Support-Archive.ps1', 'New-DriverGuide.ps1'):
+            # started by DomainOS-Setup.exe itself (setup/src/setup.cpp): the install, the support archive, the driver guide
+            if b not in open(os.path.join(ctx.repo, 'setup', 'src', 'setup.cpp'), encoding='utf-8').read():
+                probs.append(f'{rel(ctx, f)}: setup/src/setup.cpp no longer starts it')
+            continue
         if b not in alltext.replace(open(f, encoding='utf-8-sig', errors='replace').read(), ''):
             probs.append(f'{rel(ctx, f)} is not used by any task file or script')
     R.check(D, 'every script is used by a task file or another script', probs)
