@@ -1,0 +1,40 @@
+---
+id: "reg-standardprofile-enablefirewall"
+title: "EnableFirewall (StandardProfile)"
+section: "reference"
+area: "privacy"
+order: 440
+summary: "Брандмауэр Windows остаётся включённым для частного (Standard) и общего профилей; выключены только его уведомления (с 2.2.6)."
+sources: ["playbook/Configuration/Tasks/privacy.yml:83", "playbook/Executables/expected.json"]
+generated: true
+---
+
+## Что меняется
+
+Значение реестра `EnableFirewall` в ключе `HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile`.
+
+## Значение
+
+| Значение | Опция | Сборки Windows | Где задано |
+|---|---|---|---|
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:83](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L83) |
+
+## Зачем
+
+Брандмауэр Windows остаётся включённым для частного (Standard) и общего профилей; выключены только его уведомления (с 2.2.6). До 2.5.10 значения писались в ControlSet001, а это не на каждом ПК используемый набор.
+
+## Опция
+
+Всегда: не опция, применяется при любом выборе.
+
+## Как проверяется
+
+Проверка (Check Domain OS в Пуск > Domain OS и последний шаг установки) читает значение. Расхождение = FAIL; сразу после установки оно останавливает установку.
+
+## Как вернуть
+
+Undo Domain OS (Пуск > Domain OS) возвращает значение, которое было до первой установки: состояние сохраняется перед первым изменением.
+
+## Источник
+
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 83. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

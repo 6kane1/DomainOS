@@ -1,16 +1,104 @@
+<p align="center"><img src="docs/media/banner.png" alt="Domain OS: Windows 11 Pro 25H2 / 26H2 for games. Install, Check, Update, Undo" width="100%"></p>
+
+<p align="center">
+<a href="https://github.com/6kane1/DomainOS/actions/workflows/tests.yml"><img src="https://github.com/6kane1/DomainOS/actions/workflows/tests.yml/badge.svg?branch=main" alt="Tests"></a>
+<a href="https://github.com/6kane1/DomainOS/releases/latest"><img src="https://img.shields.io/github/v/release/6kane1/DomainOS?label=release&amp;color=27272a&amp;labelColor=09090b" alt="Latest release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-Domain%20OS%20License-27272a?labelColor=09090b" alt="License"></a>
+</p>
+
+<p align="center"><b>English</b> | <a href="README.ru.md">Русский</a></p>
+
+<p align="center">
+<a href="https://6kane1.github.io/DomainOS/">Website</a> ·
+<a href="docs/kb/README.md">Knowledge base</a> ·
+<a href="CHANGELOG.md">Changelog</a> ·
+<a href="docs/ROADMAP.md">Roadmap</a> ·
+<a href="SECURITY.md">Security</a> ·
+<a href="https://discord.gg/wBGsV7WEpm">Discord</a>
+</p>
+
 # Domain OS
 
-[![Tests](https://github.com/6kane1/DomainOS/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/6kane1/DomainOS/actions/workflows/tests.yml)
+Domain OS is a playbook for [AME Wizard](https://ameliorated.io) that prepares **Windows 11 Pro 25H2 and 26H2** (builds 26200, 26300) for games. The current release is **2.5.1** with **Toolbox 2.1.1**: installed with AME Wizard and `Domain-OS-2.5.1.apbx`, checked and undone from Start > Domain OS (**Check Domain OS**, **Undo Domain OS**). On Home and other editions the install stops at the first step, before any change.
 
-**English** | [Русский](README.ru.md)
+Domain OS Setup, our own installer, is in testing: it is not released yet, see [Roadmap](docs/ROADMAP.md).
 
-![Domain OS Toolbox: the list of tools, with the thread rules of CS2 open in the detail panel](toolbox/docs/media/toolbox-en.png)
+<table>
+<tr>
+<td width="50%"><img src="toolbox/docs/media/toolbox-en.png" alt="Domain OS Toolbox: the thread rules of CS2 open in the detail panel"></td>
+<td width="50%"><img src="toolbox/docs/media/toolbox-list-en.png" alt="Domain OS Toolbox: the list of tools"></td>
+</tr>
+<tr>
+<td>Toolbox: the thread rules of the CS2 profile</td>
+<td>Toolbox: the list of tools</td>
+</tr>
+</table>
 
-**Website:** [6kane1.github.io/DomainOS](https://6kane1.github.io/DomainOS/) · **Guides:** [CS2 stutters](https://6kane1.github.io/DomainOS/guide-cs2-stutter.html) · [1% low and 0.1% low](https://6kane1.github.io/DomainOS/guide-1-percent-low.html) · [DPC latency](https://6kane1.github.io/DomainOS/guide-dpc-latency.html) · **[Discord](https://discord.gg/wBGsV7WEpm)**
+## Install in 3 steps
 
-Domain OS prepares **Windows 11 25H2 and 26H2 (builds 26200, 26300), Pro only**, for games. It is installed, checked, updated and undone with one program, [Domain OS Setup](#domain-os-setup). On Home and other editions Setup's PC check says no, before any change.
+1. **Windows.** A clean Windows 11 Pro, 25H2 or 26H2. Before the first connection to the internet run `extras/No-WU-Drivers.reg`, then finish Windows Update and restart.
+2. **AME Wizard.** Download AME Wizard and `Domain-OS-2.5.1.apbx` from [Releases](https://github.com/6kane1/DomainOS/releases). AME Wizard asks to switch off the four main toggles in Windows Security while it works (Domain OS does not change Defender). Drag the `.apbx` into AME Wizard, choose the options, start.
+3. **Restart.** "What's new in Domain OS" opens. Switch the Windows Security toggles back on. Drivers: Start > Domain OS > "First steps (drivers)".
 
-History of changes: [CHANGELOG.md](CHANGELOG.md).
+Full steps: [How to use](#how-to-use).
+
+## How it works
+
+![Install, Check, Update, Undo](docs/media/flow.png)
+
+| Step | What happens |
+|---|---|
+| **Install** | AME Wizard applies `Domain-OS-2.5.1.apbx` with the options you choose. The state of everything the playbook may touch is saved before the first change; the last step checks every change. |
+| **Check** | Start > Domain OS > **Check Domain OS** compares the PC with the list of every change, built from the task files. Reads only; PASS / WARN / FAIL, the report goes to the desktop. |
+| **Update** | Apply the newer `.apbx` with AME Wizard over the installed version, or take it from Toolbox's update card (the file is checked against the signed list, AME Wizard installs it). |
+| **Undo** | Start > Domain OS > **Undo Domain OS** puts the saved state back and removes what Domain OS added. No reinstall of Windows. |
+
+## Why trust it
+
+- **Every change is checked.** The last step of an install compares the PC with `expected.json`, generated from the task files at build time; any difference stops the install and names the task file and line. Check Domain OS runs the same comparison at any time. See [Checking](#checking).
+- **Full undo.** The original state is saved before the first change, with a copy that is never changed. Undo puts it back and removes the files, tasks and entries Domain OS added. See [Undo](#undo).
+- **Signed update list.** Toolbox accepts only a signed feed (ECDSA P-256) and checks every download by size and SHA-256.
+- **Build attestation.** Toolbox and the playbook archive are built on GitHub's machines with a signed build-provenance attestation: `gh attestation verify <file> -R 6kane1/DomainOS` names the workflow and the commit. See [Build from source](#build-from-source).
+- **The source is public.** Every registry value, service, task and app is in `playbook/Configuration/Tasks/*.yml` with a comment; the scripts and Toolbox are in this repository. [Architecture](ARCHITECTURE.md), [threat model](THREATMODEL.md), [tests](tests/README.md).
+- **Security stays.** Defender, SmartScreen, Secure Boot, TPM, VBS, memory integrity and security updates are not touched, so anti-cheats keep working.
+
+## What it changes
+
+- **Preinstalled apps** that advertise or run in the background are removed (option); Quick Assist always (install it again from the Microsoft Store if you need it).
+- **Privacy and advertising:** diagnostic data at level 0, telemetry services and jobs off, no suggestions and ads in Start, Settings, the lock screen and Edge.
+- **Windows Update:** no drivers from Windows Update, optional hold on 26H2, no preview builds, Delivery Optimization only from Microsoft. Security updates keep coming.
+- **Gaming settings:** game capture and Game Bar overlay off, pointer acceleration off, hardware GPU scheduling on, `Win32PrioritySeparation` = 0x26, Game Mode stays on.
+- **Power plan:** a copy of Balanced with four plugged-in settings changed (USB suspend, PCIe ASPM, display and disk timeouts).
+- **Hardware this PC does not have** (five options, off by default): printer, file sharing, sensors, face sign-in, fax.
+
+Average FPS does not go up because of a playbook. Every item with its registry key or service: [What Domain OS changes](#what-domain-os-changes) below and the reference section of the [knowledge base](docs/kb/README.md).
+
+## Toolbox
+
+**Domain OS Toolbox** (`DomainScheduler.exe`, about 8 MB, Rust core + C++20 window) is installed with Domain OS and runs only on it. While a game runs, **Game threads** sets the priorities of the game's own threads by the rules of its profile and puts them back when the game closes. The other tools (cores, graphics card overclock, NVIDIA driver settings, cleanup, power plan, autostart, journal with Put everything back) act only when you use them. It never lowers Windows or background programs. Source and details: [toolbox/README.md](toolbox/README.md).
+
+## Support and services
+
+- Questions and help: [Discord](https://discord.gg/wBGsV7WEpm). For a problem, attach the report Check Domain OS saves on the desktop (`Domain OS check <date>.txt`).
+- Bugs, measurements and ideas: [Issues](https://github.com/6kane1/DomainOS/issues/new/choose) (forms ask for what is needed).
+- Security problems: privately, see [SECURITY.md](SECURITY.md).
+- Help with a setup and paid services: [Support page](https://6kane1.github.io/DomainOS/support.html) on the website.
+
+## Repository
+
+| Folder | What is inside |
+|---|---|
+| [`playbook/`](ARCHITECTURE.md#1-playbook-playbook) | the task files (`Configuration/Tasks/*.yml`), the scripts (Check, Undo, the driver guide) and `playbook.conf`; packed into the `.apbx` as it is, so it has no README of its own |
+| [`toolbox/`](toolbox/README.md) | Domain OS Toolbox: Rust core, C++ window, tests |
+| [`setup/`](setup/README.md) | Domain OS Setup, our own installer: in testing, not released |
+| [`tools/`](tools/README.md) | build and release helpers: generators, SBOM, feed signing, knowledge base |
+| [`tests/`](tests/README.md) | `run-all.py`, the test suite the build and GitHub run |
+| [`extras/`](extras/README.md) | files used by hand before the install |
+| [`docs/`](docs/ROADMAP.md) | roadmap, media, [knowledge base](docs/kb/README.md) |
+
+## Details
+
+The full description of the version in this source: every change, Undo, Check and the build. History of changes: [CHANGELOG.md](CHANGELOG.md). **Guides on the website:** [CS2 stutters](https://6kane1.github.io/DomainOS/guide-cs2-stutter.html) · [1% low and 0.1% low](https://6kane1.github.io/DomainOS/guide-1-percent-low.html) · [DPC latency](https://6kane1.github.io/DomainOS/guide-dpc-latency.html)
 
 > 24H2 is not supported: its security updates have ended. "Hold Windows on 26H2" keeps the system on 26H2 (supported until October 2028) — a PC on 25H2 gets the 26H2 update first.
 
@@ -21,7 +109,7 @@ History of changes: [CHANGELOG.md](CHANGELOG.md).
 > - **Average FPS does not go up** because of a playbook. What you get is fewer background processes, no advertising, no forced restarts and a system that is set up the same way every time.
 > - Domain OS is young. Version 2.5.1 ships Toolbox 2.1.1 and was checked on 26H2 build 26300.10248. It passed the automatic checks and runs on a Windows test machine and was measured on one gaming PC, but it is new: real PCs differ, report what breaks.
 
-## What stays untouched — on purpose
+### What stays untouched — on purpose
 
 | Component | Why it stays |
 |---|---|
@@ -32,7 +120,7 @@ History of changes: [CHANGELOG.md](CHANGELOG.md).
 | Microsoft Store, App Installer (winget), Edge, WebView2 | Launchers and many programs need them. The Store stays even with the "Maximum" option. |
 | Core Windows services | Only services with no use on a gaming PC are disabled, each one named and explained. Blind mass disabling breaks features. |
 
-## Supported versions of Windows
+### Supported versions of Windows
 
 | Version | Build | Security updates from Microsoft (Pro) |
 |---|---|---|
@@ -40,15 +128,15 @@ History of changes: [CHANGELOG.md](CHANGELOG.md).
 | 25H2 | 26200 | until October 2027 |
 | 24H2 | 26100 | ended in October 2026 — **not supported** |
 
-Dates are from [Microsoft's lifecycle page](https://learn.microsoft.com/lifecycle/products/windows-11-home-and-pro). The playbook does not switch security updates off on any version. Domain OS Setup does not install on builds other than 26200 and 26300.
+Dates are from [Microsoft's lifecycle page](https://learn.microsoft.com/lifecycle/products/windows-11-home-and-pro). The playbook does not switch security updates off on any version. AME Wizard refuses to run it on builds other than 26200 and 26300.
 
 The playbook was run on 25H2 and 26H2, the last time on 26H2 build 26300.10248 (December 2026). On 25H2 Windows offers the 26H2 update: it is an ordinary update and does not break the playbook.
 
-## What Domain OS changes
+### What Domain OS changes
 
 Every item can be found in `playbook/Configuration/Tasks/*.yml` with a comment next to it.
 
-### Preinstalled apps (option, on by default)
+#### Preinstalled apps (option, on by default)
 Removes apps that advertise or start in the background: Clipchamp, News, Weather, Bing search, Solitaire, Teams, Copilot app, new Outlook, Dev Home, Feedback Hub, Get Help, Microsoft 365 hub, Power Automate, To Do, Films & TV, old Mail, Family, Phone Link, Widgets and sponsored stubs (Disney+, LinkedIn). Spotify is not removed (people install it on purpose; its Start advertising is gone with the clean Start pins). Windows is told not to install "suggested" apps silently, and its to-do entries that would bring Dev Home and Outlook back are removed. Kept: Tips, Cortana, Maps and Mobile devices (Cross Device, needed to use a phone with the PC).
 
 - **Quick Assist** (always, whatever the options): the remote-help app (`MicrosoftCorporationII.QuickAssist`) is removed for every account and for new accounts, and kept from coming back with a feature update. Scammers use it to take over PCs. Undo lists it; if you need it, install Quick Assist again from the Microsoft Store.
@@ -56,7 +144,7 @@ Removes apps that advertise or start in the background: Clipchamp, News, Weather
 - **OneDrive** (option, on): removed with its own uninstaller. Your files stay.
 - **Maximum** (option, off): also the Xbox app, Photos, Camera, Sound Recorder, Clock, Sticky Notes. The Store stays. These are marked like the basic list, so a feature update does not bring them back.
 
-### Privacy and advertising
+#### Privacy and advertising
 - Diagnostic data level 0 (`AllowTelemetry` = 0); the telemetry service and its helper are disabled.
 - Scheduled data collection is disabled, including the compatibility appraiser, known for long disk and CPU bursts, and its second job `MareBackup`.
 - The policy "Turn off Application Telemetry" is set. The compatibility engine that old games rely on is not touched.
@@ -71,7 +159,7 @@ Removes apps that advertise or start in the background: Clipchamp, News, Weather
 - **Language list (always):** web sites do not get your list of languages from Windows (`HttpAcceptLanguageOptOut` = 1). A site may open in another language; the switch is in Settings, Privacy & security.
 - **The telemetry service's trace session** (`WMI\Autologger\Diagtrack-Listener`, `Start` = 0): DiagTrack is disabled, so its boot-time session is not started either. Some builds refuse this key; then it is logged and Check only warns.
 
-### Services and background work
+#### Services and background work
 - **Basic set (option, on):** scheduled jobs of removed apps and of data collection (offline map updates, family safety, disk check proxy, SQM). Edge stays, but no longer keeps processes running after its window is closed. Services themselves are left as Windows sets them: Bluetooth, diagnostics, sync and the small system drivers are not touched (printing, file sharing, sensors and fax only with the hardware options below).
 - **Your choice (options, off):** file indexing, hibernation with Fast Startup, background activity of Store apps. Each of these removes a function, so each is a separate tick.
 - **Hardware this PC does not have (five options, all off by default).** Services are disabled through their start type (a running one is disabled first, then stopped); Undo puts every one back, and installing again without the tick gives the services back too.
@@ -85,15 +173,15 @@ Removes apps that advertise or start in the background: Clipchamp, News, Weather
 - What this gives: fewer processes and less memory in use after start-up — you can see it in Task Manager. It does not raise FPS by itself.
 - Never switched off: Defender, Windows Update, audio, network, input, Task Scheduler, WMI, the Xbox services, TPM and Secure Boot services, anti-cheat services.
 
-### Windows Update (two options, on by default)
+#### Windows Update (two options, on by default)
 - **Delivery Optimization only from Microsoft (always):** `DODownloadMode` = 0 in `HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization`. The PC no longer shares pieces of updates and apps with other PCs and keeps no cache for that (no inbound port 7680); Windows Update, the Store, Xbox / Game Pass and Defender download as before, directly from Microsoft.
 - **No preview builds (always):** the policies `AllowBuildPreview` = 0 and `EnableExperimentation` = 0 in `HKLM\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds`: no Insider builds and no feature experiments.
-- **Hold Windows on 26H2 (no further feature updates)**: `TargetReleaseVersion` = 26H2. On 26H2 nothing changes but the pin; on 25H2 this means one feature update to 26H2 (a small enablement update with one restart), then no further feature updates. **26H2 gets security updates until October 2028:** before then, apply a newer Domain OS version (it moves the pin) or untick this option in Domain OS Setup and Apply.
-- **No drivers from Windows Update:** you install the makers' drivers; the driver guide (Domain OS Setup, Check tab, "Drivers guide") shows which.
+- **Hold Windows on 26H2 (no further feature updates)**: `TargetReleaseVersion` = 26H2. On 26H2 nothing changes but the pin; on 25H2 this means one feature update to 26H2 (a small enablement update with one restart), then no further feature updates. **26H2 gets security updates until October 2028:** before then, apply a newer Domain OS version (it moves the pin) or run "Give Windows Update back its defaults" from the Start menu folder "Domain OS".
+- **No drivers from Windows Update:** you install the makers' drivers; the driver guide in Start > Domain OS > "First steps (drivers)" shows which.
 
-Security updates keep coming. To give Windows Update back its defaults, untick the two options in Domain OS Setup and Apply: the update puts the previous values back.
+Security updates keep coming. The Start menu folder "Domain OS" has a shortcut that puts everything back.
 
-### Gaming settings
+#### Gaming settings
 - **Game capture off:** background recording (Game DVR) and recording by hand, plus the policy that forbids recording and broadcasting. Windows 11 ships with background recording off; if it was switched on, it cost GPU and disk time in every game — now it stays off until you allow recording again.
 - **Pointer acceleration off.**
 - **Sticky / Filter / Toggle Keys shortcuts off**, so five presses of Shift no longer throw a window over the game.
@@ -103,18 +191,18 @@ Security updates keep coming. To give Windows Update back its defaults, untick t
 - **Hardware-accelerated GPU scheduling (HAGS), always on (not an option):** `HwSchMode` = 2 in `HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers`. The graphics card schedules its own work, which takes some CPU work and latency off frame submission. Needs a supported GPU and driver (NVIDIA GTX 10 and newer, AMD RX 5000 and newer, Intel Arc); otherwise Windows ignores it. Works after a restart; Undo puts the previous value back.
 - **`Win32PrioritySeparation` = 0x26:** on Windows 11 24H2 and newer (checked in the kernel of 26300.10248) the time slice comes from each thread's QoS level: the game in front keeps its 31 ms slice, its threads get a lasting +2 priority while it is in front, background threads get shorter slices. 0x18 gives every thread a fixed 31 ms slice and no foreground boost. The difference shows only when background work shares the game's cores. Undo restores the previous value.
 
-### Interface
+#### Interface
 File extensions are shown and Explorer opens on "This PC". No effect on performance is claimed.
 
 - **Clean taskbar** (option, on): every pinned program is unpinned and the search, Task view and Chat buttons are hidden, so only the Start button stays (plus programs while they run). The original pins are saved and Undo puts them back. Only the first install clears the taskbar: when a newer version is applied over an older one, the programs you pinned since stay pinned. Without this option search becomes an icon.
 - **Start menu pins** (with "remove preinstalled apps"): the pinned list is rebuilt from installed programs — Settings, File Explorer, Edge, Domain OS Toolbox, and the Store, Xbox, Terminal and Notepad when present — so the tiles of removed apps (Copilot, Teams, Outlook, Solitaire, the "Other" folder) disappear. It uses the `ConfigureStartPins` policy with `applyOnce` (Windows 11 24H2 with KB5062660 and later): Start replaces its pinned list at the next sign-in and never again, so pins can be changed as usual. On older builds a one-time task removes the policy after it was applied. First install only; Undo puts the original Start pins back.
 
-- **Right-click menu:** the full menu opens at once, without "Show more options". Extra entries for the installing account, added by every install: files get **SHA-256 checksum** (copied to the clipboard) and **Unblock** (removes the "downloaded from the internet" mark); folders get **Terminal here as administrator** and **Show or hide hidden files**; the desktop gets a **Domain OS** submenu (restart Explorer, close programs Windows marks "Not responding", open Toolbox). The entries run `DomainOS-Menu.ps1` in `Program Files\Domain OS` (writable by administrators only), the one script Domain OS keeps on the PC. Nothing deletes files; no console window opens. Undo removes every entry and the script.
+- **Right-click menu:** the full menu opens at once, without "Show more options". Extra entries for your account: files get **SHA-256 checksum** (copied to the clipboard) and **Unblock** (removes the "downloaded from the internet" mark); folders get **Terminal here as administrator** and **Show or hide hidden files**; the desktop gets a **Domain OS** submenu (restart Explorer, close programs Windows marks "Not responding", open Toolbox). Nothing deletes files; no console window opens. Undo removes every entry.
 - **Dark theme** (option, on): for Windows and for apps.
 - **Notifications off** (option, off by default): the main switch in Settings → System → Notifications. No pop-ups or sounds over a game. Defender keeps working; its state is visible in Windows Security. Switch notifications back on in Settings at any time.
-- **Administrator rights without the UAC prompt** (option, off by default): your account was already an administrator; now a program that asks for administrator rights gets them without the "Do you want to allow this app to make changes?" window. UAC itself stays on, so Store apps, Xbox and anti-cheats keep working. The price: any program you start that asks for rights gets them silently, so run only what you trust. It is off by default: tick it only if you want the convenience; Undo brings the prompt back. Without the tick Domain OS leaves the prompt as it is, and puts right a value an earlier Domain OS version set (`ConsentPromptBehaviorAdmin` = 3, "ask for the password or PIN every time", or 0 from an earlier tick; see [CHANGELOG.md](CHANGELOG.md)). Such a value becomes the stricter setting you had before Domain OS, or else the Windows default, Yes / No (5). A stricter value or a 0 that Domain OS is not known to have set stays, is written to `install.log` and shown by the check. `PromptOnSecureDesktop` is never touched.
+- **Administrator rights without the UAC prompt** (option, off by default): your account was already an administrator; now a program that asks for administrator rights gets them without the "Do you want to allow this app to make changes?" window. UAC itself stays on, so Store apps, Xbox and anti-cheats keep working. The price: any program you start that asks for rights gets them silently, so run only what you trust. It is off by default: tick it only if you want the convenience; Undo brings the prompt back. Without the tick Domain OS leaves the prompt as it is, and puts right a value an earlier Domain OS version set (`ConsentPromptBehaviorAdmin` = 3, "ask for the password or PIN every time", or 0 from an earlier tick; see [CHANGELOG.md](CHANGELOG.md)). Such a value becomes the stricter setting you had before Domain OS, or else the Windows default, Yes / No (5). A stricter value or a 0 that Domain OS is not known to have set stays, is written to `install.log` and shown by Check Domain OS. `PromptOnSecureDesktop` is never touched.
 
-### Power plan (option, on)
+#### Power plan (option, on)
 **Domain OS** — a fresh copy of Windows' Balanced plan with four plugged-in settings changed and nothing else. Processor settings, core parking and boost stay exactly as in Windows' own Balanced plan (the values are Microsoft's); on battery a laptop behaves as with Balanced.
 
 | Setting | Value | What it does |
@@ -126,31 +214,31 @@ File extensions are shown and Explorer opens on "This PC". No effect on performa
 
 The plan that was active before is remembered; Undo makes it active again and deletes this one.
 
-### Tools
+#### Tools
 - **Domain OS Toolbox** (`DomainScheduler.exe`; option "Install the Domain OS app and start it with Windows", on): installed to `Program Files\Domain OS` and started with Windows for every user; it runs only on Domain OS. Toolbox 2.1.1 is a list of tools: **Game threads** (while you play, the priorities of the game's own threads by the rules of its profile; CS2 has a factory profile, other games get the rules you add in Game profile and Thread rules), a Cores section that is off by default, the graphics card overclock, the **NVIDIA driver** tool (the driver's 3D settings by sections, with a backup, Restore backup and .nip import and export), cleanup, power plan, system changes, autostart, profiles of the settings and a journal with Put everything back. It never lowers Windows or background programs. One exe of about 8 MB, no runtime to install. See [toolbox/README.md](toolbox/README.md).
 - **Runtimes** (option, on): Visual C++ 2015–2022 x64 and x86, the DirectX June 2010 runtime, 7-Zip — downloaded from the vendors; Microsoft files are accepted only with a valid Microsoft signature, and 7-Zip (which has no signature) only as one known version whose SHA-256 matches the value in `Install-Runtimes.ps1`.
-- **Driver guide** (Domain OS Setup, Check tab, "Drivers guide"; next to it "What's new" shows what changed in this version): a page (opened with your account's normal rights, not as administrator) built for your PC: which drivers to install, in which order, with links to the official pages, and how to install an NVIDIA driver without extras using NVCleanstall. It also checks the monitor's refresh rate and whether the memory runs at its rated speed.
+- **Driver guide** (Start > Domain OS > "First steps (drivers)"; after the install only "What's new" opens by itself): a page (with your account's normal rights, not as administrator) built for your PC: which drivers to install, in which order, with links to the official pages, and how to install an NVIDIA driver without extras using NVCleanstall. It also checks the monitor's refresh rate and whether the memory runs at its rated speed.
 - **Wallpapers** (option, on): the Domain OS pictures are copied to `C:\Windows\Web\Wallpaper\Domain OS`. The desktop gets a slideshow of them (a new picture every 10 minutes, shuffled) and the lock screen gets one of them. A theme "Domain OS" appears in Settings → Personalization → Themes to choose the slideshow again later. Windows has no supported way for a program to turn on a lock screen slideshow, so to get one: Settings → Personalization → Lock screen → Slideshow → Browse → `C:\Windows\Web\Wallpaper\Domain OS`. These are ordinary settings, nothing is locked; Undo puts back the earlier desktop and lock screen pictures. A copy of your earlier picture is kept in `%ProgramData%\Domain OS\Undo\Wallpaper\<account>`, which only that account and administrators can read.
-- **Shortcuts:** Start > Domain OS holds two: **Domain OS Setup** and **Domain OS Toolbox**; "Domain OS Toolbox" is on the desktop too.
-- **Check Domain OS** (always): Domain OS Setup, Check tab. See [Checking](#checking).
+- **Shortcut:** "Domain OS Toolbox" on the desktop and in the Start menu.
+- **Check Domain OS** (always): Start menu → Domain OS → Check Domain OS. See [Checking](#checking).
 
-## Undo
+### Undo
 
 Domain OS changes settings; it does not cut components out of Windows (the two optional components of the hardware options are removed with Windows' own command and installed again by Undo). That is why it can be taken back.
 
-- **Before any change** Domain OS Setup copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe` (writable by administrators only; if the copy fails, nothing is changed). Undo is part of Setup, so the way back is on the PC even if the install stops part-way: Start > Domain OS > Domain OS Setup, Undo tab.
 - **Before the first change** the playbook writes down the current state of every registry value, service and scheduled task it may touch (`%ProgramData%\Domain OS\Undo\state.json`, plus a second copy of the original, `state.original.json`, that is written once and never changed). If the state cannot be saved, or a saved state is damaged, the install **stops before any change** and leaves the file as it is.
-- **The Undo tab** lists what comes back; tick the confirmation and press **Put Windows back**. It puts that state back: registry, service start-up types, scheduled tasks, hibernation, OneDrive, the power plan, taskbar and Start pins, wallpapers and the lock screen, and deletes the record of the chosen options (`HKLM\SOFTWARE\Domain OS\Options`). Then restart. If something could not be put back, the log says what, the saved state is kept, and you run Undo again after the restart. Services and scheduled tasks that Windows does not let administrators change (they belong to TrustedInstaller or SYSTEM) are put back by a one-shot step that runs as SYSTEM and is removed right after.
+- **Undo Domain OS is installed next**, still before any change, so it is in the Start menu even if the install stops part-way.
+- **Start menu → Domain OS → Undo Domain OS** puts that state back: registry, service start-up types, scheduled tasks, hibernation, OneDrive, the power plan, taskbar and Start pins, wallpapers and the lock screen, and deletes the record of the chosen options (`HKLM\SOFTWARE\Domain OS\Options`). Then restart. If something could not be put back, the log says what, the saved state is kept, and you run Undo again after the restart. Services and scheduled tasks that Windows does not let administrators change (they belong to TrustedInstaller or SYSTEM) are put back by a one-shot step that runs as SYSTEM and is removed right after.
 - **Removed apps** are not restored automatically: the script lists them, reinstalls the Microsoft Store if it was removed, and you install the ones you want from the Store (Quick Assist too).
 - **Removed Windows components** (options "No face sign-in", "No fax and scan") are installed again with `Add-WindowsCapability`, which needs Windows Update. If that is not possible, Undo names them and you add them in Settings > System > Optional features; this does not count as a failure.
-- **Everything Domain OS added is removed too** (no switch needed): the Domain OS app (Toolbox; its own full reset runs first, then the playbook's values are put back; when that reset cannot put everything back, or a game runs, Undo keeps Toolbox's backups and tells you to close the game and run it again), its autostart task and shortcuts, Domain Net if an older version installed it, the Domain OS Setup task, the right-click menu entries and `DomainOS-Menu.ps1`, the Weekly upkeep and Keep after updates tasks, and the pictures in `C:\Windows\Web\Wallpaper\Domain OS`. After a **complete** Undo (no `FAILED` line) also the Start menu folder, every task under `\Domain OS\`, `HKLM\SOFTWARE\Domain OS`, and the folders `C:\Program Files\Domain OS`, `C:\ProgramData\Domain OS` and `C:\ProgramData\Domain OS Toolbox`. Undo runs from Program Files (Setup's own copy and the files it unpacks there), so the folders are deleted right after it closes by a one-shot SYSTEM task, **Domain OS cleanup after Undo**; anything still in use goes at the next start of Windows, then the task removes itself (it deletes nothing if Domain OS was applied again meanwhile). The log is saved on your desktop first: **Domain OS undo log.txt**.
+- **Everything Domain OS added is removed too** (no switch needed): the Domain OS app (Toolbox; its own full reset runs first, then the playbook's values are put back; when that reset cannot put everything back, or a game runs, Undo keeps Toolbox's backups and tells you to close the game and run it again), its autostart task and shortcuts, Domain Net if an older version installed it, the Domain OS Setup task, the right-click menu entries, the Weekly upkeep and Keep after updates tasks, and the pictures in `C:\Windows\Web\Wallpaper\Domain OS`. After a **complete** Undo (no `FAILED` line) also the Start menu folder, every task under `\Domain OS\`, `HKLM\SOFTWARE\Domain OS`, and the folders `C:\Program Files\Domain OS`, `C:\ProgramData\Domain OS` and `C:\ProgramData\Domain OS Toolbox`. Undo itself runs from Program Files, so the folders are deleted right after it closes by a one-shot SYSTEM task, **Domain OS cleanup after Undo**; anything still in use goes at the next start of Windows, then the task removes itself (it deletes nothing if Domain OS was applied again meanwhile). The log is saved on your desktop first: **Domain OS undo log.txt**.
 - **Undo knows every version ever published:** what an earlier version changed and this one does not is put back too. A saved item Undo does not know is not written and Undo then counts as not finished: the saved state is kept and the log names the item.
-- **If anything failed**, the saved original state (`C:\ProgramData\Domain OS`), Domain OS Setup (`C:\Program Files\Domain OS`) and the Start menu folder are kept: restart and run Undo again.
+- **If anything failed**, the saved original state (`C:\ProgramData\Domain OS`), Undo itself (`C:\Program Files\Domain OS`) and the Start menu folder are kept: restart and run Undo again.
 - **Lock screen:** Windows Spotlight (the Windows default) comes back, unless Spotlight was off before Domain OS; then the picture you had is set again. Spotlight shows its own pictures after the next sign-in or restart.
-- **Without the window:** `DomainOS-Setup.exe --silent --undo` (exit code 0 complete, 1 not complete, 2 nothing saved). The check runs a dry run of Undo (`-WhatIf`) that changes nothing.
+- Run it with `-WhatIf` to see what would be done (also when it asks for administrator rights first).
 - **The saved state is protected:** `%ProgramData%\Domain OS` can be changed only by administrators (inheritance off; SYSTEM and Administrators full control, Users read only). Undo and the installer use a saved file only if SYSTEM, Administrators, TrustedInstaller or an administrator account owns it (a standard account cannot plant one; files that older versions saved under your administrator account are given to the Administrators group), restore only registry values, services and tasks that the playbook's task files can touch, and read saved `.reg` exports value by value instead of importing them.
 
-**Per-user settings and several accounts.** Setup writes the playbook's per-user (HKCU) settings into **every user profile on the PC (signed-in ones and, for the moment of the install, the others from their `NTUSER.DAT`) and into the Default profile for accounts created later**. The saved state and Undo cover **the account that runs Undo** only: other accounts keep the Domain OS per-user settings (pointer acceleration, dark theme, taskbar buttons, suggestions and the rest); change them in Settings there. Taskbar pins, Start pins and wallpapers are changed for the installing account only, and Undo puts them back when that account runs it.
+**Per-user settings and several accounts.** AME Wizard writes the playbook's per-user (HKCU) settings into **every account on the PC and into the default profile for accounts created later**. The saved state and Undo cover **the account that runs Undo** only: other accounts keep the Domain OS per-user settings (pointer acceleration, dark theme, taskbar buttons, suggestions and the rest); change them in Settings there. Taskbar pins, Start pins and wallpapers are changed for the installing account only, and Undo puts them back when that account runs it.
 
 **What Undo does not put back:**
 - OneDrive for accounts created later (the default profile's first-sign-in entry stays removed; OneDrive can be installed from microsoft.com or the Store);
@@ -159,41 +247,41 @@ Domain OS changes settings; it does not cut components out of Windows (the two o
 - the installed runtimes (Visual C++, DirectX, 7-Zip) — they stay; uninstall them in Settings → Apps if you want;
 - the per-user settings of other accounts (see above). The Domain OS pictures in `C:\Windows\Web\Wallpaper\Domain OS` stay only while your desktop still shows one of them (Undo says so).
 
-## Stopping on errors
+### Stopping on errors
 
-The install **stops at the first error** in its own steps: every step that runs one of the Domain OS scripts stops the install when the script ends with an error, and the reason is written to `%ProgramData%\Domain OS\Logs\install.log` (a line with `FAILED`). The scripts end without an error when they did their work or had nothing to do. One exception: the runtimes (Visual C++, DirectX, 7-Zip) are downloaded from the vendors, so a server or connection problem only goes to `runtimes.log`; install them again any time: Domain OS Setup, Apply with the runtimes option on.
+The install **stops at the first error** in its own steps: every step that runs one of the Domain OS scripts stops AME Wizard when the script ends with an error, and the reason is written to `%ProgramData%\Domain OS\Logs\install.log` (a line with `FAILED`). The scripts end without an error when they did their work or had nothing to do. One exception: the runtimes (Visual C++, DirectX, 7-Zip) are downloaded from the vendors, so a server or connection problem only goes to `runtimes.log`; install them again any time from Start → Domain OS → Install runtimes.
 
 Windows' own actions (registry values, services, scheduled tasks, apps) cannot simply stop on an error, because a service or task that this Windows build does not have would stop every install. Instead, the **last step checks everything**: `Check-DomainOS.ps1 -AfterInstall` compares the PC with the list of every change (`expected.json`, generated from the task files when the playbook is built) for the options you chose. A service, task or app that this build does not have is skipped; any value or state that differs stops the install with an error. Each difference is one line in `%ProgramData%\Domain OS\Logs\check.log`: what, what was expected, what was found, and the task file and line that sets it.
 
-The state for Undo is saved before the first change, so a stopped install can always be undone in the Undo tab of Domain OS Setup.
+The state for Undo is saved before the first change, so a stopped install can always be undone with Undo Domain OS.
 
 The options you chose are recorded in `HKLM\SOFTWARE\Domain OS\Options` (one value per option). It is Domain OS' own record, not a Windows setting: it is not part of the saved state, and Undo deletes it after a complete undo.
 
-## Checking
+### Checking
 
-**The Check tab of Domain OS Setup** checks the PC at any time. It shows the last result; **Check** runs the quick check, **Full** adds the Windows health checks with DISM and sfc. The check only reads: it never changes a setting, a service, a task, an app or a file (the only thing it writes is its report). It shows PASS / WARN / FAIL by area and saves the full report on the desktop (`Domain OS check <date>.txt`). **Archive** puts one zip for the help channel on the desktop (the check report, the Domain OS logs, drivers and processes), with the user name, the PC name and the account SID replaced — send that file when you ask for help. The buttons **Drivers guide** and **What's new** open the driver guide and the notes of this version.
+**Start → Domain OS → Check Domain OS** checks the PC at any time. It only reads: it never changes a setting, a service, a task, an app or a file (the only thing it writes is its report). It asks for administrator rights and shows PASS / WARN / FAIL on screen, then saves the full report on the desktop (`Domain OS check <date>.txt`) — send that file when you ask for help.
 
 What it checks:
 - **every change of the playbook** for the options recorded at the install, as at the end of the install (on another account, the per-user settings of the account that runs the check);
-- **Undo is ready**: the data folder's protection (owner, permissions, no links), the saved state (`state.json`, `state.original.json`), the copy of Domain OS Setup in Program Files and Undo's allow-list (it must cover every change), and a **dry run of Undo** (`-WhatIf`) that must finish without a failure;
+- **Undo is ready**: the data folder's protection (owner, permissions, no links), the saved state (`state.json`, `state.original.json`), Undo's tools and its allow-list (it must cover every change), and a **dry run of Undo** (`-WhatIf`) that must finish without a failure;
 - the Domain OS scheduled tasks (normal rights, no window), the Toolbox autostart and its version, a missing, disabled or long unused **Weekly upkeep** task (automatic maintenance is off, so nothing else trims the drives), the version applied last or an install that did not finish, `FAILED` lines of the last install and settings an update could not put back, errors of Domain OS programs in the event logs;
 - **leftovers of third-party tweaks** (values checked in the Windows 11 26300.10248 binaries): NoLazyMode, SystemResponsiveness below 10, ForceForegroundBoostDecay, processor boost mode other than 1/2 (turns AMD boost off), processor idle disable, SysMain off, memory compression off, EnablePrefetcher/EnableSuperfetch, ClearPageFileAtShutdown, no page file, memory cleaners (ISLC, Mem Reduct, EmptyStandbyList tasks), TcpDelAckTicks 0, MaxNumRssCpus below 2, FastSendDatagramThreshold below 1500, global RSS off, boot timer tweaks (useplatformclock etc.), TRIM off, NVIDIA driver older than 581.94, ThreadDpcEnable 0, EnablePerCpuClockTickScheduling 2, CacheAwareScheduling with bit 0x10, GlobalTimerResolutionRequests, mouse and keyboard queues below 100, changed processor security workarounds (FeatureSettingsOverride), Windows' list of vulnerable drivers switched off, and two network boosters (ExitLag, GearUP and others) running at once. Each finding is a WARN or INFO with the command that puts the Windows value back; the check changes nothing itself;
 - **hardware and stability** (reads only): hardware errors Windows recorded in 7 days (WHEA, with the processor number), errors and resets of the graphics driver, the PCIe link of the graphics card, Resizable BAR (NVIDIA), memory speed against the kit's rating, whether hardware GPU scheduling is really in use, Wi-Fi or cable. How the PC is built is INFO, not a fault; what cannot be read is reported as "cannot be read";
 - **web results in Start**: the policy Domain OS sets and Windows' own switch are shown side by side. Whether the rewritten Windows Search of 26H2 obeys the policy is not proven yet;
-- **Windows health**: `DISM /CheckHealth` and `sfc /verifyonly` (read-only; only with **Full**, together they can take several minutes), devices with a driver problem, a pending restart, Windows Update (service, last successful search and install), disk health, unexpected shutdowns and blue screens of the last 7 days (with the stop code, also when Windows error reporting is off), the most frequent errors in the event logs of the last 24 hours, free space on the system drive. Each WARN or FAIL comes with advice in plain words.
+- **Windows health**: `DISM /CheckHealth` and `sfc /verifyonly` (read-only; together they can take several minutes; `-Quick` leaves them out), devices with a driver problem, a pending restart, Windows Update (service, last successful search and install), disk health, unexpected shutdowns and blue screens of the last 7 days (with the stop code, also when Windows error reporting is off), the most frequent errors in the event logs of the last 24 hours, free space on the system drive. Each WARN or FAIL comes with advice in plain words.
 
 A FAIL in the Domain OS part means something is not as Domain OS set it: usually another program or a Windows update changed it, or you changed it yourself in Settings. Applying the playbook again puts it right; Undo still returns the original state. **Your own choices are not failures:** an ordinary Windows setting (theme, taskbar buttons, notifications, mouse, the UAC slider), the power plan, hibernation or an app you installed again is INFO, "changed since the install".
 
-### Trying a version, going back, installing a newer one
+#### Trying a version, going back, installing a newer one
 1. Apply a version. `%ProgramData%\Domain OS\history.log` gets a line `started` before the first change and `applied` after the final check, so an install that was cut off is not taken for a finished one.
-2. If you do not like it: Domain OS Setup, **Undo** tab, restart. Windows is as it was before; the saved state is used up (if Undo reported a failure, it is kept: run Undo again).
+2. If you do not like it: **Undo Domain OS**, restart. Windows is as it was before; the saved state is used up (if Undo reported a failure, it is kept: run Undo again).
 3. Apply the newer version like the first time: it saves a fresh state before its first change.
 
 You can also apply a newer version **over** an older one without undoing: the original state is kept, and whatever the newer version touches in addition is added to it, so one Undo still returns everything.
 
 **What an update puts back:** settings of an earlier version that the new one no longer makes, and everything an option had changed that you ticked last time and not now: services (file indexing, printing, file sharing and the others), the 26H2 pin, drivers from Windows Update, notifications, dark theme, the administrator prompt, hibernation, the power plan, the wallpapers, the taskbar pins, removed Windows components. A value you changed yourself since stays as you set it. Not put back here: removed apps and OneDrive (get them from the Store or microsoft.com), the runtimes and Toolbox (they stay installed). Something Windows refused is named in `install.log` (`NOT PUT BACK`) and tried again by the next install and by Undo.
 
-## Considered and left out
+### Considered and left out
 
 | Change | Why it is not here |
 |---|---|
@@ -204,55 +292,37 @@ You can also apply a newer version **over** an older one without undoing: the or
 | Disabling ~40 ETW sessions and ~120 scheduled tasks | The tasks run in the maintenance window while the PC is idle; they do not run during a game. Only the sessions of the service we disable ourselves are switched off. |
 | Disabling `Ndu`, `DPS` | There is a mechanism (`Ndu` sits on the network path) but no measured gain. |
 | `SvcHostSplitThresholdInKB` | Saves 100–200 MB of memory, frees no CPU time, and services lose isolation from each other. |
-| Dozens of undocumented values under `Control\Power` and `Session Manager\kernel` | We decoded about 580 of them in the 26300.10248 kernel: many are read, none we tried had a measured gain in a game, some do harm (the check warns about those). |
+| Dozens of undocumented values under `Control\Power` and `Session Manager\kernel` | We decoded about 580 of them in the 26300.10248 kernel: many are read, none we tried had a measured gain in a game, some do harm (Check Domain OS warns about those). |
 | Disabling fullscreen optimizations | No reproducible gain; the optimizations are what gives flip mode and VRR. |
 | Disabling mitigations, VBS, Defender | Measurable on some systems, but it trades away security and anti-cheat support. Not offered. |
 
 If you can show a measured, repeatable improvement for something on this list, open an issue with the numbers.
 
-## How to use
-1. Install a clean Windows 11 Pro, 25H2 or 26H2. **Before the first connection to the internet** run `extras/No-WU-Drivers.reg`: otherwise Windows Update installs its own drivers before Domain OS can forbid it. Then finish Windows Update and restart.
-2. Download `DomainOS-Setup.exe` and run it. Defender stays on: Setup does not need it switched off.
-3. Setup checks the PC (nothing is changed by the check). Choose the options and press **Install**.
-4. Restart. Setup opens once by itself, runs the app clean-up for this account and the quick check. Drivers: the **Drivers guide** button in the Check tab.
-5. After a Windows update (a new build or cumulative update number) Setup opens at the next sign-in and offers **Install again** with the same options, so the update cannot leave Domain OS half applied. **Not now** keeps it quiet for that build.
+### How to use
+1. Install a clean Windows 11 Pro, 25H2 or 26H2. **Before the first connection to the internet** run `extras/No-WU-Drivers.reg`: otherwise Windows Update installs its own drivers before the playbook can forbid it. Then finish Windows Update and restart.
+2. Download AME Wizard and `Domain-OS-2.5.1.apbx`. AME Wizard asks you to switch off the four main toggles in Windows Security (real-time protection and the others) before it starts: Domain OS does not change Defender, the wizard only needs it quiet while it works. **Switch them back on after the restart** (Windows Security > Virus & threat protection > Manage settings).
+3. Drag the `.apbx` into AME Wizard, choose the options, start.
+4. Restart. "What's new in Domain OS" opens. Drivers: Start > Domain OS > "First steps (drivers)".
 
-Later, Start > Domain OS > **Domain OS Setup** changes the options, checks, updates and undoes Domain OS.
+AME Wizard will say that the playbook is not verified: verification is issued by the AME team and this project does not have it yet.
 
-## Domain OS Setup
-One exe, `DomainOS-Setup.exe`, with the playbook inside. It is the only way to install, check, update and undo Domain OS. Before any change it copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe`; Start > Domain OS holds two shortcuts, **Domain OS Setup** and **Domain OS Toolbox**. On a PC without Domain OS only the Setup tab is open. The window follows the Windows display language: Russian or English.
+### Build from source
+`./build.sh` (needs `7zr` and Python 3 with PyYAML): checks the task files and every PowerShell script, writes `playbook/Executables/expected.json` with `tools/gen-expected.py` (the list of every change, with file and line, that Check Domain OS compares the PC with; the build also stops when `Tasks/options.yml` does not record exactly the options of `playbook.conf`), then packs `playbook/` into a 7z archive with the password `malte`, as AME Wizard expects.
 
-- **Setup:** the PC check (Windows 11 Pro 25H2 / 26H2, administrator, no restart pending, disk space, internet, power, an earlier Domain OS), the options and **Install**. On a PC with Domain OS it shows the current options: change them and press **Apply**, or **Revert** to go back to what is applied. While the install runs the PC does not go to sleep and Windows asks before a restart. After the install restart Setup opens once by itself, runs the app clean-up for this account and the quick check.
-- **Check:** shows the last result. **Check** runs the quick check, **Full** adds DISM and sfc, **Archive** puts one zip for the help channel on the desktop with the user name, PC name and SID replaced. Buttons **Drivers guide** and **What's new**. See [Checking](#checking).
-- **Update:** the signed list of stable builds; with the tester key also the sealed list of test builds. Nothing is installed without a click, and a downloaded file is used only when its SHA-256 matches the signed list; the new version then installs itself with your options.
-- **Undo:** the list of what comes back, a confirmation tick and **Put Windows back**. See [Undo](#undo).
-
-**Nothing is installed as loose scripts.** Setup unpacks Check, Undo, the driver guide and the rest into `Program Files\Domain OS\Setup` for the run and deletes them when the window closes. The one exception is `DomainOS-Menu.ps1` in `Program Files\Domain OS`, used by the right-click menu entries (SHA-256, Unblock, Terminal here as administrator, Show/hide hidden files, the desktop Domain OS submenu), which every install adds for the installing account and Undo removes.
-
-**Where the earlier Start menu tools went:** "Install runtimes" is Setup, Apply with the runtimes option on; "Give Windows Update back its defaults" is: untick the two Windows Update options in Setup and Apply (the update puts the values back); "Check Domain OS" and "Undo Domain OS" are the Check and Undo tabs. An update over 2.5.11 or older removes `Program Files\Domain OS\Tools` and `\Guide`, the old shortcuts and the one-time pages.
-
-**Tester key.** It is the same setting as Toolbox's (`HKCU\Software\DomainScheduler`, `TesterKey` / `TestBuilds`): a key saved in one works in the other. It can be typed in the Update tab; **Test off** keeps the key and offers only stable builds.
-
-**Command line:**
-- `DomainOS-Setup.exe --silent --options default|all|a,b,c` — the same checks and the same install without the window (no `--options`: the earlier choice of this PC, else the defaults). Exit code: 0 installed (restart Windows), 1 the install stopped (`Logs\setup.log`), 2 a check says no, 3 a bad argument or a damaged file.
-- `DomainOS-Setup.exe --silent --undo` — Undo without the window. Exit code: 0 complete, 1 not complete, 2 nothing saved.
-
-**How it runs the playbook.** `tools/gen-setup.py` turns `main.yml` and its task files into `playbook/Executables/setup-plan.json` at build time, and `playbook/Executables/Run-Setup.ps1` runs that plan: HKCU values for every user profile and the Default profile, services through the service manager and their Start value, scripts without `runas` as TrustedInstaller, `errorAction` Halt / Log / Ignore, `handleExitCodes`. The progress is in `%ProgramData%\Domain OS\Setup\progress.json`, the log in `%ProgramData%\Domain OS\Logs\setup.log`. `setup/lab/setuplab.sh` clicks through the pages under Wine for screenshots (Wine has no PowerShell 5.1, so the install itself is tested on Windows: `.github/workflows/setup.yml` builds the exe and runs install, update and undo on a Windows runner).
-
-## Build from source
-`setup/build.sh` builds `setup/out/DomainOS-Setup.exe`: it writes `playbook/Executables/expected.json` with `tools/gen-expected.py` (the list of every change, with file and line, that the check compares the PC with) and `setup-plan.json` with `tools/gen-setup.py`, packs the playbook folder into the exe and builds the window with the Toolbox look (its theme, fonts and title bar; llvm-mingw, as for Toolbox). The Toolbox exe travels inside: the build needs it as `playbook/Executables/DomainScheduler.exe`.
-
-`./build.sh` (needs `7zr` and Python 3 with PyYAML): checks the task files and every PowerShell script, writes `expected.json` (the build also stops when `Tasks/options.yml` does not record exactly the options of `playbook.conf`), then packs `playbook/` into a 7z archive with the password `malte`, as AME Wizard expects.
-
-**Toolbox** is in this repository too: `toolbox/` holds its full source with the tests. It is a native program: a Rust core (`toolbox/core`, `toolbox/threadmap`) and a C++20 window with Dear ImGui and DirectX 11 (`toolbox/app`), linked into one static exe of about 8 MB. The source follows development, so it can be newer than the released Toolbox. The released Toolbox (2.1.0) is installed by the playbook; `DomainOS-Toolbox-2.1.0.exe` in [Releases](https://github.com/6kane1/DomainOS/releases) is the source of Toolbox's own update, not a separate download (it runs only on Domain OS).
+**Toolbox** is in this repository too: `toolbox/` holds its full source with the tests. It is a native program: a Rust core (`toolbox/core`, `toolbox/threadmap`) and a C++20 window with Dear ImGui and DirectX 11 (`toolbox/app`), linked into one static exe of about 8 MB. The source follows development, so it can be newer than the released Toolbox. The released Toolbox (2.1.1) is installed by the playbook and updates itself from the signed feed; there is no separate Toolbox download (it runs only on Domain OS).
 - `./build.sh` — packs the exe saved as `toolbox/DomainScheduler.exe` (the released one; the build goes on without the app if it is missing);
 - `./build.sh path/to/DomainScheduler.exe` — packs that exe;
 - `toolbox/build.sh` — builds Toolbox from source on Linux into `toolbox/out/DomainScheduler.exe` (Rust 1.100.0 with the target `x86_64-pc-windows-gnullvm` and llvm-mingw 20260922; see [toolbox/README.md](toolbox/README.md#build-from-source));
 - tests: `cargo test --locked --features testsupport` in `toolbox/core` and `cargo test --locked` in `toolbox/threadmap`.
 
-**Proof that a Toolbox exe is built from this source:** Toolbox is built on GitHub's own machines by `.github/workflows/toolbox-build.yml` (tests first), and every exe gets a signed build-provenance attestation. The workflow cross-builds the native exe on ubuntu-latest with the pinned toolchain (`.github/actions/native-toolchain`, llvm-mingw checked by SHA-256), the crates exactly as in `Cargo.lock` (`--locked`) and build paths taken out of the exe (`--remap-path-prefix`), and also attests an SPDX SBOM made by `tools/make-sbom-native.py` (the crates, Dear ImGui, the fonts, the build tools). Check any copy with the GitHub CLI: `gh attestation verify DomainOS-Toolbox-2.1.0.exe -R 6kane1/DomainOS` — it names the workflow and the exact commit; a file changed by even one byte fails.
+**Proof that a Toolbox exe is built from this source:** Toolbox is built on GitHub's own machines by `.github/workflows/toolbox-build.yml` (tests first), and every exe gets a signed build-provenance attestation. The workflow cross-builds the native exe on ubuntu-latest with the pinned toolchain (`.github/actions/native-toolchain`, llvm-mingw checked by SHA-256), the crates exactly as in `Cargo.lock` (`--locked`) and build paths taken out of the exe (`--remap-path-prefix`), and also attests an SPDX SBOM made by `tools/make-sbom-native.py` (the crates, Dear ImGui, the fonts, the build tools). Check any copy with the GitHub CLI: `gh attestation verify "C:\Program Files\Domain OS\DomainScheduler.exe" -R 6kane1/DomainOS` — it names the workflow and the exact commit; a file changed by even one byte fails.
 
-**Proof that the playbook archive is built from this source:** `Domain-OS-<version>.apbx` is built by `.github/workflows/apbx-build.yml` on GitHub's machines: it takes the attested Toolbox exe (and checks its attestation), runs the whole test suite, packs and attests the archive. Check it with `gh attestation verify Domain-OS-2.5.13.apbx -R 6kane1/DomainOS`. The archive is encrypted with a random salt, so a rebuild never has the same SHA-256: the attestation binds the published file.
+**Proof that the playbook archive is built from this source:** `Domain-OS-<version>.apbx` is built by `.github/workflows/apbx-build.yml` on GitHub's machines: it takes the attested Toolbox exe (and checks its attestation), runs the whole test suite, packs and attests the archive. Check it with `gh attestation verify Domain-OS-2.5.1.apbx -R 6kane1/DomainOS`. The archive is encrypted with a random salt, so a rebuild never has the same SHA-256: the attestation binds the published file.
+
+Downloads are checked with SHA-256: `Get-FileHash .\Domain-OS-2.5.1.apbx` in PowerShell must match the value on the website and in the release notes.
+
+### Domain OS Setup (in testing)
+Domain OS Setup, our own installer, is in testing: invited testers run it, it is not released. The public way to install stays AME Wizard with `Domain-OS-2.5.1.apbx`. Its source is `setup/` (see [setup/README.md](setup/README.md)).
 
 ## Team
 

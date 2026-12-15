@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://discord.gg/wBGsV7WEpm
+    about: Questions, how-to and help with the testers and the developer on Discord, not in issues.
+  - name: Security problem
+    url: https://github.com/6kane1/DomainOS/security/advisories/new
+    about: Report it privately (see SECURITY.md).
+  - name: Knowledge base
+    url: https://github.com/6kane1/DomainOS/blob/main/docs/kb/README.md
+    about: What every change does, how Check reads it, how it is undone, research and guides.

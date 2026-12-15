@@ -1,0 +1,50 @@
+name: Bug
+description: Something in the playbook, Check Domain OS, Undo Domain OS or Toolbox does not work as described
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems go privately, not here: see SECURITY.md.
+        Before you start: run Start > Domain OS > **Check Domain OS**. It saves the report on the desktop as `Domain OS check <date>.txt`. Attach that file below, and `%ProgramData%\Domain OS\Logs\install.log` if the problem is in the install or an update.
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build
+      description: "Settings > System > About, or `winver`: version and OS build"
+      placeholder: "26H2, 26300.10248"
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Playbook and Toolbox versions
+      placeholder: "playbook 2.5.1, Toolbox 2.1.1"
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Install, Check, Update, Undo, Toolbox, After a Windows update, Other]
+    validations: { required: true }
+  - type: input
+    id: hardware
+    attributes: { label: CPU and GPU, placeholder: "Ryzen 7 7800X3D, RTX 5060" }
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The steps, the options you chose, a game if one ran.
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what you expected
+      description: The exact message or FAILED line if there is one.
+    validations: { required: true }
+  - type: textarea
+    id: archive
+    attributes:
+      label: Check Domain OS report
+      description: Drag `Domain OS check <date>.txt` from the desktop here (and install.log if the install or an update stopped). Without it most problems cannot be traced.
+    validations: { required: true }

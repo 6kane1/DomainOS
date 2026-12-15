@@ -1,0 +1,40 @@
+---
+id: "reg-limitdumpcollection"
+title: "LimitDumpCollection (DataCollection)"
+section: "reference"
+area: "privacy"
+order: 70
+summary: "Остальные документированные политики раздела «Сбор данных и предварительные сборки», работающие в Home и Pro: без запросов отзывов, без имени устройства в диагностических данных, без сбора дополнительных журналов и ав..."
+sources: ["playbook/Configuration/Tasks/privacy.yml:24", "playbook/Executables/expected.json"]
+generated: true
+---
+
+## Что меняется
+
+Значение реестра `LimitDumpCollection` в ключе `HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection`.
+
+## Значение
+
+| Значение | Опция | Сборки Windows | Где задано |
+|---|---|---|---|
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:24](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L24) |
+
+## Зачем
+
+Остальные документированные политики раздела «Сбор данных и предварительные сборки», работающие в Home и Pro: без запросов отзывов, без имени устройства в диагностических данных, без сбора дополнительных журналов и аварийных дампов для отправки, без загрузки диагностической конфигурации (OneSettings), без уведомления о смене уровня.
+
+## Опция
+
+Всегда: не опция, применяется при любом выборе.
+
+## Как проверяется
+
+Проверка (Check Domain OS в Пуск > Domain OS и последний шаг установки) читает значение. Расхождение = FAIL; сразу после установки оно останавливает установку.
+
+## Как вернуть
+
+Undo Domain OS (Пуск > Domain OS) возвращает значение, которое было до первой установки: состояние сохраняется перед первым изменением.
+
+## Источник
+
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 24. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

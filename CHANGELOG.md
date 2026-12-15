@@ -53,7 +53,7 @@ What the [README](README.md) describes is the current behaviour. This file keeps
 - The Microsoft Store stays even with the "Maximum" option.
 - Kept from then on: Tips, Cortana, Maps and Mobile devices (Cross Device).
 - Hardware-accelerated GPU scheduling is always on, no longer an option.
-- AME Wizard asked to switch off the four main toggles in Windows Security before it started (see 2.5.12).
+- AME Wizard asks to switch off the four main toggles in Windows Security before it starts. Domain OS does not change Defender, the wizard only needs it quiet while it works; switch them back on after the restart.
 
 ### 2.2.4
 - `Domain-OS-<version>.apbx` is built by `.github/workflows/apbx-build.yml` on GitHub's machines and attested.
