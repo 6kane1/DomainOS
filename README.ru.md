@@ -23,6 +23,14 @@ Domain OS готовит **Windows 11 Pro 25H2 и 26H2** (сборки 26200, 26
 
 <table>
 <tr>
+<td width="50%"><img src="docs/media/setup-checks-ru.png" alt="Domain OS Setup 1.0.0: проверка ПК перед установкой"></td>
+<td width="50%"><img src="docs/media/setup-options-ru.png" alt="Domain OS Setup 1.0.0: опции перед установкой"></td>
+</tr>
+<tr>
+<td>Domain OS Setup: проверка ПК</td>
+<td>Domain OS Setup: опции</td>
+</tr>
+<tr>
 <td width="50%"><img src="toolbox/docs/media/toolbox-ru.png" alt="Domain OS Toolbox: правила потоков CS2 в панели справа"></td>
 <td width="50%"><img src="toolbox/docs/media/toolbox-list-ru.png" alt="Domain OS Toolbox: список инструментов"></td>
 </tr>

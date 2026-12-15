@@ -2,7 +2,7 @@
 
 **English** | [Русский](README.ru.md)
 
-![Domain OS Toolbox 2.1.0: the list of tools, with the thread rules of CS2 open in the detail panel](docs/media/toolbox-en.png)
+![Domain OS Toolbox 2.1.2: the list of tools, with the thread rules of CS2 open in the detail panel](docs/media/toolbox-en.png)
 
 **Website:** [6kane1.github.io/DomainOS](https://6kane1.github.io/DomainOS/) · **Guides:** [CS2 stutters](https://6kane1.github.io/DomainOS/guide-cs2-stutter.html) · [1% low and 0.1% low](https://6kane1.github.io/DomainOS/guide-1-percent-low.html) · [DPC latency](https://6kane1.github.io/DomainOS/guide-dpc-latency.html) · **[Discord](https://discord.gg/wBGsV7WEpm)**
 
@@ -87,7 +87,7 @@ a profile.
 
 **Journal**: the action journal (what the program did, line by line) and **Put everything back**.
 
-![Domain OS Toolbox 2.1.0: the lower part of the list: cleanup, power plan, graphics card, NVIDIA driver, system changes, autostart](docs/media/toolbox-list-en.png)
+![Domain OS Toolbox 2.1.2: the lower part of the list: cleanup, power plan, graphics card, NVIDIA driver, system changes, autostart](docs/media/toolbox-list-en.png)
 
 System-critical processes, anti-cheat processes and games under a kernel anti-cheat are never opened or changed
 (for the exceptions see [Honest limits](#honest-limits)).

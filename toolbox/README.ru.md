@@ -2,7 +2,7 @@
 
 [English](README.md) | **Русский**
 
-![Domain OS Toolbox 2.1.0: список инструментов, в панели справа открыты правила потоков CS2](docs/media/toolbox-ru.png)
+![Domain OS Toolbox 2.1.2: список инструментов, в панели справа открыты правила потоков CS2](docs/media/toolbox-ru.png)
 
 **Сайт:** [6kane1.github.io/DomainOS](https://6kane1.github.io/DomainOS/ru/) · **Гайды:** [фризы в CS2](https://6kane1.github.io/DomainOS/ru/guide-cs2-stutter.html) · [1% low и 0.1% low](https://6kane1.github.io/DomainOS/ru/guide-1-percent-low.html) · [DPC и прерывания](https://6kane1.github.io/DomainOS/ru/guide-dpc-latency.html) · **[Discord](https://discord.gg/wBGsV7WEpm)**
 
@@ -87,7 +87,7 @@ Domain OS и работает только на Domain OS: на любой др�
 
 **Журнал**: журнал действий (что программа сделала, по строкам) и **«Вернуть всё как было»**.
 
-![Domain OS Toolbox 2.1.0: нижняя часть списка: очистка, план питания, видеокарта, драйвер NVIDIA, изменения системы, автозапуск](docs/media/toolbox-list-ru.png)
+![Domain OS Toolbox 2.1.2: нижняя часть списка: очистка, план питания, видеокарта, драйвер NVIDIA, изменения системы, автозапуск](docs/media/toolbox-list-ru.png)
 
 Системные процессы, процессы античитов и игры под античитом уровня ядра никогда не открываются и не меняются
 (исключения — в [Честных ограничениях](#честные-ограничения)).

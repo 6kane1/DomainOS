@@ -23,6 +23,14 @@ Domain OS prepares **Windows 11 Pro 25H2 and 26H2** (builds 26200, 26300) for ga
 
 <table>
 <tr>
+<td width="50%"><img src="docs/media/setup-options-en.png" alt="Domain OS Setup 1.0.0: the options before the install"></td>
+<td width="50%"><img src="docs/media/setup-check-en.png" alt="Domain OS Setup 1.0.0: the Check section"></td>
+</tr>
+<tr>
+<td>Domain OS Setup: the options</td>
+<td>Domain OS Setup: the Check section</td>
+</tr>
+<tr>
 <td width="50%"><img src="toolbox/docs/media/toolbox-en.png" alt="Domain OS Toolbox: the thread rules of CS2 open in the detail panel"></td>
 <td width="50%"><img src="toolbox/docs/media/toolbox-list-en.png" alt="Domain OS Toolbox: the list of tools"></td>
 </tr>
