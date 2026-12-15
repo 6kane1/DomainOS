@@ -1,27 +1,27 @@
 ﻿# Undo-DomainOS.ps1 and Undo-AsSystem.ps1 run end to end in a sandbox, plus Install-DomainOS.ps1 parts.
 BeforeAll { . (Join-Path $PSScriptRoot 'Harness.ps1') }
 
-Describe 'Install-DomainOS.ps1 -Part Tools / Scheduler / WhatsNew / Guide' {
+Describe 'Install-DomainOS.ps1 -Part Tools / Scheduler' {
     BeforeEach { Reset-DosWorld; $script:sb = New-DosSandbox; $script:inst = Join-Path $script:sb.Exe 'Install-DomainOS.ps1'; $global:DosShortcuts.Clear() }
     AfterEach { Remove-DosSandbox $script:sb }
 
-    It 'Tools: copies every tool Undo needs, writes the allow-list and the Start menu shortcuts' {
+    It 'Tools: installs no loose scripts, takes off what versions up to 2.5.11 installed, puts the Setup shortcut' {
+        $app = Join-Path $env:ProgramFiles 'Domain OS'
+        $menu = Join-Path $env:ProgramData 'Microsoft/Windows/Start Menu/Programs/Domain OS'
+        New-Item -ItemType Directory -Force -Path (Join-Path $app 'Tools'), (Join-Path $app 'Guide'), (Join-Path $app 'Setup'), $menu | Out-Null
+        Set-Content -LiteralPath (Join-Path $app 'Tools/Undo-DomainOS.ps1') -Value 'old'
+        Set-Content -LiteralPath (Join-Path $app 'Guide/whats-new.html') -Value 'old'
+        Set-Content -LiteralPath (Join-Path $app 'Setup/DomainOS-Setup.exe') -Value 'setup'
+        foreach ($l in 'Undo Domain OS', 'Check Domain OS', 'First steps (drivers)') { Set-Content -LiteralPath (Join-Path $menu "$l.lnk") -Value 'x' }
         $r = Invoke-DosScript $script:inst @{ Part = 'Tools' }
         $r.Code | Should -Be 0 -Because $r.Out
-        $tools = Join-Path $env:ProgramFiles 'Domain OS/Tools'
-        foreach ($f in 'DomainOS-Common.ps1', 'Undo-DomainOS.ps1', 'Undo-AsSystem.ps1', 'Set-PowerPlan.ps1', 'Set-StartPins.ps1', 'Set-Hypervisor.ps1', 'Set-Wallpapers.ps1', 'Remove-AppLeftovers.ps1', 'Restore-Updates.ps1', 'Install-Runtimes.ps1') {
-            Test-Path -LiteralPath (Join-Path $tools $f) | Should -BeTrue -Because "$f is used from Program Files\Domain OS\Tools"
-        }
-        # every script Undo-DomainOS.ps1 starts or dot-sources from $PSScriptRoot is copied
-        $undoText = Get-Content -Raw (Join-Path $script:sb.Exe 'Undo-DomainOS.ps1')
-        foreach ($m in [regex]::Matches($undoText, "Join-Path \`$PSScriptRoot '([^']+\.ps1)'")) { Test-Path -LiteralPath (Join-Path $tools $m.Groups[1].Value) | Should -BeTrue -Because "Undo uses $($m.Groups[1].Value)" }
-        $allow = @(Get-Content -LiteralPath (Join-Path $tools 'undo-allowlist.txt') -Encoding UTF8)
-        $allow | Should -Contain 'S|SysMain'
-        $allow.Count | Should -BeGreaterOrEqual 50
-        Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'Domain OS/Guide/whats-new.html') | Should -BeTrue
+        Test-Path -LiteralPath (Join-Path $app 'Tools') | Should -BeFalse -Because 'Setup carries the scripts since 2.5.12'
+        Test-Path -LiteralPath (Join-Path $app 'Guide') | Should -BeFalse
+        foreach ($l in 'Undo Domain OS', 'Check Domain OS', 'First steps (drivers)') { Test-Path -LiteralPath (Join-Path $menu "$l.lnk") | Should -BeFalse }
         $names = $global:DosShortcuts | ForEach-Object { Split-Path -Leaf $_.Path }
-        foreach ($n in 'Undo Domain OS.lnk', "What's new in Domain OS.lnk", 'First steps (drivers).lnk') { $names | Should -Contain $n }
-        ($global:DosShortcuts | Where-Object { $_.Path -like '*Undo Domain OS.lnk' }).Arguments | Should -Match 'Undo-DomainOS\.ps1'
+        $names | Should -Contain 'Domain OS Setup.lnk'
+        $names | Should -Not -Contain 'Undo Domain OS.lnk'
+        ($global:DosShortcuts | Where-Object { $_.Path -like '*Domain OS Setup.lnk' }).TargetPath | Should -Match 'Setup[\\/]DomainOS-Setup\.exe$'
     }
     It 'Tools: refuses (exit 1) when the task files cannot be read (allow-list too short)' {
         Get-ChildItem -LiteralPath $script:sb.Tasks -Filter *.yml | Remove-Item
@@ -46,31 +46,6 @@ Describe 'Install-DomainOS.ps1 -Part Tools / Scheduler / WhatsNew / Guide' {
     It 'Scheduler: refuses when DomainScheduler.exe is not in the playbook' {
         Remove-Item -LiteralPath (Join-Path $script:sb.Exe 'DomainScheduler.exe')
         (Invoke-DosScript $script:inst @{ Part = 'Scheduler' }).Code | Should -Be 1
-    }
-    It 'WhatsNew: the logon task opens whats-new.html once per account and version' {
-        (Invoke-DosScript $script:inst @{ Part = 'Tools' }).Code | Should -Be 0
-        $null = Invoke-DosScript $script:inst @{ Part = 'WhatsNew' }   # stops at the principal on Linux (SID translation); the action is built before
-        $a = $global:DosActions | Select-Object -Last 1
-        $a | Should -Not -BeNullOrEmpty
-        $a.Execute | Should -Match 'conhost\.exe$'
-        $ver = ([xml](Get-Content -Raw (Join-Path $script:sb.Playbook 'playbook.conf'))).Playbook.Version
-        $a.Arguments | Should -Match ([regex]::Escape("shown-whatsnew-$ver"))
-        $lad = Join-Path $script:sb.Root 'user1'; $rec = Join-Path $script:sb.Root 'opened.txt'
-        @(Invoke-DosLogonCommand $a.Arguments $lad $rec) | Should -Be @((Join-Path $env:ProgramFiles 'Domain OS/Guide/whats-new.html'))
-        @(Invoke-DosLogonCommand $a.Arguments $lad $rec).Count | Should -Be 1 -Because 'the second sign-in does not open it again'
-        @(Invoke-DosLogonCommand $a.Arguments (Join-Path $script:sb.Root 'user2') $rec).Count | Should -Be 2 -Because 'another account sees it once too'
-    }
-    It 'Guide: the logon task runs New-DriverGuide.ps1 once per account' {
-        (Invoke-DosScript $script:inst @{ Part = 'Tools' }).Code | Should -Be 0
-        $rec = Join-Path $script:sb.Root 'guide-ran.txt'
-        Set-Content -LiteralPath (Join-Path $env:ProgramFiles 'Domain OS/Guide/New-DriverGuide.ps1') -Value "Add-Content -LiteralPath '$rec' -Value ran"
-        $null = Invoke-DosScript $script:inst @{ Part = 'Guide' }
-        $a = $global:DosActions | Select-Object -Last 1
-        $a.Arguments | Should -Match 'shown-guide'
-        $lad = Join-Path $script:sb.Root 'user1'
-        $null = Invoke-DosLogonCommand $a.Arguments $lad (Join-Path $script:sb.Root 'x.txt')
-        $null = Invoke-DosLogonCommand $a.Arguments $lad (Join-Path $script:sb.Root 'x.txt')
-        @(Get-Content -LiteralPath $rec).Count | Should -Be 1
     }
     It 'Tools: removes an installed Domain Net (2.4.12-2.5.2) and does not install it' {
         $net = Join-Path $env:ProgramFiles 'Domain OS/Net'; $netData = Join-Path $env:ProgramData 'Domain OS/Net'
@@ -100,7 +75,7 @@ Describe 'Undo-DomainOS.ps1' {
         Initialize-DosWorldFromTasks $script:sb.Tasks
         $r = Invoke-DosScript (Join-Path $script:sb.Exe 'Install-DomainOS.ps1') @{ Part = 'Tools' }
         if ($r.Code -ne 0) { throw "Install -Part Tools failed: $($r.Out)" }
-        $script:undo = Join-Path $env:ProgramFiles 'Domain OS/Tools/Undo-DomainOS.ps1'
+        $script:undo = Join-Path $script:sb.Exe 'Undo-DomainOS.ps1'   # since 2.5.12 Undo runs from Setup's unpacked files
         $script:state = Join-Path $script:sb.Undo 'state.json'
         $prio = 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl'
         $hags = 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'
@@ -296,13 +271,12 @@ Describe 'Undo-DomainOS.ps1' {
         }
     }
 
-    It 'an incomplete undo keeps the saved state, the tools and the Start menu folder, and schedules no deletion' {
+    It 'an incomplete undo keeps the saved state and the Start menu folder, and schedules no deletion' {
         $menu = Join-Path $env:ProgramData 'Microsoft/Windows/Start Menu/Programs/Domain OS'
         Test-Path -LiteralPath $menu | Should -BeTrue
         $r = Invoke-DosScript $script:undo
         $r.Code | Should -Be 1
         Test-Path -LiteralPath $menu | Should -BeTrue
-        Test-Path -LiteralPath (Join-Path $env:ProgramFiles 'Domain OS/Tools/Undo-DomainOS.ps1') | Should -BeTrue
         $global:DosRegisteredTasks | Where-Object Name -eq 'Domain OS cleanup after Undo' | Should -BeNullOrEmpty
         $r.Out | Should -Match 'KEPT'
         Test-Path -LiteralPath (Join-Path $env:DosUserDesktop 'Domain OS undo log.txt') | Should -BeTrue
@@ -331,7 +305,9 @@ Describe 'Undo-DomainOS.ps1' {
     }
 
     It 'an untrusted undo-allowlist.txt: no registry value, service or task is restored, the state is kept' {
-        $global:DosOwners[[IO.Path]::GetFullPath((Join-Path $env:ProgramFiles 'Domain OS/Tools/undo-allowlist.txt'))] = 'S-1-5-21-1-2-3-1002'
+        $planted = Join-Path $script:sb.Exe 'undo-allowlist.txt'   # a list next to Undo wins over the task files: it must be trusted
+        Set-Content -LiteralPath $planted -Value 'S|WinDefend' -Encoding UTF8
+        $global:DosOwners[[IO.Path]::GetFullPath($planted)] = 'S-1-5-21-1-2-3-1002'
         $r = Invoke-DosScript $script:undo
         $r.Code | Should -Be 1
         Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl' 'Win32PrioritySeparation' | Should -Be 24
@@ -341,7 +317,7 @@ Describe 'Undo-DomainOS.ps1' {
     }
 
     It 'the SYSTEM step missing: the items count as failed and the state is kept' {
-        Remove-Item -LiteralPath (Join-Path $env:ProgramFiles 'Domain OS/Tools/Undo-AsSystem.ps1')
+        Remove-Item -LiteralPath (Join-Path $script:sb.Exe 'Undo-AsSystem.ps1')
         $r = Invoke-DosScript $script:undo
         $r.Code | Should -Be 1
         $r.Out | Should -Match 'FAILED the SYSTEM step'

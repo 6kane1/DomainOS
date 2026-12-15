@@ -58,7 +58,8 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $exe = Join-Path $repo 'playbook\Executables'
 $tasksDir = Join-Path $repo 'playbook\Configuration\Tasks'
 $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-$tools = Join-Path $env:ProgramFiles 'Domain OS\Tools'
+$tools = Join-Path $env:ProgramFiles 'Domain OS\Tools'   # versions up to 2.5.11 only: must not be there since 2.5.12
+$startMenu = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS'
 . (Join-Path $exe 'DomainOS-Common.ps1')
 $data = $DomainOSData
 
@@ -251,6 +252,9 @@ if ($Setup) {
     }
     if (-not (Get-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain OS Setup check' -ErrorAction SilentlyContinue)) { Fail 'the task for the check after the restart is missing' }
     if (@(Get-ChildItem -LiteralPath (Join-Path $env:ProgramFiles 'Domain OS\Setup') -Directory -ErrorAction SilentlyContinue).Count) { Fail 'the unpacked playbook is still in Program Files' }
+    if (Test-Path -LiteralPath $tools) { Fail "the install left loose scripts in $tools" }
+    if (-not (Test-Path -LiteralPath (Join-Path $startMenu 'Domain OS Setup.lnk'))) { Fail 'Start menu: Domain OS Setup.lnk is missing' }
+    foreach ($l in 'Check Domain OS', 'Undo Domain OS', 'First steps (drivers)', "What's new in Domain OS", 'Install runtimes', 'Give Windows Update back its defaults') { if (Test-Path -LiteralPath (Join-Path $startMenu "$l.lnk")) { Fail "Start menu: $l.lnk is still there" } }
 } else {
     Step '2. Save-State, tools, options record, Restore-Defaults (as main.yml)'
     $r = Invoke-Ps (Join-Path $exe 'Save-State.ps1') @() $exe
@@ -258,9 +262,9 @@ if ($Setup) {
     if (-not (Test-Path -LiteralPath (Join-Path $data 'Undo\state.json'))) { Fail 'Save-State.ps1 wrote no state.json' }
     $r = Invoke-Ps (Join-Path $exe 'Install-DomainOS.ps1') @('-Part', 'Tools') $exe
     if ($r.Code -ne 0) { Fail "Install-DomainOS.ps1 -Part Tools exit code $($r.Code)" }
-    foreach ($f in 'Undo-DomainOS.ps1', 'Undo-AsSystem.ps1', 'Check-DomainOS.ps1', 'DomainOS-Common.ps1', 'expected.json', 'undo-allowlist.txt') {
-        if (-not (Test-Path -LiteralPath (Join-Path $tools $f))) { Fail "Install-DomainOS.ps1 -Part Tools did not install $f" }
-    }
+    # Since 2.5.12 no loose scripts: no Tools folder, no shortcuts to them (Domain OS Setup carries Check and Undo).
+    if (Test-Path -LiteralPath $tools) { Fail "Install-DomainOS.ps1 -Part Tools left $tools" }
+    foreach ($l in 'Check Domain OS', 'Undo Domain OS', 'First steps (drivers)', 'Install runtimes') { if (Test-Path -LiteralPath (Join-Path $startMenu "$l.lnk")) { Fail "Start menu: $l.lnk is still there" } }
     # Tasks\options.yml: the key emptied, one value per ticked option (= 1).
     $optSub = 'SOFTWARE\Domain OS\Options'
     try { $hklm.DeleteSubKeyTree($optSub, $false) } catch { }
@@ -417,7 +421,7 @@ if ($Setup) {
     }
 }
 
-Step '5. Undo Domain OS (Program Files\Domain OS\Tools\Undo-DomainOS.ps1)'
+Step '5. Undo Domain OS (DomainOS-Setup.exe --silent --undo, or Undo-DomainOS.ps1 of the playbook)'
 if (-not $Setup) {   # Setup ran Set-Wallpapers.ps1 itself
 # The wallpaper state as Set-Wallpapers.ps1 saves it on a real install: apps.yml has already set both Spotlight values
 # to 0 then, so its own copy says 0/0 (the cause of the lock screen staying on "Picture" before 2.5.3).
@@ -433,8 +437,18 @@ $desk = [Environment]::GetFolderPath('Desktop')
 if ($desk) { New-Item -ItemType Directory -Force -Path $desk | Out-Null }
 $deskLog = Join-Path $desk 'Domain OS undo log.txt'
 Remove-Item -LiteralPath $deskLog -ErrorAction SilentlyContinue
-$r = Invoke-Ps (Join-Path $tools 'Undo-DomainOS.ps1') @() $tools
-if ($r.Code -ne 0) { Fail "Undo-DomainOS.ps1 exit code $($r.Code)" }
+if ($Setup) {
+    # the copy Setup keeps in Program Files (as from the Start menu shortcut), not the downloaded file
+    $copy = Join-Path $env:ProgramFiles 'Domain OS\Setup\DomainOS-Setup.exe'
+    if (-not (Test-Path -LiteralPath $copy)) { Fail "$copy is missing" }
+    $uo = Join-Path (Split-Path -Parent $Out) 'setup-undo.txt'
+    $p = Start-Process -FilePath $copy -ArgumentList '--silent', '--undo' -RedirectStandardOutput $uo -PassThru
+    $null = $p.Handle
+    if (-not $p.WaitForExit(20 * 60 * 1000)) { $p.Kill(); Fail 'Setup --undo did not end within 20 minutes' }
+    $r = @{ Code = $p.ExitCode; Out = (Get-Content -LiteralPath $uo -Raw -Encoding UTF8) }
+    Write-Host "setup --undo: exit code $($r.Code)"
+} else { $r = Invoke-Ps (Join-Path $exe 'Undo-DomainOS.ps1') @() $exe }
+if ($r.Code -ne 0) { ($r.Out -split "`n") | Select-Object -Last 40 | ForEach-Object { Write-Host "    | $_" }; Fail "Undo exit code $($r.Code)" }
 if (-not (Test-Path -LiteralPath $deskLog)) { Fail "Undo left no log on the desktop ($deskLog)" }
 else {
     $dl = @(Get-Content -LiteralPath $deskLog -Encoding UTF8)

@@ -196,12 +196,12 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:40",
+   "src": "main.yml:42",
    "status": "Installing Undo Domain OS"
   },
   {
    "kind": "run",
-   "src": "main.yml:41",
+   "src": "main.yml:43",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Install-DomainOS.ps1\" -Part Tools",
    "exeDir": "true",
@@ -441,12 +441,12 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:58",
+   "src": "main.yml:60",
    "status": "Putting back settings earlier versions changed"
   },
   {
    "kind": "run",
-   "src": "main.yml:59",
+   "src": "main.yml:61",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Restore-Defaults.ps1\"",
    "exeDir": "true",
@@ -458,7 +458,7 @@
   },
   {
    "kind": "run",
-   "src": "main.yml:66",
+   "src": "main.yml:68",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Restore-Defaults.ps1\" -User",
    "runas": "currentUserElevated",
@@ -471,7 +471,7 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:75",
+   "src": "main.yml:77",
    "status": "Removing preinstalled apps"
   },
   {
@@ -1167,7 +1167,7 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:78",
+   "src": "main.yml:80",
    "status": "Privacy and advertising"
   },
   {
@@ -1726,7 +1726,7 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:81",
+   "src": "main.yml:83",
    "status": "Services and background work"
   },
   {
@@ -2162,7 +2162,7 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:85",
+   "src": "main.yml:87",
    "status": "Windows Update"
   },
   {
@@ -2260,7 +2260,7 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:88",
+   "src": "main.yml:90",
    "status": "Gaming settings"
   },
   {
@@ -2537,7 +2537,7 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:91",
+   "src": "main.yml:93",
    "status": "Interface"
   },
   {
@@ -2795,7 +2795,7 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:94",
+   "src": "main.yml:96",
    "status": "Installing Domain OS tools"
   },
   {
@@ -2835,21 +2835,8 @@
    }
   },
   {
-   "kind": "run",
-   "src": "Tasks/software.yml:34",
-   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-   "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Install-DomainOS.ps1\" -Part WhatsNew",
-   "runas": "currentUserElevated",
-   "exeDir": "true",
-   "wait": "true",
-   "weight": "1",
-   "handleExitCodes": {
-    "!0": "Halt"
-   }
-  },
-  {
    "kind": "registryValue",
-   "src": "Tasks/software.yml:48",
+   "src": "Tasks/software.yml:37",
    "path": "HKCU\\Control Panel\\Desktop",
    "value": "JPEGImportQuality",
    "data": "100",
@@ -2859,13 +2846,13 @@
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:49",
+   "src": "Tasks/software.yml:38",
    "status": "Setting the Domain OS wallpapers",
    "option": "wallpaper"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:50",
+   "src": "Tasks/software.yml:39",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Wallpapers.ps1\"",
    "runas": "currentUserElevated",
@@ -2879,13 +2866,13 @@
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:62",
+   "src": "Tasks/software.yml:51",
    "status": "Creating the Domain OS power plan",
    "option": "power-plan"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:63",
+   "src": "Tasks/software.yml:52",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-PowerPlan.ps1\"",
    "exeDir": "true",
@@ -2898,13 +2885,13 @@
   },
   {
    "kind": "writeStatus",
-   "src": "Tasks/software.yml:74",
+   "src": "Tasks/software.yml:63",
    "status": "Cleaning the Start menu of removed apps",
    "option": "apps-basic"
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:75",
+   "src": "Tasks/software.yml:64",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Remove-AppLeftovers.ps1\"",
    "runas": "currentUserElevated",
@@ -2918,7 +2905,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:84",
+   "src": "Tasks/software.yml:73",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Remove-AppLeftovers.ps1\" -Max",
    "runas": "currentUserElevated",
@@ -2932,7 +2919,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:95",
+   "src": "Tasks/software.yml:84",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-StartPins.ps1\"",
    "runas": "currentUserElevated",
@@ -2946,7 +2933,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/software.yml:107",
+   "src": "Tasks/software.yml:96",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Taskbar.ps1\"",
    "runas": "currentUserElevated",
@@ -2960,12 +2947,12 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:102",
+   "src": "main.yml:104",
    "status": "Checking that every change is in place"
   },
   {
    "kind": "run",
-   "src": "main.yml:103",
+   "src": "main.yml:105",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Check-DomainOS.ps1\" -AfterInstall",
    "runas": "currentUserElevated",
@@ -2978,7 +2965,7 @@
   },
   {
    "kind": "run",
-   "src": "main.yml:114",
+   "src": "main.yml:116",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Install-DomainOS.ps1\" -Part Finish",
    "runas": "currentUserElevated",
@@ -2991,7 +2978,7 @@
   },
   {
    "kind": "writeStatus",
-   "src": "main.yml:123",
+   "src": "main.yml:125",
    "status": "Finished. Restart the computer."
   }
  ]

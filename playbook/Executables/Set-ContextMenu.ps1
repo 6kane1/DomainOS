@@ -6,7 +6,8 @@
     folders and their empty  "Terminal here as administrator" (Windows Terminal, else PowerShell) and
     space:                   "Show / hide hidden files"
     desktop:                 a "Domain OS" submenu: restart Explorer, close programs that do not respond, open Toolbox
-  Every entry runs DomainOS-Menu.ps1 (Tools folder) without a console window (conhost --headless). Nothing is deleted
+  Every entry runs DomainOS-Menu.ps1 without a console window (conhost --headless). It is the one script Domain OS
+  keeps on the PC (owner 2026-12-15): Program Files\Domain OS\DomainOS-Menu.ps1, where only administrators can write. Nothing is deleted
   or forced: "close programs that do not respond" closes only those Windows itself marks "Not responding".
   The texts follow the Windows display language at install time (Russian or English).
   "Undo Domain OS" (or -Restore) removes every key it added (marker Undo\contextmenu.flag); the full Windows 10 style
@@ -41,13 +42,16 @@ try {
             if (Test-Path -LiteralPath $k) { try { Remove-Item -LiteralPath $k -Recurse -Force -ErrorAction Stop } catch { $left++; Write-Log "FAILED to remove $k : $($_.Exception.Message)" } }
         }
         Remove-Item -LiteralPath $mark -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath (Join-Path $env:ProgramFiles 'Domain OS\DomainOS-Menu.ps1') -Force -ErrorAction SilentlyContinue
         Write-Log 'Right-click menu entries removed'
         if ($left) { exit 1 } else { exit 0 }
     }
     $ru = (Get-UICulture).Name -like 'ru*'
     function T([string]$en, [string]$rus) { if ($ru) { $rus } else { $en } }
     $app = Join-Path $env:ProgramFiles 'Domain OS'
-    $menuPs = Join-Path $app 'Tools\DomainOS-Menu.ps1'
+    $menuPs = Join-Path $app 'DomainOS-Menu.ps1'
+    New-Item -ItemType Directory -Force -Path $app | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'DomainOS-Menu.ps1') -Destination $menuPs -Force
     $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
     function Cmd([string]$action, [string]$arg) {   # no console window: conhost --headless hosts PowerShell invisibly

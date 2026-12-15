@@ -441,7 +441,7 @@ function global:Invoke-DosPropCases([int]$FirstSeed, [int]$Count) {
         $global:DosProp.ItemValueKeys = New-Object 'System.Collections.Generic.HashSet[string]'
         foreach ($it in $u.Reg) { [void]$global:DosProp.ItemValueKeys.Add("V|$($it.Key)|$($it.Name.ToLower())") }
         $global:DosProp.Save = Join-Path $sb.Exe 'Save-State.ps1'
-        $global:DosProp.Undo = Join-Path $env:ProgramFiles 'Domain OS/Tools/Undo-DomainOS.ps1'
+        $global:DosProp.Undo = Join-Path $sb.Exe 'Undo-DomainOS.ps1'
         $global:DosProp.StateFile = Join-Path $sb.Undo 'state.json'
         $global:DosProp.OrigFile = Join-Path $sb.Undo 'state.original.json'
 

@@ -1201,14 +1201,10 @@ def area_D(R, ctx):
             if re.search(r'(sc(\.exe)?\s+(config|delete)\s+(sysmain|windefend|wscsvc))|DisableAntiSpyware|EnableVirtualizationBasedSecurity|HypervisorEnforcedCodeIntegrity', t, re.I):
                 probs.append(f'{rel(ctx, f)}:{s["line"]}: string touches a protected component: {t[:100]}')
     R.check(D, 'no script touches Defender, VBS/HVCI, TPM, Secure Boot or SysMain (code, not comments)', probs)
-    # every script is used; Install -Part Tools copies what Undo needs
+    # every script is used; since 2.5.12 nothing is copied to Program Files\Domain OS\Tools (Setup carries the scripts)
     inst = open(os.path.join(pb.exe, 'Install-DomainOS.ps1'), encoding='utf-8-sig').read()
-    copied = set()
-    for line in inst.split('\n'):
-        if 'Copy-Item' in line and '$tools' in line:
-            copied |= set(re.findall(r"Join-Path \$here '([^']+\.(?:ps1|json))'", line))
-    if not copied:
-        R.add(D, 'Install-DomainOS -Part Tools copy list found', FAIL, 'no "Copy-Item ... -Destination $tools" line in Install-DomainOS.ps1')
+    if re.search(r"Copy-Item[^\n]*\$tools", inst) or re.search(r"Join-Path \$app 'Tools'\s*\n\s*New-Item", inst):
+        R.add(D, 'Install-DomainOS.ps1 installs no loose scripts (Tools folder)', FAIL, 'a Copy-Item into $tools is back')
     alltext = '\n'.join(open(f, encoding='utf-8-sig', errors='replace').read() for f in files) + '\n'.join(
         open(os.path.join(pb.root, r_), encoding='utf-8').read() for r_ in pb.docs)
     probs = []
@@ -1222,12 +1218,9 @@ def area_D(R, ctx):
     probs = []
     undo = open(os.path.join(pb.exe, 'Undo-DomainOS.ps1'), encoding='utf-8-sig').read()
     for need in set(re.findall(r"Join-Path \$PSScriptRoot '([^']+\.ps1)'", undo)):
-        if need not in copied:
-            probs.append(f'Undo-DomainOS.ps1 uses {need} from its own folder but Install-DomainOS.ps1 -Part Tools does not copy it')
-    for c in copied:
-        if not os.path.isfile(os.path.join(pb.exe, c)):
-            probs.append(f'Install-DomainOS.ps1 -Part Tools copies {c}, which does not exist')
-    R.check(D, 'Install-DomainOS -Part Tools copies every script Undo runs from Program Files', probs)
+        if not os.path.isfile(os.path.join(pb.exe, need)):
+            probs.append(f'Undo-DomainOS.ps1 uses {need} from its own folder, which is not in Executables')
+    R.check(D, 'every script Undo runs from its own folder is in Executables (Setup unpacks them together)', probs)
     # scripts that write the protected data folder use DomainOS-Common and never trust a file without Test-DomainOSFile
     probs = []
     for f in files:

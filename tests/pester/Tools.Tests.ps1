@@ -50,34 +50,6 @@ Describe 'Set-DevicePower.ps1' {
     }
 }
 
-Describe 'Restore-Updates.ps1 ("Give Windows Update back its defaults")' {
-    BeforeEach {
-        Reset-DosWorld; $script:sb = New-DosSandbox
-        $script:wu = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'; $script:opt = 'HKLM\SOFTWARE\Domain OS\Options'
-        foreach ($n in 'TargetReleaseVersion', 'ProductVersion', 'TargetReleaseVersionInfo', 'ExcludeWUDriversInQualityUpdate') { Set-DosRegValue $script:wu $n 'DWord' 1 }
-        Set-DosRegValue 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching' 'SearchOrderConfig' 'DWord' 0
-        foreach ($n in 'updates-no-feature', 'updates-no-drivers', 'ui-dark') { Set-DosRegValue $script:opt $n 'DWord' 1 }
-    }
-    AfterEach { Remove-DosSandbox $script:sb }
-    It 'takes the values away and the two options out of the record, so Check no longer expects them' {
-        $r = Invoke-DosScript (Join-Path $script:sb.Exe 'Restore-Updates.ps1')
-        $r.Code | Should -Be 0 -Because $r.Out
-        (Get-DosRegValues $script:wu).Count | Should -Be 0
-        Get-DosRegValue 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching' 'SearchOrderConfig' | Should -Be 1
-        @((Get-DosRegValues $script:opt).Keys) | Should -Be @('ui-dark')
-        $r.Out | Should -Match 'Still set by Domain OS.*preview builds'
-    }
-    It 'says so and ends with 1 when a value cannot be removed' {
-        $keep = ${function:global:Remove-ItemProperty}
-        try {
-            ${function:global:Remove-ItemProperty} = { [CmdletBinding()] param([string[]]$LiteralPath, [string[]]$Name, [switch]$Force) Write-Error 'Access is denied' }
-            $r = Invoke-DosScript (Join-Path $script:sb.Exe 'Restore-Updates.ps1')
-        } finally { ${function:global:Remove-ItemProperty} = $keep }
-        $r.Code | Should -Be 1
-        $r.Out | Should -Match 'FAILED: not everything .*TargetReleaseVersion'
-    }
-}
-
 Describe 'Set-PowerPlan.ps1 -Restore' {
     BeforeEach {
         Reset-DosWorld; $script:sb = New-DosSandbox

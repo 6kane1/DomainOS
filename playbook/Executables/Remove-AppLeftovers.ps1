@@ -116,21 +116,8 @@ if (Test-Path -LiteralPath $startPkg) {
 Get-Process -Name 'StartMenuExperienceHost' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Write-Log ("Leftovers of removed apps ({0}{1}): {2} removed" -f ($(if ($Max) { 'maximum list' } else { 'basic list' })), ($(if ($UserOnly) { ', at sign-in' } else { '' })), $removed)
 
-# Once more at the next sign-in of this account (first sign-ins after the install can register apps again).
-if (-not $UserOnly) {
-    try {
-        $tools = Join-Path $env:ProgramFiles 'Domain OS\Tools'
-        New-Item -ItemType Directory -Force -Path $tools | Out-Null
-        $target = Join-Path $tools 'Remove-AppLeftovers.ps1'
-        if ($PSCommandPath -and ($PSCommandPath -ne $target)) { Copy-Item -Path $PSCommandPath -Destination $target -Force }
-        $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        $cmd = "`"$ps`" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$target`" -UserOnly" + $(if ($Max) { ' -Max' } else { '' })
-        $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
-        New-Item -Path $key -Force | Out-Null
-        Set-ItemProperty -Path $key -Name ('DomainOS-AppLeftovers' + $(if ($Max) { '-Max' } else { '' })) -Value $cmd
-        Write-Log 'Check again at the next sign-in: scheduled'
-    } catch { $failed++; Write-Log "FAILED: check at the next sign-in not scheduled: $($_.Exception.Message)" }
-}
+# Once more at the next sign-in of this account (first sign-ins after the install can register apps again): since
+# 2.5.12 Domain OS Setup runs this script with -UserOnly after the install restart, so no copy is kept on the PC.
 # The run at sign-in (-UserOnly) has no one reading its exit code: it always ends with 0.
 if ($failed -gt 0 -and -not $UserOnly) { Write-Log "FAILED: $failed app(s) could not be removed (see above)"; exit 1 }
 exit 0

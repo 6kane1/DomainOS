@@ -100,7 +100,7 @@ Describe 'Minimal reproductions of what the property tests found' {
         $r = Invoke-DosScript (Join-Path $script:sb.Exe 'Save-State.ps1')
         $r.Code | Should -Be 0 -Because $r.Out
         Set-DosRegValue "$ck\InprocServer32" '' 'String' ([string]$item[0].data)    # what the install does
-        $r = Invoke-DosScript (Join-Path $env:ProgramFiles 'Domain OS/Tools/Undo-DomainOS.ps1')
+        $r = Invoke-DosScript (Join-Path $script:sb.Exe 'Undo-DomainOS.ps1')
         $r.Code | Should -Be 0 -Because $r.Out
         Test-DosRegKey $ck | Should -BeTrue -Because 'the key was there before'
         (Get-DosRegValues "$ck\InprocServer32").Contains('') | Should -BeFalse -Because 'the empty default value of InprocServer32 switches the classic menu on; it was not there before the install'

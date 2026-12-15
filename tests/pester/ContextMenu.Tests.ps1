@@ -15,7 +15,7 @@ Describe 'Set-ContextMenu.ps1' {
             Test-DosRegKey "$cls\$k\command" | Should -BeTrue -Because "$k is added"
             $c = Get-DosRegValue "$cls\$k\command" '(default)'
             $c | Should -Match 'conhost\.exe" --headless' -Because 'no console window flashes'
-            $c | Should -Match 'Tools[\\/]DomainOS-Menu\.ps1" -Action (Hash|Unblock|AdminTerminal|Hidden)'
+            $c | Should -Match 'Domain OS[\\/]DomainOS-Menu\.ps1" -Action (Hash|Unblock|AdminTerminal|Hidden)'
             Get-DosRegValue "$cls\$k" 'MUIVerb' | Should -Not -BeNullOrEmpty
         }
         Get-DosRegValue "$cls\*\shell\DomainOS.Hash\command" '(default)' | Should -Match '-Path "%1"$'

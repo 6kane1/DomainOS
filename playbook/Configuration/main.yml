@@ -35,8 +35,10 @@ actions:
     errorAction: Halt
     handleExitCodes: {'!0': Halt}
 
-  # Then the undo tools: "Undo Domain OS" in the Start menu (Program Files\Domain OS\Tools, with the list of what it
-  # may restore), so it is on the PC even if the install stops part-way. Still before any change, so a failure halts.
+  # Then the way back: Undo is part of Domain OS Setup, so it is on the PC even if the install stops part-way. Still
+  # before any change, so a failure halts. Since 2.5.12 Undo is part of Domain OS Setup, which copies itself to Program Files\Domain OS\Setup before this
+  # install starts: Part Tools takes off what earlier versions installed as loose scripts and puts the Setup shortcut
+  # into the Start menu.
   - !writeStatus: {status: 'Installing Undo Domain OS'}
   - !run:
     exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'

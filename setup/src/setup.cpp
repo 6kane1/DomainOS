@@ -17,6 +17,7 @@
 //   --update started by an older Setup after it downloaded this file: installs at once with the options of this PC.
 //   Sections (the tabs): Setup (options, install), Check (Check Domain OS), Update (the signed list on the site, see
 //            kUpdateKeys) and Undo (Undo-DomainOS.ps1). On a PC without Domain OS only Setup is open.
+//   --silent --undo  Undo Domain OS without the window (exit 0 complete, 1 not complete, 2 nothing saved).
 //   --silent the same checks and the same install without the window: --options default | all | a,b,c (none given: the
 //            earlier choice of this PC, else the defaults). The text goes to standard output when there is one. Exit
 //            code: 0 installed (restart Windows; the check window comes at the next sign-in), 1 the install stopped
@@ -343,10 +344,10 @@ const OptText kOptText[] = {
 	 "A Domain OS wallpaper slideshow on the desktop and a lock screen picture. Your current wallpaper is saved for Undo.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 	{"updates-no-feature", "Остаться на Windows 26H2", "Hold Windows on 26H2", "Без новых версий Windows, обновления безопасности идут", "No feature updates, security updates still come",
 	 "Windows остаётся на 26H2 (с 25H2 один раз обновится до неё) и не переходит на следующую сама. Обновления безопасности и накопительные обновления приходят как обычно, у 26H2 до октября 2028.",
-	 "Windows stays on 26H2 (a PC on 25H2 gets that one update) and does not move to the next version by itself. Security and cumulative updates come as usual, for 26H2 until October 2028.", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
+	 "Windows stays on 26H2 (a PC on 25H2 gets that one update) and does not move to the next version by itself. Security and cumulative updates come as usual, for 26H2 until October 2028.", "снять опцию в Setup", "untick it in Setup", nullptr, nullptr},
 	{"updates-no-drivers", "Без драйверов из Windows Update", "No drivers from Windows Update", "Драйверы ставите сами, с сайтов производителей", "You install drivers from the makers' sites",
-	 "Windows Update перестаёт ставить и подменять драйверы. Драйверы видеокарты, чипсета и сети ставите с сайтов производителей. Инструкция: Пуск > Domain OS > First steps (drivers).",
-	 "Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites. The guide: Start > Domain OS > First steps (drivers).", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
+	 "Windows Update перестаёт ставить и подменять драйверы. Драйверы видеокарты, чипсета и сети ставите с сайтов производителей. Инструкция: Domain OS Setup, вкладка «Проверка», кнопка «Драйверы».",
+	 "Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites. The guide: Domain OS Setup, Check, the Drivers guide button.", "снять опцию в Setup", "untick it in Setup", nullptr, nullptr},
 	{"taskbar-clean", "Чистая панель задач", "Clean taskbar", "Только кнопка Пуск, без закреплённых значков", "Only the Start button, no pins",
 	 "Убирает с панели задач поиск, виджеты, представление задач и закреплённые значки. Закрепить своё можно как обычно.",
 	 "Removes search, widgets, task view and the pinned icons from the taskbar. You can pin your own as usual.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -768,8 +769,8 @@ void RunChecks()
 		r.level = on ? 0 : 1;
 		r.state = on ? Tr("есть", "online") : Tr("нет", "offline");
 		r.detail = on ? Tr("Сеть есть, библиотеки скачаются с сайтов Microsoft.", "Online: the runtimes download from the Microsoft sites.")
-		              : Tr("Без интернета установка пройдёт, но Visual C++ и DirectX не поставятся. Их можно поставить потом: Пуск > Domain OS > Install runtimes.",
-		                   "Setup works offline, but Visual C++ and DirectX will not be installed. Install them later: Start > Domain OS > Install runtimes.");
+		              : Tr("Без интернета установка пройдёт, но Visual C++ и DirectX не поставятся. Их можно поставить потом: Domain OS Setup, «Применить» с включённой опцией библиотек.",
+		                   "Setup works offline, but Visual C++ and DirectX will not be installed. Install them later: Domain OS Setup, Apply with the runtimes option on.");
 		rows.push_back(r);
 	}
 	{
@@ -823,8 +824,8 @@ void RunChecks()
 			r.level = 1;
 			r.state = Tr("не закончена", "unfinished");
 			r.facts = {{Tr("Начата", "Started"), ver}, {Tr("Будет", "Will be"), g_version}};
-			r.fix = Tr("Поставьте Domain OS снова: установка пройдёт с начала. Либо верните всё назад: Пуск > Domain OS > Undo Domain OS.",
-			           "Install Domain OS again: it starts from the beginning. Or put everything back: Start > Domain OS > Undo Domain OS.");
+			r.fix = Tr("Поставьте Domain OS снова: установка пройдёт с начала. Либо верните всё назад: Domain OS Setup, вкладка «Откат».",
+			           "Install Domain OS again: it starts from the beginning. Or put everything back: Domain OS Setup, the Undo tab.");
 		}
 		if (newer)
 		{
@@ -839,8 +840,8 @@ void RunChecks()
 		                           "The last install was cut off, some changes may be in place. The state from before the first install is saved.")
 		         : applied ? Tr("Установка поверх: прошлые настройки Domain OS заменятся настройками этой версии, а то, что меняла снятая теперь опция, вернётся как было. Сохранённое для отката состояние останется прежним (до первой установки).",
 		                        "An update: the settings of the earlier version are replaced by this one, and what an option you now switch off had changed is put back. The state saved for Undo stays the one from before the first install.")
-		                   : Tr("Перед первым изменением сохранится всё, что Domain OS может тронуть. Undo Domain OS в меню Пуск вернёт это.",
-		                        "Everything Domain OS may touch is saved before the first change. Undo Domain OS in Start puts it back.");
+		                   : Tr("Перед первым изменением сохранится всё, что Domain OS может тронуть. Domain OS Setup, вкладка «Откат» вернёт это.",
+		                        "Everything Domain OS may touch is saved before the first change. Domain OS Setup, the Undo tab puts it back.");
 		rows.push_back(r);
 	}
 	std::lock_guard<std::mutex> l(g_mx);
@@ -876,6 +877,27 @@ bool Extract(std::string& err)
 		if (!WriteAll(path, f.data, (size_t)f.size)) { err = "could not write " + f.path; return false; }
 	}
 	return true;
+}
+
+/// The playbook files for one run (Check, Undo, the driver guide, the app clean-up): unpacked into Program Files
+/// (administrators only) when needed and deleted when the window closes. Since 2.5.12 nothing is installed as loose
+/// scripts (owner 2026-12-15). Empty when they could not be written.
+std::mutex g_unpackMx;
+std::wstring Unpacked()
+{
+	std::lock_guard<std::mutex> l(g_unpackMx);
+	std::wstring exe = PayloadDir() + L"\\Executables";
+	if (GetFileAttributesW((exe + L"\\Undo-DomainOS.ps1").c_str()) == INVALID_FILE_ATTRIBUTES)
+	{
+		std::string err;
+		if (!Extract(err)) return L"";
+	}
+	return exe;
+}
+void DropUnpacked()
+{
+	std::lock_guard<std::mutex> l(g_unpackMx);
+	DeleteTree(PayloadDir());
 }
 
 std::vector<std::string> LogLines(const std::string& tail, size_t keep)
@@ -1004,7 +1026,15 @@ void InstallThread(std::string options)
 	DeleteFileW(ProgressFile().c_str());
 	std::wstring exeDir = PayloadDir() + L"\\Executables";
 	HANDLE proc = nullptr;
+	// The copy in Program Files is the way back (Undo is part of Setup): without it, no change is made.
 	std::wstring helper = CopySelf();
+	if (helper.empty())
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		g_prog.state = "halted";
+		g_prog.error = "Setup: could not copy itself to Program Files\\Domain OS\\Setup (needed for Undo): nothing was changed";
+		return;
+	}
 	int started = Run(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + exeDir + L"\\Run-Setup.ps1\" -Options \"" + W(options) +
 	                                    L"\" -Helper \"" + helper + L"\" -UserSid \"" + UserSid() + L"\"", exeDir, false, &proc);
 	{
@@ -1150,10 +1180,45 @@ bool LoadCheck(std::string& err)
 	return true;
 }
 
+/// The driver guide (built for this PC's hardware by New-DriverGuide.ps1) or What's new, in %LOCALAPPDATA%\\Domain
+/// OS\\Guide of this account, opened by Explorer with the account's normal rights (not as administrator).
+std::atomic<bool> g_pageRun{false};
+void PageThread(bool drivers)
+{
+	std::wstring tools = Unpacked(), out = Known(FOLDERID_LocalAppData) + L"\\Domain OS\\Guide";
+	if (!tools.empty())
+	{
+		MakeDirs(out);
+		if (drivers)
+		{
+			RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + tools + L"\\Guide\\New-DriverGuide.ps1\" -NoOpen", tools + L"\\Guide", DataDir() + L"\\Setup\\guide.txt");
+			OpenAsUser(out + L"\\guide.html");
+		}
+		else if (CopyFileW((tools + L"\\Guide\\whats-new.html").c_str(), (out + L"\\whats-new.html").c_str(), FALSE)) OpenAsUser(out + L"\\whats-new.html");
+	}
+	g_pageRun = false;
+}
+void OpenPage(bool drivers)
+{
+	if (!g_pageRun.exchange(true)) std::thread(PageThread, drivers).detach();
+}
+
 void AfterThread(bool quick)
 {
 	Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Delete /TN \"") + kAfterTask + L"\" /F", L"", true);
-	std::wstring check = AppDir() + L"\\Tools\\Check-DomainOS.ps1";
+	std::wstring tools = Unpacked();
+	std::wstring check = tools + L"\\Check-DomainOS.ps1";
+	// What the removed apps left (entries Windows registers again at the first sign-ins) goes once more for this
+	// account: versions up to 2.5.11 did it from a copied script at the next sign-in.
+	static bool leftoversDone = false;
+	if (g_afterMode && quick && !tools.empty() && !leftoversDone)
+	{
+		leftoversDone = true;
+		auto chosen = [](const wchar_t* n) { return RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Options", n, RRF_RT_ANY, nullptr, nullptr, nullptr) == ERROR_SUCCESS; };
+		bool basic = chosen(L"apps-basic"), max = chosen(L"apps-max");
+		if (basic || max)
+			RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + tools + L"\\Remove-AppLeftovers.ps1\" -UserOnly" + (max ? L" -Max" : L""), tools, DataDir() + L"\\Setup\\leftovers.txt");
+	}
 	std::wstring out = DataDir() + L"\\Setup\\check.json";
 	DeleteFileW(out.c_str());
 	std::string err;
@@ -1161,7 +1226,7 @@ void AfterThread(bool quick)
 	else
 	{
 		MakeDirs(DataDir() + L"\\Setup");
-		RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause" + (quick ? L" -Quick" : L"") + L" -Json \"" + out + L"\"", AppDir() + L"\\Tools", CheckLiveFile());
+		RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause" + (quick ? L" -Quick" : L"") + L" -Json \"" + out + L"\"", tools, CheckLiveFile());
 		if (!LoadCheck(err)) err = Tr("Check Domain OS не выдал результат.", "Check Domain OS gave no result.");
 	}
 	std::lock_guard<std::mutex> l(g_mx);
@@ -1563,8 +1628,14 @@ std::atomic<bool> g_undoRun{false};
 bool g_undoAck = false, g_undoDone = false, g_undoOk = false;
 std::vector<std::string> g_undoLog;
 int g_undoItems = 0, g_undoFailed = 0, g_selUndo = 0;
-std::wstring UndoScript() { return AppDir() + L"\\Tools\\Undo-DomainOS.ps1"; }
-std::wstring UndoLive() { return AppDir() + L"\\Setup\\undo-live.txt"; }
+std::wstring UndoScript() { std::wstring d = Unpacked(); return d.empty() ? L"" : d + L"\\Undo-DomainOS.ps1"; }
+// In the account's temp folder: Undo deletes Program Files\\Domain OS and ProgramData\\Domain OS when it ends.
+std::wstring UndoLive()
+{
+	wchar_t t[MAX_PATH];
+	DWORD n = GetTempPathW(MAX_PATH, t);
+	return (n ? std::wstring(t, n) : AppDir() + L"\\") + L"DomainOS-undo-live.txt";
+}
 
 void ReadUndoInfo()
 {
@@ -1573,7 +1644,7 @@ void ReadUndoInfo()
 	if (ReadAll(DataDir() + L"\\Undo\\state.json", text))
 	{
 		json::Value v = json::Parse(text);
-		u.there = v.IsObj() && GetFileAttributesW(UndoScript().c_str()) != INVALID_FILE_ATTRIBUTES;
+		u.there = v.IsObj();
 		u.saved = v["saved"].Str().substr(0, 16);
 		std::replace(u.saved.begin(), u.saved.end(), 'T', ' ');
 		u.registry = (int)v["registry"].Arr().size(), u.services = (int)v["services"].Arr().size(), u.tasks = (int)v["tasks"].Arr().size();
@@ -1584,7 +1655,8 @@ void UndoThread()
 {
 	InstallGuard guard;
 	MakeDirs(AppDir() + L"\\Setup");
-	int code = RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + UndoScript() + L"\"", AppDir() + L"\\Tools", UndoLive());
+	std::wstring undo = UndoScript();
+	int code = undo.empty() ? 1 : RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + undo + L"\"", undo.substr(0, undo.find_last_of(L'\\')), UndoLive());
 	std::string text = ReadTail(UndoLive(), 64000);
 	int items = 0, failed = -1;
 	size_t at = text.rfind("Restored: ");
@@ -2269,8 +2341,8 @@ void PageInstall()
 		dy = DetMono(dy, s, i + 1 == p.log.size() ? "AccentText" : head ? "Text" : "Faint") - S(2);
 	}
 	dy = std::max(dy + S(10), g_L.H - g_L.status - S(160));
-	dy = DetNote(dy, Tr("Не выключайте ПК. Если установка остановится, сделанное откатывается через Undo Domain OS в меню Пуск.",
-	                    "Keep the PC on. If the install stops, what was done is undone with Undo Domain OS in Start."), false);
+	dy = DetNote(dy, Tr("Не выключайте ПК. Если установка остановится, сделанное откатывается через Domain OS Setup, вкладка «Откат».",
+	                    "Keep the PC on. If the install stops, what was done is undone with Domain OS Setup, the Undo tab."), false);
 	DetKv(dy, Tr("Журнал", "Log"), "ProgramData\\Domain OS\\Logs");
 	if (!g_running)
 	{
@@ -2317,10 +2389,10 @@ void PageDone()
 	dy = DetKv(dy, Tr("Опций", "Options"), Fmt("%d / %d", on, (int)g_opts.size()));
 	dy = DetKv(dy, Tr("Время", "Time"), Fmt("%d:%02d", secs / 60, secs % 60));
 	dy = DetGroup(dy + S(6), "");
-	dy = DetKv(dy, Tr("Откат", "Undo"), Tr("Пуск > Domain OS", "Start > Domain OS"));
+	dy = DetKv(dy, Tr("Откат", "Undo"), Tr("Setup, вкладка «Откат»", "Setup, the Undo tab"));
 	if (p.warnings > 0) dy = DetNote(dy + S(6), Tr("Предупреждения не остановили установку. Подробности в журнале setup.log.", "The warnings did not stop the install. Details are in setup.log."), true);
 	if (!taskErr.empty())
-		dy = DetNote(dy + S(6), std::string(Tr("Проверка после перезагрузки не запланирована (", "The check after the restart is not scheduled (")) + taskErr + Tr("). Запустите её сами: Пуск > Domain OS > Check Domain OS.", "). Run it yourself: Start > Domain OS > Check Domain OS."), true);
+		dy = DetNote(dy + S(6), std::string(Tr("Проверка после перезагрузки не запланирована (", "The check after the restart is not scheduled (")) + taskErr + Tr("). Запустите её сами: Domain OS Setup, вкладка «Проверка».", "). Run it yourself: Domain OS Setup, the Check tab."), true);
 	if (Button("log", g_L.d1.x - S(16), g_L.H - g_L.status - S(56), Tr("Открыть журнал", "Open the log"), false, true, &l)) OpenAsUser(SetupLog());
 }
 
@@ -2353,8 +2425,8 @@ void PageHalted()
 	{
 		dy = DetPara(dy, Tr("Шаг, который нельзя пропускать, не прошёл, и установка остановилась, чтобы не оставить Windows наполовину настроенной.",
 		                    "A step that must not be skipped failed, and the install stopped so Windows is not left half set up."));
-		dy = DetNote(dy, Tr("Всё, что уже сделано, откатывается: Пуск > Domain OS > Undo Domain OS. Пришлите журнал setup.log в Discord, в канал помощи.",
-		                    "Everything done so far can be undone: Start > Domain OS > Undo Domain OS. Send setup.log to the help channel on Discord."), true);
+		dy = DetNote(dy, Tr("Всё, что уже сделано, откатывается: Domain OS Setup, вкладка «Откат». Пришлите журнал setup.log в Discord, в канал помощи.",
+		                    "Everything done so far can be undone: Domain OS Setup, the Undo tab. Send setup.log to the help channel on Discord."), true);
 	}
 }
 
@@ -2398,7 +2470,7 @@ void PageAfter()
 	float y = Header("05 — check domain os", title, meta, &bt);
 	float l, right = g_L.c1.x - S(24);
 	// The Start menu shortcut builds the page for this PC's hardware and opens it, with the user's normal rights.
-	std::wstring guide = Known(FOLDERID_ProgramData) + L"\\Microsoft\\Windows\\Start Menu\\Programs\\Domain OS\\First steps (drivers).lnk";
+
 	if (Button("run", right, bt, Tr("Проверить", "Check"), true, !running, &l)) StartAfter(true);
 	if (Button("full", l - S(12), bt, Tr("Полная", "Full"), false, !running, &l)) StartAfter(false);
 	if (Button("zip", l - S(12), bt, g_zipRun ? Tr("Собираем", "Packing") : Tr("Архив", "Archive"), false, !running && !g_zipRun, &l)) { g_zipRun = true; std::thread(ZipThread).detach(); }
@@ -2453,7 +2525,6 @@ void PageAfter()
 	if (g_selArea >= (int)areas.size()) return;
 	const Area& ar = areas[g_selArea];
 	float dy = DetailsTop();
-	const bool drivers = GetFileAttributesW(guide.c_str()) != INVALID_FILE_ATTRIBUTES;
 	dy = DetTitle(dy, Fmt("%02d / %s", g_selArea + 1, Tr("раздел", "area")), AreaTr(ar.name), "", 0);
 	dy = DetKv(dy - S(6), "PASS", Fmt("%d", ar.pass));
 	dy = DetKv(dy, "WARN", Fmt("%d", ar.warn));
@@ -2468,7 +2539,8 @@ void PageAfter()
 		if (!r.advice.empty()) dy = DetPara(dy - S(2), r.advice, "Dim") - S(6);
 	}
 	if (!zip.empty()) dy = DetNote(dy + S(4), zip, false);
-	if (drivers && Button("drivers", g_L.d1.x - S(16), g_L.H - g_L.status - S(56), Tr("Драйверы", "Drivers guide"), false, true, &l)) OpenAsUser(guide);
+	if (Button("drivers", g_L.d1.x - S(16), g_L.H - g_L.status - S(56), g_pageRun ? Tr("Открываем", "Opening") : Tr("Драйверы", "Drivers guide"), false, !g_pageRun, &l)) OpenPage(true);
+	if (Button("whatsnew", l - S(10), g_L.H - g_L.status - S(56), Tr("Что нового", "What's new"), false, !g_pageRun, &l)) OpenPage(false);
 }
 
 /// A row of a table with a title, a line below it and a state on the right.
@@ -2876,6 +2948,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 		BlockShutdown(false);
 		return 0;
 	case WM_DESTROY:
+		if (!g_running) DropUnpacked();   // the unpacked scripts go with the window (an install still running keeps them)
 		g_quit = true;
 		PostQuitMessage(0);
 		return 0;
@@ -2902,15 +2975,28 @@ static int SilentMain()
 	std::string choice;
 	int argc = 0;
 	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
-	bool given = false, bad = false;
+	bool given = false, bad = false, undo = false;
 	for (int i = 1; argv && i < argc; i++)
 	{
 		if (!wcscmp(argv[i], L"--silent")) continue;
+		if (!wcscmp(argv[i], L"--undo")) { undo = true; continue; }
 		if (!wcscmp(argv[i], L"--options") && i + 1 < argc) { choice = U(argv[++i]); given = true; }
 		else { say("unknown argument: " + U(argv[i])); bad = true; }
 	}
 	if (argv) LocalFree(argv);
 	if (bad) return 3;
+	if (undo)
+	{
+		// --silent --undo: Undo-DomainOS.ps1 from this Setup's own files; its log goes to the output. 0 complete, 1 not.
+		ReadInstalled();
+		ReadUndoInfo();
+		if (!g_undo.there) { say("Undo: there is no saved state (Domain OS is not applied, or was undone)."); return 2; }
+		UndoThread();
+		say(ReadTail(UndoLive(), 1 << 20));
+		DropUnpacked();
+		say(g_undoOk ? Fmt("Undone: %d items, 0 failed. Restart Windows.", g_undoItems) : Fmt("Undo is not complete: %d failed (see the lines above).", g_undoFailed));
+		return g_undoOk ? 0 : 1;
+	}
 	if (given)
 	{
 		std::set<std::string> want;
@@ -2941,6 +3027,7 @@ static int SilentMain()
 		if (o.on) opts += (opts.empty() ? "" : ",") + o.name;
 	say("Options: " + opts);
 	InstallThread(opts);
+	DropUnpacked();
 	say(g_prog.state == "done" ? Fmt("Installed, %d warnings. Restart Windows.", g_prog.warnings) : "Stopped: " + g_prog.error);
 	if (!g_afterTaskError.empty()) say("The check after the restart could not be set up: " + g_afterTaskError);
 	return g_prog.state == "done" ? 0 : 1;

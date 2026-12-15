@@ -591,7 +591,7 @@ if (-not $WhatIfPreference) {
         if ($failed -gt 0) { Write-Log "$failed item(s) could not be put back (see the FAILED lines above). The saved state is KEPT: restart the computer and run Undo Domain OS again." }
         if ($toolboxKept) { Write-Log "Toolbox could not put everything back: close the game if one is running and run Undo Domain OS again. Its backups stay in $toolboxData and the program in `"C:\Program Files\Domain OS`"." }
         if ($skipped -gt 0) { Write-Log "$skipped saved item(s) are not known to this version of Undo (see the Skipped lines above), so they were left as they are. The saved state is KEPT: install the newest Domain OS and run its Undo, or set them by hand from state.json and then delete the folders." }
-        Write-Log 'Kept for that: "C:\ProgramData\Domain OS" (the saved original state), "C:\Program Files\Domain OS" (Undo itself) and Start > Domain OS.'
+        Write-Log 'Kept for that: "C:\ProgramData\Domain OS" (the saved original state), "C:\Program Files\Domain OS" (Domain OS Setup, which runs Undo) and Start > Domain OS.'
         # recorded, so Check Domain OS reports an unfinished Undo instead of comparing with the playbook's changes
         Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  undo-incomplete  {1} failed, {2} skipped' -f (Get-Date), $failed, $skipped) -Encoding UTF8
     }

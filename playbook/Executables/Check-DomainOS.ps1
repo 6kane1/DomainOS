@@ -12,7 +12,7 @@
                     as one line (what, expected, found, task file:line). Report: %ProgramData%\Domain OS\Logs\check.log.
                     Exit code 1 when anything FAILED (the install stops: main.yml handleExitCodes), 0 otherwise.
                     No health checks here (they are slow and not about the playbook).
-    (no switch)     Start > Domain OS > Check Domain OS. Asks for administrator rights. The same checks, plus: the data
+    (no switch)     Domain OS Setup, the Check tab (Setup unpacks this script for the run). Administrator rights. The same checks, plus: the data
                     folder's protection, the saved state for Undo, Undo's allow-list and tools, a dry run of
                     "Undo Domain OS -WhatIf", the \Domain OS\ scheduled tasks, the Toolbox autostart and version, the
                     installed version, FAILED lines of the last install, Domain OS errors in the event logs, and a
@@ -99,7 +99,10 @@ function Invoke-WithTimeout([scriptblock]$Block, [int]$TimeoutSec, [object[]]$Ar
 }
 
 # ---- where things are -----------------------------------------------------------------------------------------------
-$toolsDir = Join-Path $env:ProgramFiles 'Domain OS\Tools'
+# Since 2.5.12 nothing of Domain OS is installed as loose scripts: Domain OS Setup unpacks Check, Undo and their files
+# for the run, so the tools are the ones next to this script. Program Files\Domain OS\Setup holds the Setup copy.
+$toolsDir = $here
+$setupExe = Join-Path $env:ProgramFiles 'Domain OS\Setup\DomainOS-Setup.exe'
 $manifestPath = Join-Path $here 'expected.json'
 if (-not (Test-Path -LiteralPath $manifestPath)) { $manifestPath = Join-Path $toolsDir 'expected.json' }
 $logDir = Join-Path $DomainOSData 'Logs'
@@ -561,21 +564,20 @@ function Test-UndoReadiness {
             Add-Result 'PASS' $area "saved state $f" 'readable' ("saved $($s.saved), $(@($s.registry).Count) values, $(@($s.services).Count) services, $(@($s.tasks).Count) tasks")
         } catch { Add-Result 'FAIL' $area "saved state $f" 'readable' $_.Exception.Message '' 'state.original.json is a second copy of the original: ask for help before deleting anything.' }
     }
-    # Tools
-    foreach ($f in 'Undo-DomainOS.ps1', 'Undo-AsSystem.ps1', 'DomainOS-Common.ps1', 'Check-DomainOS.ps1', 'expected.json', 'undo-allowlist.txt') {
-        $p = Join-Path $toolsDir $f
-        if (-not (Test-Path -LiteralPath $p)) {
-            if (-not $applied) { Add-Result 'INFO' $area "tool $f" '' "not in $toolsDir (Domain OS is not applied, or was removed by Undo)" }
-            else { Add-Result 'FAIL' $area "tool $f" "in $toolsDir" 'not there' '' 'Apply the playbook again: it installs the tools first, before any change.' }
-        }
-        elseif (-not (Test-DomainOSFile $p)) { Add-Result 'FAIL' $area "tool $f" 'trusted owner' 'refused (see the notes)' '' 'Apply the playbook again.' }
-        else { Add-Result 'PASS' $area "tool $f" 'there, trusted owner' (Get-DomainOSOwner $p) }
+    # Domain OS Setup: the copy in Program Files that runs Check, Update and Undo (Start > Domain OS > Domain OS Setup)
+    if (-not (Test-Path -LiteralPath $setupExe)) {
+        if (-not $applied) { Add-Result 'INFO' $area 'Domain OS Setup' '' "not in $(Split-Path $setupExe) (Domain OS is not applied, or was removed by Undo)" }
+        else { Add-Result 'FAIL' $area 'Domain OS Setup' "in $(Split-Path $setupExe)" 'not there' '' 'Run Domain OS Setup again: it puts its copy there before any change.' }
     }
-    # Allow-list covers every registry value, service and task of expected.json
-    $list = Join-Path $toolsDir 'undo-allowlist.txt'
-    if ((Test-Path -LiteralPath $list) -and (Test-DomainOSFile $list) -and $manifest) {
+    elseif (-not (Test-DomainOSFile $setupExe)) { Add-Result 'FAIL' $area 'Domain OS Setup' 'trusted owner' 'refused (see the notes)' '' 'Run Domain OS Setup again.' }
+    else { Add-Result 'PASS' $area 'Domain OS Setup' 'there, trusted owner' (Get-DomainOSOwner $setupExe) }
+    $oldTools = Join-Path $env:ProgramFiles 'Domain OS\Tools'
+    if (Test-Path -LiteralPath $oldTools) { Add-Result 'INFO' $area 'Program Files\Domain OS\Tools' '' 'left by a version up to 2.5.11; the next install or update removes it' }
+    # Allow-list covers every registry value, service and task of expected.json (the list Undo builds from the task files)
+    $allowSet = Get-DomainOSAllowList $toolsDir
+    if ($allowSet -and $manifest) {
         $set = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
-        foreach ($l in @(Get-Content -LiteralPath $list -Encoding UTF8)) { if ($l) { [void]$set.Add($l) } }
+        foreach ($l in @($allowSet.Keys)) { if ($l) { [void]$set.Add($l) } }
         $missing = New-Object System.Collections.Generic.List[string]; $n = 0
         foreach ($it in $manifest.items) {
             $line = $null
@@ -584,10 +586,10 @@ function Test-UndoReadiness {
             elseif ($it.kind -eq 'scheduledTask') { $line = "T|$($it.path)" }
             if ($line) { $n++; if (-not $set.Contains($line)) { $missing.Add("$line ($(Get-Source $it))") } }
         }
-        if ($missing.Count -eq 0) { Add-Result 'PASS' $area 'undo-allowlist.txt covers every value, service and task of the playbook' "$n items" "$($set.Count) lines" }
-        else { Add-Result 'FAIL' $area 'undo-allowlist.txt does not cover everything the playbook changes' "$n items" ("missing: " + (($missing | Select-Object -First 10) -join '; ') + $(if ($missing.Count -gt 10) { " and $($missing.Count - 10) more" } else { '' })) '' 'Apply the playbook again: it writes the list from its task files.' }
+        if ($missing.Count -eq 0) { Add-Result 'PASS' $area 'Undo''s allow-list covers every value, service and task of the playbook' "$n items" "$($set.Count) lines" }
+        else { Add-Result 'FAIL' $area 'Undo''s allow-list does not cover everything the playbook changes' "$n items" ("missing: " + (($missing | Select-Object -First 10) -join '; ') + $(if ($missing.Count -gt 10) { " and $($missing.Count - 10) more" } else { '' })) '' 'Apply the playbook again: it writes the list from its task files.' }
         $own = @($set | Where-Object { $_ -like 'R|HKLM\SOFTWARE\Domain OS*' })
-        if ($own.Count -gt 0) { Add-Result 'FAIL' $area 'undo-allowlist.txt lists Domain OS'' own record' 'nothing under HKLM\SOFTWARE\Domain OS' ($own -join '; ') }
+        if ($own.Count -gt 0) { Add-Result 'FAIL' $area 'Undo''s allow-list lists Domain OS'' own record' 'nothing under HKLM\SOFTWARE\Domain OS' ($own -join '; ') }
     }
     # Dry run of Undo: shows what it would do and changes nothing (-WhatIf).
     $undoScript = Join-Path $toolsDir 'Undo-DomainOS.ps1'
@@ -731,7 +733,7 @@ function Test-InstallRecord {
         for ($i = $lines.Count - 1; $i -ge 0; $i--) { if ($lines[$i] -match '--- Domain OS runtimes ---') { $start = $i; break } }
         # case-sensitive (-cmatch): the summary line "Failed: 0" is not a failure
         $bad = @($lines[$start..($lines.Count - 1)] | Where-Object { $_ -cmatch '\bFAILED\b' })
-        foreach ($l in $bad) { Add-Result 'WARN' $area 'runtimes.log (last run)' 'no FAILED line' $l.Trim() '' 'Start > Domain OS > Install runtimes tries again.' }
+        foreach ($l in $bad) { Add-Result 'WARN' $area 'runtimes.log (last run)' 'no FAILED line' $l.Trim() '' 'Domain OS Setup, Apply with the runtimes option on, tries again.' }
     }
     $clog = Join-Path $logDir 'check.log'
     if (Test-Path -LiteralPath $clog) {
