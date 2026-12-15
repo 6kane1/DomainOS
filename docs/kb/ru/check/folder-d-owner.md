@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 190
 summary: "Владельцем %ProgramData%\\Domain OS должны быть SYSTEM, Administrators или TrustedInstaller."
-sources: ["playbook/Executables/Check-DomainOS.ps1:512"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:515"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Примените плейбук снова (он чинит папку) или выполните откат (Пуск > Domain OS > Undo Domain OS): откат делает то же самое.
+Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК) (установка чинит папку) или выполните откат (Domain OS Setup, раздел «Откат»): откат делает то же самое.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 512. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 515. Страница создана скриптом `tools/gen-kb.py`.

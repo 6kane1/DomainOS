@@ -27,15 +27,15 @@ Part of the task file: Maximum (off by default): also the Xbox app and Windows' 
 
 ## Option
 
-Option `apps-max` "Maximum: also Xbox app, Photos, Camera, Clock" in AME Wizard (off by default). Also removes the Xbox app, Photos, Camera, Clock and more. The Xbox services games need stay.
+Option `apps-max` "Remove the most" in Domain OS Setup (off by default). Also removes the Xbox app, Photos, Camera, Clock and more. The Xbox services games need stay.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install looks whether the key is there. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
+The check (the Check section of Domain OS Setup and the last step of the install) looks whether the key is there. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
 
 ## How it is undone
 
-Undo deletes this mark, so the Store can bring the app back. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo deletes this mark, so the Store can bring the app back. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

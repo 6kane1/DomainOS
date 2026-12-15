@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 590
 summary: "CacheAwareScheduling в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel задан с битом 0x10 (по умолчанию значения нет, внутри это 0x2F)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:827"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:830"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ CacheAwareScheduling в HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\ke
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 827. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 830. Страница создана скриптом `tools/gen-kb.py`.

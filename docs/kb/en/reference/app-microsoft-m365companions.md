@@ -27,15 +27,15 @@ Microsoft 365 companions (People, Files, Calendar; start with Windows).
 
 ## Option
 
-Option `apps-basic` "Remove preinstalled apps (news, Teams, Copilot, ...)" in AME Wizard (on by default). Removes ad and rarely used apps for every user and from the image new users get. Store, Xbox, Edge, Calculator and Notepad stay.
+Option `apps-basic` "Remove preinstalled apps" in Domain OS Setup (on by default). Removes ad and rarely used apps for every user and from the image new users get. Store, Xbox, Edge, Calculator and Notepad stay.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install lists the installed and provisioned packages of the family. A difference is FAIL; right after the install it stops the install. Later: an app installed again (by you or a Windows update) is INFO; provisioned again for new accounts is WARN.
+The check (the Check section of Domain OS Setup and the last step of the install) lists the installed and provisioned packages of the family. A difference is FAIL; right after the install it stops the install. Later: an app installed again (by you or a Windows update) is INFO; provisioned again for new accounts is WARN.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) does not reinstall removed apps: it lists them and you install the ones you want from the Microsoft Store (the Store itself comes back automatically). Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) does not reinstall removed apps: it lists them and you install the ones you want from the Microsoft Store (the Store itself comes back automatically). Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

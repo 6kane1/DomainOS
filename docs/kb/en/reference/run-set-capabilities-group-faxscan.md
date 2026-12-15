@@ -27,7 +27,7 @@ Part of the task file: Hardware this PC does not have (since 2.5.7; each an opti
 
 ## Option
 
-Option `cap-no-fax` "No fax and scan: remove Fax and Scan (some scanners need it)" in AME Wizard (off by default). Removes Windows Fax and Scan and switches off the Fax service. Some scanners scan only through this component.
+Option `cap-no-fax` "No fax and scan" in Domain OS Setup (off by default). Removes Windows Fax and Scan and switches off the Fax service. Some scanners scan only through this component.
 
 ## How Check verifies it
 
@@ -35,7 +35,7 @@ Check lists the Windows components of the group: still installed is WARN (the re
 
 ## How it is undone
 
-Undo Domain OS puts back what the script did, from the saved state (details in "Why" above). Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo puts back what the script did, from the saved state (details in "Why" above). Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

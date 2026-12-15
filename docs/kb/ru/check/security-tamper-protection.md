@@ -5,7 +5,7 @@ section: "check"
 area: "security"
 order: 530
 summary: "Защита от подделки Defender выключена, и программы с правами администратора могут менять его настройки."
-sources: ["playbook/Executables/Check-DomainOS.ps1:798"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:801"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 798. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 801. Страница создана скриптом `tools/gen-kb.py`.

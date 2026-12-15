@@ -160,8 +160,9 @@ $up = Read-DomainOSUpgrade $undoDir
 # The versions applied before this install ("versions" ends with this one).
 $earlier = @(@($state.versions) | Where-Object { $_ }) ; if ($earlier.Count) { $earlier = @($earlier | Select-Object -First ($earlier.Count - 1)) }
 # Stable numbers go on from the last stable one, so the stable 2.5.1 (14.12.2026) came after the test builds 2.5.2-2.5.11 and
-# holds what 2.5.11 held: it counts as 2.5.11 here. A later stable number below 2.5.11 must be added.
-$stableAs = @{ '2.5.1' = '2.5.11' }
+# holds what 2.5.11 held: it counts as 2.5.11 here. A later stable number below 2.5.11 must be added: the stable 2.5.2
+# (15.12.2026) holds what the test builds 2.5.12 and 2.5.13 held.
+$stableAs = @{ '2.5.1' = '2.5.11'; '2.5.2' = '2.5.13' }
 function Get-Order($v) { $n = "$v" -replace '[^\d\.].*$', ''; if ($stableAs.ContainsKey($n)) { $n = $stableAs[$n] }; return [version]$n }
 function Test-Older($list, [string]$than) { foreach ($v in $list) { try { if ((Get-Order $v) -lt [version]$than) { return $true } } catch { } } return $false }
 function Test-Between($list, [string]$from, [string]$to) {

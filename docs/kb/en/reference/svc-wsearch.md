@@ -28,15 +28,15 @@ Part of the task file: The user's choice (off by default): each takes a real fun
 
 ## Option
 
-Option `svc-search` "Switch off file indexing (file search gets slow)" in AME Wizard (off by default). Switches off the indexing service. File search in Start and Explorer gets slow.
+Option `svc-search` "Switch off file indexing" in Domain OS Setup (off by default). Switches off the indexing service. File search in Start and Explorer gets slow.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the start type (and whether the service runs, when the playbook stops it). A difference is FAIL; right after the install it stops the install. A service or task this Windows build does not have is SKIP. A service that is disabled but still running (a trigger started it during the install) is WARN: it stops after the restart.
+The check (the Check section of Domain OS Setup and the last step of the install) reads the start type (and whether the service runs, when the playbook stops it). A difference is FAIL; right after the install it stops the install. A service or task this Windows build does not have is SKIP. A service that is disabled but still running (a trigger started it during the install) is WARN: it stops after the restart.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

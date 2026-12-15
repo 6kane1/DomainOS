@@ -5,7 +5,7 @@ section: "check"
 area: "script-results"
 order: 110
 summary: "С опцией power-plan установка делает активной схему Domain OS (beff29ce-3f07-4f91-88d1-8ca5023c6112), а проверка читает powercfg /getactivescheme."
-sources: ["playbook/Executables/Check-DomainOS.ps1:455", "playbook/Executables/Check-DomainOS.ps1:457"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:458", "playbook/Executables/Check-DomainOS.ps1:460"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ WARN: запустите проверку ещё раз. FAIL: выберите 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 455, 457. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 458, 460. Страница создана скриптом `tools/gen-kb.py`.

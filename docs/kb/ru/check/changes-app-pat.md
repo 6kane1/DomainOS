@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 100
 summary: "Приложение, которое удаляет плейбук, снова найдено."
-sources: ["playbook/Executables/Check-DomainOS.ps1:440", "playbook/Executables/Check-DomainOS.ps1:441", "playbook/Executables/Check-DomainOS.ps1:442", "playbook/Executables/Check-DomainOS.ps1:443"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:443", "playbook/Executables/Check-DomainOS.ps1:444", "playbook/Executables/Check-DomainOS.ps1:445", "playbook/Executables/Check-DomainOS.ps1:446"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-WARN (для новых учётных записей): Windows поставит его новым учётным записям; повторное применение плейбука его удалит. WARN (staged): Windows хранит подготовленную копию; её удаляет проверка при следующем входе или следующая установка. FAIL: Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`).
+WARN (для новых учётных записей): Windows поставит его новым учётным записям; повторная установка Domain OS его удалит. WARN (staged): Windows хранит подготовленную копию; её удаляет проверка при следующем входе или следующая установка. FAIL: Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК).
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ WARN (для новых учётных записей): Windows поставит
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 440, 441, 442, 443. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 443, 444, 445, 446. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "reference"
 area: "interface"
 order: 280
 summary: "Открепляет все программы от панели задач (от имени вошедшего пользователя; исходные закрепления сохраняются для отката)."
-sources: ["playbook/Configuration/Tasks/software.yml:107", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/software.yml:96", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| запускается при установке | `taskbar-clean` | все | [software.yml:107](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/software.yml#L107) |
+| запускается при установке | `taskbar-clean` | все | [software.yml:96](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/software.yml#L96) |
 
 ## Зачем
 
@@ -25,7 +25,7 @@ generated: true
 
 ## Опция
 
-Опция `taskbar-clean` «Clean taskbar: only the Start button, no pins» (Чистая панель задач) в AME Wizard (включена по умолчанию). Убирает с панели задач поиск, виджеты, представление задач и закреплённые значки. Закрепить своё можно как обычно.
+Опция `taskbar-clean` «Чистая панель задач» в Domain OS Setup (включена по умолчанию). Убирает с панели задач поиск, виджеты, представление задач и закреплённые значки. Закрепить своё можно как обычно.
 
 ## Как проверяется
 
@@ -33,8 +33,8 @@ generated: true
 
 ## Как вернуть
 
-Undo Domain OS возвращает то, что сделал скрипт, по сохранённому состоянию (подробности в разделе «Зачем» выше). Только эту опцию: примените плейбук ещё раз через AME Wizard и не отмечайте её; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).
+Откат возвращает то, что сделал скрипт, по сохранённому состоянию (подробности в разделе «Зачем» выше). Только эту опцию: снимите её в Domain OS Setup (раздел «Установка») и нажмите «Применить»; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/software.yml` (Domain OS tools), строка 107. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/software.yml` (Domain OS tools), строка 96. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

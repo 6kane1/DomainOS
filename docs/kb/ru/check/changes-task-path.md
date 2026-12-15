@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 70
 summary: "Плейбук удаляет, отключает или включает эту задачу планировщика, а она не в этом состоянии: осталась (ожидалось удаление), не Disabled (ожидалось отключение) или Disabled (ожидалось включение)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:404", "playbook/Executables/Check-DomainOS.ps1:408", "playbook/Executables/Check-DomainOS.ps1:413"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:407", "playbook/Executables/Check-DomainOS.ps1:411", "playbook/Executables/Check-DomainOS.ps1:416"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`). Поправить одну задачу вручную: Планировщик заданий, путь из строки отчёта, привести в ожидаемое состояние.
+Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК). Поправить одну задачу вручную: Планировщик заданий, путь из строки отчёта, привести в ожидаемое состояние.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 404, 408, 413. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 407, 411, 416. Страница создана скриптом `tools/gen-kb.py`.

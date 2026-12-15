@@ -1,6 +1,6 @@
 {
- "version": "2.5.1",
- "generated": "2026-12-14T00:04:27Z",
+ "version": "2.5.2",
+ "generated": "2026-12-15T05:36:57Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -123,7 +123,7 @@
   "Tasks/updates.yml": "329695288DE8DF75287D5D65E1DF84DC0D6598686073E74FAFAC3EC8399C5993",
   "Tasks/gaming.yml": "DABBAACCFB915F72EAE6878D1D4FDC2C1AD168964826A5FB802DBB8E884DBEFE",
   "Tasks/interface.yml": "B00318D5129FD25F81A7E899AAB63B807948110CF2CA450C94B7BA9A96E2783B",
-  "Tasks/software.yml": "57FCB511447F0D7E7023260DF9C7A431F2754FE10C618F24F7DE6C7906C9B6CC"
+  "Tasks/software.yml": "E950236393BA4FE8CF0545DCE9B2810127BDE9C805F715E0FB35B5A9C1E1DD6E"
  },
  "items": [
   {
@@ -3596,20 +3596,9 @@
    "args": "-Part Scheduler"
   },
   {
-   "kind": "run",
-   "file": "Tasks/software.yml",
-   "line": 34,
-   "option": "",
-   "builds": [],
-   "check": "fail",
-   "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-   "script": "Install-DomainOS.ps1",
-   "args": "-Part WhatsNew"
-  },
-  {
    "kind": "registryValue",
    "file": "Tasks/software.yml",
-   "line": 48,
+   "line": 37,
    "option": "wallpaper",
    "builds": [],
    "check": "user",
@@ -3624,7 +3613,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 50,
+   "line": 39,
    "option": "wallpaper",
    "builds": [],
    "check": "fail",
@@ -3635,7 +3624,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 63,
+   "line": 52,
    "option": "power-plan",
    "builds": [],
    "check": "fail",
@@ -3646,7 +3635,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 75,
+   "line": 64,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -3657,7 +3646,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 84,
+   "line": 73,
    "option": "apps-max",
    "builds": [],
    "check": "fail",
@@ -3668,7 +3657,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 95,
+   "line": 84,
    "option": "apps-basic",
    "builds": [],
    "check": "fail",
@@ -3679,7 +3668,7 @@
   {
    "kind": "run",
    "file": "Tasks/software.yml",
-   "line": 107,
+   "line": 96,
    "option": "taskbar-clean",
    "builds": [],
    "check": "fail",

@@ -258,7 +258,13 @@ foreach ($s in $state.services) {
     try {
         if ($PSCmdlet.ShouldProcess($s.name, "start-up type $now -> $($s.start)")) {
             Set-ItemProperty -LiteralPath $key -Name 'Start' -Value ([int]$s.start) -Type DWord -ErrorAction Stop
-            if ($s.running) { Start-Service -Name $s.name }
+            if ($s.running) {
+                # The service manager keeps its own copy of the start type (Domain OS Setup changes it through the manager):
+                # with the registry alone it still says "disabled" until the restart and refuses the start.
+                $type = @{ 2 = 'Automatic'; 3 = 'Manual' }[[int]$s.start]
+                if ($type) { try { Set-Service -Name $s.name -StartupType $type -ErrorAction Stop } catch { } }
+                Start-Service -Name $s.name
+            }
             $done++
         }
     } catch {
@@ -486,8 +492,9 @@ if ($PSCmdlet.ShouldProcess('Domain Net', 'close, unload its driver, remove its 
 }
 
 # ---- Domain OS Setup: its after-restart task (if the check never ran) and its record --------------------------------
-if ($PSCmdlet.ShouldProcess('Domain OS Setup', 'remove its after-restart task and record')) {
+if ($PSCmdlet.ShouldProcess('Domain OS Setup', 'remove its after-restart and build-check tasks and record')) {
     Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain OS Setup check' -Confirm:$false -ErrorAction SilentlyContinue
+    Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain OS Setup build check' -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Setup' -Recurse -Force -ErrorAction SilentlyContinue
 }
 
@@ -585,7 +592,7 @@ if (-not $WhatIfPreference) {
         if ($failed -gt 0) { Write-Log "$failed item(s) could not be put back (see the FAILED lines above). The saved state is KEPT: restart the computer and run Undo Domain OS again." }
         if ($toolboxKept) { Write-Log "Toolbox could not put everything back: close the game if one is running and run Undo Domain OS again. Its backups stay in $toolboxData and the program in `"C:\Program Files\Domain OS`"." }
         if ($skipped -gt 0) { Write-Log "$skipped saved item(s) are not known to this version of Undo (see the Skipped lines above), so they were left as they are. The saved state is KEPT: install the newest Domain OS and run its Undo, or set them by hand from state.json and then delete the folders." }
-        Write-Log 'Kept for that: "C:\ProgramData\Domain OS" (the saved original state), "C:\Program Files\Domain OS" (Undo itself) and Start > Domain OS.'
+        Write-Log 'Kept for that: "C:\ProgramData\Domain OS" (the saved original state), "C:\Program Files\Domain OS" (Domain OS Setup, which runs Undo) and Start > Domain OS.'
         # recorded, so Check Domain OS reports an unfinished Undo instead of comparing with the playbook's changes
         Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  undo-incomplete  {1} failed, {2} skipped' -f (Get-Date), $failed, $skipped) -Encoding UTF8
     }

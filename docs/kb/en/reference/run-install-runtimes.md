@@ -23,11 +23,11 @@ Domain OS script `Install-Runtimes.ps1` (`playbook/Executables/Install-Runtimes.
 
 Each Domain OS script ends with exit code 0 when it did its work or had nothing to do; any other code stops the install, and the reason is written to %ProgramData%\Domain OS\Logs. The runtimes step is the one exception (below).
 
-The one exception to "stop on an error": downloads from the vendors can fail for reasons outside the PC (a server or the connection), each part is independent, and the step can be run again any time (Start > Domain OS > Install runtimes). Failures are written to runtimes.log and shown as warnings by Check Domain OS.
+The one exception to "stop on an error": downloads from the vendors can fail for reasons outside the PC (a server or the connection), each part is independent, and the step can be run again any time (Domain OS Setup: `DomainOS-Setup.exe --silent` installs again with the options of this PC, or the next update). Failures are written to runtimes.log and shown as warnings by the check.
 
 ## Option
 
-Option `install-runtimes` "Install Visual C++, DirectX runtime and 7-Zip" in AME Wizard (on by default). Installs Visual C++ 2015-2022 (x64 and x86), the DirectX June 2010 runtime and 7-Zip from the Microsoft and 7-Zip sites. Needs internet.
+Option `install-runtimes` "Visual C++, DirectX and 7-Zip" in Domain OS Setup (on by default). Installs Visual C++ 2015-2022 (x64 and x86), the DirectX June 2010 runtime and 7-Zip from the Microsoft and 7-Zip sites. Needs internet.
 
 ## How Check verifies it
 
@@ -35,7 +35,7 @@ Check reads `runtimes.log`: every FAILED line of the last run is a WARN (a downl
 
 ## How it is undone
 
-Undo Domain OS puts back what the script did, from the saved state (details in "Why" above). Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo puts back what the script did, from the saved state (details in "Why" above). Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

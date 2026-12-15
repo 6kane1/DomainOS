@@ -12,6 +12,7 @@ What earlier versions did and when it changed. The current behaviour is in the r
 
 | Version | Part | In short |
 |---|---|---|
+| [2.5.2](kb:versions/playbook-2-5-2) | Playbook | Domain OS Setup is the only way to install, check, update and undo. |
 | [2.5.1](kb:versions/playbook-2-5-1) | Playbook | Quick Assist is removed always, whatever the options; Undo lists it for the Store. |
 | [2.4.17](kb:versions/playbook-2-4-17) | Playbook | Keep after updates: a task (\Domain OS\Keep after updates, as SYSTEM, at every start) writes the 5 Cross Device Resume values again after Windows updates remove the switch. |
 | [2.4.16](kb:versions/playbook-2-4-16) | Playbook | Win32PrioritySeparation = 0x26 (the owner's decision of 09.12.2026). |

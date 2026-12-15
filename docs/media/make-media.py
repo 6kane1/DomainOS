@@ -2,7 +2,7 @@
 """Renders the GitHub art of Domain OS: docs/media/social-preview.png (1280x640), banner.png (1600x400), flow.png.
 Strictly monochrome (black, white, greys; no colour, no gradients). Fonts: Inter (folder in DOS_FONTS, default
 docs/media/fonts/) and Noto Sans Mono. Run: DOS_FONTS=<folder> python3 docs/media/make-media.py
-The pictures describe Domain OS 2.5.1: installed with AME Wizard, Check and Undo from Start > Domain OS."""
+The pictures describe Domain OS Setup: its four sections Setup, Check, Update, Undo (no version number in them)."""
 import math, os
 from PIL import Image, ImageDraw, ImageFont
 
@@ -70,13 +70,13 @@ class Canvas:
         self.im.resize((self.w, self.h), Image.LANCZOS).save(os.path.join(HERE, name), optimize=True)
 
 
-# Domain OS 2.5.1: installed with AME Wizard and the .apbx; Check and Undo are shortcuts in Start > Domain OS.
-STEPS = [('01', 'Install', ('AME Wizard and', 'Domain-OS-2.5.1.apbx', 'state saved first')),
-         ('02', 'Check', ('Start > Domain OS >', 'Check Domain OS', 'reads only: PASS, WARN, FAIL')),
-         ('03', 'Update', ('the newer .apbx over it,', 'or the Toolbox update card', 'checked by SHA-256')),
-         ('04', 'Undo', ('Start > Domain OS >', 'Undo Domain OS', 'saved state put back'))]
-SHORT = {'Install': 'AME Wizard and the .apbx', 'Check': 'Check Domain OS, from Start',
-         'Update': 'the newer .apbx over it', 'Undo': 'Undo Domain OS, from Start'}
+# Domain OS is installed, checked, updated and undone with Domain OS Setup (DomainOS-Setup.exe), four sections.
+STEPS = [('01', 'Setup', ('DomainOS-Setup.exe:', 'PC check, options, Install', 'state saved first')),
+         ('02', 'Check', ('Domain OS Setup >', 'Check', 'reads only: PASS, WARN, FAIL')),
+         ('03', 'Update', ('the signed list,', 'stable or test with a key', 'checked by SHA-256')),
+         ('04', 'Undo', ('Domain OS Setup >', 'Undo', 'saved state put back'))]
+SHORT = {'Setup': 'DomainOS-Setup.exe, the options', 'Check': 'reads only, report on the desktop',
+         'Update': 'the signed list, SHA-256', 'Undo': 'the saved state put back'}
 
 
 def social():
@@ -119,8 +119,8 @@ def banner():
 
 def flow():
     c = Canvas(1600, 450)
-    c.text((48, 64), 'INSTALL, CHECK, UPDATE, UNDO', F(MONO, 18), MUTED, spacing=3)
-    c.text((1552, 64), 'DOMAIN OS 2.5.1', F(MONO, 18), MUTED, anchor='ra', spacing=3)
+    c.text((48, 64), 'SETUP, CHECK, UPDATE, UNDO', F(MONO, 18), MUTED, spacing=3)
+    c.text((1552, 64), 'DOMAIN OS SETUP', F(MONO, 18), MUTED, anchor='ra', spacing=3)
     bw, gap, top, bot = 340, 48, 110, 400
     for i, (num, name, lines) in enumerate(STEPS):
         x0 = 48 + i * (bw + gap)
@@ -129,7 +129,7 @@ def flow():
         c.text((x0 + 28, top + 108), name, F('Inter-SemiBold.ttf', 44), anchor='lm')
         c.line([(x0 + 28, top + 158), (x0 + bw - 28, top + 158)])
         for k, s in enumerate(lines):
-            c.text((x0 + 28, top + 192 + k * 32), s, F('Inter-Regular.ttf', 20), INK if k < 2 and name in ('Check', 'Undo') and k == 1 else MUTED, anchor='lm')
+            c.text((x0 + 28, top + 192 + k * 32), s, F('Inter-Regular.ttf', 20), INK if k < 2 and name in ('Setup', 'Check', 'Undo') and k == 1 else MUTED, anchor='lm')
         if i < len(STEPS) - 1:
             ax, ay = x0 + bw + 10, (top + bot) / 2
             c.line([(ax, ay), (ax + gap - 26, ay)], INK, 2)

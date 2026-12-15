@@ -27,7 +27,7 @@ Part of the task file: OneDrive.
 
 ## Option
 
-Option `apps-onedrive` "Remove OneDrive" in AME Wizard (on by default). Removes the OneDrive app. Files in the cloud stay, and files on this PC stay in your user folder.
+Option `apps-onedrive` "Remove OneDrive" in Domain OS Setup (on by default). Removes the OneDrive app. Files in the cloud stay, and files on this PC stay in your user folder.
 
 ## How Check verifies it
 
@@ -35,7 +35,7 @@ The run itself is not checked: the script stops the install when it cannot do it
 
 ## How it is undone
 
-Undo Domain OS puts back what the script did, from the saved state (details in "Why" above). Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo puts back what the script did, from the saved state (details in "Why" above). Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

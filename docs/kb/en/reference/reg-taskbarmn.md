@@ -25,15 +25,15 @@ Taskbar. With "Clean taskbar" (on by default) only the Start button stays: no se
 
 ## Option
 
-Option `taskbar-clean` "Clean taskbar: only the Start button, no pins" in AME Wizard (on by default). Removes search, widgets, task view and the pinned icons from the taskbar. You can pin your own as usual.
+Option `taskbar-clean` "Clean taskbar" in Domain OS Setup (on by default). Removes search, widgets, task view and the pinned icons from the taskbar. You can pin your own as usual.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the value. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
+The check (the Check section of Domain OS Setup and the last step of the install) reads the value. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

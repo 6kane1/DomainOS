@@ -35,7 +35,7 @@ The run itself is not checked: the script stops the install when it cannot do it
 
 ## How it is undone
 
-Undo Domain OS puts back what the script did, from the saved state (details in "Why" above).
+Undo puts back what the script did, from the saved state (details in "Why" above).
 
 ## Source
 

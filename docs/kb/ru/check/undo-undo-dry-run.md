@@ -5,7 +5,7 @@ section: "check"
 area: "undo-domain-os"
 order: 320
 summary: "Результат Undo-DomainOS.ps1 -WhatIf."
-sources: ["playbook/Executables/Check-DomainOS.ps1:608", "playbook/Executables/Check-DomainOS.ps1:609", "playbook/Executables/Check-DomainOS.ps1:610"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:610", "playbook/Executables/Check-DomainOS.ps1:611", "playbook/Executables/Check-DomainOS.ps1:612"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-WARN: откат сохранит состояние и сообщит об этом. Поставьте новейший Domain OS: его откат знает все выпущенные версии. FAIL (строка FAILED): откат это не вернул бы; запустите проверку снова после перезагрузки; если не ушло, примените плейбук снова (исходное состояние сохраняется) или обратитесь за помощью. FAIL (код выхода): запустите Undo Domain OS с -WhatIf вручную, чтобы увидеть ошибку, и приложите отчёт, когда просите помощи.
+WARN: откат сохранит состояние и сообщит об этом. Поставьте новейший Domain OS: его откат знает все выпущенные версии. FAIL (строка FAILED): откат это не вернул бы; запустите проверку снова после перезагрузки; если не ушло, установите Domain OS снова (исходное состояние сохраняется) или обратитесь за помощью. FAIL (код выхода): приложите архив из раздела «Проверка» (в нём отчёт с последними строками вывода), когда просите помощи.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ WARN: откат сохранит состояние и сообщит об эт
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 608, 609, 610. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 610, 611, 612. Страница создана скриптом `tools/gen-kb.py`.

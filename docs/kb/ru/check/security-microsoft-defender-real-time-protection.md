@@ -5,7 +5,7 @@ section: "check"
 area: "security"
 order: 520
 summary: "Другого включённого антивируса нет, а Defender сообщает, что антивирус или защита в реальном времени выключены."
-sources: ["playbook/Executables/Check-DomainOS.ps1:796"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:799"]
 generated: true
 ---
 
@@ -15,7 +15,7 @@ generated: true
 
 ## Что это значит
 
-Другого включённого антивируса нет, а Defender сообщает, что антивирус или защита в реальном времени выключены. Domain OS оставляет Defender; его выключают только на время установки (этого просит AME Wizard), потом он должен быть снова включён.
+Другого включённого антивируса нет, а Defender сообщает, что антивирус или защита в реальном времени выключены. Domain OS оставляет Defender и не выключает его; Domain OS Setup ставит при включённом. До 2.5.11 установка через AME Wizard просила выключить его на время установки, поэтому на ПК, установленном тогда, он может быть всё ещё выключен.
 
 ## Что делать
 
@@ -27,4 +27,4 @@ Domain OS оставляет Defender: его выключали только н
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 796. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 799. Страница создана скриптом `tools/gen-kb.py`.

@@ -51,6 +51,35 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.2", date: "2026-12-15",
+    groups: [
+      { en: "Domain OS Setup", ru: "Domain OS Setup", items: [
+        { en: "Domain OS is installed, checked, updated and undone with Domain OS Setup (DomainOS-Setup.exe, version 1.0.0). AME Wizard and the .apbx file are no longer needed, and Windows Security stays on during the install.",
+          ru: "Domain OS ставится, проверяется, обновляется и откатывается через Domain OS Setup (DomainOS-Setup.exe, версия 1.0.0). AME Wizard и файл .apbx больше не нужны, защита Windows остаётся включённой во время установки." },
+        { en: "Four sections: Setup, Check, Update and Undo. Start > Domain OS has Domain OS Setup and Toolbox; no loose scripts stay on the PC.",
+          ru: "Четыре раздела: Установка, Проверка, Обновление и Откат. В Пуске > Domain OS лежат Domain OS Setup и Toolbox; россыпи скриптов на ПК больше нет." },
+        { en: "After a Windows update changes the build, Setup opens at sign-in and offers to install Domain OS again.",
+          ru: "Если обновление Windows сменило сборку, Setup откроется при входе и предложит поставить Domain OS заново." },
+        { en: "Updates come from the signed list; with a tester key Setup also sees the test builds.",
+          ru: "Обновления приходят из подписанного списка; с ключом тестировщика Setup видит и тестовые сборки." },
+      ] },
+      { en: "Undo", ru: "Откат", items: [
+        { en: "The desktop keeps its picture after Undo. Version 2.5.1 set your earlier picture from a folder Undo then deleted, so the desktop could turn black.",
+          ru: "Рабочий стол сохраняет картинку после отката. Версия 2.5.1 ставила вашу прежнюю картинку из папки, которую откат потом удалял, и рабочий стол мог стать чёрным." },
+        { en: "Services that ran before Domain OS start again right after Undo, not only after the restart.",
+          ru: "Службы, которые работали до Domain OS, запускаются сразу после отката, а не только после перезагрузки." },
+      ] },
+      { en: "Toolbox 2.1.2", ru: "Toolbox 2.1.2", items: [
+        { en: "Dark shades with white accents; the rose accent is gone.",
+          ru: "Тёмные оттенки с белыми акцентами, розового больше нет." },
+        { en: "VALORANT and Fortnite start with the Above normal class by default; Windows sets it at start, Toolbox does not open these processes.",
+          ru: "VALORANT и Fortnite по умолчанию запускаются с классом «Выше среднего»; его ставит Windows при запуске, Toolbox эти процессы не открывает." },
+        { en: "Thread rules can be moved up and down with arrows.",
+          ru: "Правила потоков можно двигать вверх и вниз стрелками." },
+        { en: "Domain OS updates in Toolbox come as Domain OS Setup.",
+          ru: "Обновления Domain OS в Toolbox приходят как Domain OS Setup." },
+      ] },
+    ] },
   { v: "2.5.1", date: "2026-12-14",
     groups: [
       { en: "Privacy", ru: "Приватность", items: [

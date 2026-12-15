@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 60
 summary: "Плейбук останавливает или запускает эту службу, а её текущее состояние другое."
-sources: ["playbook/Executables/Check-DomainOS.ps1:392", "playbook/Executables/Check-DomainOS.ps1:393"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:395", "playbook/Executables/Check-DomainOS.ps1:396"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-WARN (disabled, stops after the restart): перезагрузите ПК. FAIL: причину показывает строка с типом запуска этой службы; Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`). WARN (не работает): запустите её в services.msc или перезагрузите ПК; если остаётся остановленной, смотрите журнал событий Windows по этой службе.
+WARN (disabled, stops after the restart): перезагрузите ПК. FAIL: причину показывает строка с типом запуска этой службы; установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК). WARN (не работает): запустите её в services.msc или перезагрузите ПК; если остаётся остановленной, смотрите журнал событий Windows по этой службе.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ WARN (disabled, stops after the restart): перезагрузите ПК. FAIL:
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 392, 393. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 395, 396. Страница создана скриптом `tools/gen-kb.py`.

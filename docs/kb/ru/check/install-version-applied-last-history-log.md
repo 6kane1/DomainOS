@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 410
 summary: "history.log хранит версию, применённую последней; у проверки своя версия expected.json."
-sources: ["playbook/Executables/Check-DomainOS.ps1:701"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:704"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ history.log хранит версию, применённую последней
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 701. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 704. Страница создана скриптом `tools/gen-kb.py`.

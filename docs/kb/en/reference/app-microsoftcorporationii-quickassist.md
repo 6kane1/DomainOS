@@ -31,11 +31,11 @@ Always: not an option, applied whatever is chosen.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install lists the installed and provisioned packages of the family. A difference is FAIL; right after the install it stops the install. Later: an app installed again (by you or a Windows update) is INFO; provisioned again for new accounts is WARN.
+The check (the Check section of Domain OS Setup and the last step of the install) lists the installed and provisioned packages of the family. A difference is FAIL; right after the install it stops the install. Later: an app installed again (by you or a Windows update) is INFO; provisioned again for new accounts is WARN.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) does not reinstall removed apps: it lists them and you install the ones you want from the Microsoft Store (the Store itself comes back automatically).
+Undo (the Undo section of Domain OS Setup) does not reinstall removed apps: it lists them and you install the ones you want from the Microsoft Store (the Store itself comes back automatically).
 
 ## Source
 

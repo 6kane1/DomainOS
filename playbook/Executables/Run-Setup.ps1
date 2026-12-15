@@ -222,8 +222,9 @@ function Invoke-Action($a) {
                 'change' {
                     # Through the service manager first: it keeps its own copy of the start type and reads the registry only at
                     # boot, so with the registry alone a trigger could still start the service until the restart.
-                    $word = @{ '2' = 'auto'; '3' = 'demand'; '4' = 'disabled' }[[string]$a.startup]
-                    if ($word -and -not $WhatIf) { & (Join-Path $env:SystemRoot 'System32\sc.exe') config $name start= $word | Out-Null }
+                    # Set-Service, not sc.exe: sc.exe also clears the "delayed start" flag, which Undo does not know about.
+                    $word = @{ '2' = 'Automatic'; '3' = 'Manual'; '4' = 'Disabled' }[[string]$a.startup]
+                    if ($word -and -not $WhatIf) { try { Set-Service -Name $name -StartupType $word -ErrorAction Stop } catch { } }
                     if ($WhatIf -or [string](Get-ItemProperty -LiteralPath $key).Start -ne [string]$a.startup) { Set-RegValue "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$name" 'Start' 'REG_DWORD' ([string]$a.startup) }
                 }
                 'stop' { if ($WhatIf) { Write-Log "  (WhatIf) stop $name" } else { Stop-Service -Name $name -Force -ErrorAction Stop } }
@@ -290,7 +291,7 @@ function Invoke-Action($a) {
                 foreach ($k in $h.PSObject.Properties.Name) {
                     if (Test-ExitCode $k $code) {
                         $what = [string]$h.$k
-                        if ($what -eq 'Halt') { throw "HALT: exit code $code" }
+                        if ($what -eq 'Halt') { throw "HALT: exit code $code$(Get-CheckFails $arguments)" }
                         if ($what -eq 'Error') { throw "exit code $code" }
                         Write-Log "  exit code $code ($what)"; break
                     }
@@ -299,6 +300,17 @@ function Invoke-Action($a) {
         }
         default { throw "unknown action $($a.kind)" }
     }
+}
+# The install ends with Check-DomainOS.ps1 -AfterInstall: when it stops the install, the differences it found go into the
+# log and the error text, so nobody is left with a bare exit code.
+function Get-CheckFails([string]$arguments) {
+    if ($arguments -notlike '*Check-DomainOS.ps1*') { return '' }
+    $all = @(Get-Content -LiteralPath (Join-Path $env:ProgramData 'Domain OS\Logs\check.log') -Encoding UTF8 -ErrorAction SilentlyContinue)
+    $from = 0; for ($i = 0; $i -lt $all.Count; $i++) { if ($all[$i] -like '-----*') { $from = $i } }
+    $bad = @($all | Select-Object -Skip $from | Where-Object { $_ -match '^\s*FAIL\s' } | ForEach-Object { $_.Trim() })
+    foreach ($b in $bad) { Write-Log "  $b" }
+    if ($bad.Count -eq 0) { return '' }
+    return '; ' + (@($bad | Select-Object -First 3) -join '; ')
 }
 function Test-ExitCode([string]$key, [int]$code) {
     $neg = $key.StartsWith('!'); if ($neg) { $key = $key.Substring(1) }

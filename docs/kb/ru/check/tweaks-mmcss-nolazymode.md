@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 540
 summary: "NoLazyMode в HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile не равен 0."
-sources: ["playbook/Executables/Check-DomainOS.ps1:808"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:811"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ NoLazyMode в HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\Syste
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 808. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 811. Страница создана скриптом `tools/gen-kb.py`.

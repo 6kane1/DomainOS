@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 430
 summary: "В history.log записано undo-incomplete: последний откат вернул не всё."
-sources: ["playbook/Executables/Check-DomainOS.ps1:705"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:708"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Перезагрузите ПК и выполните откат (Пуск > Domain OS > Undo Domain OS) ещё раз (сохранённое состояние остаётся); смотрите %ProgramData%\Domain OS\Logs\undo.log. Изменения плейбука не сравниваются, пока откат не завершится или плейбук не будет применён снова.
+Перезагрузите ПК и выполните откат ещё раз (Domain OS Setup, раздел «Откат»; сохранённое состояние остаётся); смотрите %ProgramData%\Domain OS\Logs\undo.log. Изменения плейбука не сравниваются, пока откат не завершится или Domain OS не будет установлена снова.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 705. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 708. Страница создана скриптом `tools/gen-kb.py`.

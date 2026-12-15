@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 820
 summary: "Список устройств с ошибками (Win32_PnPEntity, ConfigManagerErrorCode не 0) не прочитался за 60 секунд или с ошибкой, поэтому устройства не проверены."
-sources: ["playbook/Executables/Check-DomainOS.ps1:981"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:984"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 981. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 984. Страница создана скриптом `tools/gen-kb.py`.

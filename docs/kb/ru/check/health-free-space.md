@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 900
 summary: "Win32_LogicalDisk для системного диска не прочитался, поэтому свободное место не проверено."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1038"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1041"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ Win32_LogicalDisk для системного диска не прочиталс
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1038. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1041. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 720
 summary: "Одновременно работают две или больше программы из ExitLag, GearUP Booster, NoPing, WTFast, LagoFast и Mudfish (найдены по службам или процессам)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:890"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:893"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 890. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 893. Страница создана скриптом `tools/gen-kb.py`.

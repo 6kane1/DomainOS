@@ -17,7 +17,7 @@ body:
     id: versions
     attributes:
       label: Windows build, Domain OS and Toolbox versions
-      placeholder: "26300.10248, Domain OS 2.5.1, Toolbox 2.1.1"
+      placeholder: "26300.10248, Domain OS 2.5.2, Toolbox 2.1.2"
     validations: { required: true }
   - type: input
     id: hardware

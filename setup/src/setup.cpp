@@ -14,6 +14,14 @@
 //   --after  the task removes itself, Check-DomainOS.ps1 (installed in %ProgramFiles%\Domain OS\Tools) runs with
 //            -Quick -Json, the window shows the result by area; "Full check" runs it again with DISM and sfc;
 //            "Drivers" opens the First steps page.
+//   --update started by an older Setup after it downloaded this file: installs at once with the options of this PC.
+//   Sections (the tabs): Setup (options, install), Check (Check Domain OS), Update (the signed list on the site, see
+//            kUpdateKeys) and Undo (Undo-DomainOS.ps1). On a PC without Domain OS only Setup is open.
+//   --silent --undo  Undo Domain OS without the window (exit 0 complete, 1 not complete, 2 nothing saved).
+//   --silent the same checks and the same install without the window: --options default | all | a,b,c (none given: the
+//            earlier choice of this PC, else the defaults). The text goes to standard output when there is one. Exit
+//            code: 0 installed (restart Windows; the check window comes at the next sign-in), 1 the install stopped
+//            (Logs\setup.log), 2 a check says no, 3 a bad option or a damaged file. tests/ci/RoundTrip.ps1 -Setup uses it.
 // Russian when the Windows display language is Russian, English otherwise.
 #include <windows.h>
 #include <windowsx.h>
@@ -27,10 +35,13 @@
 #include <tlhelp32.h>
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <functional>
+#include <ctime>
 #include <map>
 #include <mutex>
 #include <set>
@@ -306,12 +317,18 @@ const FileEntry* FindFile(const std::string& path)
 // the plan, the options and their texts
 // ================================================================================================================
 json::Value g_plan;
-std::string g_version;
+std::string g_version;   // the Domain OS (playbook) version inside this exe
+#ifndef DOS_SETUP_VERSION
+#define DOS_SETUP_VERSION "0.0.0"
+#endif
+/// 15.12.2026 owner: Setup is its own program, installed once, named just "Domain OS Setup" (DomainOS-Setup.exe) with
+/// its own version (setup/VERSION, from 1.0.0), shown inside next to the Domain OS version it installs.
+const std::string kSetupVer = DOS_SETUP_VERSION;
 std::set<std::string> g_builds;
 struct Option {
 	std::string name, text;
 	int page = 0;
-	bool on = false, isNew = false;
+	bool on = false, isNew = false, was = false;   // was: as it is on this PC
 	int steps = 0;
 	std::vector<std::string> apps;
 };
@@ -333,10 +350,10 @@ const OptText kOptText[] = {
 	 "A Domain OS wallpaper slideshow on the desktop and a lock screen picture. Your current wallpaper is saved for Undo.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 	{"updates-no-feature", "Остаться на Windows 26H2", "Hold Windows on 26H2", "Без новых версий Windows, обновления безопасности идут", "No feature updates, security updates still come",
 	 "Windows остаётся на 26H2 (с 25H2 один раз обновится до неё) и не переходит на следующую сама. Обновления безопасности и накопительные обновления приходят как обычно, у 26H2 до октября 2028.",
-	 "Windows stays on 26H2 (a PC on 25H2 gets that one update) and does not move to the next version by itself. Security and cumulative updates come as usual, for 26H2 until October 2028.", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
+	 "Windows stays on 26H2 (a PC on 25H2 gets that one update) and does not move to the next version by itself. Security and cumulative updates come as usual, for 26H2 until October 2028.", "снять опцию в Setup", "untick it in Setup", nullptr, nullptr},
 	{"updates-no-drivers", "Без драйверов из Windows Update", "No drivers from Windows Update", "Драйверы ставите сами, с сайтов производителей", "You install drivers from the makers' sites",
-	 "Windows Update перестаёт ставить и подменять драйверы. Драйверы видеокарты, чипсета и сети ставите с сайтов производителей. Инструкция: Пуск > Domain OS > First steps (drivers).",
-	 "Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites. The guide: Start > Domain OS > First steps (drivers).", "Пуск > Domain OS", "Start > Domain OS", nullptr, nullptr},
+	 "Windows Update перестаёт ставить и подменять драйверы. Драйверы видеокарты, чипсета и сети ставите с сайтов производителей. Инструкция: Domain OS Setup, раздел «Проверка», кнопка «Драйверы».",
+	 "Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites. The guide: Domain OS Setup, Check, the Drivers guide button.", "снять опцию в Setup", "untick it in Setup", nullptr, nullptr},
 	{"taskbar-clean", "Чистая панель задач", "Clean taskbar", "Только кнопка Пуск, без закреплённых значков", "Only the Start button, no pins",
 	 "Убирает с панели задач поиск, виджеты, представление задач и закреплённые значки. Закрепить своё можно как обычно.",
 	 "Removes search, widgets, task view and the pinned icons from the taskbar. You can pin your own as usual.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -529,7 +546,8 @@ bool LoadPlan()
 			op.text = o["text"].Str();
 			op.page = pi;
 			op.isNew = hasEarlier && !offered.empty() && !offered.count(op.name);
-			op.on = hasEarlier && !op.isNew ? earlier.count(op.name) > 0 : o["default"].Bool(true);
+			op.was = earlier.count(op.name) > 0;
+			op.on = hasEarlier && !op.isNew ? op.was : o["default"].Bool(true);
 			g_opts.push_back(op);
 		}
 		pi++;
@@ -554,10 +572,15 @@ bool LoadPlan()
 // ================================================================================================================
 // state shared with the worker threads
 // ================================================================================================================
-enum class Page { Checks, Options, Install, Done, Halted, After };
-Page g_page = Page::Checks;
+enum class Page { Checks, Options, Install, Done, Halted };
+Page g_page = Page::Checks;            // the steps of the Setup section
+enum class Tab { Setup, Check, Update, Undo };   // the four sections of the window (owner's mockup, 14.12.2026)
+Tab g_tab = Tab::Setup;
+bool g_has = false;                    // Domain OS is on this PC (also a cut-off install): the other sections are open
+bool g_autoInstall = false;            // --update: the new version installs itself with the options of this PC
 bool g_afterMode = false;
 std::mutex g_mx;
+HWND g_hwnd = nullptr;
 
 struct CheckRow {
 	std::string title, desc, state, detail, fix;
@@ -589,7 +612,7 @@ struct CheckResult {
 std::vector<CheckResult> g_results;
 std::map<std::string, int> g_count;
 std::atomic<bool> g_afterRunning{false}, g_afterQuick{true};
-std::string g_afterError;
+std::string g_afterError, g_checkWhen;   // g_checkWhen: when the result shown was made
 int g_selArea = 0;
 ULONGLONG g_afterStart = 0;
 
@@ -645,6 +668,23 @@ std::string LastHistory()
 		i = e + 1;
 	}
 	return last;
+}
+
+/// The last line of history.log: what is on this PC. Returns false when nothing is (or it was undone).
+bool ReadInstalled()
+{
+	std::string h = LastHistory();
+	std::vector<std::string> t;
+	for (size_t i = 0; i < h.size();)
+	{
+		size_t e = std::min(h.find_first_of(" \t", i), h.size());
+		if (e > i) t.push_back(h.substr(i, e - i));
+		i = e + 1;
+	}
+	const std::string what = t.size() > 2 ? t[2] : "";
+	g_installed = what == "applied" && t.size() > 3 ? t[3] : "";
+	g_has = what == "applied" || what == "started" || what == "undo-incomplete";
+	return g_has;
 }
 
 void RunChecks()
@@ -735,8 +775,8 @@ void RunChecks()
 		r.level = on ? 0 : 1;
 		r.state = on ? Tr("есть", "online") : Tr("нет", "offline");
 		r.detail = on ? Tr("Сеть есть, библиотеки скачаются с сайтов Microsoft.", "Online: the runtimes download from the Microsoft sites.")
-		              : Tr("Без интернета установка пройдёт, но Visual C++ и DirectX не поставятся. Их можно поставить потом: Пуск > Domain OS > Install runtimes.",
-		                   "Setup works offline, but Visual C++ and DirectX will not be installed. Install them later: Start > Domain OS > Install runtimes.");
+		              : Tr("Без интернета установка пройдёт, но Visual C++ и DirectX не поставятся. Их можно поставить потом: Domain OS Setup, «Применить» с включённой опцией библиотек.",
+		                   "Setup works offline, but Visual C++ and DirectX will not be installed. Install them later: Domain OS Setup, Apply with the runtimes option on.");
 		rows.push_back(r);
 	}
 	{
@@ -790,8 +830,8 @@ void RunChecks()
 			r.level = 1;
 			r.state = Tr("не закончена", "unfinished");
 			r.facts = {{Tr("Начата", "Started"), ver}, {Tr("Будет", "Will be"), g_version}};
-			r.fix = Tr("Поставьте Domain OS снова: установка пройдёт с начала. Либо верните всё назад: Пуск > Domain OS > Undo Domain OS.",
-			           "Install Domain OS again: it starts from the beginning. Or put everything back: Start > Domain OS > Undo Domain OS.");
+			r.fix = Tr("Поставьте Domain OS снова: установка пройдёт с начала. Либо верните всё назад: Domain OS Setup, вкладка «Откат».",
+			           "Install Domain OS again: it starts from the beginning. Or put everything back: Domain OS Setup, the Undo tab.");
 		}
 		if (newer)
 		{
@@ -806,8 +846,8 @@ void RunChecks()
 		                           "The last install was cut off, some changes may be in place. The state from before the first install is saved.")
 		         : applied ? Tr("Установка поверх: прошлые настройки Domain OS заменятся настройками этой версии, а то, что меняла снятая теперь опция, вернётся как было. Сохранённое для отката состояние останется прежним (до первой установки).",
 		                        "An update: the settings of the earlier version are replaced by this one, and what an option you now switch off had changed is put back. The state saved for Undo stays the one from before the first install.")
-		                   : Tr("Перед первым изменением сохранится всё, что Domain OS может тронуть. Undo Domain OS в меню Пуск вернёт это.",
-		                        "Everything Domain OS may touch is saved before the first change. Undo Domain OS in Start puts it back.");
+		                   : Tr("Перед первым изменением сохранится всё, что Domain OS может тронуть. Domain OS Setup, вкладка «Откат» вернёт это.",
+		                        "Everything Domain OS may touch is saved before the first change. Domain OS Setup, the Undo tab puts it back.");
 		rows.push_back(r);
 	}
 	std::lock_guard<std::mutex> l(g_mx);
@@ -843,6 +883,27 @@ bool Extract(std::string& err)
 		if (!WriteAll(path, f.data, (size_t)f.size)) { err = "could not write " + f.path; return false; }
 	}
 	return true;
+}
+
+/// The playbook files for one run (Check, Undo, the driver guide, the app clean-up): unpacked into Program Files
+/// (administrators only) when needed and deleted when the window closes. Since 2.5.12 nothing is installed as loose
+/// scripts (owner 2026-12-15). Empty when they could not be written.
+std::mutex g_unpackMx;
+std::wstring Unpacked()
+{
+	std::lock_guard<std::mutex> l(g_unpackMx);
+	std::wstring exe = PayloadDir() + L"\\Executables";
+	if (GetFileAttributesW((exe + L"\\Undo-DomainOS.ps1").c_str()) == INVALID_FILE_ATTRIBUTES)
+	{
+		std::string err;
+		if (!Extract(err)) return L"";
+	}
+	return exe;
+}
+void DropUnpacked()
+{
+	std::lock_guard<std::mutex> l(g_unpackMx);
+	DeleteTree(PayloadDir());
 }
 
 std::vector<std::string> LogLines(const std::string& tail, size_t keep)
@@ -906,6 +967,20 @@ std::wstring UserSid()
 }
 
 const wchar_t* kAfterTask = L"\\Domain OS\\Domain OS Setup check";
+// At every sign-in: compares the Windows build with the one Domain OS was installed on (owner 2026-12-15). After a
+// Windows update the window offers to install Domain OS again with the same options; otherwise it closes unseen.
+const wchar_t* kBuildTask = L"\\Domain OS\\Domain OS Setup build check";
+std::string g_buildFrom, g_buildTo;   // set when Windows was updated since the install
+std::string WinBuild()
+{
+	const wchar_t* cv = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+	return RegStr(HKEY_LOCAL_MACHINE, cv, L"CurrentBuild") + Fmt(".%lu", (unsigned long)RegDword(HKEY_LOCAL_MACHINE, cv, L"UBR", 0));
+}
+void SetSetupValue(const wchar_t* name, const std::string& v)
+{
+	std::wstring w = W(v);
+	RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", name, REG_SZ, w.c_str(), (DWORD)((w.size() + 1) * sizeof(wchar_t)));
+}
 
 /// This exe in %ProgramFiles%\Domain OS\Setup (administrators only): the after-restart task starts it from there, and
 /// Run-Setup.ps1 uses it to run steps as TrustedInstaller (a copy in Downloads could be swapped by the user's programs).
@@ -920,7 +995,13 @@ std::wstring CopySelf()
 }
 
 /// The one-shot logon task that brings this window back after the restart (Check Domain OS).
+bool RegisterLogonTask(const wchar_t* name, const wchar_t* args, const wchar_t* what, const wchar_t* delay, std::string& err);
 bool RegisterAfterTask(std::string& err)
+{
+	return RegisterLogonTask(kAfterTask, L"--after", L"Domain OS Setup: runs Check Domain OS once after the restart, then removes itself.", L"PT15S", err) &&
+	       RegisterLogonTask(kBuildTask, L"--build-check", L"Domain OS Setup: at sign-in, compares the Windows build with the one Domain OS was installed on; after a Windows update it offers to install Domain OS again.", L"PT1M", err);
+}
+bool RegisterLogonTask(const wchar_t* name, const wchar_t* args, const wchar_t* what, const wchar_t* delay, std::string& err)
 {
 	std::wstring exe = CopySelf();
 	if (exe.empty()) { err = "could not copy Setup to Program Files"; return false; }
@@ -928,16 +1009,16 @@ bool RegisterAfterTask(std::string& err)
 	if (sid.empty()) { err = "no user SID"; return false; }
 	std::wstring xml = L"<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n"
 	                   L"<Task version=\"1.4\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">"
-	                   L"<RegistrationInfo><Description>Domain OS Setup: runs Check Domain OS once after the restart, then removes itself.</Description></RegistrationInfo>"
-	                   L"<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + sid + L"</UserId><Delay>PT15S</Delay></LogonTrigger></Triggers>"
+	                   L"<RegistrationInfo><Description>" + std::wstring(what) + L"</Description></RegistrationInfo>"
+	                   L"<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + sid + L"</UserId><Delay>" + delay + L"</Delay></LogonTrigger></Triggers>"
 	                   L"<Principals><Principal id=\"Author\"><UserId>" + sid + L"</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>"
 	                   L"<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>"
 	                   L"<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT2H</ExecutionTimeLimit><Priority>5</Priority></Settings>"
-	                   L"<Actions Context=\"Author\"><Exec><Command>" + exe + L"</Command><Arguments>--after</Arguments></Exec></Actions></Task>";
+	                   L"<Actions Context=\"Author\"><Exec><Command>" + exe + L"</Command><Arguments>" + args + L"</Arguments></Exec></Actions></Task>";
 	std::wstring file = DataDir() + L"\\Setup\\after-task.xml";
 	std::wstring bom = L"\xFEFF" + xml;
 	if (!WriteAll(file, bom.data(), bom.size() * sizeof(wchar_t))) { err = "could not write the task file"; return false; }
-	int code = Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Create /TN \"") + kAfterTask + L"\" /XML \"" + file + L"\" /F", L"", true);
+	int code = Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Create /TN \"") + name + L"\" /XML \"" + file + L"\" /F", L"", true);
 	DeleteFileW(file.c_str());
 	if (code != 0) { err = Fmt("schtasks ended with %d", code); return false; }
 	return true;
@@ -945,7 +1026,8 @@ bool RegisterAfterTask(std::string& err)
 
 /// Set while the install runs: no sleep (nobody touches the mouse during a slow download), and Windows is asked not to
 /// restart (WM_QUERYENDSESSION). Ends with the thread, on every way out.
-const UINT WM_INSTALL_ENDED = WM_APP + 1;
+const UINT WM_INSTALL_ENDED = WM_APP + 1, WM_UPDATE_STARTED = WM_APP + 2;
+HANDLE g_one = nullptr;   // one window at a time
 struct InstallGuard {
 	InstallGuard() { SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED); }
 	~InstallGuard();
@@ -970,7 +1052,15 @@ void InstallThread(std::string options)
 	DeleteFileW(ProgressFile().c_str());
 	std::wstring exeDir = PayloadDir() + L"\\Executables";
 	HANDLE proc = nullptr;
+	// The copy in Program Files is the way back (Undo is part of Setup): without it, no change is made.
 	std::wstring helper = CopySelf();
+	if (helper.empty())
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		g_prog.state = "halted";
+		g_prog.error = "Setup: could not copy itself to Program Files\\Domain OS\\Setup (needed for Undo): nothing was changed";
+		return;
+	}
 	int started = Run(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + exeDir + L"\\Run-Setup.ps1\" -Options \"" + W(options) +
 	                                    L"\" -Helper \"" + helper + L"\" -UserSid \"" + UserSid() + L"\"", exeDir, false, &proc);
 	{
@@ -1011,6 +1101,7 @@ void InstallThread(std::string options)
 		multi += L'\0';
 		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"OfferedOptions", REG_MULTI_SZ, multi.data(), (DWORD)(multi.size() * sizeof(wchar_t)));
 		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"Version", REG_SZ, W(g_version).c_str(), (DWORD)((g_version.size() + 1) * sizeof(wchar_t)));
+		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"SetupVersion", REG_SZ, W(kSetupVer).c_str(), (DWORD)((kSetupVer.size() + 1) * sizeof(wchar_t)));
 		WIN32_FIND_DATAW f;
 		HANDLE h = FindFirstFileW((AppDir() + L"\\Setup\\*").c_str(), &f);
 		if (h != INVALID_HANDLE_VALUE)
@@ -1022,6 +1113,13 @@ void InstallThread(std::string options)
 			while (FindNextFileW(h, &f));
 			FindClose(h);
 		}
+	}
+	if (ok)
+	{
+		ReadInstalled();
+		SetSetupValue(L"WindowsBuild", WinBuild());
+		RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"DeclinedBuild");
+		g_buildFrom.clear();
 	}
 	if (ok && !RegisterAfterTask(err))
 	{
@@ -1093,10 +1191,67 @@ int RunToFile(const std::wstring& exe, const std::wstring& args, const std::wstr
 }
 std::wstring CheckLiveFile() { return DataDir() + L"\\Setup\\check-live.txt"; }
 
+/// The result Check Domain OS left in check.json (the last check of this PC). False when there is none.
+bool LoadCheck(std::string& err)
+{
+	std::string text;
+	json::Value v;
+	if (ReadAll(DataDir() + L"\\Setup\\check.json", text)) v = json::Parse(text);
+	if (!v.IsObj()) return false;
+	std::vector<CheckResult> rs;
+	for (const json::Value& r : v["results"].Arr())
+		rs.push_back({r["status"].Str(), r["area"].Str(), r["what"].Str(), r["expected"].Str(), r["actual"].Str(), r["advice"].Str()});
+	std::map<std::string, int> c;
+	for (const char* s : {"FAIL", "WARN", "PASS", "SKIP", "INFO"}) c[s] = v["count"][s].Int();
+	std::string when = v["started"].Str().substr(0, 16);
+	std::replace(when.begin(), when.end(), 'T', ' ');
+	std::lock_guard<std::mutex> l(g_mx);
+	g_results = rs;
+	g_count = c;
+	g_checkWhen = when;
+	(void)err;
+	return true;
+}
+
+/// The driver guide (built for this PC's hardware by New-DriverGuide.ps1) or What's new, in %LOCALAPPDATA%\\Domain
+/// OS\\Guide of this account, opened by Explorer with the account's normal rights (not as administrator).
+std::atomic<bool> g_pageRun{false};
+void PageThread(bool drivers)
+{
+	std::wstring tools = Unpacked(), out = Known(FOLDERID_LocalAppData) + L"\\Domain OS\\Guide";
+	if (!tools.empty())
+	{
+		MakeDirs(out);
+		if (drivers)
+		{
+			RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + tools + L"\\Guide\\New-DriverGuide.ps1\" -NoOpen", tools + L"\\Guide", DataDir() + L"\\Setup\\guide.txt");
+			OpenAsUser(out + L"\\guide.html");
+		}
+		else if (CopyFileW((tools + L"\\Guide\\whats-new.html").c_str(), (out + L"\\whats-new.html").c_str(), FALSE)) OpenAsUser(out + L"\\whats-new.html");
+	}
+	g_pageRun = false;
+}
+void OpenPage(bool drivers)
+{
+	if (!g_pageRun.exchange(true)) std::thread(PageThread, drivers).detach();
+}
+
 void AfterThread(bool quick)
 {
 	Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Delete /TN \"") + kAfterTask + L"\" /F", L"", true);
-	std::wstring check = AppDir() + L"\\Tools\\Check-DomainOS.ps1";
+	std::wstring tools = Unpacked();
+	std::wstring check = tools + L"\\Check-DomainOS.ps1";
+	// What the removed apps left (entries Windows registers again at the first sign-ins) goes once more for this
+	// account: versions up to 2.5.11 did it from a copied script at the next sign-in.
+	static bool leftoversDone = false;
+	if (g_afterMode && quick && !tools.empty() && !leftoversDone)
+	{
+		leftoversDone = true;
+		auto chosen = [](const wchar_t* n) { return RegGetValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Options", n, RRF_RT_ANY, nullptr, nullptr, nullptr) == ERROR_SUCCESS; };
+		bool basic = chosen(L"apps-basic"), max = chosen(L"apps-max");
+		if (basic || max)
+			RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + tools + L"\\Remove-AppLeftovers.ps1\" -UserOnly" + (max ? L" -Max" : L""), tools, DataDir() + L"\\Setup\\leftovers.txt");
+	}
 	std::wstring out = DataDir() + L"\\Setup\\check.json";
 	DeleteFileW(out.c_str());
 	std::string err;
@@ -1104,22 +1259,8 @@ void AfterThread(bool quick)
 	else
 	{
 		MakeDirs(DataDir() + L"\\Setup");
-		RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause" + (quick ? L" -Quick" : L"") + L" -Json \"" + out + L"\"", AppDir() + L"\\Tools", CheckLiveFile());
-		std::string text;
-		json::Value v;
-		if (ReadAll(out, text)) v = json::Parse(text);
-		if (!v.IsObj()) err = Tr("Check Domain OS не выдал результат.", "Check Domain OS gave no result.");
-		else
-		{
-			std::vector<CheckResult> rs;
-			for (const json::Value& r : v["results"].Arr())
-				rs.push_back({r["status"].Str(), r["area"].Str(), r["what"].Str(), r["expected"].Str(), r["actual"].Str(), r["advice"].Str()});
-			std::map<std::string, int> c;
-			for (const char* s : {"FAIL", "WARN", "PASS", "SKIP", "INFO"}) c[s] = v["count"][s].Int();
-			std::lock_guard<std::mutex> l(g_mx);
-			g_results = rs;
-			g_count = c;
-		}
+		RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause" + (quick ? L" -Quick" : L"") + L" -Json \"" + out + L"\"", tools, CheckLiveFile());
+		if (!LoadCheck(err)) err = Tr("Check Domain OS не выдал результат.", "Check Domain OS gave no result.");
 	}
 	std::lock_guard<std::mutex> l(g_mx);
 	g_afterError = err;
@@ -1133,6 +1274,469 @@ void StartAfter(bool quick)
 	g_afterQuick = quick;
 	g_afterStart = GetTickCount64();
 	std::thread(AfterThread, quick).detach();
+}
+
+
+// ================================================================================================================
+// update: the signed list on the site -> the new Setup file -> that file installs itself over this version
+// ================================================================================================================
+// The public halves of the update keys (the same as Updater::trusted_keys in toolbox/core/src/system/updater.rs).
+const char* kUpdateKeys[] = {"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENxIGlvWT392aI8r24XWshofv30+lyxs2sEMlNVslbKJh1UNZzJEu5Jx1h0EFzmnaNv1fGMBTHHU5mp/rz8gcWg==", "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEqHD2RMemyHHX5CUG0TWCJfJEIkYzQClvrLb8rmC/BIO/oPJKJsxCoP5Dd4HwUAfdaj9jDeQIQcHPwUN1Qh84lw=="};
+const wchar_t* kFeedHost = L"6kane1.github.io";
+const wchar_t* kFeedDir = L"/DomainOS/update/";
+// The same lists as Toolbox (Updater::STABLE_FEED / TEST_FEED): each has a "setup" entry next to "toolbox" and "playbook".
+const wchar_t* kStableFeed = L"stable-native.json";
+const wchar_t* kTestFeed = L"test-native.bin";
+// The tester key is Toolbox's own setting (HKCU\Software\DomainScheduler, TesterKey and TestBuilds): one key for both.
+const wchar_t* kToolboxSettings = L"Software\\DomainScheduler";
+const char* kTestRepoApi = "https://api.github.com/repos/6kane1/DomainOS-test/releases/assets/";
+std::wstring g_feedFile, g_testFeedFile;   // --feed-file / --test-feed-file <path>: the lists from files (tests); signature checked all the same
+
+struct UpdateInfo {
+	std::string version, setupVer, url, sha256, token, channel, error;
+	bool sealed = false;
+	double size = 0;
+	std::vector<std::array<std::string, 3>> notes;   // title, text, section
+	bool asked = false;
+	std::string test;   // the test channel: "nokey", "off", "on", "refused", or why it could not be read
+};
+UpdateInfo g_upd;
+std::atomic<bool> g_updBusy{false}, g_updRun{false};
+std::atomic<double> g_updDone{0};
+std::atomic<int> g_updStage{0};
+std::string g_updError;
+int g_selNote = 0;
+
+std::vector<unsigned char> B64(const std::string& t)
+{
+	std::vector<unsigned char> out;
+	uint32_t v = 0;
+	int bits = 0;
+	for (char c : t)
+	{
+		int d = c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52 : c == '+' ? 62 : c == '/' ? 63 : -1;
+		if (d < 0) continue;
+		v = v << 6 | (uint32_t)d;
+		if ((bits += 6) >= 8) { bits -= 8; out.push_back((unsigned char)(v >> bits)); }
+	}
+	return out;
+}
+/// ECDSA P-256 over SHA-256: `key` is the base64 of the SubjectPublicKeyInfo, `sig` a DER signature.
+bool VerifySig(const char* key, const std::vector<unsigned char>& sig, const std::string& data)
+{
+	std::vector<unsigned char> spki = B64(key);
+	if (spki.size() != 91 || spki[26] != 4 || sig.size() < 8 || sig[0] != 0x30) return false;
+	unsigned char rs[64] = {};
+	size_t at = 2;
+	for (int i = 0; i < 2; i++)
+	{
+		if (at + 2 > sig.size() || sig[at] != 2) return false;
+		size_t n = sig[at + 1];
+		at += 2;
+		if (at + n > sig.size()) return false;
+		const unsigned char* q = sig.data() + at;
+		size_t m = n;
+		while (m > 32 && *q == 0) { q++; m--; }
+		if (m > 32) return false;
+		memcpy(rs + 32 * i + (32 - m), q, m);
+		at += n;
+	}
+	struct { BCRYPT_ECCKEY_BLOB h; unsigned char xy[64]; } blob{{BCRYPT_ECDSA_PUBLIC_P256_MAGIC, 32}, {}};
+	memcpy(blob.xy, spki.data() + 27, 64);
+	unsigned char hash[32];
+	if (!Sha256((const unsigned char*)data.data(), data.size(), hash)) return false;
+	BCRYPT_ALG_HANDLE alg = nullptr;
+	BCRYPT_KEY_HANDLE k = nullptr;
+	bool ok = BCryptOpenAlgorithmProvider(&alg, BCRYPT_ECDSA_P256_ALGORITHM, nullptr, 0) == 0 &&
+	          BCryptImportKeyPair(alg, nullptr, BCRYPT_ECCPUBLIC_BLOB, &k, (PUCHAR)&blob, sizeof blob, 0) == 0 && BCryptVerifySignature(k, nullptr, hash, 32, rs, 64, 0) == 0;
+	if (k) BCryptDestroyKey(k);
+	if (alg) BCryptCloseAlgorithmProvider(alg, 0);
+	return ok;
+}
+
+// ---- the tester key: "DOST-XXXX-…", base32 of 32 bytes (TesterKey in updater.rs) ----
+std::vector<unsigned char> ParseTesterKey(std::string t)
+{
+	std::string u;
+	for (char c : t) u += (char)toupper((unsigned char)c);
+	size_t a = u.find_first_not_of(" \t\r\n");
+	u = a == std::string::npos ? "" : u.substr(a);
+	if (u.rfind("DOST", 0) == 0) u = u.substr(4);
+	std::vector<unsigned char> out;
+	int bits = 0, acc = 0;
+	for (char c : u)
+	{
+		if (c == '-' || c == ' ' || c == '\r' || c == '\n' || c == '\t') continue;
+		const char* abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+		const char* f = strchr(abc, c);
+		if (!f || !c) return {};
+		acc = (acc << 5) | (int)(f - abc);
+		if ((bits += 5) >= 8) { out.push_back((unsigned char)(acc >> (bits - 8))); bits -= 8; acc &= (1 << bits) - 1; }
+	}
+	return out.size() == 32 ? out : std::vector<unsigned char>{};
+}
+std::string FormatTesterKey(const std::vector<unsigned char>& k)
+{
+	const char* abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+	std::string b;
+	int bits = 0, acc = 0;
+	for (unsigned char x : k)
+	{
+		acc = (acc << 8) | x;
+		for (bits += 8; bits >= 5; bits -= 5) b += abc[(acc >> (bits - 5)) & 31];
+		acc &= (1 << bits) - 1;
+	}
+	if (bits > 0) b += abc[(acc << (5 - bits)) & 31];
+	std::string o = "DOST";
+	for (size_t i = 0; i < b.size(); i += 4) o += "-" + b.substr(i, 4);
+	return o;
+}
+std::vector<unsigned char> TesterKey() { return ParseTesterKey(RegStr(HKEY_CURRENT_USER, kToolboxSettings, L"TesterKey")); }
+bool TestBuildsWanted() { return _stricmp(RegStr(HKEY_CURRENT_USER, kToolboxSettings, L"TestBuilds").c_str(), "false") != 0; }
+bool SetToolboxSetting(const wchar_t* name, const std::string& value)
+{
+	HKEY k = nullptr;
+	if (RegCreateKeyExW(HKEY_CURRENT_USER, kToolboxSettings, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &k, nullptr) != ERROR_SUCCESS) return false;
+	std::wstring v = W(value);
+	bool ok = value.empty() ? (RegDeleteValueW(k, name), true) : RegSetValueExW(k, name, 0, REG_SZ, (const BYTE*)v.c_str(), (DWORD)((v.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
+	RegCloseKey(k);
+	return ok;
+}
+/// "DOSE1" | nonce 12 | tag 16 | ciphertext, AES-256-GCM (TesterKey::open). False for a wrong key or a changed file.
+bool Unseal(const std::string& sealed, const std::vector<unsigned char>& key, std::string& plain)
+{
+	if (key.size() != 32 || sealed.size() < 33 || sealed.compare(0, 5, "DOSE1") != 0) return false;
+	BCRYPT_ALG_HANDLE alg = nullptr;
+	BCRYPT_KEY_HANDLE k = nullptr;
+	bool ok = BCryptOpenAlgorithmProvider(&alg, BCRYPT_AES_ALGORITHM, nullptr, 0) == 0 &&
+	          BCryptSetProperty(alg, BCRYPT_CHAINING_MODE, (PUCHAR)BCRYPT_CHAIN_MODE_GCM, sizeof(BCRYPT_CHAIN_MODE_GCM), 0) == 0 &&
+	          BCryptGenerateSymmetricKey(alg, &k, nullptr, 0, (PUCHAR)key.data(), 32, 0) == 0;
+	if (ok)
+	{
+		BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO info;
+		BCRYPT_INIT_AUTH_MODE_INFO(info);
+		info.pbNonce = (PUCHAR)sealed.data() + 5, info.cbNonce = 12;
+		info.pbTag = (PUCHAR)sealed.data() + 17, info.cbTag = 16;
+		ULONG n = (ULONG)(sealed.size() - 33), got = 0;
+		plain.assign(n, '\0');
+		ok = BCryptDecrypt(k, (PUCHAR)sealed.data() + 33, n, &info, nullptr, 0, (PUCHAR)plain.data(), n, &got, 0) == 0 && got == n;
+		if (!ok) plain.clear();
+	}
+	if (k) BCryptDestroyKey(k);
+	if (alg) BCryptCloseAlgorithmProvider(alg, 0);
+	return ok;
+}
+
+/// HTTPS GET; every piece goes to `sink` (false = stop). `headers`: extra request headers. With `location` set, a
+/// redirect is not followed: its address goes there (the token of a test download is sent to the GitHub API only).
+bool HttpGet(const std::wstring& url, const std::function<bool(const char*, DWORD)>& sink, std::string& err, const std::wstring& headers = L"", std::string* location = nullptr)
+{
+	URL_COMPONENTS u{sizeof u};
+	wchar_t host[256], path[4096];
+	u.lpszHostName = host, u.dwHostNameLength = 256, u.lpszUrlPath = path, u.dwUrlPathLength = 4096;
+	if (!WinHttpCrackUrl(url.c_str(), 0, 0, &u) || u.nScheme != INTERNET_SCHEME_HTTPS) { err = "bad address"; return false; }
+	HINTERNET s = WinHttpOpen(L"DomainOS-Setup", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+	if (s) WinHttpSetTimeouts(s, 10000, 10000, 15000, 30000);
+	HINTERNET c = s ? WinHttpConnect(s, host, u.nPort, 0) : nullptr;
+	HINTERNET q = c ? WinHttpOpenRequest(c, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE | WINHTTP_FLAG_REFRESH) : nullptr;
+	if (q && location)
+	{
+		DWORD off = WINHTTP_DISABLE_REDIRECTS;
+		WinHttpSetOption(q, WINHTTP_OPTION_DISABLE_FEATURE, &off, sizeof off);
+	}
+	bool ok = false;
+	DWORD code = 0, n = sizeof code;
+	if (q && WinHttpSendRequest(q, headers.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : headers.c_str(), headers.empty() ? 0 : (DWORD)-1L, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
+	    WinHttpReceiveResponse(q, nullptr) &&
+	    WinHttpQueryHeaders(q, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &code, &n, WINHTTP_NO_HEADER_INDEX))
+	{
+		if (location && code >= 300 && code < 400)
+		{
+			wchar_t loc[4096];
+			DWORD ln = sizeof loc;
+			if (WinHttpQueryHeaders(q, WINHTTP_QUERY_LOCATION, WINHTTP_HEADER_NAME_BY_INDEX, loc, &ln, WINHTTP_NO_HEADER_INDEX)) { *location = U(loc); ok = true; }
+			else err = "no download address";
+		}
+		else if (code != 200) err = Fmt("HTTP %lu", (unsigned long)code);
+		else
+		{
+			std::vector<char> buf(256 << 10);
+			for (;;)
+			{
+				DWORD got = 0;
+				if (!WinHttpReadData(q, buf.data(), (DWORD)buf.size(), &got)) { err = Fmt("network error %lu", GetLastError()); break; }
+				if (got == 0) { ok = true; break; }
+				if (!sink(buf.data(), got)) { err = "stopped"; break; }
+			}
+		}
+	}
+	else err = Fmt("network error %lu", GetLastError());
+	if (q) WinHttpCloseHandle(q);
+	if (c) WinHttpCloseHandle(c);
+	if (s) WinHttpCloseHandle(s);
+	return ok;
+}
+/// "<name>.signed" of the site (a base64 signature line, then the list) with a valid Domain OS signature.
+bool FetchSigned(const wchar_t* name, const std::wstring& file, std::string& data, std::string& err)
+{
+	std::string body;
+	// ?t= changes every minute: the site's cache would otherwise hand out an old list for up to 10 minutes
+	std::wstring url = std::wstring(L"https://") + kFeedHost + kFeedDir + name + L".signed?t=" + std::to_wstring(GetTickCount64() / 60000 + (ULONGLONG)time(nullptr) / 60);
+	bool got = !file.empty() ? ReadAll(file, body, 64u << 20) : HttpGet(url, [&](const char* p, DWORD n) { body.append(p, n); return body.size() < (64u << 20); }, err);
+	if (!got) { if (err.empty()) err = "could not read"; return false; }
+	size_t nl = body.find('\n');
+	if (nl == std::string::npos || nl == 0 || nl > 512) { err = Tr("список обновлений не читается", "the update list cannot be read"); return false; }
+	data = body.substr(nl + 1);
+	std::vector<unsigned char> sig = B64(body.substr(0, nl));
+	for (const char* k : kUpdateKeys)
+		if (VerifySig(k, sig, data)) return true;
+	err = Tr("подпись списка обновлений не подошла", "the signature of the update list does not match");
+	data.clear();
+	return false;
+}
+/// The "setup" entry of a list. A test entry is sealed and fetched through the GitHub API of the private test
+/// repository with its read-only token; a stable entry is a public release file without a token.
+bool ReadEntry(const json::Value& v, bool test, UpdateInfo& u)
+{
+	const json::Value& e = v["setup"];
+	if (!e.IsObj()) return false;
+	u.version = e["version"].Str(), u.setupVer = e["setup_version"].Str(), u.url = e["url"].Str(), u.sha256 = e["sha256"].Str(), u.token = e["token"].Str();
+	u.size = e["size"].Num(), u.sealed = e["sealed"].Bool(false), u.channel = test ? "test" : "stable";
+	for (char& c : u.sha256) c = (char)tolower((unsigned char)c);
+	bool ok = !u.version.empty() && u.version.find_first_not_of("0123456789.") == std::string::npos && u.setupVer.find_first_not_of("0123456789.") == std::string::npos && u.sha256.size() == 64 &&
+	          u.sha256.find_first_not_of("0123456789abcdef") == std::string::npos && u.size > 0 && u.size <= (512.0 * 1048576);
+	bool tokenOk = u.token.size() > 10 && u.token.size() < 512 && std::all_of(u.token.begin(), u.token.end(), [](char c) { return isalnum((unsigned char)c) || c == '_'; });
+	if (test) ok = ok && u.sealed && tokenOk && u.url.rfind(kTestRepoApi, 0) == 0;
+	else ok = ok && !u.sealed && u.token.empty() && u.url.rfind("https://github.com/6kane1/", 0) == 0;
+	if (!ok) return false;
+	for (const json::Value& x : e["notes"].Arr()) u.notes.push_back({x[g_ru ? "title_ru" : "title"].Str(), x[g_ru ? "text_ru" : "text"].Str(), x["area"].Str()});
+	if (u.notes.empty())   // the short form: one line per point, "title: text"
+	{
+		std::string t = e[g_ru ? "notes_ru" : "notes_en"].Str();
+		for (size_t i = 0; i < t.size();)
+		{
+			size_t j = std::min(t.find('\n', i), t.size());
+			std::string line = t.substr(i, j - i);
+			i = j + 1;
+			while (!line.empty() && (line[0] == '-' || line[0] == ' ')) line.erase(0, 1);
+			if (line.empty()) continue;
+			size_t c = line.find(": ");
+			u.notes.push_back({c == std::string::npos ? line : line.substr(0, c), c == std::string::npos ? "" : line.substr(c + 2), ""});
+		}
+	}
+	return true;
+}
+/// Domain OS version first; at the same Domain OS version a newer Setup is an update too.
+int CompareUpd(const std::string& v, const std::string& sv, const std::string& v0, const std::string& sv0)
+{
+	int c = CompareVer(v, v0);
+	return c ? c : CompareVer(sv.empty() ? "0" : sv, sv0.empty() ? "0" : sv0);
+}
+void UpdateCheckThread()
+{
+	UpdateInfo best, st, ts;
+	std::string data, err, terr;
+	bool haveSt = false, haveTs = false;
+	if (FetchSigned(kStableFeed, g_feedFile, data, err))
+	{
+		json::Value v = json::Parse(data);
+		haveSt = v.IsObj() && ReadEntry(v, false, st);
+	}
+	std::vector<unsigned char> key = TesterKey();
+	std::string test = key.empty() ? "nokey" : !TestBuildsWanted() ? "off" : "on";
+	if (test == "on")
+	{
+		std::string plain;
+		if (!FetchSigned(kTestFeed, g_testFeedFile, data, terr)) test = terr;
+		else if (!Unseal(data, key, plain)) test = "refused";
+		else
+		{
+			json::Value v = json::Parse(plain);
+			haveTs = v.IsObj() && ReadEntry(v, true, ts);
+		}
+	}
+	// the newest version above what is on this PC; the same number in both lists: the stable one
+	const std::string now = g_installed.empty() ? g_version : g_installed;
+	if (haveSt && CompareUpd(st.version, st.setupVer, now, kSetupVer) > 0) best = st;
+	if (haveTs && CompareUpd(ts.version, ts.setupVer, now, kSetupVer) > 0 && (best.version.empty() || CompareUpd(ts.version, ts.setupVer, best.version, best.setupVer) > 0)) best = ts;
+	if (best.version.empty() && !haveSt && !err.empty()) best.error = err;
+	best.asked = true;
+	best.test = test;
+	std::lock_guard<std::mutex> l(g_mx);
+	g_upd = best;
+	g_selNote = 0;
+	g_updBusy = false;
+}
+void StartUpdateCheck()
+{
+	if (g_updBusy.exchange(true)) return;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		g_updError.clear();
+	}
+	std::thread(UpdateCheckThread).detach();
+}
+bool HasUpdate(const UpdateInfo& u) { return !u.version.empty() && CompareUpd(u.version, u.setupVer, g_installed.empty() ? g_version : g_installed, kSetupVer) > 0; }
+/// What the update brings, for the page: the Domain OS version, or the Setup version when only Setup is newer.
+std::string UpdName(const UpdateInfo& u)
+{
+	const std::string now = g_installed.empty() ? g_version : g_installed;
+	return CompareVer(u.version, now) > 0 ? "Domain OS " + u.version : "Domain OS Setup " + u.setupVer;
+}
+
+/// Downloads into memory, checks size and SHA-256 of those bytes (a test build: then opens them with the tester key),
+/// writes the new Setup into Program Files (administrators only), starts it and leaves.
+void UpdateRunThread(UpdateInfo u)
+{
+	std::string err, bytes, exe;
+	std::wstring dir = AppDir() + L"\\Setup", file = dir + L"\\DomainOS-Setup-new.exe";
+	std::wstring url = W(u.url);
+	if (!u.token.empty())
+	{
+		std::string loc;
+		if (!HttpGet(url, [](const char*, DWORD) { return false; }, err, L"Authorization: Bearer " + W(u.token) + L"\r\nAccept: application/octet-stream\r\nX-GitHub-Api-Version: 2022-11-28", &loc))
+			err = err == "HTTP 404" || err == "HTTP 401" || err == "HTTP 403" ? Tr("доступ тестировщиков к сборке изменился: возьмите новую сборку в канале тестировщиков", "the testers' access to this build changed: take the new build from the testers channel") : err;
+		else if (loc.rfind("https://", 0) != 0) err = "the test download did not point to an https address";
+		else url = W(loc);
+	}
+	if (err.empty())
+		HttpGet(url, [&](const char* p, DWORD n) {
+			bytes.append(p, n);
+			g_updDone = bytes.size() / u.size;
+			return bytes.size() <= u.size;
+		}, err);
+	if (err.empty())
+	{
+		g_updStage = 1;
+		unsigned char sum[32];
+		std::string hex;
+		if (bytes.size() != (size_t)u.size || !Sha256((const unsigned char*)bytes.data(), bytes.size(), sum)) err = Tr("файл скачался не целиком", "the download is incomplete");
+		else
+		{
+			for (unsigned char b : sum) hex += Fmt("%02x", b);
+			if (hex != u.sha256) err = Tr("файл скачался с ошибкой (SHA-256 не совпал), он не сохранён", "the download is damaged (SHA-256 does not match), it was not saved");
+		}
+		if (err.empty() && u.sealed && !Unseal(bytes, TesterKey(), exe)) err = Tr("ключ тестировщика не открыл сборку", "the tester key did not open the build");
+		if (err.empty() && !u.sealed) exe.swap(bytes);
+		if (err.empty() && (exe.size() < 2 || exe[0] != 'M' || exe[1] != 'Z')) err = "the download is not a program";
+		MakeDirs(dir);
+		DeleteFileW(file.c_str());
+		if (err.empty() && !WriteAll(file, exe.data(), exe.size())) err = "could not write to Program Files";
+	}
+	if (err.empty())
+	{
+		g_updStage = 2;
+		ReleaseMutex(g_one);
+		CloseHandle(g_one);
+		g_one = nullptr;
+		HANDLE p = nullptr;
+		if (Run(file, L"--update", dir, false, &p) == 0) { CloseHandle(p); PostMessageW(g_hwnd, WM_UPDATE_STARTED, 0, 0); return; }
+		err = "the new Setup did not start";
+		g_one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
+	}
+	DeleteFileW(file.c_str());
+	std::lock_guard<std::mutex> l(g_mx);
+	g_updError = err;
+	g_updRun = false;
+}
+
+// ---- the tester key typed in Setup: checked against the test list first, then saved for Toolbox and Setup ----
+char g_keyBuf[160];
+bool g_keyOpen = false;
+std::atomic<bool> g_keyBusy{false};
+std::string g_keyMsg;
+void KeyThread(std::string typed)
+{
+	std::vector<unsigned char> k = ParseTesterKey(typed);
+	std::string msg, data, plain, err;
+	if (k.empty()) msg = Tr("Это не ключ тестировщика. Скопируйте его целиком, начиная с DOST-.", "This is not a tester key. Copy it whole, starting with DOST-.");
+	else if (!FetchSigned(kTestFeed, g_testFeedFile, data, err)) msg = err;
+	else if (!Unseal(data, k, plain)) msg = Tr("Ключ не открывает тестовые сборки (его могли заменить). Возьмите текущий ключ в канале тестировщиков.", "The key does not open the test builds (it may have been replaced). Take the current key from the testers channel.");
+	else if (!SetToolboxSetting(L"TesterKey", FormatTesterKey(k))) msg = "the key could not be saved";
+	SecureZeroMemory(k.data(), k.size());
+	std::lock_guard<std::mutex> l(g_mx);
+	g_keyMsg = msg;
+	if (msg.empty()) g_keyOpen = false;
+	g_keyBusy = false;
+	if (msg.empty()) StartUpdateCheck();
+}
+
+// ================================================================================================================
+// undo: Undo-DomainOS.ps1 of Program Files\Domain OS\Tools, followed line by line
+// ================================================================================================================
+struct UndoInfo {
+	bool there = false;
+	std::string saved;
+	int registry = 0, services = 0, tasks = 0;
+} g_undo;
+std::atomic<bool> g_undoRun{false};
+bool g_undoAck = false, g_undoDone = false, g_undoOk = false;
+std::vector<std::string> g_undoLog;
+int g_undoItems = 0, g_undoFailed = 0, g_selUndo = 0;
+std::wstring UndoScript() { std::wstring d = Unpacked(); return d.empty() ? L"" : d + L"\\Undo-DomainOS.ps1"; }
+// In the account's temp folder: Undo deletes Program Files\\Domain OS and ProgramData\\Domain OS when it ends.
+std::wstring UndoLive()
+{
+	wchar_t t[MAX_PATH];
+	DWORD n = GetTempPathW(MAX_PATH, t);
+	return (n ? std::wstring(t, n) : AppDir() + L"\\") + L"DomainOS-undo-live.txt";
+}
+
+void ReadUndoInfo()
+{
+	UndoInfo u;
+	std::string text;
+	if (ReadAll(DataDir() + L"\\Undo\\state.json", text))
+	{
+		json::Value v = json::Parse(text);
+		u.there = v.IsObj();
+		u.saved = v["saved"].Str().substr(0, 16);
+		std::replace(u.saved.begin(), u.saved.end(), 'T', ' ');
+		u.registry = (int)v["registry"].Arr().size(), u.services = (int)v["services"].Arr().size(), u.tasks = (int)v["tasks"].Arr().size();
+	}
+	g_undo = u;
+}
+void UndoThread()
+{
+	InstallGuard guard;
+	MakeDirs(AppDir() + L"\\Setup");
+	std::wstring undo = UndoScript();
+	int code = undo.empty() ? 1 : RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + undo + L"\"", undo.substr(0, undo.find_last_of(L'\\')), UndoLive());
+	std::string text = ReadTail(UndoLive(), 64000);
+	int items = 0, failed = -1;
+	size_t at = text.rfind("Restored: ");
+	if (at != std::string::npos) sscanf(text.c_str() + at, "Restored: %d items. Failed: %d", &items, &failed);
+	std::lock_guard<std::mutex> l(g_mx);
+	if (items || failed >= 0) g_undoItems = items, g_undoFailed = std::max(0, failed);
+	g_undoOk = code == 0 && (failed == 0 || (failed < 0 && g_undoFailed == 0 && g_undoItems > 0));
+	g_undoDone = true;
+	g_undoRun = false;
+	PostMessageW(g_hwnd, WM_INSTALL_ENDED, 0, 0);   // a restart is allowed again
+}
+
+// ================================================================================================================
+// the archive for support: Support-Archive.ps1 from the payload, the zip goes to the desktop
+// ================================================================================================================
+std::atomic<bool> g_zipRun{false};
+std::string g_zipText;
+void ZipThread()
+{
+	std::string out;
+	std::wstring ps = AppDir() + L"\\Setup\\Support-Archive.ps1", res = AppDir() + L"\\Setup\\support.txt";
+	const FileEntry* f = FindFile("Executables/Support-Archive.ps1");
+	MakeDirs(AppDir() + L"\\Setup");
+	if (!f || !WriteAll(ps, f->data, (size_t)f->size)) out = "Support-Archive.ps1";
+	else
+	{
+		int code = RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + ps + L"\"", AppDir() + L"\\Setup", res);
+		out = code == 0 ? "" : Fmt("%d", code);
+	}
+	DeleteFileW(ps.c_str());
+	DeleteFileW(res.c_str());
+	std::lock_guard<std::mutex> l(g_mx);
+	g_zipText = out.empty() ? Tr("Архив на рабочем столе: отчёт проверки, журналы, драйверы и процессы. Имя пользователя и имя ПК в нём заменены.", "The archive is on the desktop: the check report, logs, drivers and processes. The user and PC names in it are replaced.")
+	                        : std::string(Tr("Архив не собрался, код ", "The archive was not made, code ")) + out;
+	g_zipRun = false;
 }
 
 // ================================================================================================================
@@ -1265,20 +1869,27 @@ int TiMain(const wchar_t* cmd)
 // ================================================================================================================
 // drawing (Toolbox look: theme.cpp palette, Golos Text + JetBrains Mono)
 // ================================================================================================================
-using ui::C;
+/// 15.12.2026 owner: "меньше розового, акцент на тёмные цвета и немного белого". Setup draws the accent keys of the
+/// shared theme in white; the rest of the palette (near-black surfaces, grey text) is the Toolbox's.
+ImU32 C(std::string_view k, float o = 1.0f)
+{
+	if (k == "Accent" || k == "AccentText") return ui::Fade(IM_COL32(236, 236, 240, 255), o);
+	if (k == "AccentSoft") return ui::Fade(IM_COL32(255, 255, 255, 20), o);
+	if (k == "AccentLine") return ui::Fade(IM_COL32(255, 255, 255, 64), o);
+	return ui::C(k, o);
+}
 using ui::S;
 ImDrawList* g_dl = nullptr;
-HWND g_hwnd = nullptr;
 InstallGuard::~InstallGuard()
 {
 	SetThreadExecutionState(ES_CONTINUOUS);
 	g_running = false;
-	PostMessageW(g_hwnd, WM_INSTALL_ENDED, 0, 0);
+	if (g_hwnd) PostMessageW(g_hwnd, WM_INSTALL_ENDED, 0, 0);
 }
 /// The text Windows shows when somebody restarts during the install. Only from the window's own thread.
 void BlockShutdown(bool on)
 {
-	if (on) ShutdownBlockReasonCreate(g_hwnd, g_ru ? L"Идёт установка Domain OS. Перезагрузка сейчас оставит её незаконченной." : L"Domain OS is being installed. A restart now would leave it unfinished.");
+	if (on) ShutdownBlockReasonCreate(g_hwnd, g_ru ? L"Domain OS Setup меняет Windows. Перезагрузка сейчас оставит работу незаконченной." : L"Domain OS Setup is changing Windows. A restart now would leave the work unfinished.");
 	else ShutdownBlockReasonDestroy(g_hwnd);
 }
 
@@ -1334,7 +1945,7 @@ bool Hit(const char* id, ImVec2 a, ImVec2 b, bool* hovered = nullptr)
 }
 
 /// A button of the header: primary (rose) or plain. `x` is its right edge; returns the left edge through *left.
-bool Button(const char* id, float right, float top, const std::string& label, bool primary, bool enabled, float* left, const std::string& badge = "")
+bool Button(const char* id, float right, float top, const std::string& label, bool primary, bool enabled, float* left, const std::string& badge = "", bool danger = false)
 {
 	float h = S(40), padX = S(20);
 	float w = TextSize(ui::Face::Ui, ui::Weight::Medium, 13.5f, label).x + padX * 2 + (badge.empty() ? 0 : S(10) + CapsWidth(badge, 10.5f, 0.08f));
@@ -1346,7 +1957,7 @@ bool Button(const char* id, float right, float top, const std::string& label, bo
 	ImGui::EndDisabled();
 	float alpha = enabled ? 1.0f : 0.35f;
 	if (primary)
-		g_dl->AddRectFilled(a, b, ui::Fade(hov && enabled ? IM_COL32(248, 198, 215, 255) : C("Accent"), alpha), S(4));
+		g_dl->AddRectFilled(a, b, ui::Fade(danger ? C("Error") : hov && enabled ? IM_COL32(255, 255, 255, 255) : C("Accent"), alpha), S(4));
 	else
 		g_dl->AddRect(a, b, ui::Fade(hov && enabled ? C("Dim") : C("Line2"), alpha), S(4));
 	ImU32 tc = ui::Fade(primary ? C("Ink") : C("Text"), alpha);
@@ -1394,11 +2005,10 @@ Layout g_L;
 /// The centre header: label, big title, meta line; buttons are drawn by the caller at (right, btnTop).
 float Header(const std::string& label, const std::string& title, const std::string& meta, float* btnTop, float extra = 0)
 {
-	float x = g_L.c0.x + S(24), y = g_L.c0.y + S(28);
-	Caps(ImVec2(x, y), label, 10.5f, C("Faint"));
-	y += S(10) + Px(ui::Face::Mono, 10.5f);
-	Text(ImVec2(x - S(2), y), ui::Face::Ui, ui::Weight::Medium, 44, C("Strong"), title);
-	y += Px(ui::Face::Ui, 44) + S(8);
+	(void)label;   // the number labels went with the mockup of 14.12.2026
+	float x = g_L.c0.x + S(24), y = g_L.c0.y + S(24);
+	Text(ImVec2(x - S(2), y), ui::Face::Ui, ui::Weight::Medium, 40, C("Strong"), title);
+	y += Px(ui::Face::Ui, 40) + S(10);
 	Caps(ImVec2(x, y), meta, 10.5f, C("Faint"));
 	y += Px(ui::Face::Mono, 10.5f) + S(20) + extra;
 	*btnTop = y - S(20) - extra - S(40) + S(4);
@@ -1419,7 +2029,7 @@ float TableHead(float y, const std::vector<std::pair<std::string, float>>& cols)
 float DetailsTop()
 {
 	float h = S(52);
-	Caps(ImVec2(g_L.d0.x + S(16), g_L.d0.y + (h - Px(ui::Face::Mono, 10.5f)) / 2), Tr("04 — детали", "04 — details"), 10.5f, C("Faint"));
+	Caps(ImVec2(g_L.d0.x + S(16), g_L.d0.y + (h - Px(ui::Face::Mono, 10.5f)) / 2), Tr("детали", "details"), 10.5f, C("Faint"));
 	HLine(g_L.d0.x, g_L.d1.x, g_L.d0.y + h);
 	return g_L.d0.y + h + S(20);
 }
@@ -1474,7 +2084,21 @@ float DetMono(float y, const std::string& s, const char* col = "Dim")
 }
 
 // ---- the frame: caption with tabs, sidebar, status bar ----
-void Frame(int stepIndex, int tabIndex, const std::string& status0, const std::string& status1)
+struct Side {
+	std::string cap;
+	std::vector<std::pair<std::string, std::string>> items;   // name, value on the right ("" = a tick when it is behind)
+	int cur;
+};
+bool Busy() { return g_running || g_undoRun || g_updRun; }
+void GoTab(Tab t)
+{
+	g_tab = t;
+	// Opening the tab shows the last result; a new check runs on the button (by itself only after the install restart).
+	if (t == Tab::Check && g_results.empty() && !g_afterRunning) { std::string e; LoadCheck(e); }
+	if (t == Tab::Update && !g_upd.asked) StartUpdateCheck();
+	if (t == Tab::Undo) { g_undoAck = false; ReadUndoInfo(); }
+}
+void Frame(const Side& side, const std::string& status0, const std::string& status1)
 {
 	float top = g_L.top;
 	g_dl->AddRectFilled(ImVec2(0, 0), ImVec2(g_L.W, g_L.H), C("Bg"));
@@ -1484,24 +2108,26 @@ void Frame(int stepIndex, int tabIndex, const std::string& status0, const std::s
 	float x = S(46);
 	Text(ImVec2(x, (top - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Medium, 14, C("Strong"), "Domain OS Setup");
 	x += TextSize(ui::Face::Ui, ui::Weight::Medium, 14.0f, "Domain OS Setup").x + S(10);
-	Caps(ImVec2(x, (top - Px(ui::Face::Mono, 11)) / 2 + S(1)), g_version, 11, C("Faint"), 0.1f);
-	const char* tabs[4] = {Tr("Проверка", "Checks"), Tr("Выбор", "Options"), Tr("Установка", "Install"), Tr("Готово", "Done")};
-	float total = 0, gap = S(28), pad = S(4);
-	for (const char* t : tabs) total += CapsWidth(t, 11) + pad * 2 + (S(13));
+	Caps(ImVec2(x, (top - Px(ui::Face::Mono, 11)) / 2 + S(1)), kSetupVer, 11, C("Faint"), 0.1f);
+	const char* tabs[4] = {Tr("Установка", "Setup"), Tr("Проверка", "Check"), Tr("Обновление", "Update"), Tr("Откат", "Undo")};
+	float total = 0, gap = S(34), pad = S(4);
+	for (const char* t : tabs) total += CapsWidth(t, 11) + pad * 2;
 	total += gap * 3;
 	float tx = (g_L.W - total) / 2;
 	for (int i = 0; i < 4; i++)
 	{
-		float w = CapsWidth(tabs[i], 11) + pad * 2 + S(13);
-		bool on = i == tabIndex, done = i < tabIndex;
-		float ty = (top - Px(ui::Face::Mono, 11)) / 2;
-		if (done) g_dl->AddRectFilled(ImVec2(tx, ty + S(4)), ImVec2(tx + S(5), ty + S(9)), C("Text"));
-		Caps(ImVec2(tx + S(13), ty), tabs[i], 11, on ? C("Strong") : done ? C("Text") : C("Dim"));
+		float w = CapsWidth(tabs[i], 11) + pad * 2, ty = (top - Px(ui::Face::Mono, 11)) / 2;
+		const bool on = i == (int)g_tab, open = i == 0 || g_has;
+		bool hov = false;
+		if (open && !on && !Busy() && Hit(Fmt("tab%d", i).c_str(), ImVec2(tx, S(6)), ImVec2(tx + w, top - S(4)), &hov)) GoTab((Tab)i);
+		if (open) chrome::AddHit(ImRect(ImVec2(tx, 0), ImVec2(tx + w + S(10), top)));
+		Caps(ImVec2(tx + pad, ty), tabs[i], 11, !open ? C("T5") : on || hov ? C("Strong") : C("Dim"));
+		if (i == 2 && g_has && HasUpdate(g_upd)) g_dl->AddRectFilled(ImVec2(tx + w + S(2), ty + S(3)), ImVec2(tx + w + S(7), ty + S(8)), C("Accent"));
 		if (on) g_dl->AddRectFilled(ImVec2(tx, top - S(2)), ImVec2(tx + w, top), C("Accent"));
 		tx += w + gap;
 	}
 	float bx = g_L.W - S(44);
-	if (!g_running)
+	if (!Busy())
 	{
 		chrome::CapButton(g_hwnd, chrome::Cap::Close, ImVec2(bx, 0), "");
 		chrome::AddHit(ImRect(ImVec2(bx, 0), ImVec2(bx + S(44), top)));
@@ -1512,21 +2138,21 @@ void Frame(int stepIndex, int tabIndex, const std::string& status0, const std::s
 	HLine(0, g_L.W, top - 1);
 	// sidebar
 	float sx = 0, sw = g_L.side, y = top + S(24);
-	Caps(ImVec2(S(16), y), Tr("01 — шаги", "01 — steps"), 10.5f, C("Faint"));
+	Caps(ImVec2(S(16), y), side.cap, 10.5f, C("Faint"));
 	y += S(28);
-	const char* steps[6] = {Tr("Проверка", "Checks"), Tr("Выбор", "Options"), Tr("Установка", "Install"), Tr("Перезагрузка", "Restart"), "Check Domain OS", Tr("Драйверы", "Drivers")};
-	for (int i = 0; i < 6; i++)
+	for (int i = 0; i < (int)side.items.size(); i++)
 	{
 		float h = S(32);
-		bool on = i == stepIndex, done = i < stepIndex;
+		bool on = i == side.cur, done = i < side.cur;
 		if (on)
 		{
 			g_dl->AddRectFilled(ImVec2(sx, y), ImVec2(sw, y + h), C("Panel"));
 			g_dl->AddRectFilled(ImVec2(sx, y), ImVec2(sx + S(2), y + h), C("Accent"));
 		}
-		Caps(ImVec2(S(18), y + (h - Px(ui::Face::Mono, 10.5f)) / 2), Fmt("%02d", i), 10.5f, on ? C("Accent") : C("Faint"), 0.05f);
-		Text(ImVec2(S(50), y + (h - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, on ? C("Strong") : C("Text"), steps[i]);
-		if (done)
+		Text(ImVec2(S(18), y + (h - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, on ? C("Strong") : C("Text"), side.items[i].first);
+		const std::string& v = side.items[i].second;
+		if (!v.empty()) Caps(ImVec2(sw - S(16) - CapsWidth(v, 10.5f, 0.05f), y + (h - Px(ui::Face::Mono, 10.5f)) / 2), v, 10.5f, C("Faint"), 0.05f);
+		else if (done)
 		{
 			ImVec2 c(sw - S(20), y + h / 2);
 			ImVec2 pts[3] = {ImVec2(c.x - S(4), c.y), ImVec2(c.x - S(1), c.y + S(3)), ImVec2(c.x + S(5), c.y - S(4))};
@@ -1536,17 +2162,14 @@ void Frame(int stepIndex, int tabIndex, const std::string& status0, const std::s
 	}
 	VLine(sw, top, g_L.H - g_L.status);
 	// this PC
-	float fy = g_L.H - g_L.status - S(16) - S(20) * 4 - S(24);
+	float fy = g_L.H - g_L.status - S(16) - S(20) * 3 - S(24);
 	HLine(0, sw, fy - S(16));
-	Caps(ImVec2(S(16), fy), Tr("02 — этот пк", "02 — this pc"), 10.5f, C("Faint"));
+	Caps(ImVec2(S(16), fy), Tr("этот пк", "this pc"), 10.5f, C("Faint"));
 	fy += S(24);
 	const wchar_t* cv = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
 	static std::string ed = RegStr(HKEY_LOCAL_MACHINE, cv, L"EditionID"), dv = RegStr(HKEY_LOCAL_MACHINE, cv, L"DisplayVersion"), bd = RegStr(HKEY_LOCAL_MACHINE, cv, L"CurrentBuild");
-	static std::string cpu = RegStr(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", L"ProcessorNameString");
-	MEMORYSTATUSEX ms{sizeof ms};
-	GlobalMemoryStatusEx(&ms);
-	std::string pc[4][2] = {{"Windows", dv.empty() ? bd : dv + " " + bd}, {Tr("Выпуск", "Edition"), ed.rfind("Professional", 0) == 0 ? "Pro" : ed},
-	                        {Tr("Память", "Memory"), Fmt(Tr("%.0f ГБ", "%.0f GB"), ms.ullTotalPhys / 1073741824.0)}, {Tr("Ядер", "Threads"), Fmt("%lu", (unsigned long)GetActiveProcessorCount(ALL_PROCESSOR_GROUPS))}};
+	std::string pc[3][2] = {{"Windows", dv.empty() ? bd : dv + " " + bd}, {Tr("Выпуск", "Edition"), ed.rfind("Professional", 0) == 0 ? "Pro" : ed},
+	                        {"Domain OS", !g_installed.empty() ? g_installed : g_has ? Tr("не до конца", "unfinished") : Tr("нет", "none")}};
 	for (auto& r : pc)
 	{
 		Caps(ImVec2(S(16), fy), r[0], 10.5f, C("Faint"), 0.1f);
@@ -1554,7 +2177,6 @@ void Frame(int stepIndex, int tabIndex, const std::string& status0, const std::s
 		Caps(ImVec2(sw - S(16) - vw, fy), r[1], 10.5f, C("Text"), 0.1f);
 		fy += S(20);
 	}
-	(void)cpu;
 	// details column border
 	VLine(g_L.d0.x, top, g_L.H - g_L.status);
 	// status bar
@@ -1564,7 +2186,7 @@ void Frame(int stepIndex, int tabIndex, const std::string& status0, const std::s
 	Caps(ImVec2(S(16), ly), status0, 10, C("Faint"));
 	float mw = CapsWidth(status1, 10);
 	Caps(ImVec2((g_L.W - mw) / 2, ly), status1, 10, C("Text"));
-	std::string r = "Domain OS Setup · " + g_version;
+	std::string r = "Domain OS " + g_version;
 	Caps(ImVec2(g_L.W - S(16) - CapsWidth(r, 10), ly), r, 10, C("Faint"));
 }
 
@@ -1610,6 +2232,11 @@ void RowText(ImVec2 a, float h, int n, const std::string& title, const std::stri
 }
 
 // ---- pages ----
+Side SetupSide(int step)   // 0 checks, 1 options, 2 install, 3 restart
+{
+	if (g_has && step > 0) return {Tr("шаги", "steps"), {{Tr("Опции", "Options"), ""}, {Tr("Применение", "Apply"), ""}, {Tr("Перезагрузка", "Restart"), ""}}, step - 1};
+	return {Tr("шаги", "steps"), {{Tr("Проверка ПК", "PC check"), ""}, {Tr("Опции", "Options"), ""}, {Tr("Установка", "Install"), ""}, {Tr("Перезагрузка", "Restart"), ""}, {Tr("Драйверы", "Drivers"), ""}}, step};
+}
 void PageChecks()
 {
 	std::vector<CheckRow> rows;
@@ -1620,7 +2247,8 @@ void PageChecks()
 	bool busy = g_checking || rows.empty();
 	int warn = 0, stop = 0;
 	for (auto& r : rows) (r.level == 1 ? warn : r.level == 2 ? stop : warn) += r.level > 0 ? 1 : 0;
-	Frame(0, 0, busy ? Tr("проверяем", "checking") : Fmt(Tr("проверок: %d · мешает: %d", "checks: %d · blocking: %d"), (int)rows.size(), stop),
+	if (g_autoInstall && !busy && stop == 0) { g_autoInstall = false; StartInstall(); }
+	Frame(SetupSide(0), busy ? Tr("проверяем", "checking") : Fmt(Tr("проверок: %d · мешает: %d", "checks: %d · blocking: %d"), (int)rows.size(), stop),
 	      busy ? Tr("проверяем пк", "checking the pc") : stop ? Tr("установка невозможна", "cannot install") : Tr("можно продолжать", "ready to go on"));
 	float bt;
 	std::string meta = busy ? Tr("проверяем…", "checking…") : Fmt(Tr("проверок: %d · готово: %d · внимание: %d · мешает: %d", "checks: %d · ready: %d · note: %d · blocking: %d"),
@@ -1658,14 +2286,34 @@ void PageOptions()
 {
 	int on = 0;
 	for (auto& o : g_opts) on += o.on;
-	Frame(1, 1, Fmt(Tr("опций: %d · включено: %d", "options: %d · on: %d"), (int)g_opts.size(), on), Tr("готово к установке", "ready to install"));
+	int changed = 0, stop = 0;
+	for (auto& o : g_opts) changed += o.on != o.was;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		for (auto& r : g_checks) stop += r.level == 2;
+	}
+	const bool newer = g_has && CompareVer(g_installed.empty() ? "0" : g_installed, g_version) < 0;
+	const bool rebuilt = g_has && !g_buildFrom.empty();   // Windows was updated since the install
+	Frame(SetupSide(1), Fmt(Tr("опций: %d · включено: %d", "options: %d · on: %d"), (int)g_opts.size(), on),
+	      stop ? Tr("сначала проверка пк", "the pc check first") : g_has && !newer ? Fmt(Tr("стоит domain os %s", "domain os %s is installed"), g_installed.c_str()) : Tr("готово к установке", "ready to install"));
 	float bt;
-	std::string upd = g_installed.empty() ? "" : Fmt(Tr("обновление с %s до %s · ", "update from %s to %s · "), g_installed.c_str(), g_version.c_str());
-	float y = Header(Tr("02 — выбор", "02 — options"), Tr("Что сделать", "What to do"),
-	                 upd + Fmt(Tr("опций: %d · включено: %d · около 5–10 мин", "options: %d · on: %d · about 5–10 min"), (int)g_opts.size(), on), &bt);
+	std::string title = !g_has ? Tr("Что сделать", "What to do") : rebuilt ? Tr("Windows обновилась", "Windows was updated") : Tr("Опции", "Options");
+	std::string meta = rebuilt ? Fmt(Tr("%s → %s · те же опции", "%s → %s · the same options"), g_buildFrom.c_str(), g_buildTo.c_str())
+	                   : !g_has ? Fmt(Tr("включено: %d из %d · около 5-10 мин", "on: %d of %d · about 5-10 min"), on, (int)g_opts.size())
+	                   : newer ? Fmt(Tr("с %s до %s · включено: %d из %d", "from %s to %s · on: %d of %d"), g_installed.empty() ? "?" : g_installed.c_str(), g_version.c_str(), on, (int)g_opts.size())
+	                           : Fmt(Tr("включено: %d из %d · изменено: %d", "on: %d of %d · changed: %d"), on, (int)g_opts.size(), changed);
+	float y = Header("", title, meta, &bt);
 	float l, right = g_L.c1.x - S(24);
-	if (Button("install", right, bt, Tr("Установить", "Install"), true, true, &l, Fmt("%d/%d", on, (int)g_opts.size()))) StartInstall();
-	if (Button("back", l - S(12), bt, Tr("Назад", "Back"), false, true, &l)) g_page = Page::Checks;
+	if (Button("install", right, bt, !g_has ? Tr("Установить", "Install") : newer ? Tr("Обновить", "Update") : rebuilt && !changed ? Tr("Установить снова", "Install again") : Tr("Применить", "Apply"), true,
+	           !g_checking && !stop && (!g_has || newer || rebuilt || changed > 0), &l))
+		StartInstall();
+	if (rebuilt && Button("notnow", l - S(12), bt, Tr("Не сейчас", "Not now"), false, true, &l))
+	{
+		SetSetupValue(L"DeclinedBuild", g_buildTo);   // not asked again for this build
+		PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
+	}
+	if (g_has && !(rebuilt && !changed) && Button("reset", l - S(12), bt, Tr("Отменить", "Revert"), false, changed > 0, &l)) for (auto& o : g_opts) o.on = o.was;
+	if ((!g_has || stop) && Button("back", l - S(12), bt, !g_has ? Tr("Назад", "Back") : Tr("Проверка ПК", "PC check"), false, true, &l)) g_page = Page::Checks;
 	float colSec = g_L.c1.x - S(330), colState = g_L.c1.x - S(240);
 	y = TableHead(y, {{"№", g_L.c0.x + S(24)}, {Tr("опция", "option"), g_L.c0.x + S(68)}, {Tr("раздел", "section"), colSec}, {Tr("состояние", "state"), colState}});
 	float rh = S(56);
@@ -1694,9 +2342,10 @@ void PageOptions()
 	dy = DetTitle(dy, Fmt("%02d / %s", g_selOpt + 1, g_ru ? kSecLongRu[pg] : kSecLongEn[pg]), t ? Tr(t->titleRu, t->titleEn) : o.text, "", 0);
 	dy = DetPara(dy, t ? Tr(t->detRu, t->detEn) : o.text);
 	dy = DetGroup(dy, Tr("сведения", "facts"));
-	dy = DetKv(dy, Tr("Сейчас", "Now"), o.on ? Tr("включено", "on") : Tr("выключено", "off"));
+	dy = DetKv(dy, g_has ? Tr("Сейчас на ПК", "On this PC") : Tr("Сейчас", "Now"), (g_has ? o.was : o.on) ? Tr("включено", "on") : Tr("выключено", "off"));
 	dy = DetKv(dy, Tr("Шагов", "Steps"), Fmt("%d", o.steps));
 	if (t) dy = DetKv(dy, Tr("Вернуть", "Undo"), Tr(t->undoRu, t->undoEn));
+	if (g_has && o.was && !o.on) dy = DetNote(dy + S(8), Tr("Снятая опция возвращает то, что было до Domain OS. Остальное не меняется.", "An option you switch off puts back what was there before Domain OS. The rest stays."), false);
 	if (!o.apps.empty())
 	{
 		dy = DetGroup(dy + S(6), Fmt(Tr("что уберётся · %d", "what goes · %d"), (int)o.apps.size()));
@@ -1726,7 +2375,7 @@ void PageInstall()
 	std::string left = frac > 0.05 && frac < 1 ? Fmt(Tr(" · осталось около %d мин", " · about %d min left"), std::max(1, (int)std::ceil(el / frac * (1 - frac) / 60))) : "";
 	std::string meta = stage == "unpack" ? Tr("распаковываем файлы", "unpacking the files")
 	                                     : Fmt(Tr("шаг %d из %d%s · предупреждений: %d", "step %d of %d%s · warnings: %d"), p.step, p.steps, left.c_str(), p.warnings);
-	Frame(2, 2, Fmt(Tr("шаг %d из %d", "step %d of %d"), p.step, p.steps), Tr("идёт установка", "installing"));
+	Frame(SetupSide(2), Fmt(Tr("шаг %d из %d", "step %d of %d"), p.step, p.steps), Tr("идёт установка", "installing"));
 	float bt;
 	float y = Header(Tr("03 — установка", "03 — install"), Fmt("%d%%", pct), meta, &bt, S(18));
 	float bx0 = g_L.c0.x + S(24), bx1 = g_L.c1.x - S(24), by = y - S(18);
@@ -1754,8 +2403,8 @@ void PageInstall()
 		dy = DetMono(dy, s, i + 1 == p.log.size() ? "AccentText" : head ? "Text" : "Faint") - S(2);
 	}
 	dy = std::max(dy + S(10), g_L.H - g_L.status - S(160));
-	dy = DetNote(dy, Tr("Не выключайте ПК. Если установка остановится, сделанное откатывается через Undo Domain OS в меню Пуск.",
-	                    "Keep the PC on. If the install stops, what was done is undone with Undo Domain OS in Start."), false);
+	dy = DetNote(dy, Tr("Не выключайте ПК. Если установка остановится, сделанное откатывается через Domain OS Setup, вкладка «Откат».",
+	                    "Keep the PC on. If the install stops, what was done is undone with Domain OS Setup, the Undo tab."), false);
 	DetKv(dy, Tr("Журнал", "Log"), "ProgramData\\Domain OS\\Logs");
 	if (!g_running)
 	{
@@ -1774,7 +2423,7 @@ void PageDone()
 		taskErr = g_afterTaskError;
 	}
 	int secs = (int)((g_endTick - g_startTick) / 1000);
-	Frame(3, 3, Fmt(Tr("шагов: %d · предупреждений: %d", "steps: %d · warnings: %d"), p.steps, p.warnings), Tr("нужна перезагрузка", "restart needed"));
+	Frame(SetupSide(3), Fmt(Tr("шагов: %d · предупреждений: %d", "steps: %d · warnings: %d"), p.steps, p.warnings), Tr("нужна перезагрузка", "restart needed"));
 	float bt;
 	float y = Header(Tr("04 — готово", "04 — done"), Tr("Установлено", "Installed"),
 	                 Fmt(Tr("шагов: %d · предупреждений: %d · %d мин %d с", "steps: %d · warnings: %d · %d min %d s"), p.steps, p.warnings, secs / 60, secs % 60), &bt);
@@ -1802,10 +2451,10 @@ void PageDone()
 	dy = DetKv(dy, Tr("Опций", "Options"), Fmt("%d / %d", on, (int)g_opts.size()));
 	dy = DetKv(dy, Tr("Время", "Time"), Fmt("%d:%02d", secs / 60, secs % 60));
 	dy = DetGroup(dy + S(6), "");
-	dy = DetKv(dy, Tr("Откат", "Undo"), Tr("Пуск > Domain OS", "Start > Domain OS"));
+	dy = DetKv(dy, Tr("Откат", "Undo"), Tr("Setup, вкладка «Откат»", "Setup, the Undo tab"));
 	if (p.warnings > 0) dy = DetNote(dy + S(6), Tr("Предупреждения не остановили установку. Подробности в журнале setup.log.", "The warnings did not stop the install. Details are in setup.log."), true);
 	if (!taskErr.empty())
-		dy = DetNote(dy + S(6), std::string(Tr("Проверка после перезагрузки не запланирована (", "The check after the restart is not scheduled (")) + taskErr + Tr("). Запустите её сами: Пуск > Domain OS > Check Domain OS.", "). Run it yourself: Start > Domain OS > Check Domain OS."), true);
+		dy = DetNote(dy + S(6), std::string(Tr("Проверка после перезагрузки не запланирована (", "The check after the restart is not scheduled (")) + taskErr + Tr("). Запустите её сами: Domain OS Setup, вкладка «Проверка».", "). Run it yourself: Domain OS Setup, the Check tab."), true);
 	if (Button("log", g_L.d1.x - S(16), g_L.H - g_L.status - S(56), Tr("Открыть журнал", "Open the log"), false, true, &l)) OpenAsUser(SetupLog());
 }
 
@@ -1816,7 +2465,7 @@ void PageHalted()
 		std::lock_guard<std::mutex> l(g_mx);
 		p = g_prog;
 	}
-	Frame(2, 2, Fmt(Tr("шаг %d из %d", "step %d of %d"), p.step, p.steps), Tr("установка остановлена", "install stopped"));
+	Frame(SetupSide(2), Fmt(Tr("шаг %d из %d", "step %d of %d"), p.step, p.steps), Tr("установка остановлена", "install stopped"));
 	float bt;
 	float y = Header(Tr("03 — установка", "03 — install"), Tr("Остановлено", "Stopped"), Tr("установка не закончена", "the install did not finish"), &bt);
 	float l, right = g_L.c1.x - S(24);
@@ -1838,8 +2487,8 @@ void PageHalted()
 	{
 		dy = DetPara(dy, Tr("Шаг, который нельзя пропускать, не прошёл, и установка остановилась, чтобы не оставить Windows наполовину настроенной.",
 		                    "A step that must not be skipped failed, and the install stopped so Windows is not left half set up."));
-		dy = DetNote(dy, Tr("Всё, что уже сделано, откатывается: Пуск > Domain OS > Undo Domain OS. Пришлите журнал setup.log в Discord, в канал помощи.",
-		                    "Everything done so far can be undone: Start > Domain OS > Undo Domain OS. Send setup.log to the help channel on Discord."), true);
+		dy = DetNote(dy, Tr("Всё, что уже сделано, откатывается: Domain OS Setup, вкладка «Откат». Пришлите журнал setup.log в Discord, в канал помощи.",
+		                    "Everything done so far can be undone: Domain OS Setup, the Undo tab. Send setup.log to the help channel on Discord."), true);
 	}
 }
 
@@ -1866,19 +2515,27 @@ void PageAfter()
 	}
 	int checked = c["PASS"] + c["WARN"] + c["FAIL"];
 	std::string s0 = running ? Tr("проверяем", "checking") : Fmt(Tr("проверено: %d · предупреждений: %d", "checked: %d · warnings: %d"), checked, c["WARN"]);
-	Frame(4, 3, s0, running ? Tr("идёт проверка", "checking") : Tr("проверка завершена", "check finished"));
+	std::string zip;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		zip = g_zipText;
+	}
+	Frame({Tr("итог", "result"), {{Tr("Совпало", "Match"), running ? "-" : Fmt("%d", c["PASS"])}, {Tr("Внимание", "Warnings"), running ? "-" : Fmt("%d", c["WARN"])}, {Tr("Расхождений", "Mismatches"), running ? "-" : Fmt("%d", c["FAIL"])}, {Tr("Пропущено", "Skipped"), running ? "-" : Fmt("%d", c["SKIP"])}}, -1},
+	      s0, running ? Tr("идёт проверка", "checking") : Tr("проверка завершена", "check finished"));
 	float bt;
-	std::string title = running ? Tr("Проверяем", "Checking") : !err.empty() ? Tr("Не проверено", "Not checked") : c["FAIL"] ? Tr("Есть расхождения", "Mismatches found") : Tr("Всё на месте", "Everything in place");
+	std::string title = running ? std::string(Tr("Проверяем", "Checking")) : !err.empty() || rs.empty() ? std::string(Tr("Не проверено", "Not checked")) : c["FAIL"] ? Fmt(Tr("Расхождений: %d", "Mismatches: %d"), c["FAIL"]) : c["WARN"] ? Fmt(Tr("Замечаний: %d", "Warnings: %d"), c["WARN"]) : std::string(Tr("Всё на месте", "All in place"));
 	const int secs = (int)((GetTickCount64() - g_afterStart) / 1000);
 	std::string meta = running ? g_afterQuick ? Fmt(Tr("идёт %d с", "%d s"), secs)
 	                                          : Fmt(Tr("идёт %d с · dism и sfc могут занять до 10 минут", "%d s · dism and sfc can take up to 10 minutes"), secs)
-	                           : Fmt(Tr("проверено: %d · расхождений: %d · предупреждений: %d", "checked: %d · mismatches: %d · warnings: %d"), checked, c["FAIL"], c["WARN"]);
+	                           : rs.empty() ? std::string(Tr("нажмите «Проверить»: около минуты", "press Check: about a minute"))
+	                                        : Fmt(Tr("последняя проверка %s · проверено: %d", "last check %s · checked: %d"), g_checkWhen.c_str(), checked);
 	float y = Header("05 — check domain os", title, meta, &bt);
 	float l, right = g_L.c1.x - S(24);
 	// The Start menu shortcut builds the page for this PC's hardware and opens it, with the user's normal rights.
-	std::wstring guide = Known(FOLDERID_ProgramData) + L"\\Microsoft\\Windows\\Start Menu\\Programs\\Domain OS\\First steps (drivers).lnk";
-	if (Button("drivers", right, bt, Tr("Драйверы", "Drivers guide"), true, !running && GetFileAttributesW(guide.c_str()) != INVALID_FILE_ATTRIBUTES, &l)) OpenAsUser(guide);
-	if (Button("report", l - S(12), bt, Tr("Открыть отчёт", "Open the report"), false, !running, &l)) OpenAsUser(Known(FOLDERID_Desktop));
+
+	if (Button("run", right, bt, Tr("Проверить", "Check"), true, !running, &l)) StartAfter(true);
+	if (Button("full", l - S(12), bt, Tr("Полная", "Full"), false, !running, &l)) StartAfter(false);
+	if (Button("zip", l - S(12), bt, g_zipRun ? Tr("Собираем", "Packing") : Tr("Архив", "Archive"), false, !running && !g_zipRun, &l)) { g_zipRun = true; std::thread(ZipThread).detach(); }
 	y = TableHead(y, {{"№", g_L.c0.x + S(24)}, {Tr("раздел", "area"), g_L.c0.x + S(68)}, {Tr("итог", "result"), g_L.c1.x - S(200)}});
 	if (running)
 	{
@@ -1930,7 +2587,6 @@ void PageAfter()
 	if (g_selArea >= (int)areas.size()) return;
 	const Area& ar = areas[g_selArea];
 	float dy = DetailsTop();
-	const bool quick = g_afterQuick;
 	dy = DetTitle(dy, Fmt("%02d / %s", g_selArea + 1, Tr("раздел", "area")), AreaTr(ar.name), "", 0);
 	dy = DetKv(dy - S(6), "PASS", Fmt("%d", ar.pass));
 	dy = DetKv(dy, "WARN", Fmt("%d", ar.warn));
@@ -1940,12 +2596,249 @@ void PageAfter()
 	for (auto& r : rs)
 	{
 		if (r.area != ar.name || (r.status != "FAIL" && r.status != "WARN")) continue;
-		if (dy > g_L.H - g_L.status - S(quick ? 170 : 60)) break;
+		if (dy > g_L.H - g_L.status - S(170)) break;
 		dy = DetMono(dy, r.status + "  " + r.what, r.status == "FAIL" ? "Error" : "Warn");
 		if (!r.advice.empty()) dy = DetPara(dy - S(2), r.advice, "Dim") - S(6);
 	}
-	// with DISM and sfc this time: about Windows itself, several minutes
-	if (quick && Button("full", g_L.d1.x - S(16), g_L.H - g_L.status - S(56), Tr("Полная проверка Windows", "Full check of Windows"), false, true, &l)) StartAfter(false);
+	if (!zip.empty()) dy = DetNote(dy + S(4), zip, false);
+	if (Button("drivers", g_L.d1.x - S(16), g_L.H - g_L.status - S(56), g_pageRun ? Tr("Открываем", "Opening") : Tr("Драйверы", "Drivers guide"), false, !g_pageRun, &l)) OpenPage(true);
+	if (Button("whatsnew", l - S(10), g_L.H - g_L.status - S(56), Tr("Что нового", "What's new"), false, !g_pageRun, &l)) OpenPage(false);
+}
+
+/// A row of a table with a title, a line below it and a state on the right.
+struct Item { std::string t, d, s, k; };
+void Table(const char* id, float y, const std::vector<Item>& v, const char* h0, const char* h1, int* sel)
+{
+	y = TableHead(y, {{"№", g_L.c0.x + S(24)}, {h0, g_L.c0.x + S(68)}, {h1, g_L.c1.x - S(200)}});
+	float rh = S(56);
+	List(id, y, (int)v.size(), rh, [&](int i, ImVec2 a, ImVec2 b) {
+		bool hov = false;
+		if (sel && Hit(Fmt("%s%d", id, i).c_str(), a, b, &hov)) *sel = i;
+		RowFrame(a, b, sel ? i == *sel : v[i].k == "run", hov);
+		RowText(a, rh, i + 1, v[i].t, v[i].d, v[i].k == "wait", "", b.x - S(210));
+		if (!v[i].s.empty()) State(ImVec2(b.x - S(200), a.y + (rh - Px(ui::Face::Mono, 10.5f)) / 2), v[i].k == "wait" ? "" : v[i].k, v[i].s);
+	});
+}
+void Bar(float y, double frac)
+{
+	float x0 = g_L.c0.x + S(24), x1 = g_L.c1.x - S(24), by = y - S(18);
+	g_dl->AddRectFilled(ImVec2(x0, by), ImVec2(x1, by + S(2)), C("T5"));
+	g_dl->AddRectFilled(ImVec2(x0, by), ImVec2(x0 + (x1 - x0) * (float)std::clamp(frac, 0.0, 1.0), by + S(2)), C("Accent"));
+}
+
+/// The channels at the foot of the details column: stable always; test with the tester key (shared with Toolbox).
+void ChannelBlock(const UpdateInfo& u)
+{
+	const bool hasKey = !TesterKey().empty(), busy = g_keyBusy;
+	std::string msg;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		msg = g_keyMsg;
+	}
+	float x = g_L.d0.x + S(16), w = g_L.d1.x - x - S(16), l;
+	float dy = g_L.H - g_L.status - S(g_keyOpen ? 196 : 150) - (msg.empty() ? 0 : S(56));
+	if (!msg.empty()) dy = DetNote(dy, msg, true) - S(4);
+	dy = DetGroup(dy, Tr("каналы обновлений", "update channels"));
+	dy = DetKv(dy, Tr("Основной", "Stable"), Tr("включён", "on"));
+	const std::string& t = u.test;
+	dy = DetKv(dy, Tr("Тестовый", "Test"), !hasKey ? Tr("нет ключа", "no key") : t == "off" ? Tr("выключен", "off") : t == "refused" ? Tr("ключ не подошёл", "key refused") : t == "on" ? Tr("включён", "on") : t.empty() ? "..." : Tr("не прочитан", "not read"));
+	float by = g_L.H - g_L.status - S(56);
+	if (g_keyOpen)
+	{
+		ImGui::SetCursorScreenPos(ImVec2(x, by - S(46)));
+		ImGui::PushItemWidth(w);
+		ImGui::PushStyleColor(ImGuiCol_FrameBg, C("Panel"));
+		ImGui::PushStyleColor(ImGuiCol_Text, C("Strong"));
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(S(10), S(9)));
+		static bool focus = false;
+		if (!focus) { ImGui::SetKeyboardFocusHere(); focus = true; }
+		ImGui::InputTextWithHint("##key", "DOST-XXXX-XXXX-...", g_keyBuf, sizeof g_keyBuf, ImGuiInputTextFlags_Password);
+		ImGui::PopStyleVar();
+		ImGui::PopStyleColor(2);
+		ImGui::PopItemWidth();
+		if (Button("keysave", g_L.d1.x - S(16), by, busy ? Tr("Проверяем", "Checking") : Tr("Сохранить", "Save"), true, !busy && g_keyBuf[0], &l))
+		{
+			g_keyBusy = true;
+			g_keyMsg.clear();
+			std::thread(KeyThread, std::string(g_keyBuf)).detach();
+			SecureZeroMemory(g_keyBuf, sizeof g_keyBuf);
+			focus = false;
+		}
+		if (Button("keyno", l - S(10), by, Tr("Отмена", "Cancel"), false, !busy, &l)) { g_keyOpen = false, focus = false; SecureZeroMemory(g_keyBuf, sizeof g_keyBuf); g_keyMsg.clear(); }
+		return;
+	}
+	if (Button("keyopen", g_L.d1.x - S(16), by, hasKey ? Tr("Новый ключ", "New key") : Tr("Ключ тестировщика", "Tester key"), false, !g_updRun, &l)) { g_keyOpen = true; g_keyMsg.clear(); }
+	if (hasKey && Button("keyuse", l - S(10), by, t == "off" ? Tr("Включить тест", "Test on") : Tr("Выключить тест", "Test off"), false, !g_updRun && !g_updBusy, &l))
+	{
+		SetToolboxSetting(L"TestBuilds", t == "off" ? "true" : "false");
+		StartUpdateCheck();
+	}
+}
+
+void PageUpdate()
+{
+	UpdateInfo u;
+	std::string err;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		u = g_upd;
+		err = g_updError;
+	}
+	const bool has = HasUpdate(u), busy = g_updBusy;
+	const std::string now = g_installed.empty() ? g_version : g_installed;
+	Side side{Tr("версии", "versions"), {}, 0};
+	if (has) side.items.push_back({UpdName(u), u.channel == "test" ? Tr("тест", "test") : Tr("новая", "new")});
+	side.items.push_back({now, Tr("стоит", "installed")});
+	float bt, l, right = g_L.c1.x - S(24);
+	if (g_updRun)
+	{
+		Frame(side, Tr("скачиваем", "downloading"), Tr("не выключайте пк", "keep the pc on"));
+		const double d = g_updDone;
+		const int st = g_updStage;
+		float y = Header("", st ? "100%" : Fmt("%d%%", (int)(d * 100)), Fmt(Tr("%.0f из %.0f МБ · опции и точка отката прежние", "%.0f of %.0f MB · options and the saved state stay"), d * u.size / 1048576, u.size / 1048576), &bt, S(18));
+		Bar(y, st ? 1 : d);
+		const char* t[3] = {Tr("Скачиваем", "Downloading"), Tr("Проверяем SHA-256", "Checking SHA-256"), Tr("Запускаем новую версию", "Starting the new version")};
+		std::vector<Item> v;
+		for (int i = 0; i < 3; i++) v.push_back({t[i], "", i < st ? Tr("готово", "done") : i == st ? Tr("идёт", "running") : Tr("ждёт", "waiting"), i < st ? "ok" : i == st ? "run" : "wait"});
+		Table("ur", y, v, Tr("этап", "stage"), Tr("состояние", "state"), nullptr);
+		float dy = DetTitle(DetailsTop(), Tr("обновление", "update"), Fmt(Tr("Обновляем до %s", "Updating to %s"), UpdName(u).c_str()), "", 0);
+		DetPara(dy, Tr("Файл запустится, только если SHA-256 совпадёт с подписанным списком. Дальше новая версия поставит себя сама с вашими опциями.", "The file starts only when its SHA-256 matches the signed list. The new version then installs itself with your options."));
+		return;
+	}
+	Frame(side, Tr("ничего не ставится без нажатия", "nothing installs by itself"), busy ? Tr("спрашиваем сайт", "asking the site") : has ? Fmt(Tr("есть %s", "%s is out"), UpdName(u).c_str()) : "");
+	std::string title = busy ? std::string(Tr("Проверяем", "Checking")) : has ? Fmt(Tr("Есть %s", "%s is out"), UpdName(u).c_str()) : !u.error.empty() ? std::string(Tr("Не удалось узнать", "Could not check")) : std::string(Tr("Стоит последняя", "Up to date"));
+	std::string meta = has ? Fmt(Tr("сейчас %s · %.0f МБ · нужна перезагрузка", "now %s · %.0f MB · needs a restart"), now.c_str(), u.size / 1048576) : Fmt(Tr("сейчас %s", "now %s"), now.c_str());
+	float y = Header("", title, meta, &bt);
+	if (has && Button("go", right, bt, Tr("Обновить", "Update"), true, !busy, &l))
+	{
+		g_updError.clear();
+		g_updDone = 0, g_updStage = 0, g_updRun = true;
+		std::thread(UpdateRunThread, u).detach();
+	}
+	if (has && Button("later", l - S(12), bt, Tr("Не сейчас", "Not now"), false, true, &l)) GoTab(Tab::Check);
+	if (!has && Button("ask", right, bt, Tr("Проверить снова", "Check again"), true, !busy, &l)) StartUpdateCheck();
+	float dy = DetailsTop();
+	if (!has)
+	{
+		Table("uv", y, {{"Domain OS", Fmt(Tr("Версия %s · Setup %s", "Version %s · Setup %s"), now.c_str(), kSetupVer.c_str()), busy ? Tr("проверяем", "checking") : u.error.empty() ? Tr("последняя", "latest") : "?", busy ? "run" : u.error.empty() ? "ok" : "warn"}}, Tr("что", "what"), Tr("состояние", "state"), nullptr);
+		dy = DetTitle(dy, Tr("обновления", "updates"), "Domain OS " + now, "", 0);
+		dy = DetPara(dy, Tr("Новая версия появится здесь. Без вашего нажатия ничего не скачивается и не ставится.", "A new version shows up here. Nothing is downloaded or installed until you press the button."));
+		if (!u.error.empty() && !busy) DetNote(dy, u.error, true);
+		ChannelBlock(u);
+		return;
+	}
+	std::vector<Item> v;
+	for (auto& n : u.notes) v.push_back({n[0], n[1], n[2], ""});
+	Table("un", y, v, Tr("что нового", "what is new"), Tr("раздел", "section"), &g_selNote);
+	const int s = std::clamp(g_selNote, 0, std::max(0, (int)v.size() - 1));
+	dy = DetTitle(dy, Tr("что нового", "what is new"), v.empty() ? UpdName(u) : v[s].t, "", 0);
+	if (!v.empty()) dy = DetPara(dy, v[s].d);
+	dy = DetGroup(dy, "");
+	dy = DetKv(dy, Tr("Опции", "Options"), Tr("как сейчас", "as now"));
+	dy = DetKv(dy, Tr("Точка отката", "Saved state"), Tr("прежняя", "the same"));
+	dy = DetKv(dy, "Domain OS", u.version);
+	if (!u.setupVer.empty()) dy = DetKv(dy, "Domain OS Setup", u.setupVer);
+	dy = DetKv(dy, Tr("Канал", "Channel"), u.channel == "test" ? Tr("тестовый", "test") : Tr("основной", "stable"));
+	dy = DetKv(dy, "SHA-256", u.sha256.substr(0, 12) + "...");
+	if (!err.empty()) DetNote(dy + S(8), err, true);
+	ChannelBlock(u);
+}
+
+void PageUndo()
+{
+	const std::vector<std::pair<std::string, std::string>> steps = {{Tr("Что вернётся", "What comes back"), ""}, {Tr("Откат", "Undo"), ""}, {Tr("Перезагрузка", "Restart"), ""}};
+	float bt, l, right = g_L.c1.x - S(24);
+	if (g_undoRun)
+	{
+		static ULONGLONG at = 0;
+		if (GetTickCount64() - at > 500)
+		{
+			at = GetTickCount64();
+			std::string text = ReadTail(UndoLive(), 16000);
+			g_undoLog = LogLines("\n" + text, 200);
+			size_t k = text.rfind("Restored: ");
+			if (k != std::string::npos) sscanf(text.c_str() + k, "Restored: %d items. Failed: %d", &g_undoItems, &g_undoFailed);
+		}
+		int st = 0;
+		for (auto& x : g_undoLog)
+		{
+			auto in = [&](const char* q) { return x.find(q) != std::string::npos; };
+			if (in("full reset done") || in("registry ") || in("service ") || in("task ")) st = std::max(st, 1);
+			if (in("Desktop") || in("power plan") || in("Power plan") || in("Taskbar") || in("taskbar")) st = std::max(st, 2);
+			if (in("Domain OS app:")) st = std::max(st, 3);
+			if (in("Restored: ")) st = 4;
+		}
+		Frame({Tr("шаги", "steps"), steps, 1}, Fmt(Tr("сбоев: %d", "failed: %d"), g_undoFailed), Tr("идёт откат, не выключайте пк", "undo is running, keep the pc on"));
+		float y = Header("", Tr("Возвращаем Windows", "Putting Windows back"), Tr("1-5 минут", "1-5 minutes"), &bt, S(18));
+		Bar(y, (st + 0.5) / 5.0);
+		const char* t[5] = {Tr("Toolbox возвращает свои изменения", "Toolbox puts its changes back"), Tr("Реестр, службы и задания", "Registry, services and tasks"), Tr("Питание, вид и обои", "Power, look and wallpaper"), Tr("Удаляем Domain OS", "Removing Domain OS"), Tr("Завершаем", "Finishing")};
+		std::vector<Item> v;
+		for (int i = 0; i < 5; i++) v.push_back({t[i], "", i < st ? Tr("готово", "done") : i == st ? Tr("идёт", "running") : Tr("ждёт", "waiting"), i < st ? "ok" : i == st ? "run" : "wait"});
+		Table("dr", y, v, Tr("этап", "stage"), Tr("состояние", "state"), nullptr);
+		float dy = DetTitle(DetailsTop(), Tr("журнал", "log"), "Undo Domain OS", "", 0);
+		dy = DetGroup(dy - S(6), "");
+		for (size_t i = g_undoLog.size() > 14 ? g_undoLog.size() - 14 : 0; i < g_undoLog.size() && dy < g_L.H - g_L.status - S(60); i++)
+			dy = DetMono(dy, g_undoLog[i], g_undoLog[i].find("FAILED") != std::string::npos ? "Error" : i + 1 == g_undoLog.size() ? "AccentText" : "Faint") - S(2);
+		return;
+	}
+	if (g_undoDone)
+	{
+		Frame({Tr("шаги", "steps"), steps, g_undoOk ? 2 : 1}, Fmt(Tr("возвращено: %d · сбоев: %d", "restored: %d · failed: %d"), g_undoItems, g_undoFailed), g_undoOk ? Tr("нужна перезагрузка", "restart needed") : Tr("откат не закончен", "undo is not complete"));
+		float y = Header("", g_undoOk ? Tr("Готово", "Done") : Tr("Не до конца", "Not complete"), Fmt(Tr("возвращено: %d · сбоев: %d", "restored: %d · failed: %d"), g_undoItems, g_undoFailed), &bt);
+		std::wstring log = Known(FOLDERID_Desktop) + L"\\Domain OS undo log.txt";
+		if (Button("restart", right, bt, Tr("Перезагрузить", "Restart now"), true, true, &l)) Restart();
+		if (Button("log", l - S(12), bt, Tr("Открыть журнал", "Open the log"), false, true, &l)) OpenAsUser(log);
+		std::vector<Item> v = {{Tr("Перезагрузка", "Restart"), g_undoOk ? Tr("Завершит откат и удалит папки Domain OS", "Finishes Undo and deletes the Domain OS folders") : Tr("Потом запустите откат ещё раз", "Then run Undo again"), Tr("нужна", "needed"), "run"}};
+		if (g_undoOk) v.push_back({Tr("Удалённые приложения", "Removed apps"), Tr("Список в конце журнала, ставятся из Microsoft Store", "Listed at the end of the log, install them from the Microsoft Store"), Tr("по желанию", "if you want"), ""});
+		Table("dd", y, v, Tr("дальше", "next"), Tr("когда", "when"), nullptr);
+		float dy = DetTitle(DetailsTop(), Tr("итог", "summary"), g_undoOk ? Tr("Domain OS удалён", "Domain OS is removed") : Tr("Часть не вернулась", "Some items did not come back"), "", 0);
+		dy = DetPara(dy, g_undoOk ? Tr("Журнал отката лежит на рабочем столе. Domain OS можно поставить снова после перезагрузки.", "The log is on the desktop. Domain OS can be installed again after the restart.")
+		                          : Tr("Сохранённое состояние осталось, ничего не потеряно. Причина в журнале, строки FAILED.", "The saved state is kept, nothing is lost. The reason is in the log, in the FAILED lines."));
+		return;
+	}
+	Frame({Tr("шаги", "steps"), steps, 0}, g_undo.there ? Tr("точка отката на месте", "the saved state is there") : Tr("точки отката нет", "no saved state"), g_installed.empty() ? "" : "Domain OS " + g_installed);
+	float y = Header("", Tr("Откат", "Undo"), g_undo.there ? Fmt(Tr("состояние сохранено %s", "state saved %s"), g_undo.saved.c_str()) : Tr("сохранённого состояния нет", "there is no saved state"), &bt);
+	if (Button("undo", right, bt, Tr("Вернуть Windows", "Put Windows back"), true, g_undo.there && g_undoAck, &l, "", true))
+	{
+		g_undoLog.clear();
+		g_undoItems = g_undoFailed = 0;
+		DeleteFileW(UndoLive().c_str());
+		g_undoRun = true;
+		BlockShutdown(true);
+		std::thread(UndoThread).detach();
+	}
+	const std::vector<Item> v = {
+	    {Tr("Реестр", "Registry"), Tr("Значения, которые были до первой установки", "The values from before the first install"), Fmt("%d", g_undo.registry), "ok"},
+	    {Tr("Службы", "Services"), Tr("Прежний тип запуска", "The earlier start type"), Fmt("%d", g_undo.services), "ok"},
+	    {Tr("Задания Windows", "Windows tasks"), Tr("Включены и выключены как раньше", "On and off as before"), Fmt("%d", g_undo.tasks), "ok"},
+	    {Tr("Питание, обои, панель задач, Пуск", "Power, wallpaper, taskbar, Start"), Tr("Вид и план питания до установки", "The look and power plan from before"), Tr("вернутся", "come back"), "ok"},
+	    {"Domain OS", Tr("Toolbox, задания, ярлыки и папки", "Toolbox, tasks, shortcuts and folders"), Tr("удалится", "removed"), "on"},
+	    {Tr("Удалённые приложения", "Removed apps"), Tr("Teams, Copilot и другие ставятся из Store", "Teams, Copilot and others come from the Store"), Tr("список", "a list"), ""},
+	    {Tr("Ваши файлы, игры и программы", "Your files, games and programs"), Tr("Их откат не трогает", "Undo does not touch them"), Tr("останутся", "stay"), ""}};
+	const char* det[7] = {Tr("Каждое значение записывается обратно из сохранённого состояния. Если значения раньше не было, оно удаляется.", "Every value is written back from the saved state. A value that was not there before is deleted."),
+	                      Tr("Службы, которые Windows не даёт менять администратору, возвращаются с правами системы.", "Services an administrator may not change are put back with system rights."),
+	                      Tr("Сюда входят задания сбора данных и обслуживания.", "Data collection and maintenance tasks are among them."),
+	                      Tr("Если на экране блокировки была Windows Spotlight, она включится снова.", "If the lock screen showed Windows Spotlight, it comes back."),
+	                      Tr("Сначала Toolbox вернёт свои изменения, потом удалится вместе с папками Domain OS.", "Toolbox first puts its own changes back, then goes together with the Domain OS folders."),
+	                      Tr("Сами они не вернутся. Список будет в конце журнала на рабочем столе.", "They do not come back by themselves. The list is at the end of the log on the desktop."),
+	                      Tr("Сохранения игр, документы и программы остаются на месте.", "Game saves, documents and programs stay where they are.")};
+	Table("dl", y, v, Tr("что", "what"), Tr("итог", "result"), &g_selUndo);
+	float dy = DetTitle(DetailsTop(), Tr("что вернётся", "what comes back"), v[g_selUndo].t, "", 0);
+	dy = DetPara(dy, det[g_selUndo]);
+	if (!g_undo.there) { DetNote(dy, Tr("Без сохранённого состояния возвращать нечего. Поставьте Domain OS снова или напишите в канал помощи.", "Without a saved state there is nothing to put back. Install Domain OS again or ask in the help channel."), true); return; }
+	dy = DetNote(dy, Tr("Перед откатом закройте игры. Займёт 1-5 минут.", "Close your games first. It takes 1-5 minutes."), false);
+	dy = DetGroup(dy, "");
+	float x = g_L.d0.x + S(16), w = g_L.d1.x - x - S(16), k = S(18);
+	std::string ack = Tr("Вернуть Windows к состоянию до Domain OS и удалить Domain OS с этого ПК", "Put Windows back to what it was before Domain OS and remove Domain OS from this PC");
+	float th = TextSize(ui::Face::Ui, ui::Weight::Normal, 13, ack, w - k - S(10)).y;
+	if (Hit("ack", ImVec2(x, dy), ImVec2(x + w, dy + std::max(k, th)))) g_undoAck = !g_undoAck;
+	g_dl->AddRect(ImVec2(x, dy), ImVec2(x + k, dy + k), g_undoAck ? C("Accent") : C("Edge"));
+	if (g_undoAck)
+	{
+		ImVec2 p[3] = {ImVec2(x + S(4), dy + S(9)), ImVec2(x + S(8), dy + S(13)), ImVec2(x + S(14), dy + S(5))};
+		g_dl->AddPolyline(p, 3, C("Accent"), ImDrawFlags_None, std::max(1.0f, S(1.5f)));
+	}
+	Text(ImVec2(x + k + S(10), dy), ui::Face::Ui, ui::Weight::Normal, 13, C("Text"), ack, w - k - S(10));
 }
 
 void Draw()
@@ -1968,10 +2861,13 @@ void Draw()
 	g_dl = ImGui::GetWindowDrawList();
 	if (!g_payloadError.empty())
 	{
-		Frame(0, 0, "", Tr("ошибка", "error"));
+		Frame({"", {}, -1}, "", Tr("ошибка", "error"));
 		float bt;
 		Header(Tr("ошибка", "error"), Tr("Файл повреждён", "Damaged file"), g_payloadError, &bt);
 	}
+	else if (g_tab == Tab::Check) PageAfter();
+	else if (g_tab == Tab::Update) PageUpdate();
+	else if (g_tab == Tab::Undo) PageUndo();
 	else switch (g_page)
 	{
 	case Page::Checks: PageChecks(); break;
@@ -1979,7 +2875,6 @@ void Draw()
 	case Page::Install: PageInstall(); break;
 	case Page::Done: PageDone(); break;
 	case Page::Halted: PageHalted(); break;
-	case Page::After: PageAfter(); break;
 	}
 	if (GetEnvironmentVariableW(L"DOS_SETUP_DEBUG", nullptr, 0))
 	{
@@ -2105,15 +3000,19 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	case WM_ERASEBKGND:
 		return 1;
 	case WM_CLOSE:
-		if (g_running) return 0;   // the install runs: closing would leave it without a window
+		if (Busy()) return 0;   // the install, an update or Undo runs: closing would leave it without a window
 		DestroyWindow(hwnd);
 		return 0;
 	case WM_QUERYENDSESSION:
-		return !g_running;   // FALSE: Windows shows the reason above and lets the user decide
+		return !(g_running || g_undoRun);   // FALSE: Windows shows the reason above and lets the user decide
+	case WM_UPDATE_STARTED:
+		DestroyWindow(hwnd);   // the new version goes on
+		return 0;
 	case WM_INSTALL_ENDED:
 		BlockShutdown(false);
 		return 0;
 	case WM_DESTROY:
+		if (!g_running) DropUnpacked();   // the unpacked scripts go with the window (an install still running keeps them)
 		g_quit = true;
 		PostQuitMessage(0);
 		return 0;
@@ -2124,16 +3023,99 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
 } // namespace
 
+/// --silent: no window (see the top of this file).
+static int SilentMain()
+{
+	HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+	auto say = [&](const std::string& s) {
+		DWORD n = 0;
+		std::string l = s + "\r\n";
+		if (out && out != INVALID_HANDLE_VALUE) WriteFile(out, l.data(), (DWORD)l.size(), &n, nullptr);
+	};
+	g_ru = false;   // read by scripts
+	HANDLE one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
+	if (!one || GetLastError() == ERROR_ALREADY_EXISTS) { say("Domain OS Setup is already open"); return 2; }
+	if (!LoadPayload() || !LoadPlan()) { say("Setup: " + g_payloadError); return 3; }
+	std::string choice;
+	int argc = 0;
+	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+	bool given = false, bad = false, undo = false;
+	for (int i = 1; argv && i < argc; i++)
+	{
+		if (!wcscmp(argv[i], L"--silent")) continue;
+		if (!wcscmp(argv[i], L"--undo")) { undo = true; continue; }
+		if (!wcscmp(argv[i], L"--options") && i + 1 < argc) { choice = U(argv[++i]); given = true; }
+		else { say("unknown argument: " + U(argv[i])); bad = true; }
+	}
+	if (argv) LocalFree(argv);
+	if (bad) return 3;
+	if (undo)
+	{
+		// --silent --undo: Undo-DomainOS.ps1 from this Setup's own files; its log goes to the output. 0 complete, 1 not.
+		ReadInstalled();
+		ReadUndoInfo();
+		if (!g_undo.there) { say("Undo: there is no saved state (Domain OS is not applied, or was undone)."); return 2; }
+		UndoThread();
+		say(ReadTail(UndoLive(), 1 << 20));
+		DropUnpacked();
+		say(g_undoOk ? Fmt("Undone: %d items, 0 failed. Restart Windows.", g_undoItems) : Fmt("Undo is not complete: %d failed (see the lines above).", g_undoFailed));
+		return g_undoOk ? 0 : 1;
+	}
+	if (given)
+	{
+		std::set<std::string> want;
+		for (size_t i = 0; i <= choice.size();)
+		{
+			size_t e = std::min(choice.find(',', i), choice.size());
+			if (e > i) want.insert(choice.substr(i, e - i));
+			i = e + 1;
+		}
+		const bool all = choice == "all", def = choice == "default";
+		for (const json::Value& page : g_plan["pages"].Arr())
+			for (const json::Value& o : page["options"].Arr())
+				for (Option& op : g_opts)
+					if (op.name == o["name"].Str()) { op.on = all || (def ? o["default"].Bool(true) : want.count(op.name) > 0); want.erase(op.name); }
+		if (!all && !def && !want.empty()) { say("unknown option: " + *want.begin()); return 3; }
+	}
+	say("Domain OS Setup " + kSetupVer + ", Domain OS " + g_version);
+	RunChecks();
+	bool stop = false;
+	for (const CheckRow& r : g_checks)
+	{
+		say(Fmt("  %s  %s: %s", r.level == 0 ? "ok  " : r.level == 1 ? "warn" : "STOP", r.title.c_str(), r.state.c_str()) + (r.level ? ". " + r.detail + " " + r.fix : ""));
+		stop = stop || r.level == 2;
+	}
+	if (stop) { say("Nothing was changed."); return 2; }
+	std::string opts;
+	for (const Option& o : g_opts)
+		if (o.on) opts += (opts.empty() ? "" : ",") + o.name;
+	say("Options: " + opts);
+	InstallThread(opts);
+	DropUnpacked();
+	say(g_prog.state == "done" ? Fmt("Installed, %d warnings. Restart Windows.", g_prog.warnings) : "Stopped: " + g_prog.error);
+	if (!g_afterTaskError.empty()) say("The check after the restart could not be set up: " + g_afterTaskError);
+	return g_prog.state == "done" ? 0 : 1;
+}
+
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 {
 	if (!wcsncmp(cmd, L"--ti", 4)) return TiMain(cmd);
+	if (!wcsncmp(cmd, L"--silent", 8)) return SilentMain();
 	g_ru = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN;
+	{
+		ULONG n = 0, len = 0;
+		if (GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &n, nullptr, &len) && len)
+		{
+			std::wstring list(len, L'\0');
+			if (GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &n, list.data(), &len) && n) g_ru = _wcsnicmp(list.c_str(), L"ru", 2) == 0;
+		}
+	}
 	if (wcsstr(cmd, L"--lang en")) g_ru = false;
 	if (wcsstr(cmd, L"--lang ru")) g_ru = true;
 	g_afterMode = wcsstr(cmd, L"--after") != nullptr;
 	CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 	// One window at a time.
-	HANDLE one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
+	g_one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
 	if (GetLastError() == ERROR_ALREADY_EXISTS)
 	{
 		if (HWND w = FindWindowW(L"DomainOSSetup", nullptr)) { ShowWindow(w, SW_RESTORE); SetForegroundWindow(w); }
@@ -2141,12 +3123,29 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	}
 	if (LoadPayload()) LoadPlan();
 	g_build = RegStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", L"CurrentBuild");
-	if (g_afterMode)
+	if (const wchar_t* f = wcsstr(cmd, L" --feed-file ")) { g_feedFile = f + 13; g_feedFile = g_feedFile.substr(0, g_feedFile.find(L' ')); }
+	if (const wchar_t* f = wcsstr(cmd, L"--test-feed-file ")) { g_testFeedFile = f + 17; g_testFeedFile = g_testFeedFile.substr(0, g_testFeedFile.find(L' ')); }
+	ReadInstalled();
+	g_autoInstall = wcsstr(cmd, L"--update") != nullptr && g_payloadError.empty();
+	if (wcsstr(cmd, L"--build-check"))
 	{
-		g_page = Page::After;
-		StartAfter(true);
+		// Quiet unless Windows was updated since the install and the user has not said "not now" for this build.
+		const std::string now = WinBuild(), was = RegStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"WindowsBuild"),
+		                  declined = RegStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"DeclinedBuild");
+		if (!g_has || g_payloadError.size()) return 0;
+		if (was.empty()) { SetSetupValue(L"WindowsBuild", now); return 0; }   // installed before 2.5.12: start from here
+		if (was == now || declined == now) return 0;
+		g_buildFrom = was, g_buildTo = now;
 	}
-	else StartChecks();
+	StartChecks();
+	if (g_afterMode && g_payloadError.empty()) { GoTab(Tab::Check); StartAfter(true); }   // after the install restart: once, by itself
+	else if (g_has && !g_autoInstall)
+	{
+		g_page = Page::Options;
+		// An older Domain OS is here: this file is its update. Otherwise the window opens with the state of this PC.
+		if (CompareVer(g_installed.empty() ? "0" : g_installed, g_version) == 0 && g_buildFrom.empty()) GoTab(Tab::Check);
+	}
+	if (g_has) StartUpdateCheck();
 
 	WNDCLASSEXW wc{sizeof wc};
 	wc.style = CS_HREDRAW | CS_VREDRAW;
@@ -2172,6 +3171,9 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"Domain OS Setup", WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX, wa.left + (wa.right - wa.left - w) / 2,
 	                         wa.top + (wa.bottom - wa.top - h) / 2, w, h, nullptr, nullptr, inst, nullptr);
 	if (!g_hwnd) return 1;
+	// The frame is computed again with WM_NCCALCSIZE = 0: without it Windows keeps its own title bar, and its close and
+	// minimize buttons show next to ours (as in Toolbox, main.cpp).
+	SetWindowPos(g_hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
 	chrome::Dwm(g_hwnd);
 	ui::SetDpi(GetDpiForWindow(g_hwnd) / 96.0f);
 	if (!CreateDevice()) { MessageBoxW(g_hwnd, L"Direct3D 11 is not available.", L"Domain OS Setup", MB_ICONERROR); return 1; }
@@ -2203,6 +3205,6 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	if (g_swap) g_swap->Release();
 	if (g_ctx) g_ctx->Release();
 	if (g_dev) g_dev->Release();
-	if (one) CloseHandle(one);
+	if (g_one) CloseHandle(g_one);
 	return 0;
 }

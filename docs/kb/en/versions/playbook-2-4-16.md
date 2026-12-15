@@ -3,7 +3,7 @@ id: "playbook-2-4-16"
 title: "Playbook 2.4.16"
 section: "versions"
 area: "playbook"
-order: 30
+order: 40
 summary: "Win32PrioritySeparation = 0x26 (the owner's decision of 09.12.2026)."
 sources: ["CHANGELOG.md"]
 generated: true

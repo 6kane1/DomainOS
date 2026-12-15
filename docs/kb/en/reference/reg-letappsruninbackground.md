@@ -27,15 +27,15 @@ Part of the task file: The user's choice (off by default): each takes a real fun
 
 ## Option
 
-Option `bg-apps` "Store apps do not run in the background" in AME Wizard (off by default). Store apps do not run while closed. Their alarms, reminders and notifications will not come.
+Option `bg-apps` "Store apps stay out of the background" in Domain OS Setup (off by default). Store apps do not run while closed. Their alarms, reminders and notifications will not come.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the value. A difference is FAIL; right after the install it stops the install.
+The check (the Check section of Domain OS Setup and the last step of the install) reads the value. A difference is FAIL; right after the install it stops the install.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

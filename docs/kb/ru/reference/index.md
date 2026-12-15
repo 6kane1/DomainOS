@@ -19,4 +19,4 @@ generated: true
 | [Интерфейс](kb:reference/interface) | 28 | Проводник, панель задач, тема, уведомления, окно UAC, контекстное меню, обои. |
 | [Предустановленные приложения](kb:reference/apps) | 89 | Удаляемые приложения, метки против их возврата, OneDrive, закрепления в Пуске. |
 | [Питание](kb:reference/power) | 3 | План питания Domain OS, гибернация и экономия энергии устройств. |
-| [Программы Domain OS](kb:reference/tools) | 3 | Библиотеки для игр и приложение Domain OS (Toolbox). |
+| [Программы Domain OS](kb:reference/tools) | 2 | Библиотеки для игр и приложение Domain OS (Toolbox). |

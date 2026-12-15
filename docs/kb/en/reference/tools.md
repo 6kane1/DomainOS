@@ -11,10 +11,9 @@ generated: true
 
 Runtimes and the Domain OS app (Toolbox).
 
-Cards: 3
+Cards: 2
 
 | Change | Set to | Option |
 |---|---|---|
 | [Script Install-Runtimes.ps1](kb:reference/run-install-runtimes) | runs during the install | install-runtimes |
 | [Script Install-DomainOS.ps1 -Part Scheduler](kb:reference/run-install-domainos-part-scheduler) | runs during the install | install-scheduler |
-| [Script Install-DomainOS.ps1 -Part WhatsNew](kb:reference/run-install-domainos-part-whatsnew) | runs during the install | always |

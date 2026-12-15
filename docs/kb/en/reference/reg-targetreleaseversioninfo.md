@@ -26,15 +26,15 @@ Stay on one release: Windows Update offers only updates for it. There is one lin
 
 ## Option
 
-Option `updates-no-feature` "Hold Windows on 26H2 (no further feature updates)" in AME Wizard (on by default). Windows stays on 26H2 (a PC on 25H2 gets that one update) and does not move to the next version by itself. Security and cumulative updates come as usual, for 26H2 until October 2028.
+Option `updates-no-feature` "Hold Windows on 26H2" in Domain OS Setup (on by default). Windows stays on 26H2 (a PC on 25H2 gets that one update) and does not move to the next version by itself. Security and cumulative updates come as usual, for 26H2 until October 2028.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the value. A difference is FAIL; right after the install it stops the install.
+The check (the Check section of Domain OS Setup and the last step of the install) reads the value. A difference is FAIL; right after the install it stops the install.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

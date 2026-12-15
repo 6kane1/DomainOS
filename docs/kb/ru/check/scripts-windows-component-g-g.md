@@ -5,7 +5,7 @@ section: "check"
 area: "script-results"
 order: 130
 summary: "Опции cap-no-face и cap-no-fax удаляют компоненты Windows «Распознавание лица Windows Hello» (Hello.Face.*) и «Факсы и сканирование» (Print.Fax.Scan~*) через Set-Capabilities.ps1."
-sources: ["playbook/Executables/Check-DomainOS.ps1:476", "playbook/Executables/Check-DomainOS.ps1:478"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:479", "playbook/Executables/Check-DomainOS.ps1:481"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 476, 478. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 479, 481. Страница создана скриптом `tools/gen-kb.py`.

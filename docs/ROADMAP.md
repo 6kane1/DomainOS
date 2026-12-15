@@ -10,26 +10,24 @@ the test builds have run for some days on testers' PCs with different hardware. 
 
 | Part | Version | Notes |
 |---|---|---|
-| Domain OS (playbook) | 2.5.1 (14.12.2026) | installed with AME Wizard and `Domain-OS-<version>.apbx` |
-| Domain OS Toolbox | 2.1.1 (14.12.2026) | shipped with the playbook; updates itself from the signed feed |
+| Domain OS Setup | 1.0.0 | `DomainOS-Setup.exe`: the one way to install, check, update and undo Domain OS; works with Defender on; offers **Install again** after a Windows update |
+| Domain OS (playbook) | 2.5.2 | installed with Domain OS Setup; Check and Undo are sections of Setup |
+| Domain OS Toolbox | 2.1.2 | shipped with Domain OS; updates itself from the signed feed |
 | Knowledge base | 15.12.2026 | [docs/kb](kb/README.md), on the website under /kb/: start, reference of every change, Toolbox, research, guides, Check results, versions |
 
-Check Domain OS and Undo Domain OS are in Start > Domain OS.
+Start > Domain OS holds **Domain OS Setup** and **Domain OS Toolbox**. How Domain OS was installed before Setup is in
+the changelog.
 
 ## In testing
 
-- **Domain OS Setup**, our own installer (version 2.5.12 with testers). One exe that installs, checks, updates and
-  undoes Domain OS, in place of AME Wizard and the scripts in `Program Files\Domain OS\Tools`. Works with Defender
-  on. Offers **Install again** after a Windows update changed the build. Not released: until it is, install with AME
-  Wizard as described in the README.
+- **Setup and playbook test builds.** Through the sealed test list in Setup's Update section (tester key).
 - **Toolbox test builds.** The next Toolbox, delivered to testers through the sealed test feed.
 
 Test builds go to invited testers only, not to the public releases.
 
 ## Planned
 
-- **Domain OS Setup as the public installer**, after the test builds have run on testers' PCs with different hardware.
-- **Screenshots of Domain OS Setup** in the README and on the website, with that release.
+- **Screenshots of Domain OS Setup** in the README and on the website.
 
 ## How to influence it
 

@@ -5,7 +5,7 @@ section: "check"
 area: "undo-domain-os"
 order: 270
 summary: "Откат возвращает Windows по файлу %ProgramData%\\Domain OS\\Undo\\state.json и его второй копии исходного состояния state.original.json."
-sources: ["playbook/Executables/Check-DomainOS.ps1:553", "playbook/Executables/Check-DomainOS.ps1:557", "playbook/Executables/Check-DomainOS.ps1:562"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:556", "playbook/Executables/Check-DomainOS.ps1:560", "playbook/Executables/Check-DomainOS.ps1:565"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 553, 557, 562. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 556, 560, 565. Страница создана скриптом `tools/gen-kb.py`.

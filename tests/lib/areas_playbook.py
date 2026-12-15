@@ -881,8 +881,8 @@ def _C_cleanup_257(R, ctx, allow, d):
             probs.append(f'Set-Capabilities.ps1 does not contain {need}')
     if sc.find('WriteAllText($saved') < 0 or sc.find('WriteAllText($saved') > sc.find('Remove-WindowsCapability -Online -Name'):
         probs.append('Set-Capabilities.ps1: the list is not saved before the first removal')
-    if 'Set-Capabilities.ps1' not in rd('Install-DomainOS.ps1'):
-        probs.append('Install-DomainOS.ps1 does not copy Set-Capabilities.ps1 to the tools (Undo runs it from there)')
+    if "Join-Path $PSScriptRoot 'Set-Capabilities.ps1'" not in rd('Undo-DomainOS.ps1'):
+        probs.append('Undo-DomainOS.ps1 does not run Set-Capabilities.ps1 from its own folder (Setup unpacks them together)')
     un = rd('Undo-DomainOS.ps1')
     i_cap, i_svc = un.find('-File $capScript -Restore'), un.find('# ---- services: the start-up type they had')
     if i_cap < 0 or i_svc < 0 or i_cap > i_svc:
@@ -915,14 +915,16 @@ def _C_cleanup_257(R, ctx, allow, d):
     if not m or m.group(1) != pb.conf.version:
         probs.append(f'whats-new.html: newest entry {m.group(1) if m else None}, playbook {pb.conf.version}')
     else:
-        top = wn[m.start():wn.find('{ v: "', m.end())]
+        at = wn.find('{ v: "2.5.1"')       # the release that brought the cleanup
+        top = wn[at:wn.find('{ v: "', at + 5)] if at >= 0 else ''
         for w in ('Quick Assist', 'Delivery Optimization', 'Edge', 'printer', 'face', 'Fax', 'off by default', 'по умолчанию выключены'):
             if w.lower() not in top.lower():
                 probs.append(f'whats-new.html {pb.conf.version}: does not mention "{w}"')
     for rm in ('README.md', 'README.ru.md'):
         txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
-        if f'Domain-OS-{pb.conf.version}.apbx' not in txt:
-            probs.append(f'{rm}: not on version {pb.conf.version}')
+        # 2.5.12+: installed only with Domain OS Setup, so the READMEs name "Domain OS <version>" (no .apbx file name)
+        if f'Domain OS {pb.conf.version}' not in txt:
+            probs.append(f'{rm}: not on version {pb.conf.version} (expected "Domain OS {pb.conf.version}")')
         for o in CLEAN_OPTIONS:
             if o not in txt:
                 probs.append(f'{rm}: option {o} is not described')
@@ -1200,33 +1202,29 @@ def area_D(R, ctx):
             if re.search(r'(sc(\.exe)?\s+(config|delete)\s+(sysmain|windefend|wscsvc))|DisableAntiSpyware|EnableVirtualizationBasedSecurity|HypervisorEnforcedCodeIntegrity', t, re.I):
                 probs.append(f'{rel(ctx, f)}:{s["line"]}: string touches a protected component: {t[:100]}')
     R.check(D, 'no script touches Defender, VBS/HVCI, TPM, Secure Boot or SysMain (code, not comments)', probs)
-    # every script is used; Install -Part Tools copies what Undo needs
+    # every script is used; since 2.5.12 nothing is copied to Program Files\Domain OS\Tools (Setup carries the scripts)
     inst = open(os.path.join(pb.exe, 'Install-DomainOS.ps1'), encoding='utf-8-sig').read()
-    copied = set()
-    for line in inst.split('\n'):
-        if 'Copy-Item' in line and '$tools' in line:
-            copied |= set(re.findall(r"Join-Path \$here '([^']+\.(?:ps1|json))'", line))
-    if not copied:
-        R.add(D, 'Install-DomainOS -Part Tools copy list found', FAIL, 'no "Copy-Item ... -Destination $tools" line in Install-DomainOS.ps1')
+    if re.search(r"Copy-Item[^\n]*\$tools", inst) or re.search(r"Join-Path \$app 'Tools'\s*\n\s*New-Item", inst):
+        R.add(D, 'Install-DomainOS.ps1 installs no loose scripts (Tools folder)', FAIL, 'a Copy-Item into $tools is back')
     alltext = '\n'.join(open(f, encoding='utf-8-sig', errors='replace').read() for f in files) + '\n'.join(
         open(os.path.join(pb.root, r_), encoding='utf-8').read() for r_ in pb.docs)
     probs = []
     for f in files:
         b = os.path.basename(f)
-        if b == 'Run-Setup.ps1':
-            continue  # the entry point of Domain OS Setup (DomainOS-Setup.exe starts it), not of AME Wizard
+        if b in ('Run-Setup.ps1', 'Support-Archive.ps1', 'New-DriverGuide.ps1'):
+            # started by DomainOS-Setup.exe itself (setup/src/setup.cpp): the install, the support archive, the driver guide
+            if b not in open(os.path.join(ctx.repo, 'setup', 'src', 'setup.cpp'), encoding='utf-8').read():
+                probs.append(f'{rel(ctx, f)}: setup/src/setup.cpp no longer starts it')
+            continue
         if b not in alltext.replace(open(f, encoding='utf-8-sig', errors='replace').read(), ''):
             probs.append(f'{rel(ctx, f)} is not used by any task file or script')
     R.check(D, 'every script is used by a task file or another script', probs)
     probs = []
     undo = open(os.path.join(pb.exe, 'Undo-DomainOS.ps1'), encoding='utf-8-sig').read()
     for need in set(re.findall(r"Join-Path \$PSScriptRoot '([^']+\.ps1)'", undo)):
-        if need not in copied:
-            probs.append(f'Undo-DomainOS.ps1 uses {need} from its own folder but Install-DomainOS.ps1 -Part Tools does not copy it')
-    for c in copied:
-        if not os.path.isfile(os.path.join(pb.exe, c)):
-            probs.append(f'Install-DomainOS.ps1 -Part Tools copies {c}, which does not exist')
-    R.check(D, 'Install-DomainOS -Part Tools copies every script Undo runs from Program Files', probs)
+        if not os.path.isfile(os.path.join(pb.exe, need)):
+            probs.append(f'Undo-DomainOS.ps1 uses {need} from its own folder, which is not in Executables')
+    R.check(D, 'every script Undo runs from its own folder is in Executables (Setup unpacks them together)', probs)
     # scripts that write the protected data folder use DomainOS-Common and never trust a file without Test-DomainOSFile
     probs = []
     for f in files:
@@ -1371,13 +1369,18 @@ def area_F(R, ctx):
     R.run(F, 'playbook.conf names the Toolbox version of the source', toolbox_version)
 
     def readme_versions():
-        # 2.3.2 (review point 6): every "Domain-OS-N.N.N.apbx" the READMEs name is the version of playbook.conf
+        # 2.3.2 (review point 6): the READMEs name the version of playbook.conf. Since 2.5.12 Domain OS is installed only
+        # with Domain OS Setup: the READMEs say "Domain OS N.N.N" and name no .apbx file (the AME Wizard way is history,
+        # kept in the changelogs).
         bad = []
         for name in ('README.md', 'README.ru.md'):
             f = os.path.join(ctx.pb.root, '..', name)
             if not os.path.exists(f): continue
-            for v in set(re.findall(r'Domain-OS-(\d+\.\d+\.\d+)\.apbx', open(f, encoding='utf-8').read())):
-                if v != ctx.pb.conf.version: bad.append(f'{name}: Domain-OS-{v}.apbx')
+            txt = open(f, encoding='utf-8').read()
+            for v in set(re.findall(r'Domain-OS-(\S+?)\.apbx', txt)):
+                bad.append(f'{name}: names Domain-OS-{v}.apbx')
+            if f'Domain OS {ctx.pb.conf.version}' not in txt:
+                bad.append(f'{name}: does not name "Domain OS {ctx.pb.conf.version}"')
         assert not bad, f'playbook.conf is {ctx.pb.conf.version}, but ' + ', '.join(bad)
     R.run(F, 'the READMEs name the playbook version of playbook.conf', readme_versions)
 

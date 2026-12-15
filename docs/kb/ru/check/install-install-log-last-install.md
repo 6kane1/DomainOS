@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 450
 summary: "Проверка читает %ProgramData%\\Domain OS\\Logs\\install.log начиная с последней строки [Edition] (начало последней установки) и показывает каждую строку с FAILED (до 20)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:722"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:725"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 722. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 725. Страница создана скриптом `tools/gen-kb.py`.

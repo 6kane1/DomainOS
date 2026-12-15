@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 170
 summary: "По history.log Domain OS установлен, но папки %ProgramData%\\Domain OS нет."
-sources: ["playbook/Executables/Check-DomainOS.ps1:506"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:509"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Примените плейбук: он создаёт папку с её защитой (AME Wizard и `Domain-OS-<версия>.apbx`).
+Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК): установка создаёт папку с её защитой.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 506. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 509. Страница создана скриптом `tools/gen-kb.py`.

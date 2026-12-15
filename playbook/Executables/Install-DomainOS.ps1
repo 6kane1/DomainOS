@@ -1,23 +1,18 @@
 ﻿<#
-  Domain OS — copies the tools to the computer.
-    -Part Tools      scripts and the driver guide, Start menu folder "Domain OS", and the list of what Undo may
-                     restore (undo-allowlist.txt, built from the playbook's task files). Runs right after
-                     Save-State, before any change, so "Undo Domain OS" is on the PC even if the install stops.
-                     Also "Check Domain OS" (Check-DomainOS.ps1 + expected.json, read-only: compares the PC with what
-                     the playbook set and reports PASS / WARN / FAIL). A playbook without expected.json is a broken
-                     build: the install stops here, before any change.
+  Domain OS — the Domain OS parts of an install.
+    -Part Tools      runs right after Save-State, before any change. Since 2.5.12 nothing is installed as loose scripts:
+                     Domain OS Setup carries Check, Undo and the driver guide and unpacks them for each run. This part
+                     takes off what versions up to 2.5.11 put on the PC (Program Files\Domain OS\Tools and \Guide, their
+                     Start menu shortcuts, the one-time pages), removes Domain Net (2.4.12-2.5.2), checks that the task
+                     files give Undo's allow-list, and puts the shortcut "Domain OS Setup" into Start > Domain OS.
+                     A playbook without expected.json is a broken build: the install stops here, before any change.
     -Part Scheduler  DomainScheduler.exe + a logon task for every user (highest rights the user has),
                      shortcut "Domain OS Toolbox" in the Start menu and on the desktop
-    -Part Guide      the driver guide opens once after the next sign-in, without administrator rights (a scheduled
-                     task for the group Users). Not called by the playbook since 2.3.5: the guide no longer opens by
-                     itself, it stays in Start > Domain OS > "First steps (drivers)"
-    -Part WhatsNew   the page "What's new in Domain OS" (Guide\whats-new.html) opens once after the next sign-in,
-                     the same way; once per version, so an update shows what changed
     -Part Finish     the LAST step, after the final check: the line "applied <version>" in history.log
   Log: %ProgramData%\Domain OS\Logs\install.log
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Tools', 'Scheduler', 'Guide', 'WhatsNew', 'Finish')][string]$Part)
+param([Parameter(Mandatory)][ValidateSet('Tools', 'Scheduler', 'Finish')][string]$Part)
 
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -51,26 +46,27 @@ try {
             # Domain Net (2.4.12-2.5.2) is no longer part of Domain OS: an installed one is taken off on every install/update
             # (DomainOS-Common.ps1, Remove-DomainOSNet). Never stops the install: a problem is logged as WARN.
             try { [void](Remove-DomainOSNet { param($t) Write-Log $t }) } catch { Write-Log "WARN Domain Net: $($_.Exception.Message)" }
-            $tools = Join-Path $app 'Tools'
-            New-Item -ItemType Directory -Force -Path $tools | Out-Null
-            Copy-Item -Path (Join-Path $here 'DomainOS-Common.ps1'), (Join-Path $here 'Install-Runtimes.ps1'), (Join-Path $here 'Restore-Updates.ps1'), (Join-Path $here 'Undo-DomainOS.ps1'), (Join-Path $here 'Undo-AsSystem.ps1'), (Join-Path $here 'Set-PowerPlan.ps1'), (Join-Path $here 'Set-StartPins.ps1'), (Join-Path $here 'Set-Hypervisor.ps1'), (Join-Path $here 'Set-DriveLabel.ps1'), (Join-Path $here 'Set-DevicePower.ps1'), (Join-Path $here 'Set-Capabilities.ps1'), (Join-Path $here 'Set-Appearance.ps1'), (Join-Path $here 'Set-Upkeep.ps1'), (Join-Path $here 'Set-KeepAfterUpdates.ps1'), (Join-Path $here 'Set-Wallpapers.ps1'), (Join-Path $here 'Remove-AppLeftovers.ps1'), (Join-Path $here 'Check-DomainOS.ps1'), (Join-Path $here 'Set-ContextMenu.ps1'), (Join-Path $here 'DomainOS-Menu.ps1') -Destination $tools -Force
+            # Since 2.5.12 (owner 2026-12-15) no loose scripts are installed: Domain OS Setup carries Check, Undo, the driver
+            # guide and the rest and unpacks them for each run. What versions up to 2.5.11 put here goes: the Tools and
+            # Guide folders, their Start menu shortcuts and the one-time pages. Start > Domain OS keeps two shortcuts:
+            # Domain OS Setup (Program Files\Domain OS\Setup, copied there by Setup before it starts) and Toolbox.
+            foreach ($old in 'First steps (drivers)', "What's new in Domain OS", 'Install runtimes', 'Give Windows Update back its defaults', 'Check Domain OS', 'Undo Domain OS') {
+                Remove-Item -LiteralPath (Join-Path $menu "$old.lnk") -Force -ErrorAction SilentlyContinue
+            }
+            foreach ($t in 'Open the driver guide', "Open What's new") { Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName $t -Confirm:$false -ErrorAction SilentlyContinue }
+            foreach ($n in 'DomainOS-AppLeftovers', 'DomainOS-AppLeftovers-Max', 'DomainOSGuide', 'DomainOSWhatsNew') { Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name $n -ErrorAction SilentlyContinue }
+            foreach ($d in 'Tools', 'Guide') {
+                $p = Join-Path $app $d
+                if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue; Write-Log "Removed $p (loose scripts of an earlier version)" }
+            }
             if (-not (Test-Path -LiteralPath (Join-Path $here 'expected.json'))) { throw 'expected.json is not in the playbook (built without tools/gen-expected.py)' }
-            Copy-Item -LiteralPath (Join-Path $here 'expected.json') -Destination $tools -Force
-            # What Undo may restore: the registry values, services and tasks of the task files (and of earlier versions).
             $allow = New-DomainOSAllowListLines (Join-Path $here '..\Configuration\Tasks')
-            # The task files alone must give the items (the legacy lists add ~70 more, so the total says nothing).
             $fromTasks = @(Get-DomainOSPlaybookItems (Join-Path $here '..\Configuration\Tasks')).Count
             if ($fromTasks -lt 50) { throw "the task files gave only $fromTasks items for the Undo allow-list: they were not read" }
-            Set-Content -LiteralPath (Join-Path $tools 'undo-allowlist.txt') -Value $allow -Encoding UTF8
-            Copy-Item -Path (Join-Path $here 'Guide') -Destination $app -Recurse -Force
-            $guide = Join-Path $app 'Guide\New-DriverGuide.ps1'
-            New-Shortcut 'First steps (drivers)' $ps "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$guide`"" 'What to install on this PC, step by step'
-            New-Shortcut "What's new in Domain OS" (Join-Path $app 'Guide\whats-new.html') '' 'What changed in this version of Domain OS'
-            New-Shortcut 'Install runtimes' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Install-Runtimes.ps1')`"" 'Visual C++, DirectX runtime, 7-Zip'
-            New-Shortcut 'Give Windows Update back its defaults' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Restore-Updates.ps1')`"" 'Feature updates, drivers and restarts as in stock Windows'
-            New-Shortcut 'Check Domain OS' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Check-DomainOS.ps1')`"" 'Checks that the Domain OS changes are in place and that Windows is healthy; changes nothing'
-            New-Shortcut 'Undo Domain OS' $ps "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $tools 'Undo-DomainOS.ps1')`"" 'Put Windows back to what it was before the playbook and remove Domain OS'
-            Write-Log "Tools copied to $app ($($allow.Count) items Undo may restore)"
+            $setupExe = Join-Path $app 'Setup\DomainOS-Setup.exe'
+            if (Test-Path -LiteralPath $setupExe) { New-Shortcut 'Domain OS Setup' $setupExe '' 'Install, check, update and undo Domain OS' }
+            else { Write-Log "WARN $setupExe is not there: no Start menu shortcut for Setup (a run without Domain OS Setup)" }
+            Write-Log "Start menu: Domain OS Setup and Toolbox ($($allow.Count) items Undo may restore)"
         }
         'Scheduler' {
             $src = Join-Path $here 'DomainScheduler.exe'
@@ -161,38 +157,6 @@ try {
                 Remove-ItemProperty -LiteralPath $tbKey -Name 'ScancodeMapBefore' -ErrorAction SilentlyContinue
                 Write-Log 'Windows keys: the Toolbox key remapping is put back (the keys work again after the restart).'
             }
-        }
-        'Guide' {
-            $guide = Join-Path $app 'Guide\New-DriverGuide.ps1'
-            if (-not (Test-Path $guide)) { throw 'the guide was not copied' }
-            # Entries of earlier versions (RunOnce) go: they did not reliably reach the account that signs in.
-            Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSGuide' -ErrorAction SilentlyContinue
-            Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSGuide' -ErrorAction SilentlyContinue
-            # The guide page is built by a script (it reads this PC's hardware), so the task runs that script once.
-            $ps1 = $guide.Replace("'", "''")
-            $cmd = "`$d = Join-Path `$env:LOCALAPPDATA 'Domain OS'; `$m = Join-Path `$d 'shown-guide'; if (-not (Test-Path -LiteralPath `$m)) { New-Item -ItemType Directory -Force -Path `$d | Out-Null; Set-Content -LiteralPath `$m -Value (Get-Date -Format o); & '$ps1' }"
-            # Through conhost --headless: no console window at all (-WindowStyle Hidden alone still flashes one at sign-in).
-            $action = New-ScheduledTaskAction -Execute (Join-Path $env:SystemRoot 'System32\conhost.exe') -Argument ("--headless `"$ps`" -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command `"" + $cmd + "`"")
-            $trigger = New-ScheduledTaskTrigger -AtLogOn; $trigger.Delay = 'PT25S'; $trigger.EndBoundary = (Get-Date).AddDays(14).ToString('s')
-            $principal = New-ScheduledTaskPrincipal -GroupId ((New-Object Security.Principal.SecurityIdentifier('S-1-5-32-545')).Translate([Security.Principal.NTAccount]).Value) -RunLevel Limited
-            $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -DeleteExpiredTaskAfter (New-TimeSpan -Days 1) -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
-            Register-ScheduledTask -TaskName 'Open the driver guide' -TaskPath '\Domain OS\' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
-            Write-Log 'The driver guide opens once at the next sign-in (scheduled task \Domain OS\Open the driver guide)'
-        }
-        'WhatsNew' {
-            $page = Join-Path $app 'Guide\whats-new.html'
-            # 2.3.5: the driver guide no longer opens by itself. A one-time task left by an earlier install that has not
-            # run yet goes, so only What's new opens after this update (the guide stays in the Start menu).
-            Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Open the driver guide' -Confirm:$false -ErrorAction SilentlyContinue
-            Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSGuide' -ErrorAction SilentlyContinue
-            Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSGuide' -ErrorAction SilentlyContinue
-            Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce' -Name 'DomainOSWhatsNew' -ErrorAction SilentlyContinue
-            $version = ''
-            $conf = Join-Path $here '..\playbook.conf'
-            if ((Test-Path -LiteralPath $conf) -and ((Get-Content -Raw -Encoding UTF8 $conf) -match '<Version>([^<]+)</Version>')) { $version = $Matches[1] }
-            # Once per account and per version: an update shows the page again, a second sign-in does not.
-            Register-DomainOSOpenAtLogon "Open What's new" $page ("whatsnew-" + $(if ($version) { $version } else { 'x' }))
-            Write-Log "The page What's new opens once at the next sign-in (scheduled task \Domain OS\Open What's new)"
         }
         'Finish' {
             # Only now the install counts as done (Save-State.ps1 wrote "started" before the first change). Toolbox, Setup and

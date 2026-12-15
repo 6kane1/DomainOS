@@ -177,6 +177,28 @@ if ($Restore) {
         }
     }
     $bad = 0
+    # What the desktop gets must not be the copy in our own folder: Undo deletes that folder at its end, and the desktop
+    # turned black at the next start (2.5.1). The file the desktop used before (the main saved state names it), when
+    # it is still there; else a copy among the account's own themes. (The saved copy itself is often Windows' re-encoded
+    # TranscodedWallpaper, so it is not compared with that file.)
+    function Get-LastingPicture([string]$copy) {
+        # The path recorded together with the copy (since 2.5.12); the main saved state has it only after versions up to 2.1.0.
+        $was = [Environment]::ExpandEnvironmentVariables([string]$s.source)
+        $main = Join-Path $data 'Undo\state.json'
+        if (-not $was -and (Test-DomainOSFile $main)) {
+            try {
+                $ms = Get-Content -LiteralPath $main -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+                $was = [Environment]::ExpandEnvironmentVariables([string]($ms.registry | Where-Object { $_.path -eq 'HKCU\Control Panel\Desktop' -and $_.name -eq 'Wallpaper' -and $_.exists } | Select-Object -First 1).data)
+            } catch { Write-Log "The main saved state could not be read for the wallpaper: $($_.Exception.Message)" }
+        }
+        if ($was -and -not $was.StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) -and -not $was.StartsWith($data + '\', [StringComparison]::OrdinalIgnoreCase) -and $was -notlike '*\Themes\TranscodedWallpaper*' -and (Test-Path -LiteralPath $was -PathType Leaf)) {
+            return $was
+        }
+        New-Item -ItemType Directory -Force -Path $themesDir | Out-Null
+        $own = Join-Path $themesDir ('Wallpaper before Domain OS' + [IO.Path]::GetExtension($copy))
+        Copy-Item -LiteralPath $copy -Destination $own -Force -ErrorAction Stop
+        return $own
+    }
     # The picture: a copy in the saved folder, or one of Windows' own pictures.
     $picture = [string]$s.picture
     if ($picture) {
@@ -190,6 +212,7 @@ if ($Restore) {
         if ($s.backgroundType -eq 1) {
             [DomainOS.Wallpaper]::SetBackgroundColor([uint32]$s.color); [DomainOS.Wallpaper]::Enable($false)
         } elseif ($picture -and (Test-Path -LiteralPath $picture)) {
+            if ($picture.StartsWith($undo + '\', [StringComparison]::OrdinalIgnoreCase)) { $picture = Get-LastingPicture $picture }
             [DomainOS.Wallpaper]::SetWallpaper($picture); [DomainOS.Wallpaper]::SetPosition([int]$s.position)
         }
         if ($s.backgroundType -eq 2 -and (Test-DomainOSFile (Join-Path $undo 'slideshow.ini'))) {
@@ -284,7 +307,7 @@ Write-Log ("{0} pictures copied to {1}" -f $pics.Count, $dir)
 # 2. what is there now (first time only)
 if (-not (Test-Path $stateFile)) {
     try { New-DomainOSPrivateFolder $undo } catch { Write-Log "FAILED: the folder for the saved wallpaper could not be prepared ($($_.Exception.Message)): nothing changed"; exit 1 }
-    $state = [ordered]@{ saved = (Get-Date).ToString('o'); backgroundType = $null; picture = $null; position = 4; color = 0; cdm = [ordered]@{} }
+    $state = [ordered]@{ saved = (Get-Date).ToString('o'); backgroundType = $null; picture = $null; source = $null; position = 4; color = 0; cdm = [ordered]@{} }
     # The picture may live somewhere that changes (TranscodedWallpaper, a slideshow folder): a copy is kept.
     function Save-Picture([string]$path) {
         $ext = [IO.Path]::GetExtension($path); if (-not $ext) { $ext = '.jpg' }
@@ -329,6 +352,7 @@ if (-not (Test-Path $stateFile)) {
             }
         } elseif ($current -and (Test-Path -LiteralPath $current)) {
             $state.picture = Save-Picture $current
+            $state.source = [string]$desk.Wallpaper   # the user's own file: Undo shows it again if it is still there
         }
     } catch { Write-Log "FAILED: the current desktop could not be read and saved for Undo ($($_.Exception.Message)): nothing changed"; exit 1 }
     $ini = Join-Path (Get-DomainOSUserFolder 'ApplicationData') 'Microsoft\Windows\Themes\slideshow.ini'

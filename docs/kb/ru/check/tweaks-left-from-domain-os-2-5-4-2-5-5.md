@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 560
 summary: "LongDpcRuntimeThreshold = 50 или LongDpcQueueThreshold = 2 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel."
-sources: ["playbook/Executables/Check-DomainOS.ps1:818"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:821"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ LongDpcRuntimeThreshold = 50 или LongDpcQueueThreshold = 2 в HKLM\SYSTEM\Cur
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 818. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 821. Страница создана скриптом `tools/gen-kb.py`.

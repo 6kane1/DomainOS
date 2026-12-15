@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 240
 summary: "Явное (не унаследованное) разрешающее правило на названный файл или папку внутри %ProgramData%\\Domain OS даёт права записи учётной записи, кроме SYSTEM, Administrators или TrustedInstaller."
-sources: ["playbook/Executables/Check-DomainOS.ps1:535"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:538"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 535. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 538. Страница создана скриптом `tools/gen-kb.py`.

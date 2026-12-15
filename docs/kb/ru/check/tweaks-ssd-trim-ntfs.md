@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 770
 summary: "fsutil behavior query DisableDeleteNotify показывает NTFS DisableDeleteNotify = 1: TRIM выключен."
-sources: ["playbook/Executables/Check-DomainOS.ps1:914"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:917"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ fsutil behavior query DisableDeleteNotify показывает NTFS DisableDelet
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 914. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 917. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 480
 summary: "В журналах Application и System за последние 24 часа есть критическое событие или ошибка, у которой источник содержит «Domain» или в тексте упоминается DomainScheduler или Domain OS (например, падение Toolbox или ошиб..."
-sources: ["playbook/Executables/Check-DomainOS.ps1:745"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:748"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 745. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 748. Страница создана скриптом `tools/gen-kb.py`.

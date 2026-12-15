@@ -33,7 +33,7 @@ The five values this task writes are checked like any registry value (see the Cr
 
 ## How it is undone
 
-Undo Domain OS puts back what the script did, from the saved state (details in "Why" above).
+Undo puts back what the script did, from the saved state (details in "Why" above).
 
 ## Source
 

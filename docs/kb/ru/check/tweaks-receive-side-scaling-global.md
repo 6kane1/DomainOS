@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 750
 summary: "Get-NetOffloadGlobalSetting сообщает ReceiveSideScaling не Enabled: обработка приёма сети не распределяется по нескольким ядрам ни у одного адаптера."
-sources: ["playbook/Executables/Check-DomainOS.ps1:907"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:910"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Get-NetOffloadGlobalSetting сообщает ReceiveSideScaling не Enabled: о
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 907. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 910. Страница создана скриптом `tools/gen-kb.py`.

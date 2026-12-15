@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 370
 summary: "Domain Net (версии 2.4.12-2.5.2) больше не входит в Domain OS; установка или обновление начиная с 2.5.3 его удаляет."
-sources: ["playbook/Executables/Check-DomainOS.ps1:673"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:676"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ Domain Net (версии 2.4.12-2.5.2) больше не входит в Domain 
 
 ## Что делать
 
-Примените плейбук снова (установка или обновление удаляют Domain Net) или выполните откат (Пуск > Domain OS > Undo Domain OS); занятый файл удалится после перезагрузки.
+Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК) (установка или обновление удаляют Domain Net) или выполните откат (Domain OS Setup, раздел «Откат»); занятый файл удалится после перезагрузки.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ Domain Net (версии 2.4.12-2.5.2) больше не входит в Domain 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 673. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 676. Страница создана скриптом `tools/gen-kb.py`.

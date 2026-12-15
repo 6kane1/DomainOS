@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1030
 summary: "nvidia-smi -q -d MEMORY показывает размер BAR1 намного меньше объёма видеопамяти (с включённым Resizable BAR BAR1 покрывает всю видеопамять, без него 256 МБ)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1180"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1183"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ nvidia-smi -q -d MEMORY показывает размер BAR1 намного м
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1180. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1183. Страница создана скриптом `tools/gen-kb.py`.

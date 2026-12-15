@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 30
 summary: "Плейбук создаёт или удаляет этот ключ реестра, а он не в ожидаемом состоянии: его нет, хотя должен быть, или он есть, хотя должен быть удалён."
-sources: ["playbook/Executables/Check-DomainOS.ps1:350", "playbook/Executables/Check-DomainOS.ps1:354"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:353", "playbook/Executables/Check-DomainOS.ps1:357"]
 generated: true
 ---
 
@@ -19,8 +19,8 @@ generated: true
 
 ## Что делать
 
-WARN: запустите проверку снова от администратора. FAIL: Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`).
+WARN: запустите проверку снова от администратора. FAIL: Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК).
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 350, 354. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 353, 357. Страница создана скриптом `tools/gen-kb.py`.

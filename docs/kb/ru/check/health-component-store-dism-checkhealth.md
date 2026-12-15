@@ -4,8 +4,8 @@ title: "Хранилище компонентов повреждено"
 section: "check"
 area: "windows-health"
 order: 780
-summary: "Часть полной проверки: Check Domain OS из «Пуска» выполняет её (`-Quick` пропускает DISM и sfc)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:936", "playbook/Executables/Check-DomainOS.ps1:940", "playbook/Executables/Check-DomainOS.ps1:941"]
+summary: "Часть полной проверки: её выполняет кнопка **«Полная»** в разделе «Проверка» Domain OS Setup (быстрая проверка пропускает DISM и sfc)."
+sources: ["playbook/Executables/Check-DomainOS.ps1:939", "playbook/Executables/Check-DomainOS.ps1:943", "playbook/Executables/Check-DomainOS.ps1:944"]
 generated: true
 ---
 
@@ -15,7 +15,7 @@ generated: true
 
 ## Что это значит
 
-Часть полной проверки: Check Domain OS из «Пуска» выполняет её (`-Quick` пропускает DISM и sfc). Repair-WindowsImage -CheckHealth читает состояние хранилища компонентов. WARN: не удалось выполнить за 5 минут или произошла ошибка. FAIL Repairable: повреждения, которые DISM может исправить. FAIL другое состояние (NonRepairable): Windows не может восстановить себя сама.
+Часть полной проверки: её выполняет кнопка **«Полная»** в разделе «Проверка» Domain OS Setup (быстрая проверка пропускает DISM и sfc). Repair-WindowsImage -CheckHealth читает состояние хранилища компонентов. WARN: не удалось выполнить за 5 минут или произошла ошибка. FAIL Repairable: повреждения, которые DISM может исправить. FAIL другое состояние (NonRepairable): Windows не может восстановить себя сама.
 
 ## Что делать
 
@@ -27,4 +27,4 @@ WARN: запустите полную проверку ещё раз. FAIL Repai
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 936, 940, 941. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 939, 943, 944. Страница создана скриптом `tools/gen-kb.py`.

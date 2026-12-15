@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os"
 order: 1110
 summary: "Только в проверке в конце установки."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1311"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1314"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Значения пользователя не проверены. Запустите Check Domain OS ещё раз (Пуск > Domain OS), находясь в своей учётной записи.
+Значения пользователя не проверены. Запустите проверку ещё раз (Domain OS Setup, раздел «Проверка»), находясь в своей учётной записи.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1311. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1314. Страница создана скриптом `tools/gen-kb.py`.

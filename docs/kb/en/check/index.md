@@ -8,7 +8,7 @@ sources: ["playbook/Executables/Check-DomainOS.ps1"]
 generated: true
 ---
 
-The check (Start > Domain OS > Check Domain OS) only reads and changes nothing. Statuses: PASS as expected, INFO for your information, SKIP not on this PC or not chosen, WARN worth a look (not a Domain OS failure), FAIL differs from what Domain OS set, or broken. One page per kind of WARN and FAIL.
+The check (the Check section of Domain OS Setup) only reads and changes nothing. Statuses: PASS as expected, INFO for your information, SKIP not on this PC or not chosen, WARN worth a look (not a Domain OS failure), FAIL differs from what Domain OS set, or broken. One page per kind of WARN and FAIL.
 
 | Area | Result | Status |
 |---|---|---|
@@ -39,9 +39,9 @@ The check (Start > Domain OS > Check Domain OS) only reads and changes nothing. 
 | Domain OS data folder | [File in the data folder has a foreign owner](kb:check/folder-fullname-belongs-to-o) | WARN |
 | Domain OS data folder | [Permissions of a file in the data folder cannot be read](kb:check/folder-fullname) | WARN |
 | Undo Domain OS | [Saved state for Undo missing or unusable](kb:check/undo-saved-state-f) | FAIL |
-| Undo Domain OS | [Undo tool missing or untrusted](kb:check/undo-tool-f) | FAIL |
-| Undo Domain OS | [Undo allow-list incomplete](kb:check/undo-undo-allowlist-txt-does-not-cover-everything-the) | FAIL |
-| Undo Domain OS | [Undo allow-list names Domain OS' own record](kb:check/undo-undo-allowlist-txt-lists-domain-os-own-record) | FAIL |
+| Undo Domain OS | [Domain OS Setup copy in Program Files](kb:check/undo-domain-os-setup) | FAIL |
+| Undo Domain OS | [Undo allow-list is incomplete](kb:check/undo-undo-s-allow-list-does-not-cover-everything-the) | FAIL |
+| Undo Domain OS | [Undo allow-list contains Domain OS' own record](kb:check/undo-undo-s-allow-list-lists-domain-os-own-record) | FAIL |
 | Undo Domain OS | [Undo dry run did not finish](kb:check/undo-dry-run-of-undo-whatif) | WARN |
 | Undo Domain OS | [Undo dry run reports a problem](kb:check/undo-undo-dry-run) | WARN/FAIL |
 | Domain OS scheduled tasks | [Domain OS tasks cannot be read](kb:check/tasks-domain-os) | WARN |

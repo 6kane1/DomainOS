@@ -5,7 +5,7 @@ section: "check"
 area: "security"
 order: 510
 summary: "Другой антивирус в Центре безопасности не зарегистрирован или выключен, а Get-MpComputerStatus не отвечает: служба Defender не работает."
-sources: ["playbook/Executables/Check-DomainOS.ps1:794"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:797"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 794. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 797. Страница создана скриптом `tools/gen-kb.py`.

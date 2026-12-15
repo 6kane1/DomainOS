@@ -281,7 +281,7 @@ Describe 'Undo after an update from any published version' {
         $script:sb = New-DosSandbox
         $r = Invoke-DosScript (Join-Path $script:sb.Exe 'Install-DomainOS.ps1') @{ Part = 'Tools' }
         if ($r.Code -ne 0) { throw $r.Out }
-        $script:undo = Join-Path $env:ProgramFiles 'Domain OS/Tools/Undo-DomainOS.ps1'
+        $script:undo = Join-Path $script:sb.Exe 'Undo-DomainOS.ps1'
         Enable-DosSystemRunner
     }
     AfterEach { Remove-DosSandbox $script:sb }
