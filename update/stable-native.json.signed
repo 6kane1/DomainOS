@@ -1,19 +1,20 @@
-MEUCIEWFHCWYLRkOtRvk8NImyv2Vktdhtzu6k575AQmmakhSAiEAzcnjvdJrhY7pA85EwID/mHOuXm9Sg7G7D0ZXxTHUts0=
+MEQCIEWYFCIbm4hj1bg7QY+cbURVgujHDRwaA4X+VUn8KQMdAiA+XdLw7n54u47GDQeUxXLewErdVRKgk2OECAYvrsnE6Q==
 {
  "toolbox": {
-  "version": "2.1.1",
-  "url": "https://github.com/6kane1/DomainScheduler/releases/download/v2.1.1/DomainOS-Toolbox-2.1.1.exe",
-  "sha256": "a42d1ab315b32b94d7870f1dc27d284821c30d20caf0fc4194d41a58b6f403a2",
-  "size": 7057920,
-  "notes_en": "Toolbox 2.1.1: see the changelog on the site.",
-  "notes_ru": "Toolbox 2.1.1: список изменений — на сайте."
+  "version": "2.1.2",
+  "url": "https://github.com/6kane1/DomainScheduler/releases/download/v2.1.2/DomainOS-Toolbox-2.1.2.exe",
+  "sha256": "c476a4071382c545222a942cf81be800a8e10d95d88d234ff23c0e0c4daeec1c",
+  "size": 7072768,
+  "notes_en": "Toolbox 2.1.2: see the changelog on the site.",
+  "notes_ru": "Toolbox 2.1.2: список изменений — на сайте."
  },
- "playbook": {
-  "version": "2.5.1",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.5.1/Domain-OS-2.5.1.apbx",
-  "sha256": "7e97808e28f0c61caac99d6bd53c75061f5841e6d926f9a31ba9dbb6d50481b8",
-  "size": 25446945,
-  "notes_en": "Domain OS 2.5.1: see the changelog on the site.",
-  "notes_ru": "Domain OS 2.5.1: список изменений — на сайте."
+ "setup": {
+  "version": "2.5.2",
+  "setup_version": "1.0.0",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.5.2/DomainOS-Setup.exe",
+  "sha256": "3689f3e3d960dc59d8bb0c0970db6700f9d163452d3c5d2d6c83cd7273fee8d8",
+  "size": 35400192,
+  "notes_en": "Domain OS 2.5.2 with Toolbox 2.1.2, installed by Domain OS Setup 1.0.0. See the changelog on the site.",
+  "notes_ru": "Domain OS 2.5.2 с Toolbox 2.1.2, ставится через Domain OS Setup 1.0.0. Список изменений на сайте."
  }
 }

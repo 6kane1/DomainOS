@@ -41,15 +41,15 @@
 (function () {
   var ru = (document.documentElement.lang || '').indexOf('ru') === 0;
   var T = ru ? [
-    [/AME Wizard/, 'Программа, которая ставит плейбук: применяет его настройки к Windows по шагам.'],
-    [/плейбук/i, 'Набор настроек Windows в одном файле .apbx. Его открывают в AME Wizard.'],
+    [/Domain OS Setup/, 'Один файл DomainOS-Setup.exe: ставит, проверяет, обновляет и откатывает Domain OS.'],
+    [/плейбук/i, 'Набор настроек Windows: файлы задач, где описано каждое изменение. Его несёт и применяет Domain OS Setup.'],
     [/1% low/, 'FPS самого медленного 1% кадров. Чем выше, тем меньше заметных просадок.'],
     [/DPC/, 'Короткие задачи драйверов. Если они затягиваются, игра ловит рывки.'],
     [/HAGS/, 'Аппаратное планирование видеокарты: она сама ведёт свою очередь задач.'],
     [/телеметри/i, 'Данные о работе ПК, которые Windows отправляет в Microsoft.']
   ] : [
-    [/AME Wizard/, 'A program that installs the playbook: it applies its settings to Windows step by step.'],
-    [/playbook/i, 'A set of Windows settings in one .apbx file. You open it in AME Wizard.'],
+    [/Domain OS Setup/, 'One file, DomainOS-Setup.exe: it installs, checks, updates and undoes Domain OS.'],
+    [/playbook/i, 'A set of Windows settings: task files that describe every change. Domain OS Setup carries and applies it.'],
     [/1% low/, 'The FPS of the slowest 1% of frames. Higher means fewer visible drops.'],
     [/DPC/, 'Short driver jobs. When they run long, the game stutters.'],
     [/HAGS/, 'Hardware-accelerated GPU scheduling: the graphics card runs its own work queue.'],

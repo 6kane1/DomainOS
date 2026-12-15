@@ -15,7 +15,7 @@
   --bg:#08080A; --panel:#101013; --panel2:#0F0F12; --field:#0C0C0E; --raise:#141417;
   --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13); --hair:rgba(255,255,255,.05);
   --t1:#F4F4F5; --t2:#A1A1AA; --t3:#8B8B94; --t4:#63636C; --t5:#27272A; --edge:#3F3F46;
-  --acc:#F4B6CB; --acc2:#FFD3E2; --ink:#0B0B0C; --acct:#F4B6CB;
+  --acc:#EDEDF0; --acc2:#FFFFFF; --ink:#0B0B0C; --acct:#F4F4F5;
   --r1:4px; --r2:4px; --r3:8px; --r4:8px;
   --sans:'Golos Text','Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,'SF Mono','Cascadia Mono',Consolas,monospace;
@@ -29,7 +29,7 @@
   --bg:#FBFBFC; --panel:#F3F3F5; --panel2:#F5F5F7; --field:#F5F5F7; --raise:#ECECEF;
   --line:rgba(11,11,12,.10); --line2:rgba(11,11,12,.20); --hair:rgba(11,11,12,.07);
   --t1:#0B0B0C; --t2:#3F3F46; --t3:#5C5C66; --t4:#73737D; --t5:#D4D4D8; --edge:#A1A1AA;
-  --acc:#F4B6CB; --acc2:#EFA0BC; --ink:#0B0B0C; --acct:#A12A5B;
+  --acc:#18181B; --acc2:#3F3F46; --ink:#FFFFFF; --acct:#18181B;
   color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -51,7 +51,7 @@ code{font:500 .86em var(--mono);color:var(--silver);background:var(--raise);bord
 .top .bar{display:flex;align-items:center;gap:18px;height:58px}
 .brand{display:flex;align-items:center;gap:12px;font:500 13px var(--mono);letter-spacing:0;color:var(--fg)}
 .brand:hover{text-decoration:none}
-.logo{width:18px;height:18px;flex:none;background:linear-gradient(135deg,#F4B6CB 50%,var(--t3) 50%);clip-path:polygon(0 0,100% 0,100% 100%,30% 100%,0 70%)}
+.logo{width:18px;height:18px;flex:none;background:linear-gradient(135deg,#F4F4F5 50%,var(--t3) 50%);clip-path:polygon(0 0,100% 0,100% 100%,30% 100%,0 70%)}
 .status{display:flex;align-items:center;gap:9px;font:500 11px var(--mono);letter-spacing:0;color:var(--dim);border:1px solid var(--line);padding:6px 10px;border-radius:4px;white-space:nowrap}
 .status b{color:var(--pink);font-weight:500}
 .blip{width:7px;height:7px;background:var(--acc);box-shadow:none;flex:none}
@@ -436,7 +436,7 @@ footer .wrap a{color:var(--silver)}
 .startbox>b{color:var(--pink);font-size:15px;letter-spacing:.02em}
 .startbox ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:st}
 .startbox li{counter-increment:st;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:start}
-.startbox li::before{content:counter(st);grid-row:1/3;width:30px;height:30px;border-radius:var(--r3);display:grid;place-items:center;background:rgba(244,182,203,.13);color:var(--pink);font-weight:500}
+.startbox li::before{content:counter(st);grid-row:1/3;width:30px;height:30px;border-radius:var(--r3);display:grid;place-items:center;background:rgba(255,255,255,.13);color:var(--pink);font-weight:500}
 .startbox a{color:var(--fg);font-weight:500;text-decoration:none}
 .startbox a:hover{color:var(--pink)}
 .startbox span{color:var(--dim);font-size:14px}

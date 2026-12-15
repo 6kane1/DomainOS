@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-h/AsUyaTZiD1U80vzY4Uc0Ia8TgYGcDO8j01X4+bp+M=' 'sha256-ieVWaLwt7CaItM0ZjO575z+9kJFDfSu0I9DayB7dxlg=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-NZqEjcb192Qx5+AHFnIbFExqz7HtwdUH0sHWlHF53Jk=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-lBBG+yVaVXVfeWhcQgH+uWO/pbOfsFqBsoiDNTrY2ks=' 'sha256-ieVWaLwt7CaItM0ZjO575z+9kJFDfSu0I9DayB7dxlg=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-NZqEjcb192Qx5+AHFnIbFExqz7HtwdUH0sHWlHF53Jk=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Domain OS — Windows 11 gaming playbook and Toolbox</title>
-<meta name="description" content="A playbook for AME Wizard: Windows 11 25H2 and 26H2 built for games. Protection stays, everything can be undone.">
+<meta name="description" content="Windows 11 25H2 and 26H2 built for games, installed with Domain OS Setup. Protection stays, everything can be undone.">
 <meta name="theme-color" content="#08080A">
 <link rel="icon" href="img/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -15,7 +15,7 @@
 <link rel="preload" href="fonts/JetBrainsMono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/three-r128.min.js" defer></script>
 <script>try{if(sessionStorage.getItem("dos-lang-anim")){sessionStorage.removeItem("dos-lang-anim");document.documentElement.classList.add("lang-in")}}catch(e){}try{var t=localStorage.getItem("dos-ref-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
-<script>(function(){var m={"install": "install.html", "wz-pos": "install.html#wz-pos", "wz-steps": "install.html#wz-steps", "wz-title": "install.html#wz-title", "wz-opts": "install.html#wz-opts", "wz-prev": "install.html#wz-prev", "wz-next": "install.html#wz-next", "wz-count": "install.html#wz-count", "wz-list": "install.html#wz-list", "voprosy": "install.html#voprosy", "changes": "changes.html", "curtain": "changes.html#curtain", "stay": "changes.html#stay", "st1": "changes.html#st1", "st2": "changes.html#st2", "st3": "changes.html#st3", "sp1": "changes.html#sp1", "sp2": "changes.html#sp2", "sp3": "changes.html#sp3", "novoe": "changes.html#novoe", "otkat": "changes.html#otkat", "rewind": "changes.html#rewind", "rewind-say": "changes.html#rewind-say", "ledger": "changes.html#ledger", "toolbox": "scheduler.html", "fnbox": "scheduler.html#fnbox", "ft0": "scheduler.html#ft0", "ft1": "scheduler.html#ft1", "ft2": "scheduler.html#ft2", "ft3": "scheduler.html#ft3", "ft4": "scheduler.html#ft4", "ft5": "scheduler.html#ft5", "fp0": "scheduler.html#fp0", "fp1": "scheduler.html#fp1", "fp2": "scheduler.html#fp2", "fp3": "scheduler.html#fp3", "fp4": "scheduler.html#fp4", "fp5": "scheduler.html#fp5", "services": "support.html", "download": "download.html", "hash": "download.html#hash", "copy": "download.html#copy", "docs": "docs.html", "docs-q": "docs.html#docs-q", "docs-tree": "docs.html#docs-tree", "docs-main": "docs.html#docs-main", "docs-toc": "docs.html#docs-toc", "new": "changes.html#novoe", "undo": "changes.html#otkat", "untouched": "docs.html#changes-kept", "versions": "docs.html#changes-windows", "support": "support.html#pay", "before": "install.html#before", "pay": "support.html#pay"},h=location.hash.slice(1),t=h.indexOf("docs/")===0?"docs.html#"+h.slice(5):m[h];if(t)location.replace(t)})();</script>
+<script>(function(){var m={"install": "install.html", "setup": "install.html#setup", "voprosy": "install.html#voprosy", "changes": "changes.html", "curtain": "changes.html#curtain", "stay": "changes.html#stay", "st1": "changes.html#st1", "st2": "changes.html#st2", "st3": "changes.html#st3", "sp1": "changes.html#sp1", "sp2": "changes.html#sp2", "sp3": "changes.html#sp3", "novoe": "changes.html#novoe", "otkat": "changes.html#otkat", "rewind": "changes.html#rewind", "rewind-say": "changes.html#rewind-say", "ledger": "changes.html#ledger", "toolbox": "scheduler.html", "fnbox": "scheduler.html#fnbox", "ft0": "scheduler.html#ft0", "ft1": "scheduler.html#ft1", "ft2": "scheduler.html#ft2", "ft3": "scheduler.html#ft3", "ft4": "scheduler.html#ft4", "ft5": "scheduler.html#ft5", "fp0": "scheduler.html#fp0", "fp1": "scheduler.html#fp1", "fp2": "scheduler.html#fp2", "fp3": "scheduler.html#fp3", "fp4": "scheduler.html#fp4", "fp5": "scheduler.html#fp5", "services": "support.html", "download": "download.html", "hash": "download.html#hash", "copy": "download.html#copy", "docs": "docs.html", "docs-q": "docs.html#docs-q", "docs-tree": "docs.html#docs-tree", "docs-main": "docs.html#docs-main", "docs-toc": "docs.html#docs-toc", "new": "changes.html#novoe", "undo": "changes.html#otkat", "untouched": "docs.html#changes-kept", "versions": "docs.html#changes-windows", "support": "support.html#pay", "before": "install.html#before", "pay": "support.html#pay"},h=location.hash.slice(1),t=h.indexOf("docs/")===0?"docs.html#"+h.slice(5):m[h];if(t)location.replace(t)})();</script>
 <style>
 @font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/GolosText-cyrillic-ext.woff2) format('woff2'); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
 @font-face { font-family: 'Golos Text'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/GolosText-cyrillic.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
@@ -33,7 +33,7 @@
   --bg:#08080A; --panel:#101013; --panel2:#0F0F12; --field:#0C0C0E; --raise:#141417;
   --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13); --hair:rgba(255,255,255,.05);
   --t1:#F4F4F5; --t2:#A1A1AA; --t3:#8B8B94; --t4:#63636C; --t5:#27272A; --edge:#3F3F46;
-  --acc:#F4B6CB; --acc2:#FFD3E2; --ink:#0B0B0C; --acct:#F4B6CB;
+  --acc:#EDEDF0; --acc2:#FFFFFF; --ink:#0B0B0C; --acct:#F4F4F5;
   --r1:4px; --r2:4px; --r3:8px; --r4:8px;
   --sans:'Golos Text','Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,'SF Mono','Cascadia Mono',Consolas,monospace;
@@ -44,7 +44,7 @@
   --bg:#FBFBFC; --panel:#F3F3F5; --panel2:#F5F5F7; --field:#F5F5F7; --raise:#ECECEF;
   --line:rgba(11,11,12,.10); --line2:rgba(11,11,12,.20); --hair:rgba(11,11,12,.07);
   --t1:#0B0B0C; --t2:#3F3F46; --t3:#5C5C66; --t4:#73737D; --t5:#D4D4D8; --edge:#A1A1AA;
-  --acc:#F4B6CB; --acc2:#EFA0BC; --ink:#0B0B0C; --acct:#A12A5B; --cur:#E4E4E8;
+  --acc:#18181B; --acc2:#3F3F46; --ink:#FFFFFF; --acct:#18181B; --cur:#E4E4E8;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -224,6 +224,7 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .look figure{margin:0;min-width:0}
 .look figure.wide{grid-column:1/-1}
 .look.one{grid-template-columns:1fr}
+.look.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .look img{display:block;width:100%;height:auto;border-radius:var(--r3);border:1px solid var(--line2);background:#08080A}
 .look figcaption{margin-top:8px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 
@@ -519,7 +520,7 @@ main{min-height:calc(100vh - var(--top) - 140px)}
   .fn-tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
   .fn-tabs button{flex:0 0 auto;border-left:0;border-bottom:2px solid transparent;height:40px}
   .fn-tabs button[aria-selected="true"]{border-bottom-color:var(--acct)}
-  .look{grid-template-columns:1fr}
+  .look,.look.two{grid-template-columns:1fr}
 }
 @media (max-width:820px){
   .docs{grid-template-columns:1fr}
@@ -578,7 +579,7 @@ main{transition:transform .5s cubic-bezier(.22,1,.36,1)}
 @keyframes mq{to{transform:translateX(-50%)}}
 .mag{will-change:transform;transition:transform .45s var(--out),background-color .12s ease-out,border-color .12s ease-out}
 .tl{--mx:50%;--my:50%;position:relative;transition:transform .45s var(--out)}
-.tl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s var(--out);background:radial-gradient(260px circle at var(--mx) var(--my),rgba(244,182,203,.16),transparent 65%)}
+.tl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s var(--out);background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.16),transparent 65%)}
 :root[data-theme="light"] .tl::after{background:radial-gradient(260px circle at var(--mx) var(--my),rgba(161,42,91,.10),transparent 65%)}
 .tl.on{z-index:2}.tl.on::after{opacity:1}
 span.tl{display:block;border-radius:var(--r3)}
@@ -688,43 +689,43 @@ footer nav{flex-wrap:wrap}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Domain OS">
 <meta property="og:title" content="Domain OS — Windows 11 gaming playbook and Toolbox">
-<meta property="og:description" content="A playbook for AME Wizard: Windows 11 25H2 and 26H2 built for games. Protection stays, everything can be undone.">
+<meta property="og:description" content="Windows 11 25H2 and 26H2 built for games, installed with Domain OS Setup. Protection stays, everything can be undone.">
 <meta property="og:url" content="https://6kane1.github.io/DomainOS/">
 <meta property="og:image" content="https://6kane1.github.io/DomainOS/img/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://6kane1.github.io/DomainOS/#site", "name": "Domain OS", "url": "https://6kane1.github.io/DomainOS/", "inLanguage": ["en", "ru"], "publisher": {"@id": "https://6kane1.github.io/DomainOS/#author"}}, {"@type": "Person", "@id": "https://6kane1.github.io/DomainOS/#author", "name": "6kane1", "url": "https://github.com/6kane1", "sameAs": ["https://github.com/6kane1"]}, {"@type": "SoftwareApplication", "name": "Domain OS", "softwareVersion": "2.5.1", "operatingSystem": "Windows 11 Pro 25H2, 26H2", "applicationCategory": "UtilitiesApplication", "url": "https://6kane1.github.io/DomainOS/", "downloadUrl": "https://github.com/6kane1/DomainOS/releases/download/v2.5.1/Domain-OS-2.5.1.apbx", "description": "A playbook for AME Wizard that prepares Windows 11 for games: every change is described, measured and can be undone.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@id": "https://6kane1.github.io/DomainOS/#author"}, "sameAs": ["https://github.com/6kane1/DomainOS", "https://discord.gg/wBGsV7WEpm"]}, {"@type": "SoftwareApplication", "name": "Domain OS Toolbox", "softwareVersion": "2.1.1", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "url": "https://6kane1.github.io/DomainOS/scheduler.html", "downloadUrl": "https://github.com/6kane1/DomainOS/releases/download/v2.5.1/Domain-OS-2.5.1.apbx", "description": "A gaming app: priorities of the game's threads by its profile, thread rules, cores, cleanup. When the game closes, everything goes back.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@id": "https://6kane1.github.io/DomainOS/#author"}, "sameAs": ["https://github.com/6kane1/DomainScheduler"]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://6kane1.github.io/DomainOS/#site", "name": "Domain OS", "url": "https://6kane1.github.io/DomainOS/", "inLanguage": ["en", "ru"], "publisher": {"@id": "https://6kane1.github.io/DomainOS/#author"}}, {"@type": "Person", "@id": "https://6kane1.github.io/DomainOS/#author", "name": "6kane1", "url": "https://github.com/6kane1", "sameAs": ["https://github.com/6kane1"]}, {"@type": "SoftwareApplication", "name": "Domain OS", "softwareVersion": "2.5.2", "operatingSystem": "Windows 11 Pro 25H2, 26H2", "applicationCategory": "UtilitiesApplication", "url": "https://6kane1.github.io/DomainOS/", "downloadUrl": "https://github.com/6kane1/DomainOS/releases/download/v2.5.2/DomainOS-Setup.exe", "description": "Windows 11 built for games, installed with Domain OS Setup: every change is described, measured and can be undone.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@id": "https://6kane1.github.io/DomainOS/#author"}, "sameAs": ["https://github.com/6kane1/DomainOS", "https://discord.gg/wBGsV7WEpm"]}, {"@type": "SoftwareApplication", "name": "Domain OS Toolbox", "softwareVersion": "2.1.2", "operatingSystem": "Windows 10, Windows 11", "applicationCategory": "UtilitiesApplication", "url": "https://6kane1.github.io/DomainOS/scheduler.html", "downloadUrl": "https://github.com/6kane1/DomainOS/releases/download/v2.5.2/DomainOS-Setup.exe", "description": "A gaming app: priorities of the game's threads by its profile, thread rules, cores, cleanup. When the game closes, everything goes back.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@id": "https://6kane1.github.io/DomainOS/#author"}, "sameAs": ["https://github.com/6kane1/DomainScheduler"]}]}</script>
 </head>
 <body>
 
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<span class="brand-ver" aria-hidden="true">2.5.1</span></a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<span class="brand-ver" aria-hidden="true">2.5.2</span></a>
   <nav class="main" aria-label="Site pages"><a href="index.html" aria-current="true">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html">Toolbox</a><a href="support.html">Services</a><a href="reviews.html">Reviews</a><a href="docs.html">Documentation</a></nav>
   <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button><a class="langbtn" id="lang" href="ru/" hreflang="ru" aria-label="Русский язык">RU</a>
-  <a class="btn primary small" href="download.html">Download 2.5.1</a>
-  <details class="menu"><summary>Menu</summary><div><a href="index.html" aria-current="true">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html">Toolbox</a><a href="support.html">Services</a><a href="reviews.html">Reviews</a><a href="docs.html">Documentation</a><a href="download.html">Download 2.5.1</a></div></details>
+  <a class="btn primary small" href="download.html">Download 2.5.2</a>
+  <details class="menu"><summary>Menu</summary><div><a href="index.html" aria-current="true">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html">Toolbox</a><a href="support.html">Services</a><a href="reviews.html">Reviews</a><a href="docs.html">Documentation</a><a href="download.html">Download 2.5.2</a></div></details>
 </div></header>
 
 <main id="top">
 <div class="page" id="home" data-title="Home">
 <section class="hero"><div class="wrap">
   <div class="hero-grid">
-    <div class="hero-text" data-enter><span class="lbl crumb">Domain OS 2.5.1</span><h1><span class="ln"><span>Windows 11</span></span><span class="ln"><span>built</span></span><span class="ln"><span>for games</span></span></h1>
+    <div class="hero-text" data-enter><span class="lbl crumb">Domain OS 2.5.2</span><h1><span class="ln"><span>Windows 11</span></span><span class="ln"><span>built</span></span><span class="ln"><span>for games</span></span></h1>
   <p class="lead">Domain OS cleans up a fresh Windows 11 in about ten minutes: it removes apps you don't need, telemetry and ads, and sets up a power plan for games. Windows security and anti-cheats keep working, and everything can be undone.</p>
-  <div class="actions"><a class="btn primary" href="download.html">Download 2.5.1</a><a class="btn" href="#zhdat">What to expect, honestly</a></div>
+  <div class="actions"><a class="btn primary" href="download.html">Download 2.5.2</a><a class="btn" href="#zhdat">What to expect, honestly</a></div>
   <p class="facts">Windows 11 Pro, 25H2 and 26H2. Undo without reinstalling.</p>
     </div>
     <aside class="info" aria-label="Key facts">
       <div class="info-sec">
         <span class="lbl">Facts</span>
-        <div class="meta-row"><span class="k">Version</span><span class="dots"></span><span class="v">2.5.1, stable</span></div>
+        <div class="meta-row"><span class="k">Version</span><span class="dots"></span><span class="v">2.5.2, stable</span></div>
         <div class="meta-row"><span class="k">System</span><span class="dots"></span><span class="v">Windows 11 Pro</span></div>
         <div class="meta-row"><span class="k">Windows builds</span><span class="dots"></span><span class="v">25H2 and 26H2</span></div>
-        <div class="meta-row"><span class="k">Inside</span><span class="dots"></span><span class="v">Toolbox 2.1.1</span></div>
+        <div class="meta-row"><span class="k">Inside</span><span class="dots"></span><span class="v">Toolbox 2.1.2</span></div>
         <div class="meta-row"><span class="k">Install</span><span class="dots"></span><span class="v">About 10 minutes</span></div>
-        <div class="meta-row"><span class="k">Playbook</span><span class="dots"></span><span class="v">24.3 MB</span></div>
+        <div class="meta-row"><span class="k">Setup</span><span class="dots"></span><span class="v">33.8 MB</span></div>
         <div class="meta-row"><span class="k">Undo</span><span class="dots"></span><span class="v">Without reinstalling</span></div>
       </div>
       <div class="info-sec chip" id="chip">
@@ -754,12 +755,12 @@ footer nav{flex-wrap:wrap}
 .rvh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 @media (max-width:900px){.rvh{grid-template-columns:1fr}}
 .rvh a.c{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;text-decoration:none;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
-.rvh a.c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#F4B6CB}
-.rvh a.c:hover,.rvh a.c:focus-visible{border-color:#F4B6CB;transform:translateY(-2px)}
+.rvh a.c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#F4F4F5}
+.rvh a.c:hover,.rvh a.c:focus-visible{border-color:#F4F4F5;transform:translateY(-2px)}
 @media (prefers-reduced-motion:reduce){.rvh a.c{transition:none}.rvh a.c:hover{transform:none}}
 .rvh q{quotes:none;font:400 16.5px/1.55 var(--sans);color:var(--t1);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .rvh .w{display:flex;align-items:center;gap:10px;margin-top:auto}
-.rvh .av{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--sans);color:#08080A;background:#F4B6CB}
+.rvh .av{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font:600 14px var(--sans);color:#08080A;background:#F4F4F5}
 .rvh .n{font:600 14px/1.2 var(--sans);color:var(--t1)}
 .rvh .u{font:400 11.5px var(--mono);color:var(--t3)}
 .rvh-all{display:inline-flex;align-items:center;justify-content:center;line-height:1;padding-top:0;padding-bottom:2px;margin-top:16px}
@@ -788,7 +789,7 @@ Oh, and once the FACEIT question is sorted, it is officially a legend, not just 
   <div class="rail"><h2>Three steps to the game</h2></div>
   <div class="body">
   <ol class="steps">
-    <li><h3>Download the playbook and AME Wizard</h3><p>Two files.</p></li>
+    <li><h3>Download DomainOS-Setup.exe</h3><p>One file. Windows Security stays on.</p></li>
     <li><h3>Install with the guide</h3><p>About 15 minutes if Windows is already installed. <a href="docs.html#install-before">The step-by-step guide</a></p></li>
     <li><h3>Turn on Game threads in Toolbox</h3><p>Toolbox leaves background programs alone. And play as usual.</p></li>
   </ol>
@@ -799,7 +800,7 @@ Oh, and once the FACEIT question is sorted, it is officially a legend, not just 
   <div class="body">
   <div class="honest">
     <div><h3>Your FPS will not double</h3><p>A playbook removes what Windows runs in the background: fewer programs start with the system, less memory is used, and nothing pops up during a game.</p></div>
-    <div><h3>Smoothness in games is the Toolbox's job</h3><p>While you play, it sets the priorities of the game's threads and lowers threads of Windows and background programs. We promise no FPS gain.</p></div>
+    <div><h3>Smoothness in games is the Toolbox's job</h3><p>While you play, it sets the priorities of the game's threads by its profile; when the game closes, everything goes back. We promise no FPS gain.</p></div>
     <div><h3>It doesn't help on every PC</h3><p>Tested on two laptops: no power or performance problems.</p></div>
   </div>
   </div>
@@ -874,11 +875,12 @@ Oh, and once the FACEIT question is sorted, it is officially a legend, not just 
   </div>
 </section>
 <section class="block" id="vid"><div class="wrap sec">
-  <div class="rail"><h2>The Toolbox 2.1.1 window</h2>
-  <p>Dark theme, a clean taskbar and the Toolbox window.</p></div>
+  <div class="rail"><h2>The Domain OS Setup and Toolbox 2.1.2 windows</h2>
+  <p>The Domain OS Setup window and the Toolbox window.</p></div>
   <div class="body">
-  <div class="look one">
-    <figure><img src="img/toolbox-list-en.webp" width="1440" height="900" alt="The Toolbox window: the list of tools by section" loading="lazy"><figcaption>The Toolbox 2.1.1 window: the list of tools.</figcaption></figure>
+  <div class="look two">
+    <figure><img src="img/setup-options-en.webp" width="1280" height="770" alt="The Domain OS Setup window: the install options, 11 of 22 on by default" loading="lazy"><figcaption>Domain OS Setup 1.0.0: the options before the install.</figcaption></figure>
+    <figure><img src="img/toolbox-list-en.webp" width="1440" height="900" alt="The Toolbox window: the list of tools by section" loading="lazy"><figcaption>The Toolbox 2.1.2 window: the list of tools.</figcaption></figure>
   </div>
   </div>
 </div></section>
@@ -887,7 +889,7 @@ Oh, and once the FACEIT question is sorted, it is officially a legend, not just 
 <canvas id="pix" aria-hidden="true"></canvas>
 
 <footer><div class="wrap">
-  <p>Domain OS 2.5.1. This version ships Toolbox 2.1.1. It passed the automatic checks and runs on a test machine and was measured on one gaming PC, but it is new: real PCs differ, report what breaks. Team: 6kane1, author and developer, and Zero Unflesh, co-owner of Domain OS.</p>
+  <p>Domain OS 2.5.2 with Toolbox 2.1.2, installed with Domain OS Setup 1.0.0. Install, update and undo run on a Windows runner before every release; Setup is new and real PCs differ: report what breaks. Team: 6kane1, author and developer, and Zero Unflesh, co-owner of Domain OS.</p>
   <nav aria-label="Links"><a href="scheduler.html">Domain OS Toolbox</a><a href="guides.html">Guides</a><a href="kb/index.html">Knowledge base</a><a href="faq.html">FAQ</a><a href="undo.html">Undo</a><a href="reviews.html">Reviews</a><a href="changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm">Discord</a><a href="ru/">Русский</a></nav>
 <span class="stamp">Page updated 2026-12-15. <a href="https://github.com/6kane1/DomainOS">Source code</a>, <a href="changelog.html">changes</a></span></div></footer>
 
@@ -957,7 +959,7 @@ let hover=-1;
     const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(30,1,.1,200); const CEN=new THREE.Vector3(0,1.2,0), DIR=new THREE.Vector3(0,.5,1).normalize();
     scene.add(new THREE.AmbientLight(0xffffff,.5));
     const key=new THREE.DirectionalLight(0xffffff,.62); key.position.set(-4,9,6); scene.add(key);
-    const rim=new THREE.PointLight(0xF4B6CB,.9,30); rim.position.set(7,3,-5); scene.add(rim);
+    const rim=new THREE.PointLight(0xE4E4E8,.9,30); rim.position.set(7,3,-5); scene.add(rim);
     const g=new THREE.Group(); scene.add(g);
     // the die: a plate, a raised bed, contact pads along the long sides
     const plateM=new THREE.MeshStandardMaterial({color:0x141417,roughness:.7,metalness:.2}); const plate=new THREE.Mesh(new THREE.BoxGeometry(11.2,.34,4.6),plateM); plate.position.y=-.17; g.add(plate);
@@ -966,7 +968,7 @@ let hover=-1;
     for(let i=0;i<22;i++){ for(const z of [-2.12,2.12]){ const pad=new THREE.Mesh(new THREE.BoxGeometry(.26,.06,.2),padM); pad.position.set(-5.2+i*(10.4/21),.03,z); g.add(pad); } }
     const PAL=()=>document.documentElement.dataset.theme==='light'?{game:0x18181B,bg:0xC8C8CE,irq:0x7A7A84,plate:0xE9E9EC,bed:0xDCDCE0,pad:0xA1A1AA,edge:0x0B0B0C}:{game:0xF4F4F5,bg:0x3F3F46,irq:0x8B8B94,plate:0x141417,bed:0x1C1C20,pad:0x52525B,edge:0xffffff}; let COL=PAL(); const bars=[], caps=[];
     CORES.forEach((c,i)=>{ const core=i>>1, row=i&1;
-      const m=new THREE.MeshStandardMaterial({color:COL[c[0]],roughness:.35,metalness:.15,emissive:0xF4B6CB,emissiveIntensity:0});
+      const m=new THREE.MeshStandardMaterial({color:COL[c[0]],roughness:.35,metalness:.15,emissive:0xE4E4E8,emissiveIntensity:0});
       const bar=new THREE.Mesh(new THREE.BoxGeometry(.92,1,1.28),m); bar.geometry.translate(0,.5,0);
       bar.position.set(-4.48+core*1.28,.12,row?.8:-.8); bar.scale.y=.02; bar.userData={i,k:c[0],base:Math.max(.12,c[1]/100*3.4),ph:i*1.7}; g.add(bar); bars.push(bar);
       const cap=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.92,1,1.28).translate(0,.5,0)),new THREE.LineBasicMaterial({color:COL.edge,transparent:true,opacity:.18})); bar.add(cap); caps.push(cap.material); });
@@ -1026,7 +1028,7 @@ let hover=-1;
     if(!gl){ const c=document.createElement('canvas'); c.id='pix3d'; c.setAttribute('aria-hidden','true'); c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:200;pointer-events:none;display:none'; document.body.appendChild(c);
       const renderer=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,powerPreference:'high-performance'}); gl={c,renderer,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(36,1,1,6000)};
       gl.scene.add(new THREE.AmbientLight(0xffffff,.62)); const sun=new THREE.DirectionalLight(0xffffff,.45); sun.position.set(0,0,1); gl.scene.add(sun);
-      const side=new THREE.DirectionalLight(0xF4B6CB,.55); side.position.set(-1,1,.5); gl.scene.add(side); }
+      const side=new THREE.DirectionalLight(0xE4E4E8,.55); side.position.set(-1,1,.5); gl.scene.add(side); }
     const {W,H,cell,blocks}=S, {renderer,scene,cam}=gl;
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25)); renderer.setSize(W,H,false);                                   // one device pixel per pixel: these are big flat faces
     cam.aspect=W/H; const dist=H/(2*Math.tan(cam.fov*Math.PI/360)); cam.position.set(0,0,dist); cam.far=dist*3; cam.updateProjectionMatrix();

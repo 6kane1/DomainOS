@@ -3,7 +3,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-Pqf3qZT9MgnRfqWcMpuQZwth6O2mG+C7TKmTLmdfLCg=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-NZqEjcb192Qx5+AHFnIbFExqz7HtwdUH0sHWlHF53Jk=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Download Domain OS</title>
-<meta name="description" content="Download the Domain OS playbook for Windows 11 Pro: the file, its checksum and what the install needs.">
+<meta name="description" content="Download Domain OS Setup for Windows 11 Pro: one file, its checksum and attestation, what the install needs.">
 <meta name="theme-color" content="#08080A">
 <link rel="icon" href="img/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
@@ -32,7 +32,7 @@
   --bg:#08080A; --panel:#101013; --panel2:#0F0F12; --field:#0C0C0E; --raise:#141417;
   --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.13); --hair:rgba(255,255,255,.05);
   --t1:#F4F4F5; --t2:#A1A1AA; --t3:#8B8B94; --t4:#63636C; --t5:#27272A; --edge:#3F3F46;
-  --acc:#F4B6CB; --acc2:#FFD3E2; --ink:#0B0B0C; --acct:#F4B6CB;
+  --acc:#EDEDF0; --acc2:#FFFFFF; --ink:#0B0B0C; --acct:#F4F4F5;
   --r1:4px; --r2:4px; --r3:8px; --r4:8px;
   --sans:'Golos Text','Segoe UI',system-ui,-apple-system,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,'SF Mono','Cascadia Mono',Consolas,monospace;
@@ -43,7 +43,7 @@
   --bg:#FBFBFC; --panel:#F3F3F5; --panel2:#F5F5F7; --field:#F5F5F7; --raise:#ECECEF;
   --line:rgba(11,11,12,.10); --line2:rgba(11,11,12,.20); --hair:rgba(11,11,12,.07);
   --t1:#0B0B0C; --t2:#3F3F46; --t3:#5C5C66; --t4:#73737D; --t5:#D4D4D8; --edge:#A1A1AA;
-  --acc:#F4B6CB; --acc2:#EFA0BC; --ink:#0B0B0C; --acct:#A12A5B; --cur:#E4E4E8;
+  --acc:#18181B; --acc2:#3F3F46; --ink:#FFFFFF; --acct:#18181B; --cur:#E4E4E8;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -223,6 +223,7 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .look figure{margin:0;min-width:0}
 .look figure.wide{grid-column:1/-1}
 .look.one{grid-template-columns:1fr}
+.look.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .look img{display:block;width:100%;height:auto;border-radius:var(--r3);border:1px solid var(--line2);background:#08080A}
 .look figcaption{margin-top:8px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 
@@ -518,7 +519,7 @@ main{min-height:calc(100vh - var(--top) - 140px)}
   .fn-tabs{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:none}
   .fn-tabs button{flex:0 0 auto;border-left:0;border-bottom:2px solid transparent;height:40px}
   .fn-tabs button[aria-selected="true"]{border-bottom-color:var(--acct)}
-  .look{grid-template-columns:1fr}
+  .look,.look.two{grid-template-columns:1fr}
 }
 @media (max-width:820px){
   .docs{grid-template-columns:1fr}
@@ -577,7 +578,7 @@ main{transition:transform .5s cubic-bezier(.22,1,.36,1)}
 @keyframes mq{to{transform:translateX(-50%)}}
 .mag{will-change:transform;transition:transform .45s var(--out),background-color .12s ease-out,border-color .12s ease-out}
 .tl{--mx:50%;--my:50%;position:relative;transition:transform .45s var(--out)}
-.tl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s var(--out);background:radial-gradient(260px circle at var(--mx) var(--my),rgba(244,182,203,.16),transparent 65%)}
+.tl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s var(--out);background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,255,255,.16),transparent 65%)}
 :root[data-theme="light"] .tl::after{background:radial-gradient(260px circle at var(--mx) var(--my),rgba(161,42,91,.10),transparent 65%)}
 .tl.on{z-index:2}.tl.on::after{opacity:1}
 span.tl{display:block;border-radius:var(--r3)}
@@ -686,7 +687,7 @@ footer nav{flex-wrap:wrap}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Domain OS">
 <meta property="og:title" content="Download Domain OS">
-<meta property="og:description" content="Download the Domain OS playbook for Windows 11 Pro: the file, its checksum and what the install needs.">
+<meta property="og:description" content="Download Domain OS Setup for Windows 11 Pro: one file, its checksum and attestation, what the install needs.">
 <meta property="og:url" content="https://6kane1.github.io/DomainOS/download.html">
 <meta property="og:image" content="https://6kane1.github.io/DomainOS/img/og-en.png">
 <meta property="og:image:width" content="1200">
@@ -697,28 +698,29 @@ footer nav{flex-wrap:wrap}
 <body>
 
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<span class="brand-ver" aria-hidden="true">2.5.1</span></a>
+  <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<span class="brand-ver" aria-hidden="true">2.5.2</span></a>
   <nav class="main" aria-label="Site pages"><a href="index.html">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html">Toolbox</a><a href="support.html">Services</a><a href="reviews.html">Reviews</a><a href="docs.html">Documentation</a></nav>
   <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button><a class="langbtn" id="lang" href="ru/download.html" hreflang="ru" aria-label="Русский язык">RU</a>
-  <a class="btn primary small" href="download.html">Download 2.5.1</a>
-  <details class="menu"><summary>Menu</summary><div><a href="index.html">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html">Toolbox</a><a href="support.html">Services</a><a href="reviews.html">Reviews</a><a href="docs.html">Documentation</a><a href="download.html" aria-current="true">Download 2.5.1</a></div></details>
+  <a class="btn primary small" href="download.html">Download 2.5.2</a>
+  <details class="menu"><summary>Menu</summary><div><a href="index.html">Home</a><a href="install.html">Install</a><a href="changes.html">What changes</a><a href="scheduler.html">Toolbox</a><a href="support.html">Services</a><a href="reviews.html">Reviews</a><a href="docs.html">Documentation</a><a href="download.html" aria-current="true">Download 2.5.2</a></div></details>
 </div></header>
 
 <main id="top">
 <div class="page" id="download" data-title="Download">
-<section class="hero pagehead"><div class="wrap"><span class="lbl crumb">Domain OS 2.5.1</span><h1>Download Domain OS</h1><p class="lead">Stable version 2.5.1 for Windows 11 Pro, 25H2 and 26H2. Toolbox 2.1.1 is inside.</p></div></section><section class="block"><div class="wrap sec">
-  <div class="rail"><h2>The playbook</h2><p>You need: AME Wizard, internet, and the power cable for a laptop.</p></div>
+<section class="hero pagehead"><div class="wrap"><span class="lbl crumb">Domain OS 2.5.2</span><h1>Download Domain OS</h1><p class="lead">Stable version 2.5.2 for Windows 11 Pro, 25H2 and 26H2. One file: Domain OS Setup 1.0.0 with Toolbox 2.1.2 inside.</p></div></section><section class="block"><div class="wrap sec">
+  <div class="rail"><h2>Domain OS Setup</h2><p>You need: internet, and the power cable for a laptop. Windows Security stays on.</p></div>
   <div class="body">
   <div class="file">
-    <div class="file-top"><strong>Domain-OS-2.5.1.apbx</strong><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.5.1/Domain-OS-2.5.1.apbx">Download the playbook, 24.3 MB</a></div>
+    <div class="file-top"><strong>DomainOS-Setup.exe</strong><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.5.2/DomainOS-Setup.exe">Download Domain OS Setup, 33.8 MB</a></div>
     <dl>
       <dt>System</dt><dd>Windows 11 Pro, 25H2 and 26H2</dd>
-      <dt>Inside</dt><dd>Domain OS Toolbox 2.1.1</dd>
-      <dt>Needs</dt><dd>AME Wizard, internet, a laptop needs its power cable</dd>
-      <dt>SHA-256</dt><dd><span class="hash" id="hash">7e97808e28f0c61caac99d6bd53c75061f5841e6d926f9a31ba9dbb6d50481b8</span><button class="copy" type="button" id="copy">Copy</button></dd>
-      <dt>Check</dt><dd><span class="hash">Get-FileHash .\Domain-OS-2.5.1.apbx</span></dd>
+      <dt>Inside</dt><dd>Domain OS 2.5.2, Toolbox 2.1.2, Setup 1.0.0</dd>
+      <dt>Needs</dt><dd>Internet, a laptop needs its power cable</dd>
+      <dt>SHA-256</dt><dd><span class="hash" id="hash">3689f3e3d960dc59d8bb0c0970db6700f9d163452d3c5d2d6c83cd7273fee8d8</span><button class="copy" type="button" id="copy">Copy</button></dd>
+      <dt>Check</dt><dd><span class="hash">Get-FileHash .\DomainOS-Setup.exe</span></dd>
+      <dt>Attestation</dt><dd><span class="hash">gh attestation verify DomainOS-Setup.exe -R 6kane1/DomainOS</span></dd>
     </dl>
-    <div class="more"><a class="btn small" href="https://ameliorated.io/">AME Wizard</a><a class="btn small" href="downloads/No-WU-Drivers.reg" download>No-WU-Drivers.reg</a></div>
+    <div class="more"><a class="btn small" href="downloads/No-WU-Drivers.reg" download>No-WU-Drivers.reg</a></div>
   </div>
   </div>
 </div></section>
@@ -727,7 +729,7 @@ footer nav{flex-wrap:wrap}
 <canvas id="pix" aria-hidden="true"></canvas>
 
 <footer><div class="wrap">
-  <p>Domain OS 2.5.1. This version ships Toolbox 2.1.1. It passed the automatic checks and runs on a test machine and was measured on one gaming PC, but it is new: real PCs differ, report what breaks. Team: 6kane1, author and developer, and Zero Unflesh, co-owner of Domain OS.</p>
+  <p>Domain OS 2.5.2 with Toolbox 2.1.2, installed with Domain OS Setup 1.0.0. Install, update and undo run on a Windows runner before every release; Setup is new and real PCs differ: report what breaks. Team: 6kane1, author and developer, and Zero Unflesh, co-owner of Domain OS.</p>
   <nav aria-label="Links"><a href="scheduler.html">Domain OS Toolbox</a><a href="guides.html">Guides</a><a href="kb/index.html">Knowledge base</a><a href="faq.html">FAQ</a><a href="undo.html">Undo</a><a href="reviews.html">Reviews</a><a href="changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm">Discord</a><a href="ru/download.html">Русский</a></nav>
 <span class="stamp">Page updated 2026-12-15. <a href="https://github.com/6kane1/DomainOS">Source code</a>, <a href="changelog.html">changes</a></span></div></footer>
 
@@ -757,7 +759,7 @@ footer nav{flex-wrap:wrap}
     if(!gl){ const c=document.createElement('canvas'); c.id='pix3d'; c.setAttribute('aria-hidden','true'); c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:200;pointer-events:none;display:none'; document.body.appendChild(c);
       const renderer=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,powerPreference:'high-performance'}); gl={c,renderer,scene:new THREE.Scene(),cam:new THREE.PerspectiveCamera(36,1,1,6000)};
       gl.scene.add(new THREE.AmbientLight(0xffffff,.62)); const sun=new THREE.DirectionalLight(0xffffff,.45); sun.position.set(0,0,1); gl.scene.add(sun);
-      const side=new THREE.DirectionalLight(0xF4B6CB,.55); side.position.set(-1,1,.5); gl.scene.add(side); }
+      const side=new THREE.DirectionalLight(0xE4E4E8,.55); side.position.set(-1,1,.5); gl.scene.add(side); }
     const {W,H,cell,blocks}=S, {renderer,scene,cam}=gl;
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25)); renderer.setSize(W,H,false);                                   // one device pixel per pixel: these are big flat faces
     cam.aspect=W/H; const dist=H/(2*Math.tan(cam.fov*Math.PI/360)); cam.position.set(0,0,dist); cam.far=dist*3; cam.updateProjectionMatrix();
