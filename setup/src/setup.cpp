@@ -961,6 +961,20 @@ std::wstring UserSid()
 }
 
 const wchar_t* kAfterTask = L"\\Domain OS\\Domain OS Setup check";
+// At every sign-in: compares the Windows build with the one Domain OS was installed on (owner 2026-12-15). After a
+// Windows update the window offers to install Domain OS again with the same options; otherwise it closes unseen.
+const wchar_t* kBuildTask = L"\\Domain OS\\Domain OS Setup build check";
+std::string g_buildFrom, g_buildTo;   // set when Windows was updated since the install
+std::string WinBuild()
+{
+	const wchar_t* cv = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+	return RegStr(HKEY_LOCAL_MACHINE, cv, L"CurrentBuild") + Fmt(".%lu", (unsigned long)RegDword(HKEY_LOCAL_MACHINE, cv, L"UBR", 0));
+}
+void SetSetupValue(const wchar_t* name, const std::string& v)
+{
+	std::wstring w = W(v);
+	RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", name, REG_SZ, w.c_str(), (DWORD)((w.size() + 1) * sizeof(wchar_t)));
+}
 
 /// This exe in %ProgramFiles%\Domain OS\Setup (administrators only): the after-restart task starts it from there, and
 /// Run-Setup.ps1 uses it to run steps as TrustedInstaller (a copy in Downloads could be swapped by the user's programs).
@@ -975,7 +989,13 @@ std::wstring CopySelf()
 }
 
 /// The one-shot logon task that brings this window back after the restart (Check Domain OS).
+bool RegisterLogonTask(const wchar_t* name, const wchar_t* args, const wchar_t* what, const wchar_t* delay, std::string& err);
 bool RegisterAfterTask(std::string& err)
+{
+	return RegisterLogonTask(kAfterTask, L"--after", L"Domain OS Setup: runs Check Domain OS once after the restart, then removes itself.", L"PT15S", err) &&
+	       RegisterLogonTask(kBuildTask, L"--build-check", L"Domain OS Setup: at sign-in, compares the Windows build with the one Domain OS was installed on; after a Windows update it offers to install Domain OS again.", L"PT1M", err);
+}
+bool RegisterLogonTask(const wchar_t* name, const wchar_t* args, const wchar_t* what, const wchar_t* delay, std::string& err)
 {
 	std::wstring exe = CopySelf();
 	if (exe.empty()) { err = "could not copy Setup to Program Files"; return false; }
@@ -983,16 +1003,16 @@ bool RegisterAfterTask(std::string& err)
 	if (sid.empty()) { err = "no user SID"; return false; }
 	std::wstring xml = L"<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n"
 	                   L"<Task version=\"1.4\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">"
-	                   L"<RegistrationInfo><Description>Domain OS Setup: runs Check Domain OS once after the restart, then removes itself.</Description></RegistrationInfo>"
-	                   L"<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + sid + L"</UserId><Delay>PT15S</Delay></LogonTrigger></Triggers>"
+	                   L"<RegistrationInfo><Description>" + std::wstring(what) + L"</Description></RegistrationInfo>"
+	                   L"<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + sid + L"</UserId><Delay>" + delay + L"</Delay></LogonTrigger></Triggers>"
 	                   L"<Principals><Principal id=\"Author\"><UserId>" + sid + L"</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>"
 	                   L"<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>"
 	                   L"<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT2H</ExecutionTimeLimit><Priority>5</Priority></Settings>"
-	                   L"<Actions Context=\"Author\"><Exec><Command>" + exe + L"</Command><Arguments>--after</Arguments></Exec></Actions></Task>";
+	                   L"<Actions Context=\"Author\"><Exec><Command>" + exe + L"</Command><Arguments>" + args + L"</Arguments></Exec></Actions></Task>";
 	std::wstring file = DataDir() + L"\\Setup\\after-task.xml";
 	std::wstring bom = L"\xFEFF" + xml;
 	if (!WriteAll(file, bom.data(), bom.size() * sizeof(wchar_t))) { err = "could not write the task file"; return false; }
-	int code = Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Create /TN \"") + kAfterTask + L"\" /XML \"" + file + L"\" /F", L"", true);
+	int code = Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Create /TN \"") + name + L"\" /XML \"" + file + L"\" /F", L"", true);
 	DeleteFileW(file.c_str());
 	if (code != 0) { err = Fmt("schtasks ended with %d", code); return false; }
 	return true;
@@ -1087,7 +1107,13 @@ void InstallThread(std::string options)
 			FindClose(h);
 		}
 	}
-	if (ok) ReadInstalled();
+	if (ok)
+	{
+		ReadInstalled();
+		SetSetupValue(L"WindowsBuild", WinBuild());
+		RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"DeclinedBuild");
+		g_buildFrom.clear();
+	}
 	if (ok && !RegisterAfterTask(err))
 	{
 		std::lock_guard<std::mutex> l(g_mx);
@@ -2240,17 +2266,26 @@ void PageOptions()
 		for (auto& r : g_checks) stop += r.level == 2;
 	}
 	const bool newer = g_has && CompareVer(g_installed.empty() ? "0" : g_installed, g_version) < 0;
+	const bool rebuilt = g_has && !g_buildFrom.empty();   // Windows was updated since the install
 	Frame(SetupSide(1), Fmt(Tr("опций: %d · включено: %d", "options: %d · on: %d"), (int)g_opts.size(), on),
 	      stop ? Tr("сначала проверка пк", "the pc check first") : g_has && !newer ? Fmt(Tr("стоит domain os %s", "domain os %s is installed"), g_installed.c_str()) : Tr("готово к установке", "ready to install"));
 	float bt;
-	std::string title = !g_has ? Tr("Что сделать", "What to do") : Tr("Опции", "Options");
-	std::string meta = !g_has ? Fmt(Tr("включено: %d из %d · около 5-10 мин", "on: %d of %d · about 5-10 min"), on, (int)g_opts.size())
+	std::string title = !g_has ? Tr("Что сделать", "What to do") : rebuilt ? Tr("Windows обновилась", "Windows was updated") : Tr("Опции", "Options");
+	std::string meta = rebuilt ? Fmt(Tr("%s → %s · те же опции", "%s → %s · the same options"), g_buildFrom.c_str(), g_buildTo.c_str())
+	                   : !g_has ? Fmt(Tr("включено: %d из %d · около 5-10 мин", "on: %d of %d · about 5-10 min"), on, (int)g_opts.size())
 	                   : newer ? Fmt(Tr("с %s до %s · включено: %d из %d", "from %s to %s · on: %d of %d"), g_installed.empty() ? "?" : g_installed.c_str(), g_version.c_str(), on, (int)g_opts.size())
 	                           : Fmt(Tr("включено: %d из %d · изменено: %d", "on: %d of %d · changed: %d"), on, (int)g_opts.size(), changed);
 	float y = Header("", title, meta, &bt);
 	float l, right = g_L.c1.x - S(24);
-	if (Button("install", right, bt, !g_has ? Tr("Установить", "Install") : newer ? Tr("Обновить", "Update") : Tr("Применить", "Apply"), true, !g_checking && !stop && (!g_has || newer || changed > 0), &l)) StartInstall();
-	if (g_has && Button("reset", l - S(12), bt, Tr("Отменить", "Revert"), false, changed > 0, &l)) for (auto& o : g_opts) o.on = o.was;
+	if (Button("install", right, bt, !g_has ? Tr("Установить", "Install") : newer ? Tr("Обновить", "Update") : rebuilt && !changed ? Tr("Установить снова", "Install again") : Tr("Применить", "Apply"), true,
+	           !g_checking && !stop && (!g_has || newer || rebuilt || changed > 0), &l))
+		StartInstall();
+	if (rebuilt && Button("notnow", l - S(12), bt, Tr("Не сейчас", "Not now"), false, true, &l))
+	{
+		SetSetupValue(L"DeclinedBuild", g_buildTo);   // not asked again for this build
+		PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
+	}
+	if (g_has && !(rebuilt && !changed) && Button("reset", l - S(12), bt, Tr("Отменить", "Revert"), false, changed > 0, &l)) for (auto& o : g_opts) o.on = o.was;
 	if ((!g_has || stop) && Button("back", l - S(12), bt, !g_has ? Tr("Назад", "Back") : Tr("Проверка ПК", "PC check"), false, true, &l)) g_page = Page::Checks;
 	float colSec = g_L.c1.x - S(330), colState = g_L.c1.x - S(240);
 	y = TableHead(y, {{"№", g_L.c0.x + S(24)}, {Tr("опция", "option"), g_L.c0.x + S(68)}, {Tr("раздел", "section"), colSec}, {Tr("состояние", "state"), colState}});
@@ -3063,13 +3098,23 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	if (const wchar_t* f = wcsstr(cmd, L"--test-feed-file ")) { g_testFeedFile = f + 17; g_testFeedFile = g_testFeedFile.substr(0, g_testFeedFile.find(L' ')); }
 	ReadInstalled();
 	g_autoInstall = wcsstr(cmd, L"--update") != nullptr && g_payloadError.empty();
+	if (wcsstr(cmd, L"--build-check"))
+	{
+		// Quiet unless Windows was updated since the install and the user has not said "not now" for this build.
+		const std::string now = WinBuild(), was = RegStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"WindowsBuild"),
+		                  declined = RegStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"DeclinedBuild");
+		if (!g_has || g_payloadError.size()) return 0;
+		if (was.empty()) { SetSetupValue(L"WindowsBuild", now); return 0; }   // installed before 2.5.12: start from here
+		if (was == now || declined == now) return 0;
+		g_buildFrom = was, g_buildTo = now;
+	}
 	StartChecks();
 	if (g_afterMode && g_payloadError.empty()) { GoTab(Tab::Check); StartAfter(true); }   // after the install restart: once, by itself
 	else if (g_has && !g_autoInstall)
 	{
 		g_page = Page::Options;
 		// An older Domain OS is here: this file is its update. Otherwise the window opens with the state of this PC.
-		if (CompareVer(g_installed.empty() ? "0" : g_installed, g_version) == 0) GoTab(Tab::Check);
+		if (CompareVer(g_installed.empty() ? "0" : g_installed, g_version) == 0 && g_buildFrom.empty()) GoTab(Tab::Check);
 	}
 	if (g_has) StartUpdateCheck();
 

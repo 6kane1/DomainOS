@@ -492,8 +492,9 @@ if ($PSCmdlet.ShouldProcess('Domain Net', 'close, unload its driver, remove its 
 }
 
 # ---- Domain OS Setup: its after-restart task (if the check never ran) and its record --------------------------------
-if ($PSCmdlet.ShouldProcess('Domain OS Setup', 'remove its after-restart task and record')) {
+if ($PSCmdlet.ShouldProcess('Domain OS Setup', 'remove its after-restart and build-check tasks and record')) {
     Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain OS Setup check' -Confirm:$false -ErrorAction SilentlyContinue
+    Unregister-ScheduledTask -TaskPath '\Domain OS\' -TaskName 'Domain OS Setup build check' -Confirm:$false -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath 'HKLM:\SOFTWARE\Domain OS\Setup' -Recurse -Force -ErrorAction SilentlyContinue
 }
 

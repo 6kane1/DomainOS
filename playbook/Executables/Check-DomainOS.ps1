@@ -637,6 +637,7 @@ function Test-DomainOSTasks {
             continue
         }
         if ($t.TaskName -eq 'Domain Net') { continue }   # reported below as a Domain Net leftover
+        if ($t.TaskName -eq 'Domain OS Setup build check') { Add-Result 'INFO' $area $what '' 'Domain OS Setup: at sign-in compares the Windows build with the one Domain OS was installed on, and after a Windows update offers to install it again'; continue }
         if ($t.TaskName -eq 'Domain OS Setup check') { Add-Result 'INFO' $area $what '' 'Domain OS Setup: opens the check once after the restart, then removes itself'; continue }
         $gid = [string]$t.Principal.GroupId; $gsid = ''
         try { $gsid = (New-Object Security.Principal.NTAccount($gid)).Translate([Security.Principal.SecurityIdentifier]).Value } catch { try { $gsid = (New-Object Security.Principal.SecurityIdentifier($gid)).Value } catch { } }
