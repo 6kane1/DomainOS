@@ -1,0 +1,42 @@
+---
+id: "svc-inventorysvc"
+title: "Служба InventorySvc"
+section: "reference"
+area: "services"
+order: 310
+summary: "Хост компонентов ИИ Windows (Click to Do, действия ИИ; замечен работающим на ПК без NPU) и сборщик инвентаризации, стоящий за оценщиком совместимости (его задачи и политика уже выключены, а служба всё равно работала)."
+sources: ["playbook/Configuration/Tasks/services-extended.yml:19", "playbook/Executables/expected.json"]
+generated: true
+---
+
+## Что меняется
+
+Служба Windows `InventorySvc` (ключ `HKLM\SYSTEM\CurrentControlSet\Services\InventorySvc`, значение `Start`).
+
+## Значение
+
+| Значение | Опция | Сборки Windows | Где задано |
+|---|---|---|---|
+| тип запуска 4 (отключена) | всегда | все | [services-extended.yml:19](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services-extended.yml#L19) |
+
+## Зачем
+
+Хост компонентов ИИ Windows (Click to Do, действия ИИ; замечен работающим на ПК без NPU) и сборщик инвентаризации, стоящий за оценщиком совместимости (его задачи и политика уже выключены, а служба всё равно работала). Перестают работать: действия ИИ в Click to Do и «Фотографиях». Служба телеметрии DiagTrack описана в разделе конфиденциальности.
+
+Раздел файла: Службы отчётов об ошибках и телеметрии.
+
+## Опция
+
+Всегда: не опция, применяется при любом выборе.
+
+## Как проверяется
+
+Проверка (Check Domain OS в Пуск > Domain OS и последний шаг установки) читает тип запуска (и работает ли служба, если плейбук её останавливает). Расхождение = FAIL; сразу после установки оно останавливает установку. Если службы или задачи нет в этой сборке Windows, результат SKIP.
+
+## Как вернуть
+
+Undo Domain OS (Пуск > Domain OS) возвращает значение, которое было до первой установки: состояние сохраняется перед первым изменением.
+
+## Источник
+
+Файл задач `playbook/Configuration/Tasks/services-extended.yml` (More services off), строка 19. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

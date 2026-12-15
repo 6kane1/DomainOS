@@ -1,0 +1,1019 @@
+[
+ {
+  "id": "changes-app-pat",
+  "title_en": "Removed app is back",
+  "title_ru": "Удалённое приложение вернулось",
+  "meaning_en": "An app the playbook removes is found again. FAIL right after the install: still installed for an account, or still provisioned for new accounts. Later checks: WARN when only provisioned again (a Windows update usually does that); an app installed again for an account is INFO then. WARN \"staged\": a copy is kept by Windows but not installed for any account.",
+  "meaning_ru": "Приложение, которое удаляет плейбук, снова найдено. FAIL сразу после установки: оно ещё установлено у учётной записи или подготовлено для новых учётных записей. В последующих проверках: WARN, если оно только снова подготовлено для новых учётных записей (обычно это делает обновление Windows); установленное снова у учётной записи тогда показывается как INFO. WARN «staged»: Windows хранит копию, но ни у одной учётной записи оно не установлено.",
+  "fix_en": "WARN (removed for new accounts): Windows installs it for new accounts; applying the playbook again removes it. WARN (staged): Windows keeps a staged copy; it is removed by the check at the next sign-in or by the next install. FAIL: Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`).",
+  "fix_ru": "WARN (для новых учётных записей): Windows поставит его новым учётным записям; повторное применение плейбука его удалит. WARN (staged): Windows хранит подготовленную копию; её удаляет проверка при следующем входе или следующая установка. FAIL: Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`)."
+ },
+ {
+  "id": "changes-apps-for-new-accounts",
+  "title_en": "List of apps for new accounts cannot be read",
+  "title_ru": "Список приложений для новых учётных записей не читается",
+  "meaning_en": "The check reads Get-AppxProvisionedPackage -Online to see whether removed apps are still provisioned (installed for every new account). That call failed, so this part is not checked in this run.",
+  "meaning_ru": "Проверка читает Get-AppxProvisionedPackage -Online, чтобы узнать, не подготовлены ли удалённые приложения для новых учётных записей. Этот вызов не сработал, поэтому эта часть в этот раз не проверена.",
+  "fix_en": "Run the check again as administrator; if the error stays, see its text (often DISM or the servicing stack is busy: retry after a restart).",
+  "fix_ru": "Запустите проверку снова от администратора; если ошибка остаётся, смотрите её текст (часто DISM или служба обслуживания заняты: повторите после перезагрузки)."
+ },
+ {
+  "id": "changes-installed-apps",
+  "title_en": "List of installed apps cannot be read",
+  "title_ru": "Список установленных приложений не читается",
+  "meaning_en": "To check the apps the playbook removes, the check reads Get-AppxPackage -AllUsers. That call failed (the found text has the error), so the removed apps are not checked in this run.",
+  "meaning_ru": "Чтобы проверить приложения, которые удаляет плейбук, проверка читает Get-AppxPackage -AllUsers. Этот вызов не сработал (ошибка в поле found), поэтому удалённые приложения в этот раз не проверены.",
+  "fix_en": "Run the check again as administrator. If the error stays, the AppX deployment service (AppXSvc) or the package store has a problem: see the error text.",
+  "fix_ru": "Запустите проверку снова от администратора. Если ошибка остаётся, проблема в службе развёртывания AppX (AppXSvc) или хранилище пакетов: смотрите текст ошибки."
+ },
+ {
+  "id": "changes-path-key",
+  "title_en": "Registry key differs",
+  "title_ru": "Ключ реестра отличается",
+  "meaning_en": "The playbook creates or deletes this registry key, and it is not in the expected state: missing although it should be there, or there although it should be deleted. WARN means the key could not be read (or the item is marked [check: warn]); FAIL is a real difference.",
+  "meaning_ru": "Плейбук создаёт или удаляет этот ключ реестра, а он не в ожидаемом состоянии: его нет, хотя должен быть, или он есть, хотя должен быть удалён. WARN значит, что ключ не читается (или у пункта стоит [check: warn]); FAIL означает реальное расхождение.",
+  "fix_en": "WARN: run the check again as administrator. FAIL: Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`).",
+  "fix_ru": "WARN: запустите проверку снова от администратора. FAIL: Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`)."
+ },
+ {
+  "id": "changes-path-name",
+  "title_en": "Registry value differs",
+  "title_ru": "Значение реестра отличается",
+  "meaning_en": "A registry value the playbook writes or deletes (the line names the full path and value, with the task file:line as source) is not as expected: missing, of another type, with other data, or still there when it should be deleted. FAIL is a real difference; WARN is used when the value cannot be read, or when the task file marks the item [check: warn] because Windows may refuse it. Ordinary Windows settings changed later by the user are shown as INFO, not here.",
+  "meaning_ru": "Значение реестра, которое плейбук записывает или удаляет (в строке полный путь и имя, источник: файл задач:строка), не такое, как ожидается: его нет, другой тип, другие данные или оно осталось, хотя должно быть удалено. FAIL означает реальное расхождение; WARN бывает, когда значение не читается, или когда в файле задач у пункта стоит [check: warn], потому что Windows может его не принять. Обычные настройки Windows, изменённые потом самим пользователем, показываются как INFO, не здесь.",
+  "fix_en": "WARN with \"cannot be read\": run the check again as administrator; if it stays, the key's permissions were changed. Other WARN/FAIL: if you changed the value on purpose, nothing to do; otherwise apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`): it writes the value again.",
+  "fix_ru": "WARN с «cannot be read»: запустите проверку снова от администратора; если не ушло, у ключа изменены права. Остальные WARN/FAIL: если вы меняли значение сами, ничего делать не нужно; иначе примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`), он запишет значение заново."
+ },
+ {
+  "id": "changes-service-name",
+  "title_en": "Service still registered",
+  "title_ru": "Служба всё ещё зарегистрирована",
+  "meaning_en": "The playbook removes this service, but its key under HKLM\\SYSTEM\\CurrentControlSet\\Services is still there. Usually the removal step failed, or a Windows update or a program registered the service again.",
+  "meaning_ru": "Плейбук удаляет эту службу, но её ключ в HKLM\\SYSTEM\\CurrentControlSet\\Services ещё есть. Обычно не сработал шаг удаления, либо обновление Windows или программа зарегистрировали службу снова.",
+  "fix_en": "Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`); see install.log for a FAILED line about this service.",
+  "fix_ru": "Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`); поищите в install.log строку FAILED про эту службу."
+ },
+ {
+  "id": "changes-service-name-running",
+  "title_en": "Service running state differs",
+  "title_ru": "Состояние службы отличается",
+  "meaning_en": "The playbook stops or starts this service, and its current state differs. Expected stopped but running: WARN when the service is already disabled (Start = 4), because a trigger or a dependency started it during the install and it stops after the restart; FAIL when its Start value is not 4. Expected running but not running: WARN.",
+  "meaning_ru": "Плейбук останавливает или запускает эту службу, а её текущее состояние другое. Ожидалась остановленной, а работает: WARN, если служба уже отключена (Start = 4): её запустил триггер или зависимость во время установки, после перезагрузки она остановится; FAIL, если Start не равен 4. Ожидалась запущенной, а не работает: WARN.",
+  "fix_en": "WARN (disabled, stops after the restart): restart the PC. FAIL: the start type line for this service shows the cause; Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`). WARN (not running): start it in services.msc or restart; if it stays stopped, see the Windows event log for the service.",
+  "fix_ru": "WARN (disabled, stops after the restart): перезагрузите ПК. FAIL: причину показывает строка с типом запуска этой службы; Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`). WARN (не работает): запустите её в services.msc или перезагрузите ПК; если остаётся остановленной, смотрите журнал событий Windows по этой службе."
+ },
+ {
+  "id": "changes-service-name-start-type",
+  "title_en": "Service start type differs",
+  "title_ru": "Тип запуска службы отличается",
+  "meaning_en": "The Start value of the service (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled) is not the one the playbook sets. Three cases: WARN for a per-user service template that Windows does not let change (marked [check: warn]); WARN for a service an option switched off that was switched on again after the install (by the user, a program or a Windows update); FAIL in all other cases.",
+  "meaning_ru": "Значение Start службы (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled) не то, что задаёт плейбук. Три случая: WARN у шаблона пользовательской службы, который Windows не даёт изменить (помечен [check: warn]); WARN у службы, которую выключила опция, а после установки её снова включили (пользователь, программа или обновление Windows); FAIL во всех остальных случаях.",
+  "fix_en": "WARN (per-user template): Windows did not let the start type of this per-user service template change; the function stays available. Nothing to do. WARN (option): The option '<option>' switched it off and it was switched on again since: by you, a program or a Windows update. If it was not you: apply the playbook again. FAIL: Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`).",
+  "fix_ru": "WARN (шаблон пользовательской службы): Windows не дала изменить тип запуска этого шаблона, функция остаётся доступной. Делать ничего не нужно. WARN (опция): опция '<option>' выключила службу, а потом её включили снова: вы, программа или обновление Windows. Если это были не вы, примените плейбук снова. FAIL: Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`)."
+ },
+ {
+  "id": "changes-task-path",
+  "title_en": "Scheduled task state differs",
+  "title_ru": "Состояние задачи планировщика отличается",
+  "meaning_en": "The playbook removes, disables or enables this scheduled task, and the task is not in that state: still there (expected removed), not Disabled (expected Disabled) or Disabled (expected enabled). Windows updates sometimes re-create or re-enable such tasks.",
+  "meaning_ru": "Плейбук удаляет, отключает или включает эту задачу планировщика, а она не в этом состоянии: осталась (ожидалось удаление), не Disabled (ожидалось отключение) или Disabled (ожидалось включение). Обновления Windows иногда создают или включают такие задачи снова.",
+  "fix_en": "Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`). To fix one task by hand: Task Scheduler, find the path from the report line and set it as expected.",
+  "fix_ru": "Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`). Поправить одну задачу вручную: Планировщик заданий, путь из строки отчёта, привести в ожидаемое состояние."
+ },
+ {
+  "id": "changes-undecided-item-s-depend-on-options-and-the-chose",
+  "title_en": "Options not recorded: some items cannot be checked",
+  "title_ru": "Опции не записаны: часть пунктов не проверить",
+  "meaning_en": "Some changes in expected.json belong to options. The ticked options are read from HKLM\\SOFTWARE\\Domain OS\\Options; on this PC they are not recorded, so the check cannot tell which of these items should be there and skips them. This happens after an install by a version that did not record options yet.",
+  "meaning_ru": "Часть изменений в expected.json зависит от опций. Отмеченные опции читаются из HKLM\\SOFTWARE\\Domain OS\\Options; на этом ПК они не записаны, поэтому проверка не может решить, должны ли эти пункты быть, и пропускает их. Так бывает после установки версией, которая ещё не записывала опции.",
+  "fix_en": "Installed by a version before the options were recorded: apply the playbook again to check everything.",
+  "fix_ru": "Установлено версией, которая ещё не записывала опции: примените плейбук снова, тогда проверится всё."
+ },
+ {
+  "id": "dos-administrator-rights",
+  "title_en": "Check runs without administrator rights",
+  "title_ru": "Проверка запущена без прав администратора",
+  "meaning_en": "Most parts of the check read places a normal account cannot see: HKLM keys, service settings, the data folder's permissions, scheduled tasks, event logs. Without elevation the results would be incomplete or wrong, so the missing rights are reported as FAIL.",
+  "meaning_ru": "Большая часть проверки читает то, что обычной учётной записи недоступно: ключи HKLM, настройки служб, права папки данных, задачи планировщика, журналы событий. Без повышения прав результаты будут неполными или неверными, поэтому отсутствие прав отмечается как FAIL.",
+  "fix_en": "Run the check as administrator (the Start menu shortcut asks for it). Start > Domain OS > Check Domain OS asks for administrator rights itself.",
+  "fix_ru": "Запустите проверку от имени администратора (ярлык в меню «Пуск» сам запрашивает права). Пуск > Domain OS > Check Domain OS сам просит права администратора."
+ },
+ {
+  "id": "dos-chosen-options-recorded-hklm-software-domain-os",
+  "title_en": "Chosen options were not recorded",
+  "title_ru": "Выбранные опции не записаны",
+  "meaning_en": "Only in the check at the end of the install. The install records the ticked options under HKLM\\SOFTWARE\\Domain OS\\Options (Tasks\\options.yml); the check needs them to know which option-dependent changes to expect. The key is missing, so that step of the install did not run.",
+  "meaning_ru": "Только в проверке в конце установки. Установка записывает отмеченные опции в HKLM\\SOFTWARE\\Domain OS\\Options (Tasks\\options.yml); по ним проверка решает, какие изменения ожидать. Ключа нет, значит этот шаг установки не выполнился.",
+  "fix_en": "Tasks\\options.yml did not run. Look at install.log for the reason and apply the playbook again.",
+  "fix_ru": "Tasks\\options.yml не выполнился. Найдите причину в install.log и примените плейбук снова."
+ },
+ {
+  "id": "dos-expected-json-belongs-to-this-playbook",
+  "title_en": "expected.json is from another playbook version",
+  "title_ru": "expected.json от другой версии плейбука",
+  "meaning_en": "Only in the check at the end of the install. The version inside expected.json is compared with <Version> in playbook.conf. A difference means the playbook was built with a stale list, so the check would compare the PC with the wrong set of changes. This is a build error, not a problem of the PC.",
+  "meaning_ru": "Только в проверке в конце установки. Версия внутри expected.json сравнивается с <Version> в playbook.conf. Расхождение значит, что плейбук собран со старым списком и проверка сравнивала бы ПК не с теми изменениями. Это ошибка сборки, а не ПК.",
+  "fix_en": "A broken build: expected.json was not generated (tools/gen-expected.py). Use a correctly built playbook; when building it yourself, run tools/gen-expected.py (build.sh does) and build again.",
+  "fix_ru": "Сборка испорчена: expected.json не сгенерирован (tools/gen-expected.py). Возьмите правильно собранный плейбук; при своей сборке запустите tools/gen-expected.py (это делает build.sh) и соберите заново."
+ },
+ {
+  "id": "dos-expected-json-matches-name",
+  "title_en": "Task file changed after expected.json was generated",
+  "title_ru": "Файл задач изменён после генерации expected.json",
+  "meaning_en": "Only in the check at the end of the install. expected.json stores a SHA256 hash of every task file it was generated from; here the named task file in Configuration has a different hash. The list of expected changes then may not match what the install really did.",
+  "meaning_ru": "Только в проверке в конце установки. В expected.json записан SHA256 каждого файла задач, из которого он собран; у названного файла в Configuration хеш другой. Тогда список ожидаемых изменений может не совпадать с тем, что реально сделала установка.",
+  "fix_en": "A broken build: run tools/gen-expected.py (build.sh does) and build again.",
+  "fix_ru": "Сборка испорчена: запустите tools/gen-expected.py (это делает build.sh) и соберите плейбук заново."
+ },
+ {
+  "id": "dos-signed-in-user-registry",
+  "title_en": "Signed-in user registry not found",
+  "title_ru": "Реестр вошедшего пользователя не найден",
+  "meaning_en": "Only in the check at the end of the install. Per-user (HKCU) values are read from the signed-in account; when the check runs as SYSTEM it uses the account at the console. Neither was found, so per-user values are skipped.",
+  "meaning_ru": "Только в проверке в конце установки. Значения пользователя (HKCU) читаются из реестра вошедшей учётной записи; при запуске от SYSTEM берётся учётная запись за консолью. Ни той, ни другой не нашлось, поэтому значения пользователя пропущены.",
+  "fix_en": "Per-user values are not checked. Run Check Domain OS again (Start > Domain OS) while signed in to get them checked.",
+  "fix_ru": "Значения пользователя не проверены. Запустите Check Domain OS ещё раз (Пуск > Domain OS), находясь в своей учётной записи."
+ },
+ {
+  "id": "dos-the-list-of-expected-changes-expected-json-canno",
+  "title_en": "List of expected changes cannot be read",
+  "title_ru": "Список ожидаемых изменений не читается",
+  "meaning_en": "The check compares the PC with expected.json, the list of every change the playbook makes, generated at build time from the task files. This FAIL means the file is not next to the check, cannot be parsed or holds no items, so the section Expected changes is not checked at all. The found text names the exact error.",
+  "meaning_ru": "Проверка сравнивает ПК с expected.json: это список всех изменений плейбука, его собирают при сборке из файлов задач. FAIL значит, что файла нет рядом с проверкой, он не разбирается или в нём нет ни одного пункта, поэтому раздел «Изменения плейбука» не проверяется вовсе. Точная ошибка указана в поле found.",
+  "fix_en": "Apply the playbook again: it installs the check with its list. (AME Wizard with `Domain-OS-<version>.apbx`.)",
+  "fix_ru": "Примените плейбук снова: он ставит проверку вместе с её списком (AME Wizard и `Domain-OS-<версия>.apbx`)."
+ },
+ {
+  "id": "folder-apply-the-playbook-it-creates",
+  "title_en": "Domain OS data folder is missing",
+  "title_ru": "Папки данных Domain OS нет",
+  "meaning_en": "Domain OS is recorded as applied (history.log), but %ProgramData%\\Domain OS, the protected folder with the logs and the saved state for Undo, is not there. Without it Undo has nothing to restore from and the logs are gone.",
+  "meaning_ru": "По history.log Domain OS установлен, но папки %ProgramData%\\Domain OS нет. Это защищённая папка с журналами и сохранённым состоянием для отката. Без неё откату не из чего восстанавливать, журналов тоже нет.",
+  "fix_en": "Apply the playbook: it creates the folder with its protection. (AME Wizard with `Domain-OS-<version>.apbx`.)",
+  "fix_ru": "Примените плейбук: он создаёт папку с её защитой (AME Wizard и `Domain-OS-<версия>.apbx`)."
+ },
+ {
+  "id": "folder-d-inheritance",
+  "title_en": "Data folder inherits permissions",
+  "title_ru": "Папка данных наследует права",
+  "meaning_en": "%ProgramData%\\Domain OS has its own permissions with inheritance off. Inheritance is on here, so it gets the permissions of ProgramData, which let ordinary users create files inside.",
+  "meaning_ru": "У %ProgramData%\\Domain OS свои права с выключенным наследованием. Здесь наследование включено, и папка получает права ProgramData, а они позволяют обычным пользователям создавать в ней файлы.",
+  "fix_en": "Apply the playbook again: it sets the folder's own permissions.",
+  "fix_ru": "Примените плейбук снова: он задаёт папке её собственные права."
+ },
+ {
+  "id": "folder-d-owner",
+  "title_en": "Data folder has an untrusted owner",
+  "title_ru": "У папки данных недоверенный владелец",
+  "meaning_en": "The owner of %ProgramData%\\Domain OS must be SYSTEM, Administrators or TrustedInstaller. Another owner can change the folder's permissions and its contents, so Undo and the check could be fed with files not written by Domain OS.",
+  "meaning_ru": "Владельцем %ProgramData%\\Domain OS должны быть SYSTEM, Administrators или TrustedInstaller. Другой владелец может менять права папки и её содержимое, и тогда откат и проверка получат файлы, записанные не Domain OS.",
+  "fix_en": "Apply the playbook again (it repairs the folder), or run Undo Domain OS (Start > Domain OS > Undo Domain OS), which does the same.",
+  "fix_ru": "Примените плейбук снова (он чинит папку) или выполните откат (Пуск > Domain OS > Undo Domain OS): откат делает то же самое."
+ },
+ {
+  "id": "folder-d-write-rights",
+  "title_en": "Other accounts can write to the data folder",
+  "title_ru": "Другие учётные записи могут писать в папку данных",
+  "meaning_en": "Only SYSTEM, Administrators and TrustedInstaller may have write rights (write, append, create, delete, change permissions, take ownership) on %ProgramData%\\Domain OS. The found text lists the accounts that have them besides.",
+  "meaning_ru": "Права записи (запись, дозапись, создание, удаление, смена прав, смена владельца) на %ProgramData%\\Domain OS должны быть только у SYSTEM, Administrators и TrustedInstaller. В поле found перечислены учётные записи, у которых они есть кроме них.",
+  "fix_en": "Apply the playbook again: it removes them.",
+  "fix_ru": "Примените плейбук снова: он их уберёт."
+ },
+ {
+  "id": "folder-fullname",
+  "title_en": "Permissions of a file in the data folder cannot be read",
+  "title_ru": "Права файла в папке данных не читаются",
+  "meaning_en": "While walking through %ProgramData%\\Domain OS the check could not read the permissions of the named item (the error is in the found text). Its owner and write rights are therefore not checked.",
+  "meaning_ru": "При обходе %ProgramData%\\Domain OS проверка не смогла прочитать права названного элемента (ошибка в поле found). Его владелец и права записи поэтому не проверены.",
+  "fix_en": "Run the check again as administrator. If the error stays, apply the playbook again: it repairs the folder.",
+  "fix_ru": "Запустите проверку снова от администратора. Если ошибка остаётся, примените плейбук снова: он чинит папку."
+ },
+ {
+  "id": "folder-fullname-belongs-to-o",
+  "title_en": "File in the data folder has a foreign owner",
+  "title_ru": "Файл в папке данных принадлежит чужой учётной записи",
+  "meaning_en": "The named file or folder inside %ProgramData%\\Domain OS is owned by an account that is neither an administrator account nor Windows (the SID is shown). Domain OS refuses such files: it does not read or use them.",
+  "meaning_ru": "Названный файл или папка внутри %ProgramData%\\Domain OS принадлежит учётной записи, которая не является ни администратором, ни Windows (показан SID). Domain OS такие файлы не принимает: не читает и не использует.",
+  "fix_en": "Not written by Domain OS, so it is never used. Delete it if you do not know it.",
+  "fix_ru": "Его записал не Domain OS, поэтому он никогда не используется. Удалите его, если не знаете, откуда он."
+ },
+ {
+  "id": "folder-link-inside-the-data-folder-fullname",
+  "title_en": "Link inside the data folder",
+  "title_ru": "Ссылка внутри папки данных",
+  "meaning_en": "The check walks through every file and folder inside %ProgramData%\\Domain OS. The named item is a reparse point (symbolic link or junction), which could redirect Domain OS to files outside the protected folder.",
+  "meaning_ru": "Проверка обходит все файлы и папки внутри %ProgramData%\\Domain OS. Названный элемент является точкой повторного анализа (символическая ссылка или junction) и может перенаправить Domain OS на файлы вне защищённой папки.",
+  "fix_en": "Apply the playbook again: it removes links there.",
+  "fix_ru": "Примените плейбук снова: он удаляет там ссылки."
+ },
+ {
+  "id": "folder-need-need",
+  "title_en": "Required permission missing on the data folder",
+  "title_ru": "У папки данных нет нужного права",
+  "meaning_en": "The data folder needs three allow rules: SYSTEM FullControl, Administrators FullControl and Users ReadAndExecute. The rule named in the line is missing, so the account cannot use the folder as Domain OS expects.",
+  "meaning_ru": "Папке данных нужны три разрешающих правила: SYSTEM FullControl, Administrators FullControl и Users ReadAndExecute. Названного в строке правила нет, и эта учётная запись не может работать с папкой так, как ожидает Domain OS.",
+  "fix_en": "Apply the playbook again.",
+  "fix_ru": "Примените плейбук снова."
+ },
+ {
+  "id": "folder-remove-it-and-apply-the",
+  "title_en": "Data folder is a link or a file",
+  "title_ru": "Папка данных является ссылкой или файлом",
+  "meaning_en": "%ProgramData%\\Domain OS must be a real folder. Here it is a file or a reparse point (symbolic link or junction) that can redirect what Domain OS writes and reads to another place, so it is not trusted.",
+  "meaning_ru": "%ProgramData%\\Domain OS должна быть обычной папкой. Здесь это файл или точка повторного анализа (символическая ссылка или junction), которая может перенаправить запись и чтение Domain OS в другое место, поэтому ей не доверяют.",
+  "fix_en": "Remove it and apply the playbook again.",
+  "fix_ru": "Удалите её и примените плейбук снова."
+ },
+ {
+  "id": "folder-write-rights-on-fullname",
+  "title_en": "Other accounts can write to a file in the data folder",
+  "title_ru": "Другие учётные записи могут писать в файл в папке данных",
+  "meaning_en": "An explicit (not inherited) allow rule on the named file or folder inside %ProgramData%\\Domain OS gives write rights to an account other than SYSTEM, Administrators or TrustedInstaller. The found text names the accounts.",
+  "meaning_ru": "Явное (не унаследованное) разрешающее правило на названный файл или папку внутри %ProgramData%\\Domain OS даёт права записи учётной записи, кроме SYSTEM, Administrators или TrustedInstaller. В поле found указаны эти учётные записи.",
+  "fix_en": "Apply the playbook again.",
+  "fix_ru": "Примените плейбук снова."
+ },
+ {
+  "id": "hardware-fatal-hardware-errors-kind",
+  "title_en": "Fatal hardware errors",
+  "title_ru": "Фатальные аппаратные ошибки",
+  "meaning_en": "WHEA-Logger in the System log of the last 7 days reports fatal hardware errors: ID 1 (fatal hardware error), 18 (CPU fatal machine check) or 20. These usually end in a crash or a blue screen. The found text has the count, the last time and, for ID 18, the processor APIC IDs involved.",
+  "meaning_ru": "WHEA-Logger в журнале System за последние 7 дней сообщает о фатальных аппаратных ошибках: ID 1 (фатальная аппаратная ошибка), 18 (фатальная machine check процессора) или 20. Обычно они заканчиваются сбоем или синим экраном. В поле found число, время последней и для ID 18 номера APIC затронутых процессоров.",
+  "fix_en": "ID 18: The processor reports errors of its own: an unstable overclock, undervolt (PBO / Curve Optimizer) or too tight memory timings is the usual cause. Go back to stock settings and check again; the errors must stop. ID 1 and 20: Event Viewer > System > source WHEA-Logger shows which device. Usual causes: overclock, memory profile, power supply, temperature.",
+  "fix_ru": "ID 18: Процессор сообщает о собственных ошибках: обычная причина в нестабильном разгоне, андервольте (PBO / Curve Optimizer) или слишком жёстких таймингах памяти. Верните заводские настройки и проверьте снова: ошибки должны прекратиться. ID 1 и 20: Просмотр событий > System > источник WHEA-Logger покажет, какое устройство. Обычные причины: разгон, профиль памяти, блок питания, температура."
+ },
+ {
+  "id": "hardware-graphics-driver-errors-and-resets-7-days",
+  "title_en": "Graphics driver errors and resets",
+  "title_ru": "Ошибки и сбросы драйвера видеокарты",
+  "meaning_en": "The System log of the last 7 days holds Display 4101 (Windows reset the graphics driver) or error events 13, 14, 153 of the NVIDIA, AMD or Intel graphics driver. The found text has the count per source and the last time.",
+  "meaning_ru": "В журнале System за последние 7 дней есть Display 4101 (Windows сбросила драйвер видеокарты) или события 13, 14, 153 драйвера NVIDIA, AMD или Intel. В поле found число по источникам и время последнего.",
+  "fix_en": "The graphics driver reported errors or was restarted (often seen as a black screen or a game that closes). Usual causes: an unstable graphics overclock or undervolt, overheating, or a damaged driver install. Go back to stock clocks first; then reinstall the driver from the maker's site.",
+  "fix_ru": "Драйвер видеокарты сообщал об ошибках или перезапускался (обычно это чёрный экран или закрывшаяся игра). Обычные причины: нестабильный разгон или андервольт видеокарты, перегрев или повреждённая установка драйвера. Сначала верните заводские частоты, затем переустановите драйвер с сайта производителя."
+ },
+ {
+  "id": "hardware-graphics-driver-resets",
+  "title_en": "Graphics driver events cannot be read",
+  "title_ru": "События драйвера видеокарты не читаются",
+  "meaning_en": "Reading the System log for graphics driver errors and resets failed, so this part is not checked.",
+  "meaning_ru": "Чтение журнала System на ошибки и сбросы драйвера видеокарты не удалось, эта часть не проверена.",
+  "fix_en": "Run the check again as administrator.",
+  "fix_ru": "Запустите проверку снова от администратора."
+ },
+ {
+  "id": "hardware-hardware-accelerated-gpu-scheduling-name",
+  "title_en": "Hardware GPU scheduling supported but off",
+  "title_ru": "Аппаратное планирование GPU поддерживается, но выключено",
+  "meaning_en": "The check asks the graphics driver itself (D3DKMTQueryAdapterInfo) whether hardware-accelerated GPU scheduling is supported and in use. Domain OS requests it with HwSchMode = 2 under HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers; here the card supports it, but no adapter uses it.",
+  "meaning_ru": "Проверка спрашивает сам драйвер видеокарты (D3DKMTQueryAdapterInfo), поддерживается ли и используется ли аппаратное планирование GPU. Domain OS запрашивает его значением HwSchMode = 2 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers; здесь карта его поддерживает, но ни один адаптер его не использует.",
+  "fix_en": "Domain OS asks for it (HwSchMode = 2) and it starts after a restart. Still off after one: Settings > System > Display > Graphics > Advanced graphics settings, switch it on, restart; an old graphics driver can also refuse it.",
+  "fix_ru": "Domain OS его запрашивает (HwSchMode = 2), включается оно после перезагрузки. Если и после неё выключено: Параметры > Система > Дисплей > Графика > Дополнительные параметры графики, включите и перезагрузите; старый драйвер видеокарты тоже может его не принять."
+ },
+ {
+  "id": "hardware-hardware-errors-kind",
+  "title_en": "Hardware errors (corrected)",
+  "title_ru": "Аппаратные ошибки (исправленные)",
+  "meaning_en": "WHEA-Logger in the System log of the last 7 days reports hardware errors that were corrected or are not fatal: ID 19 (CPU machine check), 17 (PCI Express link), 47 (memory) or another WHEA event. They do not crash the PC yet, but point to an unstable setting or part.",
+  "meaning_ru": "WHEA-Logger в журнале System за последние 7 дней сообщает об исправленных или нефатальных аппаратных ошибках: ID 19 (machine check процессора), 17 (линия PCI Express), 47 (память) или другое событие WHEA. ПК от них пока не падает, но они указывают на нестабильную настройку или деталь.",
+  "fix_en": "ID 19: The processor reports errors of its own: an unstable overclock, undervolt (PBO / Curve Optimizer) or too tight memory timings is the usual cause. Go back to stock settings and check again; the errors must stop. ID 17: Errors on a PCI Express link (graphics card or NVMe drive): reseat the card, avoid a riser cable, or set that slot one generation lower in the BIOS and check again. ID 47: Memory errors that were corrected: the XMP/EXPO profile or manual timings are not stable. Run a memory test (for example TestMem5 or OCCT) or go back to the plain profile. Other IDs: Event Viewer > System > source WHEA-Logger shows which device. Usual causes: overclock, memory profile, power supply, temperature.",
+  "fix_ru": "ID 19: Процессор сообщает о собственных ошибках: обычная причина в нестабильном разгоне, андервольте (PBO / Curve Optimizer) или слишком жёстких таймингах памяти. Верните заводские настройки и проверьте снова: ошибки должны прекратиться. ID 17: Ошибки на линии PCI Express (видеокарта или NVMe-диск): переустановите карту, не используйте райзер или поставьте в BIOS для этого слота поколение на одно ниже и проверьте снова. ID 47: Исправленные ошибки памяти: профиль XMP/EXPO или ручные тайминги нестабильны. Запустите тест памяти (например TestMem5 или OCCT) или верните обычный профиль. Другие ID: Просмотр событий > System > источник WHEA-Logger покажет, какое устройство. Обычные причины: разгон, профиль памяти, блок питания, температура."
+ },
+ {
+  "id": "hardware-hardware-errors-whea",
+  "title_en": "Hardware error log cannot be read",
+  "title_ru": "Журнал аппаратных ошибок не читается",
+  "meaning_en": "Reading WHEA-Logger events from the System log failed (the error is in the found text), so hardware errors are not checked.",
+  "meaning_ru": "Чтение событий WHEA-Logger из журнала System не удалось (ошибка в поле found), поэтому аппаратные ошибки не проверены.",
+  "fix_en": "Run the check again as administrator; if it stays, look at Event Viewer > System > source WHEA-Logger yourself.",
+  "fix_ru": "Запустите проверку снова от администратора; если не ушло, посмотрите сами: Просмотр событий > System > источник WHEA-Logger."
+ },
+ {
+  "id": "hardware-memory",
+  "title_en": "Memory information cannot be read",
+  "title_ru": "Сведения о памяти не читаются",
+  "meaning_en": "Win32_PhysicalMemory could not be read (the error is in the found text), so the memory modules and speed are not checked.",
+  "meaning_ru": "Win32_PhysicalMemory не прочитался (ошибка в поле found), поэтому модули и скорость памяти не проверены.",
+  "fix_en": "Run the check again; if it stays, check that the Windows Management Instrumentation service (Winmgmt) is running.",
+  "fix_ru": "Запустите проверку снова; если не ушло, убедитесь, что служба «Инструментарий управления Windows» (Winmgmt) работает."
+ },
+ {
+  "id": "hardware-memory-speed",
+  "title_en": "Memory runs below its rated speed",
+  "title_ru": "Память работает ниже номинала",
+  "meaning_en": "The configured memory speed (Win32_PhysicalMemory) is more than 100 MT/s below the kit's rating, taken from the module's reported speed or its part number.",
+  "meaning_ru": "Настроенная скорость памяти (Win32_PhysicalMemory) больше чем на 100 MT/s ниже номинала комплекта, взятого из скорости модуля или его партномера.",
+  "fix_en": "The memory runs slower than the kit is sold for: usually the XMP (Intel) or EXPO (AMD) profile is off in the BIOS. After switching it on, run a memory test. If you set the lower speed yourself (some boards need it with four modules), leave it.",
+  "fix_ru": "Память работает медленнее, чем продаётся комплект: обычно в BIOS выключен профиль XMP (Intel) или EXPO (AMD). После включения прогоните тест памяти. Если меньшую скорость вы поставили сами (некоторым платам это нужно с четырьмя модулями), оставьте как есть."
+ },
+ {
+  "id": "hardware-pcie-lanes-f",
+  "title_en": "Graphics card on fewer PCIe lanes (NVIDIA)",
+  "title_ru": "Видеокарта на меньшем числе линий PCIe (NVIDIA)",
+  "meaning_en": "nvidia-smi reports the card's current PCIe link width below its maximum. x8 of x16 is only INFO (many cards are built with 8 lanes and still report 16); WARN is fewer lanes than that, for example x4 of x16 or x4 of x8.",
+  "meaning_ru": "nvidia-smi сообщает, что текущая ширина линии PCIe карты меньше максимальной. x8 из x16 показывается только как INFO (многие карты сделаны на 8 линий и всё равно сообщают 16); WARN это меньше, например x4 из x16 или x4 из x8.",
+  "fix_en": "The card runs on fewer lanes than it can: a slot with fewer lanes, a riser, or dirty contacts. Put it in the top long slot (closest to the processor), without a riser, and reseat it. Some boards halve the slot when a second NVMe drive is used: see the board manual.",
+  "fix_ru": "Карта работает на меньшем числе линий, чем может: слот с меньшим числом линий, райзер или грязные контакты. Поставьте её в верхний длинный слот (ближний к процессору), без райзера, и переустановите. Некоторые платы урезают слот вдвое, когда занят второй NVMe-диск: смотрите руководство к плате."
+ },
+ {
+  "id": "hardware-pcie-link-name",
+  "title_en": "Graphics card on fewer PCIe lanes",
+  "title_ru": "Видеокарта на меньшем числе линий PCIe",
+  "meaning_en": "For cards without nvidia-smi the check reads the PCI device properties (current and maximum link width and speed). The current width is below the maximum and is not the common x8 of x16 (that one is INFO).",
+  "meaning_ru": "Для карт без nvidia-smi проверка читает свойства PCI-устройства (текущую и максимальную ширину и скорость линии). Текущая ширина меньше максимальной, и это не обычные x8 из x16 (они показываются как INFO).",
+  "fix_en": "The card runs on fewer lanes than it supports: a slot with fewer lanes, a riser, or dirty contacts. Put it in the top long slot (closest to the processor), without a riser, and reseat it.",
+  "fix_ru": "Карта работает на меньшем числе линий, чем поддерживает: слот с меньшим числом линий, райзер или грязные контакты. Поставьте её в верхний длинный слот (ближний к процессору), без райзера, и переустановите."
+ },
+ {
+  "id": "hardware-pcie-link-of-the-graphics-card",
+  "title_en": "PCIe link cannot be read",
+  "title_ru": "Линия PCIe не читается",
+  "meaning_en": "The list of display devices or their PCI properties could not be read (the error is in the found text), so the graphics card's PCIe link is not checked.",
+  "meaning_ru": "Список видеоустройств или их PCI-свойства не прочитались (ошибка в поле found), поэтому линия PCIe видеокарты не проверена.",
+  "fix_en": "Run the check again as administrator.",
+  "fix_ru": "Запустите проверку снова от администратора."
+ },
+ {
+  "id": "hardware-resizable-bar-nvidia",
+  "title_en": "Resizable BAR is off (NVIDIA)",
+  "title_ru": "Resizable BAR выключен (NVIDIA)",
+  "meaning_en": "nvidia-smi -q -d MEMORY shows the BAR1 size well below the video memory size (with Resizable BAR on, BAR1 covers the whole video memory; off, it is 256 MB). The CPU then reaches the video memory only through a small window.",
+  "meaning_ru": "nvidia-smi -q -d MEMORY показывает размер BAR1 намного меньше объёма видеопамяти (с включённым Resizable BAR BAR1 покрывает всю видеопамять, без него 256 МБ). Процессор тогда обращается к видеопамяти только через маленькое окно.",
+  "fix_en": "Switch on Above 4G Decoding and Re-Size BAR Support in the BIOS (CSM must be off). The driver then uses it in the games it knows to gain from it.",
+  "fix_ru": "Включите в BIOS Above 4G Decoding и Re-Size BAR Support (CSM должен быть выключен). Драйвер тогда использует его в тех играх, для которых он знает выигрыш."
+ },
+ {
+  "id": "health-blue-screens-7-days",
+  "title_en": "Blue screens in the last 7 days",
+  "title_ru": "Синие экраны за 7 дней",
+  "meaning_en": "The System log of the last 7 days holds blue screens: event 1001 of the bug check source, or Kernel-Power 41 with a stop code other than 0. Up to five are listed with time, stop code and its name.",
+  "meaning_ru": "В журнале System за последние 7 дней есть синие экраны: событие 1001 источника BugCheck или Kernel-Power 41 с кодом остановки не 0. Показано до пяти с временем, кодом остановки и его названием.",
+  "fix_en": "A driver, an overclock, an undervolt or the memory profile (XMP/EXPO) is the usual cause.",
+  "fix_ru": "Обычная причина: драйвер, разгон, андервольт или профиль памяти (XMP/EXPO)."
+ },
+ {
+  "id": "health-component-store-dism-checkhealth",
+  "title_en": "Component store is not healthy",
+  "title_ru": "Хранилище компонентов повреждено",
+  "meaning_en": "Part of the full check: Check Domain OS from Start runs it (`-Quick` leaves DISM and sfc out). Repair-WindowsImage -CheckHealth reads the state of the component store. WARN: it could not run within 5 minutes or failed. FAIL Repairable: damage that DISM can repair. FAIL other state (NonRepairable): Windows cannot repair itself.",
+  "meaning_ru": "Часть полной проверки: Check Domain OS из «Пуска» выполняет её (`-Quick` пропускает DISM и sfc). Repair-WindowsImage -CheckHealth читает состояние хранилища компонентов. WARN: не удалось выполнить за 5 минут или произошла ошибка. FAIL Repairable: повреждения, которые DISM может исправить. FAIL другое состояние (NonRepairable): Windows не может восстановить себя сама.",
+  "fix_en": "WARN: run the full check again. FAIL Repairable: Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then sfc /scannow, then restart. FAIL other: Windows cannot repair itself: an in-place upgrade (Windows setup, \"keep files and apps\") fixes it.",
+  "fix_ru": "WARN: запустите полную проверку ещё раз. FAIL Repairable: Выполните от администратора: DISM /Online /Cleanup-Image /RestoreHealth, затем sfc /scannow, затем перезагрузка. FAIL другое: Windows не может восстановить себя сама; помогает переустановка поверх (установщик Windows, «сохранить файлы и приложения»)."
+ },
+ {
+  "id": "health-device-with-a-problem-name",
+  "title_en": "Device with a problem",
+  "title_ru": "Устройство с ошибкой",
+  "meaning_en": "Device Manager reports a problem code for the named device (the code is in the found text). Codes 22 (disabled) and 45 (not connected) are only INFO; 28 has its own line.",
+  "meaning_ru": "Диспетчер устройств сообщает код ошибки для названного устройства (код в поле found). Коды 22 (отключено) и 45 (не подключено) показываются только как INFO; для 28 своя строка.",
+  "fix_en": "Device Manager shows the reason; reinstalling the maker's driver usually fixes it.",
+  "fix_ru": "Причину показывает Диспетчер устройств; обычно помогает переустановка драйвера производителя."
+ },
+ {
+  "id": "health-device-without-a-driver-name",
+  "title_en": "Device without a driver",
+  "title_ru": "Устройство без драйвера",
+  "meaning_en": "Device Manager reports code 28 for the named device: no driver is installed for it.",
+  "meaning_ru": "Диспетчер устройств сообщает для названного устройства код 28: драйвер для него не установлен.",
+  "fix_en": "Install the driver from the maker of the device or the motherboard (see the driver guide).",
+  "fix_ru": "Установите драйвер с сайта производителя устройства или материнской платы (см. руководство по драйверам)."
+ },
+ {
+  "id": "health-devices",
+  "title_en": "Device list cannot be read",
+  "title_ru": "Список устройств не читается",
+  "meaning_en": "The list of devices with a problem (Win32_PnPEntity, ConfigManagerErrorCode not 0) could not be read within 60 seconds or failed, so devices are not checked.",
+  "meaning_ru": "Список устройств с ошибками (Win32_PnPEntity, ConfigManagerErrorCode не 0) не прочитался за 60 секунд или с ошибкой, поэтому устройства не проверены.",
+  "fix_en": "Run the check again; if it stays, check that the Windows Management Instrumentation service (Winmgmt) is running.",
+  "fix_ru": "Запустите проверку снова; если не ушло, убедитесь, что служба «Инструментарий управления Windows» (Winmgmt) работает."
+ },
+ {
+  "id": "health-disk-name",
+  "title_en": "Disk health problem",
+  "title_ru": "Проблема со здоровьем диска",
+  "meaning_en": "FAIL: Windows reports the disk's HealthStatus other than Healthy. WARN: healthy, but wear is 90 % or more, or there are uncorrected read errors. The found text shows status, wear, temperature and read errors when the disk reports them.",
+  "meaning_ru": "FAIL: Windows сообщает HealthStatus диска не Healthy. WARN: диск исправен, но износ 90 % и больше или есть неисправленные ошибки чтения. В поле found состояние, износ, температура и ошибки чтения, если диск их сообщает.",
+  "fix_en": "FAIL: Back up your files now and check the disk with its maker's tool. WARN: Keep a backup; check the disk with its maker's tool.",
+  "fix_ru": "FAIL: сейчас же сделайте резервную копию файлов и проверьте диск программой производителя. WARN: держите резервную копию; проверьте диск программой производителя."
+ },
+ {
+  "id": "health-disks",
+  "title_en": "Disks cannot be read",
+  "title_ru": "Диски не читаются",
+  "meaning_en": "Get-PhysicalDisk and the reliability counters could not be read within 90 seconds or failed, so disk health is not checked.",
+  "meaning_ru": "Get-PhysicalDisk и счётчики надёжности не прочитались за 90 секунд или с ошибкой, поэтому состояние дисков не проверено.",
+  "fix_en": "Run the check again; if it stays, check the disks with their maker's tool.",
+  "fix_ru": "Запустите проверку снова; если не ушло, проверьте диски программой их производителя."
+ },
+ {
+  "id": "health-event-logs",
+  "title_en": "Event logs cannot be read",
+  "title_ru": "Журналы событий не читаются",
+  "meaning_en": "Reading critical and error events of the last 24 hours from the System and Application logs failed, so the list of recent errors is not shown.",
+  "meaning_ru": "Чтение критических событий и ошибок за 24 часа из журналов System и Application не удалось, поэтому список недавних ошибок не показан.",
+  "fix_en": "Run the check again as administrator; if it stays, check that the Windows Event Log service (EventLog) is running.",
+  "fix_ru": "Запустите проверку снова от администратора; если не ушло, убедитесь, что служба журнала событий Windows (EventLog) работает."
+ },
+ {
+  "id": "health-free-space",
+  "title_en": "Free space cannot be read",
+  "title_ru": "Свободное место не читается",
+  "meaning_en": "Win32_LogicalDisk for the system drive could not be read, so free space is not checked.",
+  "meaning_ru": "Win32_LogicalDisk для системного диска не прочитался, поэтому свободное место не проверено.",
+  "fix_en": "Run the check again; if it stays, check that the Windows Management Instrumentation service (Winmgmt) is running.",
+  "fix_ru": "Запустите проверку снова; если не ушло, убедитесь, что служба «Инструментарий управления Windows» (Winmgmt) работает."
+ },
+ {
+  "id": "health-free-space-on-systemdrive",
+  "title_en": "Little free space on the system drive",
+  "title_ru": "Мало места на системном диске",
+  "meaning_en": "FAIL: less than 5 GB free on the system drive. WARN: less than 20 GB or less than 10 % free.",
+  "meaning_ru": "FAIL: на системном диске свободно меньше 5 ГБ. WARN: свободно меньше 20 ГБ или меньше 10 %.",
+  "fix_en": "FAIL: Windows updates and games need room: empty the Recycle Bin, run Disk Cleanup, move or uninstall games. WARN: Free some space: Settings > System > Storage.",
+  "fix_ru": "FAIL: обновлениям Windows и играм нужно место: очистите Корзину, запустите Очистку диска, перенесите или удалите игры. WARN: освободите место: Параметры > Система > Память."
+ },
+ {
+  "id": "health-restart-pending",
+  "title_en": "Restart pending",
+  "title_ru": "Ожидается перезагрузка",
+  "meaning_en": "Windows waits for a restart: the found text lists why (Windows components: the RebootPending key of Component Based Servicing; Windows Update: its RebootRequired key; files to replace at the next start: PendingFileRenameOperations).",
+  "meaning_ru": "Windows ждёт перезагрузки; причины в поле found (компоненты Windows: ключ RebootPending в Component Based Servicing; Центр обновления: его ключ RebootRequired; файлы для замены при следующем запуске: PendingFileRenameOperations).",
+  "fix_en": "Restart the computer (after an install of Domain OS this is expected).",
+  "fix_ru": "Перезагрузите компьютер (после установки Domain OS это ожидаемо)."
+ },
+ {
+  "id": "health-settings-windows-update",
+  "title_en": "No successful Windows Update for 14 days",
+  "title_ru": "Центр обновления не срабатывал 14 дней",
+  "meaning_en": "Windows Update's own record (Microsoft.Update.AutoUpdate) shows the last successful search for updates or the last successful update install older than 14 days, or never. The check does not start a scan itself.",
+  "meaning_ru": "Собственная запись Центра обновления (Microsoft.Update.AutoUpdate) показывает, что последний успешный поиск обновлений или последняя успешная установка были больше 14 дней назад или не было никогда. Сама проверка поиск не запускает.",
+  "fix_en": "Settings > Windows Update > Check for updates.",
+  "fix_ru": "Параметры > Центр обновления Windows > Проверить наличие обновлений."
+ },
+ {
+  "id": "health-shutdown-history",
+  "title_en": "Shutdown history cannot be read",
+  "title_ru": "История выключений не читается",
+  "meaning_en": "Reading the System log for blue screens and unexpected shutdowns failed (the error is in the found text), so this part is not checked.",
+  "meaning_ru": "Чтение журнала System на синие экраны и неожиданные выключения не удалось (ошибка в поле found), эта часть не проверена.",
+  "fix_en": "Run the check again as administrator; if it stays, check that the Windows Event Log service (EventLog) is running.",
+  "fix_ru": "Запустите проверку снова от администратора; если не ушло, убедитесь, что служба журнала событий Windows (EventLog) работает."
+ },
+ {
+  "id": "health-system-files-sfc-verifyonly",
+  "title_en": "System file check found a problem",
+  "title_ru": "Проверка системных файлов нашла проблему",
+  "meaning_en": "Only in the full check. sfc /verifyonly checks the system files without repairing them; the result is taken from its output and from the [SR] lines of this run in %WINDIR%\\Logs\\CBS\\CBS.log. FAIL: integrity violations found. WARN: no answer within 30 minutes, sfc could not start (it needs the Windows Modules Installer service), or the result was not recognised.",
+  "meaning_ru": "Только в полной проверке. sfc /verifyonly проверяет системные файлы, не исправляя их; результат берётся из его вывода и из строк [SR] этого запуска в %WINDIR%\\Logs\\CBS\\CBS.log. FAIL: найдены нарушения целостности. WARN: нет ответа 30 минут, sfc не смог запуститься (ему нужна служба «Установщик модулей Windows») или результат не распознан.",
+  "fix_en": "FAIL: Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then sfc /scannow, then restart. WARN (could not start): The Windows Modules Installer service (TrustedInstaller) must be able to start (Manual). WARN (no answer / not recognised): see %WINDIR%\\Logs\\CBS\\CBS.log and run the full check again.",
+  "fix_ru": "FAIL: Выполните от администратора: DISM /Online /Cleanup-Image /RestoreHealth, затем sfc /scannow, затем перезагрузка. WARN (не запустился): служба «Установщик модулей Windows» (TrustedInstaller) должна иметь возможность запуститься (тип запуска «Вручную»). WARN (нет ответа / не распознано): смотрите %WINDIR%\\Logs\\CBS\\CBS.log и запустите полную проверку снова."
+ },
+ {
+  "id": "health-unexpected-shutdowns-7-days",
+  "title_en": "Unexpected shutdowns in the last 7 days",
+  "title_ru": "Неожиданные выключения за 7 дней",
+  "meaning_en": "The System log of the last 7 days holds Kernel-Power 41 with stop code 0 or EventLog 6008 (the previous shutdown was unexpected) that do not belong to a blue screen: the PC lost power or was reset without a clean shutdown.",
+  "meaning_ru": "В журнале System за последние 7 дней есть Kernel-Power 41 с кодом 0 или EventLog 6008 («предыдущее выключение было неожиданным»), не связанные с синим экраном: ПК потерял питание или был сброшен без нормального выключения.",
+  "fix_en": "Power loss, a hard reset, or a crash without a blue screen (power supply, overclock, overheating).",
+  "fix_ru": "Пропало питание, жёсткий сброс или сбой без синего экрана (блок питания, разгон, перегрев)."
+ },
+ {
+  "id": "health-windows-update-history",
+  "title_en": "Windows Update history cannot be read",
+  "title_ru": "История Центра обновления не читается",
+  "meaning_en": "The Microsoft.Update.AutoUpdate COM object did not answer, so the dates of the last update search and install are not checked.",
+  "meaning_ru": "COM-объект Microsoft.Update.AutoUpdate не ответил, поэтому даты последнего поиска и установки обновлений не проверены.",
+  "fix_en": "Run the check again; if it stays, open Settings > Windows Update to see whether it works.",
+  "fix_ru": "Запустите проверку снова; если не ушло, откройте Параметры > Центр обновления Windows и посмотрите, работает ли он."
+ },
+ {
+  "id": "health-windows-update-service",
+  "title_en": "Windows Update service disabled or removed",
+  "title_ru": "Служба Центра обновления отключена или удалена",
+  "meaning_en": "FAIL \"not disabled\": the start type of wuauserv is 4 (disabled). FAIL \"there\": the service does not exist. Domain OS never switches Windows Update off; another tool did, and security updates do not arrive.",
+  "meaning_ru": "FAIL «not disabled»: тип запуска wuauserv равен 4 (отключена). FAIL «there»: службы нет. Domain OS никогда не выключает Центр обновления; это сделала другая программа, и обновления безопасности не приходят.",
+  "fix_en": "Disabled: Domain OS never switches it off: another tool did. Security updates do not arrive; set it back to Manual. Removed: Windows Update was removed by another tool: an in-place upgrade brings it back.",
+  "fix_ru": "Отключена: Domain OS её не выключает, это сделала другая программа. Обновления безопасности не приходят; верните тип запуска «Вручную». Удалена: Центр обновления удалила другая программа; вернёт переустановка поверх (in-place upgrade)."
+ },
+ {
+  "id": "install-event-logs",
+  "title_en": "Event logs cannot be read",
+  "title_ru": "Журналы событий не читаются",
+  "meaning_en": "Reading the Application and System logs for errors of Domain OS programs failed (the error is in the found text), so this part is not checked.",
+  "meaning_ru": "Чтение журналов Application и System на ошибки программ Domain OS не удалось (ошибка в поле found), эта часть не проверена.",
+  "fix_en": "Run the check again as administrator; if it stays, check that the Windows Event Log service (EventLog) is running.",
+  "fix_ru": "Запустите проверку снова от администратора; если не ушло, убедитесь, что служба журнала событий Windows (EventLog) работает."
+ },
+ {
+  "id": "install-event-providername-id-at-timecreated",
+  "title_en": "Error event of a Domain OS program",
+  "title_ru": "Событие ошибки программы Domain OS",
+  "meaning_en": "The Application and System logs of the last 24 hours hold a critical or error event whose source contains \"Domain\" or whose message names DomainScheduler or Domain OS (for example a Toolbox crash or a PowerShell error of a Domain OS script). Up to ten are listed with the first line of the message.",
+  "meaning_ru": "В журналах Application и System за последние 24 часа есть критическое событие или ошибка, у которой источник содержит «Domain» или в тексте упоминается DomainScheduler или Domain OS (например, падение Toolbox или ошибка PowerShell в скрипте Domain OS). Показано до десяти событий с первой строкой текста.",
+  "fix_en": "An error of a Domain OS program: send this report when you ask for help (the report is on the desktop as `Domain OS check <date>.txt`; add `%ProgramData%\\Domain OS\\Logs\\install.log`).",
+  "fix_ru": "Ошибка программы Domain OS: приложите этот отчёт, когда просите помощи (отчёт лежит на рабочем столе как `Domain OS check <дата>.txt`; добавьте `%ProgramData%\\Domain OS\\Logs\\install.log`)."
+ },
+ {
+  "id": "install-install-log-an-earlier-setting-was-not-put-back",
+  "title_en": "Earlier setting not put back",
+  "title_ru": "Прежняя настройка не возвращена",
+  "meaning_en": "A NOT PUT BACK line in the last install's part of install.log: an update should have restored a setting (an option no longer ticked, or a setting of an earlier version) and could not.",
+  "meaning_ru": "Строка NOT PUT BACK в части install.log о последней установке: обновление должно было вернуть настройку (опция больше не отмечена или настройка прежней версии) и не смогло.",
+  "fix_en": "Nothing is lost, the original is still saved: the next install tries again, and so does Undo.",
+  "fix_ru": "Ничего не потеряно, исходное значение сохранено: следующая установка попробует снова, откат тоже."
+ },
+ {
+  "id": "install-install-log-last-install",
+  "title_en": "FAILED line in install.log",
+  "title_ru": "Строка FAILED в install.log",
+  "meaning_en": "The check reads %ProgramData%\\Domain OS\\Logs\\install.log from the last [Edition] line (the start of the last install) and reports each line with FAILED (up to 20). Each one is a step of the install that failed or where the install stopped; the found text is the line itself.",
+  "meaning_ru": "Проверка читает %ProgramData%\\Domain OS\\Logs\\install.log начиная с последней строки [Edition] (начало последней установки) и показывает каждую строку с FAILED (до 20). Каждая такая строка это шаг установки, который не удался или на котором установка остановилась; в поле found сама строка.",
+  "fix_en": "The install stopped or a step failed here: fix the cause named in the line and apply the playbook again.",
+  "fix_ru": "Здесь установка остановилась или шаг не удался: устраните причину, названную в строке, и примените плейбук снова."
+ },
+ {
+  "id": "install-options-chosen-at-the-install",
+  "title_en": "Chosen options not recorded",
+  "title_ru": "Выбранные опции не записаны",
+  "meaning_en": "Domain OS is on this PC, but HKLM\\SOFTWARE\\Domain OS\\Options does not exist. Versions before options were recorded did not write it, so the check cannot tell which option-dependent changes to expect.",
+  "meaning_ru": "Domain OS на ПК есть, но ключа HKLM\\SOFTWARE\\Domain OS\\Options нет. Версии до записи опций его не создавали, поэтому проверка не знает, какие зависящие от опций изменения ожидать.",
+  "fix_en": "Installed by an earlier version: apply the playbook again so everything can be checked.",
+  "fix_ru": "Установлено более ранней версией: примените плейбук снова, тогда проверится всё."
+ },
+ {
+  "id": "install-runtimes-log-last-run",
+  "title_en": "Runtime install failed",
+  "title_ru": "Установка библиотек не удалась",
+  "meaning_en": "%ProgramData%\\Domain OS\\Logs\\runtimes.log holds a FAILED line in its last run: one of the runtimes (Visual C++, DirectX, 7-Zip) was not installed. Usually there was no internet connection or the download failed.",
+  "meaning_ru": "В последнем запуске %ProgramData%\\Domain OS\\Logs\\runtimes.log есть строка FAILED: одна из библиотек (Visual C++, DirectX, 7-Zip) не установилась. Обычно не было интернета или не удалась загрузка.",
+  "fix_en": "Start > Domain OS > Install runtimes tries again.",
+  "fix_ru": "Пуск > Domain OS > Install runtimes: установка попробует снова."
+ },
+ {
+  "id": "install-the-last-install-did-not-finish",
+  "title_en": "Last install did not finish",
+  "title_ru": "Последняя установка не завершилась",
+  "meaning_en": "history.log ends with \"started\" and no \"applied\": the last install was stopped or cut off on the way. Its changes are on the PC up to the step that stopped; the found text shows the version and start time.",
+  "meaning_ru": "history.log заканчивается записью «started» без «applied»: последняя установка была остановлена или прервана. Её изменения есть на ПК до шага, на котором она встала; в поле found версия и время начала.",
+  "fix_en": "It was stopped or cut off on the way (see the FAILED lines of install.log). Install Domain OS again, or run Undo Domain OS (Start > Domain OS > Undo Domain OS): the state from before is saved.",
+  "fix_ru": "Установка была остановлена или прервана (смотрите строки FAILED в install.log). Установите Domain OS снова или выполните откат (Пуск > Domain OS > Undo Domain OS): состояние до установки сохранено."
+ },
+ {
+  "id": "install-undo-did-not-finish",
+  "title_en": "Undo did not finish",
+  "title_ru": "Откат не завершился",
+  "meaning_en": "history.log records undo-incomplete: the last Undo could not put every item back. Until Undo finishes or the playbook is applied again, the playbook changes are not compared.",
+  "meaning_ru": "В history.log записано undo-incomplete: последний откат вернул не всё. Пока откат не завершится или плейбук не будет применён снова, изменения плейбука не сравниваются.",
+  "fix_en": "Restart and run Undo Domain OS (Start > Domain OS > Undo Domain OS) again (the saved state is kept); see %ProgramData%\\Domain OS\\Logs\\undo.log. The playbook changes are not compared until Undo has finished or the playbook is applied again.",
+  "fix_ru": "Перезагрузите ПК и выполните откат (Пуск > Domain OS > Undo Domain OS) ещё раз (сохранённое состояние остаётся); смотрите %ProgramData%\\Domain OS\\Logs\\undo.log. Изменения плейбука не сравниваются, пока откат не завершится или плейбук не будет применён снова."
+ },
+ {
+  "id": "install-version-applied-last-history-log",
+  "title_en": "Applied version differs from the check",
+  "title_ru": "Установленная версия отличается от версии проверки",
+  "meaning_en": "history.log records the version applied last; the check comes with its own expected.json version. They differ, so the check compares the PC with the changes of another version and some results may not fit.",
+  "meaning_ru": "history.log хранит версию, применённую последней; у проверки своя версия expected.json. Они различаются, поэтому проверка сравнивает ПК с изменениями другой версии, и часть результатов может не подходить.",
+  "fix_en": "The check and the applied playbook are different versions: apply the newest playbook again.",
+  "fix_ru": "Проверка и применённый плейбук разных версий: примените новейший плейбук снова."
+ },
+ {
+  "id": "notes-windows-is-held-on-26h2",
+  "title_en": "Windows held on 26H2 near the end of its updates",
+  "title_ru": "Windows удерживается на 26H2 близко к концу обновлений",
+  "meaning_en": "Domain OS holds Windows on its version with the policy TargetReleaseVersion = 1, TargetReleaseVersionInfo = 26H2 (HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate). From April 2028 the check warns: security updates for 26H2 end in October 2028.",
+  "meaning_ru": "Domain OS удерживает Windows на своей версии политикой TargetReleaseVersion = 1, TargetReleaseVersionInfo = 26H2 (HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate). С апреля 2028 проверка предупреждает: обновления безопасности для 26H2 заканчиваются в октябре 2028.",
+  "fix_en": "Apply a newer Domain OS (it moves the pin), or run \"Give Windows Update back its defaults\" from the Start menu folder Domain OS.",
+  "fix_ru": "Поставьте более новый Domain OS (он переносит закрепление) или запустите «Give Windows Update back its defaults» из папки Domain OS в меню «Пуск»."
+ },
+ {
+  "id": "scripts-active-power-plan",
+  "title_en": "Active power plan is not Domain OS",
+  "title_ru": "Активная схема питания не Domain OS",
+  "meaning_en": "With the power-plan option the install makes the Domain OS plan (beff29ce-3f07-4f91-88d1-8ca5023c6112) active, and the check reads powercfg /getactivescheme. WARN: powercfg did not answer in 30 seconds. FAIL (in the check at the end of the install): another plan is active. In later checks another plan is INFO, because switching plans is the user's own choice.",
+  "meaning_ru": "С опцией power-plan установка делает активной схему Domain OS (beff29ce-3f07-4f91-88d1-8ca5023c6112), а проверка читает powercfg /getactivescheme. WARN: powercfg не ответил за 30 секунд. FAIL (в проверке в конце установки): активна другая схема. В последующих проверках другая схема показывается как INFO, потому что выбор схемы это решение пользователя.",
+  "fix_en": "WARN: run the check again. FAIL: select the Domain OS plan (Control Panel > Power Options, or powercfg /setactive beff29ce-3f07-4f91-88d1-8ca5023c6112), or apply the playbook again.",
+  "fix_ru": "WARN: запустите проверку ещё раз. FAIL: выберите схему Domain OS (Панель управления > Электропитание или powercfg /setactive beff29ce-3f07-4f91-88d1-8ca5023c6112) либо примените плейбук снова."
+ },
+ {
+  "id": "scripts-hibernation-hibernateenabled",
+  "title_en": "Hibernation is still on",
+  "title_ru": "Гибернация не выключена",
+  "meaning_en": "With the hibernate-off option the install turns hibernation off; the check reads HibernateEnabled under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power and expects 0 (a missing value also passes). FAIL is reported in the check at the end of the install; later the same finding is INFO, since the user may turn hibernation on himself.",
+  "meaning_ru": "С опцией hibernate-off установка выключает гибернацию; проверка читает HibernateEnabled в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power и ждёт 0 (отсутствие значения тоже засчитывается). FAIL бывает в проверке в конце установки; позже то же самое показывается как INFO, потому что пользователь мог включить гибернацию сам.",
+  "fix_en": "Run as administrator: powercfg /hibernate off, or apply the playbook again.",
+  "fix_ru": "Выполните от администратора: powercfg /hibernate off, либо примените плейбук снова."
+ },
+ {
+  "id": "scripts-toolbox-autostart-task-domainscheduler",
+  "title_en": "Toolbox autostart task missing or wrong",
+  "title_ru": "Задача автозапуска Toolbox отсутствует или неверна",
+  "meaning_en": "With the Domain OS app (Toolbox) option the install registers the task \\DomainScheduler that starts %ProgramFiles%\\Domain OS\\DomainScheduler.exe at sign-in. FAIL: the task is not registered, or it starts another file than that path.",
+  "meaning_ru": "С опцией приложения Domain OS (Toolbox) установка регистрирует задачу \\DomainScheduler, которая запускает %ProgramFiles%\\Domain OS\\DomainScheduler.exe при входе. FAIL: задача не зарегистрирована или запускает другой файл.",
+  "fix_en": "Apply the playbook again with the Domain OS app ticked.",
+  "fix_ru": "Примените плейбук снова с отмеченным приложением Domain OS."
+ },
+ {
+  "id": "scripts-toolbox-program",
+  "title_en": "Toolbox program file missing",
+  "title_ru": "Файл программы Toolbox отсутствует",
+  "meaning_en": "The Toolbox autostart task exists and points to %ProgramFiles%\\Domain OS\\DomainScheduler.exe, but that file is not there. The Toolbox does not start at sign-in.",
+  "meaning_ru": "Задача автозапуска Toolbox есть и указывает на %ProgramFiles%\\Domain OS\\DomainScheduler.exe, но самого файла нет. Toolbox при входе не запустится.",
+  "fix_en": "Apply the playbook again with the Domain OS app ticked.",
+  "fix_ru": "Примените плейбук снова с отмеченным приложением Domain OS."
+ },
+ {
+  "id": "scripts-windows-component-g-g",
+  "title_en": "Windows component not removed",
+  "title_ru": "Компонент Windows не удалён",
+  "meaning_en": "The options cap-no-face and cap-no-fax remove the Windows components Windows Hello face (Hello.Face.*) and Windows Fax and Scan (Print.Fax.Scan~*) with Set-Capabilities.ps1. WARN: the list of installed components could not be read in time, or the component is still installed. A removal can finish only after the restart, and an error there never stops the install, so this is never FAIL.",
+  "meaning_ru": "Опции cap-no-face и cap-no-fax удаляют компоненты Windows «Распознавание лица Windows Hello» (Hello.Face.*) и «Факсы и сканирование» (Print.Fax.Scan~*) через Set-Capabilities.ps1. WARN: список установленных компонентов не прочитался вовремя, или компонент всё ещё установлен. Удаление может завершиться только после перезагрузки, а ошибка там не останавливает установку, поэтому это никогда не FAIL.",
+  "fix_en": "It may finish only after the restart. If it stays, see install.log ([Capabilities]); remove it in Settings > System > Optional features. If the list could not be read: run the check again.",
+  "fix_ru": "Удаление может завершиться только после перезагрузки. Если компонент остаётся, смотрите install.log (раздел [Capabilities]) и удалите его в Параметры > Система > Дополнительные компоненты. Если список не прочитался, запустите проверку ещё раз."
+ },
+ {
+  "id": "security-microsoft-defender",
+  "title_en": "Microsoft Defender status cannot be read",
+  "title_ru": "Состояние Microsoft Defender не читается",
+  "meaning_en": "No other antivirus is registered and on in Security Center, and Get-MpComputerStatus gives no answer: the Defender service is not running. The PC then has no working antivirus.",
+  "meaning_ru": "Другой антивирус в Центре безопасности не зарегистрирован или выключен, а Get-MpComputerStatus не отвечает: служба Defender не работает. Тогда на ПК нет работающего антивируса.",
+  "fix_en": "Windows Security > Virus & threat protection > Manage settings: switch it on (or run: start windowsdefender://threatsettings).",
+  "fix_ru": "Безопасность Windows > Защита от вирусов и угроз > Управление настройками: включите (или выполните: start windowsdefender://threatsettings)."
+ },
+ {
+  "id": "security-microsoft-defender-real-time-protection",
+  "title_en": "Defender real-time protection is off",
+  "title_ru": "Защита Defender в реальном времени выключена",
+  "meaning_en": "No other antivirus is on, and Defender reports its antivirus or real-time protection as off. Domain OS keeps Defender; it is only switched off for the install (AME Wizard asks for that) and should be on again afterwards.",
+  "meaning_ru": "Другого включённого антивируса нет, а Defender сообщает, что антивирус или защита в реальном времени выключены. Domain OS оставляет Defender; его выключают только на время установки (этого просит AME Wizard), потом он должен быть снова включён.",
+  "fix_en": "Domain OS keeps Defender: it was only switched off for the install. Windows Security > Virus & threat protection > Manage settings: switch it on (or run: start windowsdefender://threatsettings).",
+  "fix_ru": "Domain OS оставляет Defender: его выключали только на время установки. Безопасность Windows > Защита от вирусов и угроз > Управление настройками: включите (или выполните: start windowsdefender://threatsettings)."
+ },
+ {
+  "id": "security-tamper-protection",
+  "title_en": "Tamper Protection is off",
+  "title_ru": "Защита от подделки выключена",
+  "meaning_en": "Defender's Tamper Protection is off, so programs with administrator rights can change Defender's settings. It can stay off after the install, for which Windows Security was switched off.",
+  "meaning_ru": "Защита от подделки Defender выключена, и программы с правами администратора могут менять его настройки. Она может остаться выключенной после установки, для которой выключали Безопасность Windows.",
+  "fix_en": "Windows Security > Virus & threat protection > Manage settings: switch it on (or run: start windowsdefender://threatsettings).",
+  "fix_ru": "Безопасность Windows > Защита от вирусов и угроз > Управление настройками: включите (или выполните: start windowsdefender://threatsettings)."
+ },
+ {
+  "id": "tasks-domain-net-left-over",
+  "title_en": "Domain Net left over",
+  "title_ru": "Остатки Domain Net",
+  "meaning_en": "Domain Net (versions 2.4.12-2.5.2) is no longer part of Domain OS; an install or update since 2.5.3 removes it. Something of it is still here: its folders in Program Files or ProgramData, its Start menu shortcut, its task \\Domain OS\\Domain Net, or a running DomainNet / domain-net process.",
+  "meaning_ru": "Domain Net (версии 2.4.12-2.5.2) больше не входит в Domain OS; установка или обновление начиная с 2.5.3 его удаляет. Что-то от него осталось: папки в Program Files или ProgramData, ярлык в меню «Пуск», задача \\Domain OS\\Domain Net или работающий процесс DomainNet / domain-net.",
+  "fix_en": "Apply the playbook again (an install or update removes Domain Net), or run Undo Domain OS (Start > Domain OS > Undo Domain OS); a file still in use goes after a restart.",
+  "fix_ru": "Примените плейбук снова (установка или обновление удаляют Domain Net) или выполните откат (Пуск > Domain OS > Undo Domain OS); занятый файл удалится после перезагрузки."
+ },
+ {
+  "id": "tasks-domain-os",
+  "title_en": "Domain OS tasks cannot be read",
+  "title_ru": "Задачи Domain OS не читаются",
+  "meaning_en": "The check lists the scheduled tasks in the folder \\Domain OS\\ with Get-ScheduledTask. That failed with an error other than \"not found\" (shown in the found text), so these tasks and the upkeep checks are skipped.",
+  "meaning_ru": "Проверка читает задачи папки \\Domain OS\\ через Get-ScheduledTask. Это не удалось с ошибкой, отличной от «не найдено» (она в поле found), поэтому эти задачи и проверки обслуживания пропущены.",
+  "fix_en": "Run the check again as administrator. If it stays, check that the Task Scheduler service (Schedule) is running.",
+  "fix_ru": "Запустите проверку снова от администратора. Если не ушло, убедитесь, что служба планировщика заданий (Schedule) работает."
+ },
+ {
+  "id": "tasks-domain-os-p",
+  "title_en": "Upkeep task missing or disabled",
+  "title_ru": "Задача обслуживания отсутствует или отключена",
+  "meaning_en": "The install made the task Weekly upkeep or Keep after updates (its mark upkeep.flag / keep.flag is in Undo), but the task is gone or disabled. Weekly upkeep: automatic maintenance is off, so drives are not trimmed and the component store is not cleaned. Keep after updates: a Windows update can switch Cross Device Resume on again.",
+  "meaning_ru": "Установка создала задачу Weekly upkeep или Keep after updates (её метка upkeep.flag / keep.flag лежит в Undo), но задачи нет или она отключена. Weekly upkeep: автоматическое обслуживание выключено, поэтому диски не проходят TRIM и хранилище компонентов не чистится. Keep after updates: обновление Windows может снова включить Cross Device Resume.",
+  "fix_en": "Not there: Apply the playbook again: it makes the task again. Disabled: Enable it in Task Scheduler > Domain OS.",
+  "fix_ru": "Нет задачи: примените плейбук снова, он создаст её заново. Отключена: включите её в Планировщике заданий > Domain OS."
+ },
+ {
+  "id": "tasks-domain-os-taskname",
+  "title_en": "Domain OS task registered wrongly",
+  "title_ru": "Задача Domain OS зарегистрирована неправильно",
+  "meaning_en": "Each task in \\Domain OS\\ has a fixed form. Weekly upkeep and Keep after updates must run as SYSTEM (defrag, component cleanup, a Defender scan and HKLM feature overrides need it). The one-time page tasks must run for the group Users with normal rights (Limited) through conhost --headless. The found text says which part differs.",
+  "meaning_ru": "У каждой задачи в \\Domain OS\\ фиксированный вид. Weekly upkeep и Keep after updates должны работать от SYSTEM (это нужно для дефрагментации, очистки хранилища компонентов, проверки Defender и переопределений функций в HKLM). Задачи одноразовых страниц должны работать для группы Users с обычными правами (Limited) через conhost --headless. В поле found указано, что именно отличается.",
+  "fix_en": "SYSTEM task: Apply the playbook again: it registers this task again. Page tasks: Apply the playbook again: it registers these tasks again.",
+  "fix_ru": "Задача SYSTEM: примените плейбук снова, он зарегистрирует эту задачу заново. Задачи страниц: примените плейбук снова, он зарегистрирует их заново."
+ },
+ {
+  "id": "tasks-domain-os-toolbox",
+  "title_en": "Toolbox is not installed",
+  "title_ru": "Toolbox не установлен",
+  "meaning_en": "The Domain OS app option was chosen at the install, but %ProgramFiles%\\Domain OS\\DomainScheduler.exe is not there.",
+  "meaning_ru": "При установке была выбрана опция приложения Domain OS, но файла %ProgramFiles%\\Domain OS\\DomainScheduler.exe нет.",
+  "fix_en": "Apply the playbook again with the Domain OS app ticked.",
+  "fix_ru": "Примените плейбук снова с отмеченным приложением Domain OS."
+ },
+ {
+  "id": "tasks-left-over-task-n",
+  "title_en": "Left-over one-time task",
+  "title_ru": "Оставшаяся одноразовая задача",
+  "meaning_en": "A one-time helper task in the root of Task Scheduler is still there: Domain OS Undo (SYSTEM, one-shot), Domain OS start Explorer or Domain OS Start pins cleanup. Each should remove itself after its single run.",
+  "meaning_ru": "В корне Планировщика заданий осталась одноразовая вспомогательная задача: Domain OS Undo (SYSTEM, one-shot), Domain OS start Explorer или Domain OS Start pins cleanup. Каждая должна удалять себя после единственного запуска.",
+  "fix_en": "A one-time helper that should have removed itself: delete it in Task Scheduler.",
+  "fix_ru": "Это одноразовая задача, которая должна была удалить себя сама: удалите её в Планировщике заданий."
+ },
+ {
+  "id": "tasks-toolbox-autostart-domainscheduler",
+  "title_en": "Toolbox autostart wrong or missing",
+  "title_ru": "Автозапуск Toolbox неверен или отсутствует",
+  "meaning_en": "The Toolbox (%ProgramFiles%\\Domain OS\\DomainScheduler.exe) is installed. FAIL: the task \\DomainScheduler starts another file, or the task is missing although the Domain OS app option was chosen, so the Toolbox does not start with Windows.",
+  "meaning_ru": "Toolbox (%ProgramFiles%\\Domain OS\\DomainScheduler.exe) установлен. FAIL: задача \\DomainScheduler запускает другой файл, или задачи нет, хотя опция приложения Domain OS выбрана, и Toolbox не запускается вместе с Windows.",
+  "fix_en": "Apply the playbook again with the Domain OS app ticked.",
+  "fix_ru": "Примените плейбук снова с отмеченным приложением Domain OS."
+ },
+ {
+  "id": "tasks-weekly-upkeep-last-run",
+  "title_en": "Weekly upkeep has not run for 30 days",
+  "title_ru": "Weekly upkeep не запускалась 30 дней",
+  "meaning_en": "Weekly upkeep (TRIM, component store cleanup) should have run within the last 30 days. WARN: its last run time cannot be read, or it has not run for 30 days (or never, when the task is older than 30 days).",
+  "meaning_ru": "Weekly upkeep (TRIM, очистка хранилища компонентов) должна была запускаться за последние 30 дней. WARN: время последнего запуска не читается, или задача не запускалась 30 дней (или ни разу, если ей больше 30 дней).",
+  "fix_en": "It runs on Sundays, or later, when the PC is idle for 10 minutes. Start it once: Task Scheduler > Domain OS > Weekly upkeep > Run, and leave the PC alone.",
+  "fix_ru": "Она запускается по воскресеньям или позже, когда ПК 10 минут простаивает. Запустите её один раз: Планировщик заданий > Domain OS > Weekly upkeep > Выполнить, и не трогайте ПК."
+ },
+ {
+  "id": "tweaks-boot-timer-tweaks-bcdedit",
+  "title_en": "Boot timer tweaks in bcdedit",
+  "title_ru": "Твики таймера в bcdedit",
+  "meaning_en": "bcdedit /enum {current} shows one or more of useplatformclock, useplatformtick, disabledynamictick, tscsyncpolicy. useplatformclock forces the slow HPET clock (about 1 us per read instead of tens of ns); the others change how Windows uses its timers.",
+  "meaning_ru": "bcdedit /enum {current} показывает один или несколько параметров useplatformclock, useplatformtick, disabledynamictick, tscsyncpolicy. useplatformclock заставляет использовать медленный таймер HPET (около 1 мкс на чтение вместо десятков нс); остальные меняют то, как Windows использует таймеры.",
+  "fix_en": "Put back (as administrator): bcdedit /deletevalue <name> for each value named in the line (for example bcdedit /deletevalue useplatformclock), then restart",
+  "fix_ru": "Вернуть (от администратора): bcdedit /deletevalue <имя> для каждого значения из строки (например bcdedit /deletevalue useplatformclock), затем перезагрузка"
+ },
+ {
+  "id": "tweaks-cacheawarescheduling",
+  "title_en": "CacheAwareScheduling has bit 0x10",
+  "title_ru": "В CacheAwareScheduling стоит бит 0x10",
+  "meaning_en": "CacheAwareScheduling under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel is set with bit 0x10 (the Windows default is the value missing, internally 0x2F). Bit 0x10 asks Windows to empty a program's memory (working set) when its processors change. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "CacheAwareScheduling в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel задан с битом 0x10 (по умолчанию значения нет, внутри это 0x2F). Бит 0x10 заставляет Windows опустошать память программы (рабочий набор) при смене её процессоров. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v CacheAwareScheduling /f, then restart",
+  "fix_ru": "Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v CacheAwareScheduling /f, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-clearpagefileatshutdown",
+  "title_en": "Page file cleared at shutdown",
+  "title_ru": "Файл подкачки очищается при выключении",
+  "meaning_en": "ClearPageFileAtShutdown under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management is not 0. Every shutdown zeroes the page file: slow shutdown and SSD writes, no gaming gain.",
+  "meaning_ru": "ClearPageFileAtShutdown в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management не равен 0. При каждом выключении файл подкачки заполняется нулями: медленное выключение и запись на SSD, для игр выигрыша нет.",
+  "fix_en": "Keep it only if you set it for security. Put back: reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v ClearPageFileAtShutdown /t REG_DWORD /d 0 /f",
+  "fix_ru": "Оставьте, только если вы включили это ради безопасности. Вернуть: reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v ClearPageFileAtShutdown /t REG_DWORD /d 0 /f"
+ },
+ {
+  "id": "tweaks-enablepercpuclocktickscheduling",
+  "title_en": "Per-processor clock tick switched off",
+  "title_ru": "Тик таймера по процессорам выключен",
+  "meaning_en": "EnablePerCpuClockTickScheduling = 2 under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel. It switches off the clock tick per processor: more clock interrupts on the game's cores. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "EnablePerCpuClockTickScheduling = 2 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel. Это выключает тик таймера по отдельным процессорам: больше прерываний таймера на ядрах игры. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v EnablePerCpuClockTickScheduling /f, then restart",
+  "fix_ru": "Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v EnablePerCpuClockTickScheduling /f, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-enableprefetcher",
+  "title_en": "Prefetcher reduced",
+  "title_ru": "Предзагрузка урезана",
+  "meaning_en": "EnablePrefetcher under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters is not 3. Launch prefetch is reduced (bit 0 AppLaunch, bit 1 Activity), so programs and games start slower. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "EnablePrefetcher в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters не равен 3. Предзагрузка урезана (бит 0 AppLaunch, бит 1 Activity), программы и игры запускаются медленнее. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\" /v EnablePrefetcher /t REG_DWORD /d 3 /f",
+  "fix_ru": "Вернуть: reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\" /v EnablePrefetcher /t REG_DWORD /d 3 /f"
+ },
+ {
+  "id": "tweaks-enablesuperfetch",
+  "title_en": "Superfetch value invalid or off",
+  "title_ru": "Значение Superfetch неверно или выключено",
+  "meaning_en": "EnableSuperfetch under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters is 0 or above 3. 0 turns Superfetch off; above 3 the kernel rejects the whole prefetch block. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "EnableSuperfetch в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters равен 0 или больше 3. 0 выключает Superfetch; при значении больше 3 ядро отвергает весь блок настроек предзагрузки. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\" /v EnableSuperfetch /t REG_DWORD /d 3 /f",
+  "fix_ru": "Вернуть: reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters\" /v EnableSuperfetch /t REG_DWORD /d 3 /f"
+ },
+ {
+  "id": "tweaks-fastsenddatagramthreshold",
+  "title_en": "FastSendDatagramThreshold is too low",
+  "title_ru": "FastSendDatagramThreshold слишком мал",
+  "meaning_en": "FastSendDatagramThreshold under HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters is below 1500 (missing means 65536 on this Windows). Game packets bigger than this take the slow send path. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "FastSendDatagramThreshold в HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters меньше 1500 (без значения на этой Windows действует 65536). Игровые пакеты больше этого порога идут медленным путём отправки. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters\" /v FastSendDatagramThreshold /f, then restart",
+  "fix_ru": "Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters\" /v FastSendDatagramThreshold /f, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-forceforegroundboostdecay",
+  "title_en": "ForceForegroundBoostDecay is set",
+  "title_ru": "Задан ForceForegroundBoostDecay",
+  "meaning_en": "ForceForegroundBoostDecay under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel is not 0. The window in front then loses its lasting +2 priority boost, the game included. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "ForceForegroundBoostDecay в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel не равен 0. Тогда окно на переднем плане, в том числе игра, теряет постоянное повышение приоритета на +2. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "The game in front loses its lasting +2 priority boost. Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v ForceForegroundBoostDecay /f",
+  "fix_ru": "Игра на переднем плане теряет постоянное повышение приоритета +2. Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v ForceForegroundBoostDecay /f"
+ },
+ {
+  "id": "tweaks-globaltimerresolutionrequests",
+  "title_en": "Global timer resolution requests are on",
+  "title_ru": "Глобальные запросы разрешения таймера включены",
+  "meaning_en": "GlobalTimerResolutionRequests = 1 under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel. One program's timer request then counts for the whole PC: more wake-ups, no measured gain (games ask for the timer they need themselves). Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "GlobalTimerResolutionRequests = 1 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel. Запрос таймера одной программы тогда действует на весь ПК: больше пробуждений, измеримого выигрыша нет (игры сами запрашивают нужный им таймер). Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v GlobalTimerResolutionRequests /f, then restart",
+  "fix_ru": "Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v GlobalTimerResolutionRequests /f, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-left-from-domain-os-2-5-4-2-5-5",
+  "title_en": "Long DPC threshold left from Domain OS 2.5.4/2.5.5",
+  "title_ru": "Порог длинных DPC остался от Domain OS 2.5.4/2.5.5",
+  "meaning_en": "LongDpcRuntimeThreshold = 50 or LongDpcQueueThreshold = 2 under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel. Domain OS 2.5.4-2.5.5 wrote these values; they had no measured effect and were removed in 2.5.6. The install removes them while they still hold exactly these numbers.",
+  "meaning_ru": "LongDpcRuntimeThreshold = 50 или LongDpcQueueThreshold = 2 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel. Эти значения записывал Domain OS 2.5.4-2.5.5; измеримого эффекта у них не было, в 2.5.6 их убрали. Установка удаляет их, пока в них именно эти числа.",
+  "fix_en": "Left from Domain OS 2.5.4/2.5.5 (no measured effect, removed in 2.5.6). Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v <name> /f (LongDpcRuntimeThreshold or LongDpcQueueThreshold, as named in the line), then restart. Applying the current playbook also removes them.",
+  "fix_ru": "Осталось от Domain OS 2.5.4/2.5.5 (измеримого эффекта нет, убрано в 2.5.6). Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v <имя> /f (LongDpcRuntimeThreshold или LongDpcQueueThreshold, как в строке), затем перезагрузка. Применение текущего плейбука тоже их удаляет."
+ },
+ {
+  "id": "tweaks-maxnumrsscpus",
+  "title_en": "RSS limited to one core",
+  "title_ru": "RSS ограничен одним ядром",
+  "meaning_en": "MaxNumRssCpus under HKLM\\SYSTEM\\CurrentControlSet\\Services\\Ndis\\Parameters is below 2: all network receive work runs on one core. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "MaxNumRssCpus в HKLM\\SYSTEM\\CurrentControlSet\\Services\\Ndis\\Parameters меньше 2: вся обработка приёма сети идёт на одном ядре. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Ndis\\Parameters\" /v MaxNumRssCpus /f, then restart",
+  "fix_ru": "Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Ndis\\Parameters\" /v MaxNumRssCpus /f, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-memory-cleaners",
+  "title_en": "Memory cleaner found",
+  "title_ru": "Найден очиститель памяти",
+  "meaning_en": "A running memory cleaner (Intelligent standby list cleaner / ISLC, memreduct) or a scheduled task that runs EmptyStandbyList, ISLC or memreduct was found. Purging the standby list drops the file cache (the game reads it from disk again) and emptying working sets trims the running game.",
+  "meaning_ru": "Найден работающий очиститель памяти (Intelligent standby list cleaner / ISLC, memreduct) или задача планировщика, которая запускает EmptyStandbyList, ISLC или memreduct. Очистка резервного списка выбрасывает файловый кэш (игра снова читает данные с диска), а очистка рабочих наборов урезает память работающей игры.",
+  "fix_en": "Remove them or turn their auto-clean off.",
+  "fix_ru": "Удалите их или выключите в них автоочистку."
+ },
+ {
+  "id": "tweaks-memory-compression",
+  "title_en": "Memory compression is off",
+  "title_ru": "Сжатие памяти выключено",
+  "meaning_en": "Get-MMAgent reports MemoryCompression off. Compressed pages are far cheaper than the page file on disk, so with it off Windows pages out to disk sooner.",
+  "meaning_ru": "Get-MMAgent сообщает, что MemoryCompression выключено. Сжатые страницы гораздо дешевле файла подкачки на диске, поэтому без сжатия Windows раньше выгружает память на диск.",
+  "fix_en": "Compressed pages are far cheaper than the page file on disk. Put back (PowerShell as administrator): Enable-MMAgent -MemoryCompression, then restart",
+  "fix_ru": "Сжатые страницы гораздо дешевле файла подкачки на диске. Вернуть (PowerShell от администратора): Enable-MMAgent -MemoryCompression, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-mmcss-nolazymode",
+  "title_en": "MMCSS NoLazyMode is set",
+  "title_ru": "Задан MMCSS NoLazyMode",
+  "meaning_en": "NoLazyMode under HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile is not 0. With it MMCSS stops detecting starved threads and drops its own threads to priority 1-7 every period. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "NoLazyMode в HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile не равен 0. С ним MMCSS перестаёт замечать голодающие потоки и каждый период опускает свои потоки до приоритета 1-7. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Harmful: MMCSS stops detecting starved threads and drops its own threads to priority 1-7 every period. Put back: reg delete \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\" /v NoLazyMode /f",
+  "fix_ru": "Вредно: MMCSS перестаёт замечать голодающие потоки и каждый период опускает свои потоки до приоритета 1-7. Вернуть: reg delete \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\" /v NoLazyMode /f"
+ },
+ {
+  "id": "tweaks-network-boosters-running-at-the-same-time",
+  "title_en": "Several network boosters running",
+  "title_ru": "Одновременно работают несколько сетевых ускорителей",
+  "meaning_en": "Two or more of ExitLag, GearUP Booster, NoPing, WTFast, LagoFast and Mudfish run at the same time (found by their services or processes). Each hooks the network with its own driver and picks its own route: two at once can work against each other.",
+  "meaning_ru": "Одновременно работают две или больше программы из ExitLag, GearUP Booster, NoPing, WTFast, LagoFast и Mudfish (найдены по службам или процессам). Каждая перехватывает сеть своим драйвером и выбирает свой маршрут: две сразу могут мешать друг другу.",
+  "fix_en": "Keep one, close the other and take it out of autostart.",
+  "fix_ru": "Оставьте одну, другую закройте и уберите из автозапуска."
+ },
+ {
+  "id": "tweaks-p-plugged-in",
+  "title_en": "Processor power setting changed (plugged in)",
+  "title_ru": "Изменена настройка питания процессора (от сети)",
+  "meaning_en": "The check reads the plugged-in (AC) values of the active power plan with powercfg /qh. Processor boost mode (PERFBOOSTMODE) must be 1 or 2: on AMD every other value turns the CPU boost off in hardware (amdppm.sys). Processor idle disable (IDLEDISABLE) must be 0: otherwise cores never sleep, which leaves less power and heat budget for boost on the game cores.",
+  "meaning_ru": "Проверка читает значения активной схемы питания при работе от сети (AC) через powercfg /qh. Режим ускорения процессора (PERFBOOSTMODE) должен быть 1 или 2: на AMD любое другое значение выключает буст процессора аппаратно (amdppm.sys). Запрет простоя процессора (IDLEDISABLE) должен быть 0: иначе ядра никогда не засыпают, и для буста на ядрах игры остаётся меньше запаса по мощности и нагреву.",
+  "fix_en": "Processor boost mode: Put back: powercfg /setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2; powercfg /setactive scheme_current. Processor idle disable: Put back: powercfg /setacvalueindex scheme_current sub_processor IDLEDISABLE 0; powercfg /setactive scheme_current",
+  "fix_ru": "Режим ускорения процессора: вернуть: powercfg /setacvalueindex scheme_current sub_processor PERFBOOSTMODE 2; powercfg /setactive scheme_current. Запрет простоя: вернуть: powercfg /setacvalueindex scheme_current sub_processor IDLEDISABLE 0; powercfg /setactive scheme_current"
+ },
+ {
+  "id": "tweaks-page-file",
+  "title_en": "Page file missing or too small",
+  "title_ru": "Файла подкачки нет или он слишком мал",
+  "meaning_en": "Page file is not system managed and either there is none, or its fixed maximum is below 4 GB. Without a page file games can crash when memory runs out and no crash dumps are written. A small fixed page file can end in \"out of memory\" while RAM still looks free.",
+  "meaning_ru": "Файл подкачки не управляется системой, и его либо нет, либо его фиксированный максимум меньше 4 ГБ. Без файла подкачки игры могут вылетать при нехватке памяти, а дампы сбоев не пишутся. Маленький фиксированный файл подкачки может дать «out of memory», хотя ОЗУ ещё выглядит свободной.",
+  "fix_en": "Put back: System properties > Advanced > Performance > Virtual memory > System managed size, then restart",
+  "fix_ru": "Вернуть: Свойства системы > Дополнительно > Быстродействие > Виртуальная память > Размер по выбору системы, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-processor-security-workarounds-featuresettingsov",
+  "title_en": "Spectre / Meltdown protection switched off",
+  "title_ru": "Защита от Spectre / Meltdown выключена",
+  "meaning_en": "FeatureSettingsOverride and FeatureSettingsOverrideMask under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management are both set and switch off protection against Spectre / Meltdown (bits 1 or 2 in both, KB4073119). On current processors that gains next to nothing, and an anti-cheat may object. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "FeatureSettingsOverride и FeatureSettingsOverrideMask в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management заданы оба и выключают защиту от Spectre / Meltdown (биты 1 или 2 в обоих, KB4073119). На современных процессорах это почти ничего не даёт, а античит может это не принять. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Another tool switched off protection against Spectre / Meltdown. Put back the Windows default: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v FeatureSettingsOverride /f and the same for FeatureSettingsOverrideMask, then restart",
+  "fix_ru": "Защиту от Spectre / Meltdown выключила другая программа. Вернуть значение Windows по умолчанию: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v FeatureSettingsOverride /f и то же для FeatureSettingsOverrideMask, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-receive-side-scaling-global",
+  "title_en": "Receive-side scaling is off",
+  "title_ru": "Receive-side scaling выключен",
+  "meaning_en": "Get-NetOffloadGlobalSetting reports ReceiveSideScaling other than Enabled: network receive work is not spread over several cores for any adapter.",
+  "meaning_ru": "Get-NetOffloadGlobalSetting сообщает ReceiveSideScaling не Enabled: обработка приёма сети не распределяется по нескольким ядрам ни у одного адаптера.",
+  "fix_en": "Put back (PowerShell as administrator): Set-NetOffloadGlobalSetting -ReceiveSideScaling Enabled",
+  "fix_ru": "Вернуть (PowerShell от администратора): Set-NetOffloadGlobalSetting -ReceiveSideScaling Enabled"
+ },
+ {
+  "id": "tweaks-ssd-trim-ntfs",
+  "title_en": "SSD TRIM is off",
+  "title_ru": "TRIM для SSD выключен",
+  "meaning_en": "fsutil behavior query DisableDeleteNotify reports NTFS DisableDeleteNotify = 1: TRIM is off. Without TRIM the SSD slows down over time and the weekly retrim does nothing.",
+  "meaning_ru": "fsutil behavior query DisableDeleteNotify показывает NTFS DisableDeleteNotify = 1: TRIM выключен. Без TRIM SSD со временем замедляется, а еженедельный retrim ничего не делает.",
+  "fix_en": "Put back (as administrator): fsutil behavior set DisableDeleteNotify NTFS 0",
+  "fix_ru": "Вернуть (от администратора): fsutil behavior set DisableDeleteNotify NTFS 0"
+ },
+ {
+  "id": "tweaks-sysmain-service",
+  "title_en": "SysMain is not running",
+  "title_ru": "SysMain не работает",
+  "meaning_en": "SysMain must be installed, with start type Automatic and running. WARN: the service is not installed at all, or its start type or state differs. Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Domain OS keeps SysMain on.",
+  "meaning_ru": "SysMain должна быть установлена, с типом запуска «Автоматически» и запущена. WARN: службы нет вовсе, или её тип запуска или состояние другие. Без SysMain Windows теряет сжатие памяти и предзагрузку при запуске программ и ничего не выигрывает. Domain OS оставляет SysMain включённой.",
+  "fix_en": "Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Put back: services.msc > SysMain > Startup type Automatic > Start.",
+  "fix_ru": "Без SysMain Windows теряет сжатие памяти и предзагрузку и ничего не выигрывает. Вернуть: services.msc > SysMain > Тип запуска «Автоматически» > Запустить."
+ },
+ {
+  "id": "tweaks-the-queue-only-fills-when",
+  "title_en": "Mouse or keyboard input queue made small",
+  "title_ru": "Очередь ввода мыши или клавиатуры уменьшена",
+  "meaning_en": "MouseDataQueueSize (mouclass) or KeyboardDataQueueSize (kbdclass) under HKLM\\SYSTEM\\CurrentControlSet\\Services\\<driver>\\Parameters is set between 1 and 99. The queue only fills when the PC is busy: a small one loses input then and makes nothing faster. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "MouseDataQueueSize (mouclass) или KeyboardDataQueueSize (kbdclass) в HKLM\\SYSTEM\\CurrentControlSet\\Services\\<драйвер>\\Parameters задан от 1 до 99. Очередь заполняется только когда ПК занят: маленькая очередь тогда теряет ввод и ничего не ускоряет. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters\" /v MouseDataQueueSize /f (or \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters\" /v KeyboardDataQueueSize /f), then restart",
+  "fix_ru": "Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters\" /v MouseDataQueueSize /f (или \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\kbdclass\\Parameters\" /v KeyboardDataQueueSize /f), затем перезагрузка"
+ },
+ {
+  "id": "tweaks-threaddpcenable",
+  "title_en": "Threaded DPCs are switched off",
+  "title_ru": "Потоковые DPC выключены",
+  "meaning_en": "ThreadDpcEnable = 0 under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel. Driver work that Windows can normally interrupt (threaded DPCs) then runs without a break on top of the thread it stopped, the game's included. Domain OS itself sets none of these values: another tool or an older tweak wrote it.",
+  "meaning_ru": "ThreadDpcEnable = 0 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel. Работа драйверов, которую Windows обычно может прерывать (потоковые DPC), тогда выполняется без перерыва поверх остановленного потока, в том числе потока игры. Сам Domain OS это значение не задаёт: его записала другая программа или старый твик.",
+  "fix_en": "Put back: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v ThreadDpcEnable /f, then restart",
+  "fix_ru": "Вернуть: reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel\" /v ThreadDpcEnable /f, затем перезагрузка"
+ },
+ {
+  "id": "tweaks-windows-list-of-vulnerable-drivers-vulnerabledri",
+  "title_en": "Vulnerable driver blocklist is off",
+  "title_ru": "Список уязвимых драйверов выключен",
+  "meaning_en": "VulnerableDriverBlocklistEnable = 0 under HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config. Windows no longer refuses drivers known to be abused (with memory integrity on it uses the list anyway). Neither Domain OS nor Toolbox sets this.",
+  "meaning_ru": "VulnerableDriverBlocklistEnable = 0 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config. Windows больше не отказывает драйверам, которые известны как используемые во вред (при включённой целостности памяти список применяется всё равно). Ни Domain OS, ни Toolbox это не задают.",
+  "fix_en": "Put back: reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config\" /v VulnerableDriverBlocklistEnable /t REG_DWORD /d 1 /f, then restart",
+  "fix_ru": "Вернуть: reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config\" /v VulnerableDriverBlocklistEnable /t REG_DWORD /d 1 /f, затем перезагрузка"
+ },
+ {
+  "id": "undo-dry-run-of-undo-whatif",
+  "title_en": "Undo dry run did not finish",
+  "title_ru": "Пробный прогон отката не завершился",
+  "meaning_en": "The check runs Undo-DomainOS.ps1 -WhatIf, which only shows what Undo would do and changes nothing. It gave no answer within 4 minutes, so it is unknown whether Undo would work.",
+  "meaning_ru": "Проверка запускает Undo-DomainOS.ps1 -WhatIf: он только показывает, что сделал бы откат, и ничего не меняет. Ответа не было 4 минуты, поэтому неизвестно, сработал бы откат.",
+  "fix_en": "Run Undo Domain OS with -WhatIf by hand to see where it stops.",
+  "fix_ru": "Запустите Undo Domain OS с -WhatIf вручную и посмотрите, где он останавливается."
+ },
+ {
+  "id": "undo-saved-state-f",
+  "title_en": "Saved state for Undo missing or unusable",
+  "title_ru": "Сохранённое состояние для отката отсутствует или непригодно",
+  "meaning_en": "Undo puts Windows back from %ProgramData%\\Domain OS\\Undo\\state.json and its second copy of the original, state.original.json. FAIL \"there\": the file is missing although Domain OS is applied. FAIL \"written by Domain OS\": the file is a link or its owner is not trusted, so Undo refuses it. FAIL \"readable\": the JSON is damaged or cut short.",
+  "meaning_ru": "Откат возвращает Windows по файлу %ProgramData%\\Domain OS\\Undo\\state.json и его второй копии исходного состояния state.original.json. FAIL «there»: файла нет, хотя Domain OS установлен. FAIL «written by Domain OS»: файл является ссылкой или у него недоверенный владелец, откат его не примет. FAIL «readable»: JSON повреждён или обрезан.",
+  "fix_en": "Missing: Without it Undo cannot put Windows back. Apply the playbook again only if you are sure the PC is still as it was before Domain OS; otherwise ask for help. Refused: Undo will not use it. Apply the playbook again: it repairs the folder. Not readable: state.original.json is a second copy of the original: ask for help before deleting anything.",
+  "fix_ru": "Нет файла: без него откат не сможет вернуть Windows. Применяйте плейбук снова, только если уверены, что ПК всё ещё в состоянии до Domain OS; иначе обратитесь за помощью. Файл отвергнут: откат его не использует. Примените плейбук снова, он починит папку. Не читается: state.original.json это вторая копия исходного состояния; обратитесь за помощью, прежде чем что-то удалять."
+ },
+ {
+  "id": "undo-tool-f",
+  "title_en": "Undo tool missing or untrusted",
+  "title_ru": "Инструмент отката отсутствует или недоверенный",
+  "meaning_en": "Undo Domain OS needs its scripts in %ProgramFiles%\\Domain OS\\Tools (Undo-DomainOS.ps1 and the files it uses). FAIL \"in ...\": a file is missing, although Domain OS is installed. FAIL \"trusted owner\": the file is not owned by SYSTEM, Administrators or TrustedInstaller, so Undo will not use it.",
+  "meaning_ru": "Откату Domain OS нужны его скрипты в %ProgramFiles%\\Domain OS\\Tools (Undo-DomainOS.ps1 и файлы, которые он использует). FAIL «in ...»: файла нет, хотя Domain OS установлен. FAIL «trusted owner»: владелец файла не SYSTEM, Administrators или TrustedInstaller, поэтому откат его не использует.",
+  "fix_en": "Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`): it installs the tools first, before any change.",
+  "fix_ru": "Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`): он ставит инструменты первыми, до любых изменений."
+ },
+ {
+  "id": "undo-undo-allowlist-txt-does-not-cover-everything-the",
+  "title_en": "Undo allow-list incomplete",
+  "title_ru": "Список разрешённого отката неполный",
+  "meaning_en": "undo-allowlist.txt next to Undo lists every registry value, service and task Undo may put back. It is written from the task files at the install. FAIL: some changes of the playbook are not on it, so Undo would refuse to restore them.",
+  "meaning_ru": "undo-allowlist.txt рядом с откатом перечисляет каждое значение реестра, службу и задачу, которые откат может вернуть. Он пишется из файлов задач при установке. FAIL: часть изменений плейбука в нём нет, и откат отказался бы их возвращать.",
+  "fix_en": "Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`): it writes the list from its task files.",
+  "fix_ru": "Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`): он пишет список из своих файлов задач."
+ },
+ {
+  "id": "undo-undo-allowlist-txt-lists-domain-os-own-record",
+  "title_en": "Undo allow-list names Domain OS' own record",
+  "title_ru": "Список отката называет собственную запись Domain OS",
+  "meaning_en": "HKLM\\SOFTWARE\\Domain OS is Domain OS' own record (options, version), not a Windows setting. FAIL: undo-allowlist.txt lists something under it, which Undo must never write back.",
+  "meaning_ru": "HKLM\\SOFTWARE\\Domain OS — собственная запись Domain OS (опции, версия), а не настройка Windows. FAIL: в undo-allowlist.txt есть что-то под этим ключом, а откат никогда не должен это записывать.",
+  "fix_en": "Apply the playbook again (AME Wizard with `Domain-OS-<version>.apbx`): it writes a clean list.",
+  "fix_ru": "Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`): он пишет чистый список."
+ },
+ {
+  "id": "undo-undo-dry-run",
+  "title_en": "Undo dry run reports a problem",
+  "title_ru": "Пробный прогон отката сообщает о проблеме",
+  "meaning_en": "Result of Undo-DomainOS.ps1 -WhatIf. WARN: a saved item is unknown to this Undo (\"Skipped ... not put back\"), usually saved by a newer or older version. FAIL \"no failure\": a FAILED line, Undo would not put that item back. FAIL \"exit code 0\": the dry run ended with another exit code without a FAILED line; the last output lines are shown.",
+  "meaning_ru": "Результат Undo-DomainOS.ps1 -WhatIf. WARN: этому откату незнаком сохранённый пункт («Skipped ... not put back»), обычно его сохранила другая версия. FAIL «no failure»: строка FAILED, этот пункт откат не вернул бы. FAIL «exit code 0»: прогон завершился с другим кодом без строки FAILED; показаны последние строки вывода.",
+  "fix_en": "WARN: Undo would keep the saved state and say so. Apply the newest Domain OS: its Undo knows every released version. FAIL (FAILED line): Undo would not put this back: run the check again after a restart; if it stays, apply the playbook again (the original state is kept) or ask for help. FAIL (exit code): run Undo Domain OS with -WhatIf by hand to see the error, and send the report when you ask for help.",
+  "fix_ru": "WARN: откат сохранит состояние и сообщит об этом. Поставьте новейший Domain OS: его откат знает все выпущенные версии. FAIL (строка FAILED): откат это не вернул бы; запустите проверку снова после перезагрузки; если не ушло, примените плейбук снова (исходное состояние сохраняется) или обратитесь за помощью. FAIL (код выхода): запустите Undo Domain OS с -WhatIf вручную, чтобы увидеть ошибку, и приложите отчёт, когда просите помощи."
+ },
+ {
+  "id": "undo-undo-s-allow-list-does-not-cover-everything-the",
+  "title_en": "Undo allow-list is incomplete",
+  "title_ru": "Список разрешённого для отката неполный",
+  "meaning_en": "Undo only restores registry values, services and tasks that are on its allow-list (undo-allowlist.txt, built from the task files). The check compares that list with every value, service and task in expected.json; the found text lists up to ten items missing from it. Undo would not put those items back.",
+  "meaning_ru": "Откат возвращает только значения реестра, службы и задачи из своего списка разрешённого (undo-allowlist.txt, собирается из файлов задач). Проверка сравнивает этот список со всеми значениями, службами и задачами в expected.json; в поле found до десяти пунктов, которых в нём нет. Эти пункты откат бы не вернул.",
+  "fix_en": "Apply the playbook again: it writes the list from its task files.",
+  "fix_ru": "Примените плейбук снова: он запишет список из своих файлов задач."
+ },
+ {
+  "id": "undo-undo-s-allow-list-lists-domain-os-own-record",
+  "title_en": "Undo allow-list contains Domain OS' own record",
+  "title_ru": "В списке отката есть собственная запись Domain OS",
+  "meaning_en": "The allow-list must not hold anything under HKLM\\SOFTWARE\\Domain OS: that key is Domain OS' own record (options and so on), not a Windows setting to restore. Lines there point to a damaged or hand-edited list.",
+  "meaning_ru": "В списке разрешённого не должно быть ничего из HKLM\\SOFTWARE\\Domain OS: это собственная запись Domain OS (опции и прочее), а не настройка Windows, которую нужно возвращать. Такие строки означают, что список повреждён или правился вручную.",
+  "fix_en": "Apply the playbook again: it writes the list from its task files.",
+  "fix_ru": "Примените плейбук снова: он запишет список из своих файлов задач."
+ }
+]
