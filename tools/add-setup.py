@@ -3,14 +3,16 @@
 Puts Domain OS Setup into an update list, next to "toolbox" and "playbook" (Setup reads the "setup" entry; Toolbox
 ignores it).
 
-  add-setup.py <exe> <version> --stable --site <gh-pages checkout> [--upload] [--notes-en T] [--notes-ru T]
-  add-setup.py <exe> <version> --test <release tag in DomainOS-test> --site <gh-pages checkout> [--notes-en T] [--notes-ru T]
+  add-setup.py <exe> <Domain OS version> --stable --site <gh-pages checkout> [--upload] [--notes-en T] [--notes-ru T]
+  add-setup.py <exe> <Domain OS version> --test <release tag in DomainOS-test> --site <gh-pages checkout> [--notes-en T] [--notes-ru T]
 
 --stable: the exe is a file of the public release v<version> of 6kane1/DomainOS (--upload puts it there with gh);
           update/stable-native.json gets "setup" {version, url, sha256, size, notes_*} and is signed again.
 --test:   the exe is sealed with the tester key (setup-<version>.bin) and uploaded to that pre-release of the PRIVATE
           6kane1/DomainOS-test; update/test-native.bin gets a sealed "setup" entry (GitHub API url + the read-only
           download token), is sealed again and signed. Setup offers it only with a saved tester key (Toolbox's setting).
+The entry's "version" is the Domain OS version inside; "setup_version" is Setup's own (setup/VERSION, or
+--setup-version X). The file is DomainOS-Setup.exe, without a number.
 Notes: one point per line, "title: text". The token and the key are never printed. Then commit and push the site.
 """
 import hashlib, importlib.util, json, os, subprocess, sys, tempfile
@@ -34,22 +36,23 @@ def main():
     exe, version = sys.argv[1], sys.argv[2]
     site = arg('--site')
     if not site or not os.path.isdir(os.path.join(site, 'update')): sys.exit('--site <gh-pages checkout> is needed')
+    sver = arg('--setup-version') or open(os.path.join(HERE, '..', 'setup', 'VERSION')).read().strip()
     data = open(exe, 'rb').read()
     if data[:2] != b'MZ': sys.exit('not a program: ' + exe)
     en = arg('--notes-en', f'Domain OS {version}: see the changelog on the site.')
     ru = arg('--notes-ru', f'Domain OS {version}: список изменений на сайте.')
     if '--stable' in sys.argv:
-        name = f'DomainOS-Setup-{version}.exe'
+        name = 'DomainOS-Setup.exe'
         if os.path.basename(exe) != name: sys.exit(f'the file must be named {name}')
         if '--upload' in sys.argv:
             subprocess.run(['gh', 'release', 'upload', f'v{version}', exe, '-R', '6kane1/DomainOS', '--clobber'], check=True)
         path = os.path.join(site, 'update', 'stable-native.json')
         feed = json.load(open(path, encoding='utf-8'))
-        feed['setup'] = {'version': version, 'url': f'https://github.com/6kane1/DomainOS/releases/download/v{version}/{name}',
+        feed['setup'] = {'version': version, 'setup_version': sver, 'url': f'https://github.com/6kane1/DomainOS/releases/download/v{version}/{name}',
                          'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data), 'notes_en': en, 'notes_ru': ru}
         json.dump(feed, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         subprocess.run([ptb.SIGN, path], check=True)
-        print('stable feed: setup', version, 'sha256', feed['setup']['sha256'])
+        print('stable feed: setup', sver, 'with Domain OS', version, 'sha256', feed['setup']['sha256'])
         return
     tag = arg('--test')
     if not tag: sys.exit('--stable or --test <tag>')
@@ -64,12 +67,12 @@ def main():
     aid = subprocess.run(['gh', 'api', f'repos/{ptb.REPO}/releases/tags/{tag}', '--jq',
                           f'.assets[] | select(.name=="{os.path.basename(binf)}") | .id'], check=True, capture_output=True, text=True).stdout.strip()
     if not aid.isdigit(): sys.exit('asset id not found')
-    feed['setup'] = {'version': version, 'sealed': True, 'url': f'https://api.github.com/repos/{ptb.REPO}/releases/assets/{aid}',
+    feed['setup'] = {'version': version, 'setup_version': sver, 'sealed': True, 'url': f'https://api.github.com/repos/{ptb.REPO}/releases/assets/{aid}',
                      'token': token, 'sha256': hashlib.sha256(open(binf, 'rb').read()).hexdigest(), 'size': os.path.getsize(binf),
                      'notes_en': en, 'notes_ru': ru}
     open(path, 'wb').write(ptb.seal(json.dumps(feed, ensure_ascii=False).encode(), key))
     subprocess.run([ptb.SIGN, path], check=True)
-    print('test feed now: toolbox', (feed.get('toolbox') or {}).get('version'), '| playbook', (feed.get('playbook') or {}).get('version'), '| setup', version)
+    print('test feed now: toolbox', (feed.get('toolbox') or {}).get('version'), '| playbook', (feed.get('playbook') or {}).get('version'), '| setup', sver, 'with Domain OS', version)
 
 
 if __name__ == '__main__':

@@ -21,7 +21,7 @@ K='HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 "$W" reg add "$K" /v CurrentBuild /d 26200 /f >/dev/null 2>&1
 "$W" reg add "$K" /v DisplayVersion /d 25H2 /f >/dev/null 2>&1
 "$W" reg add "$K" /v UBR /t REG_DWORD /d 7462 /f >/dev/null 2>&1
-EXE=$(ls -t "$HERE"/../out/DomainOS-Setup-*.exe | head -1)
+EXE=$(ls "$HERE"/../out/DomainOS-Setup.exe)
 shot() { python3 "$HERE/xshot24.py" "$OUT/$1.png" > /dev/null 2>&1 && python3 -c "from PIL import Image;Image.open('$OUT/$1.png').crop((320,140,1600,940)).save('$OUT/$1.png')"; }
 click() { "$W" "$LAB/labprobe.exe" click "$1" "$2" > /dev/null 2>&1; sleep 1.2; }
 # The sections of a PC that has Domain OS: a history line and a saved state are planted, Check cannot run here (no PowerShell).

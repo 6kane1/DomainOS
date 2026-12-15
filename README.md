@@ -212,7 +212,7 @@ If you can show a measured, repeatable improvement for something on this list, o
 
 ## How to use
 1. Install a clean Windows 11 Pro, 25H2 or 26H2. **Before the first connection to the internet** run `extras/No-WU-Drivers.reg`: otherwise Windows Update installs its own drivers before Domain OS can forbid it. Then finish Windows Update and restart.
-2. Download `DomainOS-Setup-<version>.exe` and run it. Defender stays on: Setup does not need it switched off.
+2. Download `DomainOS-Setup.exe` and run it. Defender stays on: Setup does not need it switched off.
 3. Setup checks the PC (nothing is changed by the check). Choose the options and press **Install**.
 4. Restart. Setup opens once by itself, runs the app clean-up for this account and the quick check. Drivers: the **Drivers guide** button in the Check tab.
 5. After a Windows update (a new build or cumulative update number) Setup opens at the next sign-in and offers **Install again** with the same options, so the update cannot leave Domain OS half applied. **Not now** keeps it quiet for that build.
@@ -220,7 +220,7 @@ If you can show a measured, repeatable improvement for something on this list, o
 Later, Start > Domain OS > **Domain OS Setup** changes the options, checks, updates and undoes Domain OS.
 
 ## Domain OS Setup
-One exe, `DomainOS-Setup-<version>.exe`, with the playbook inside. It is the only way to install, check, update and undo Domain OS. Before any change it copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe`; Start > Domain OS holds two shortcuts, **Domain OS Setup** and **Domain OS Toolbox**. On a PC without Domain OS only the Setup tab is open. The window follows the Windows display language: Russian or English.
+One exe, `DomainOS-Setup.exe`, with the playbook inside. It is the only way to install, check, update and undo Domain OS. Before any change it copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe`; Start > Domain OS holds two shortcuts, **Domain OS Setup** and **Domain OS Toolbox**. On a PC without Domain OS only the Setup tab is open. The window follows the Windows display language: Russian or English.
 
 - **Setup:** the PC check (Windows 11 Pro 25H2 / 26H2, administrator, no restart pending, disk space, internet, power, an earlier Domain OS), the options and **Install**. On a PC with Domain OS it shows the current options: change them and press **Apply**, or **Revert** to go back to what is applied. While the install runs the PC does not go to sleep and Windows asks before a restart. After the install restart Setup opens once by itself, runs the app clean-up for this account and the quick check.
 - **Check:** shows the last result. **Check** runs the quick check, **Full** adds DISM and sfc, **Archive** puts one zip for the help channel on the desktop with the user name, PC name and SID replaced. Buttons **Drivers guide** and **What's new**. See [Checking](#checking).
@@ -240,7 +240,7 @@ One exe, `DomainOS-Setup-<version>.exe`, with the playbook inside. It is the onl
 **How it runs the playbook.** `tools/gen-setup.py` turns `main.yml` and its task files into `playbook/Executables/setup-plan.json` at build time, and `playbook/Executables/Run-Setup.ps1` runs that plan: HKCU values for every user profile and the Default profile, services through the service manager and their Start value, scripts without `runas` as TrustedInstaller, `errorAction` Halt / Log / Ignore, `handleExitCodes`. The progress is in `%ProgramData%\Domain OS\Setup\progress.json`, the log in `%ProgramData%\Domain OS\Logs\setup.log`. `setup/lab/setuplab.sh` clicks through the pages under Wine for screenshots (Wine has no PowerShell 5.1, so the install itself is tested on Windows: `.github/workflows/setup.yml` builds the exe and runs install, update and undo on a Windows runner).
 
 ## Build from source
-`setup/build.sh` builds `setup/out/DomainOS-Setup-<version>.exe`: it writes `playbook/Executables/expected.json` with `tools/gen-expected.py` (the list of every change, with file and line, that the check compares the PC with) and `setup-plan.json` with `tools/gen-setup.py`, packs the playbook folder into the exe and builds the window with the Toolbox look (its theme, fonts and title bar; llvm-mingw, as for Toolbox). The Toolbox exe travels inside: the build needs it as `playbook/Executables/DomainScheduler.exe`.
+`setup/build.sh` builds `setup/out/DomainOS-Setup.exe`: it writes `playbook/Executables/expected.json` with `tools/gen-expected.py` (the list of every change, with file and line, that the check compares the PC with) and `setup-plan.json` with `tools/gen-setup.py`, packs the playbook folder into the exe and builds the window with the Toolbox look (its theme, fonts and title bar; llvm-mingw, as for Toolbox). The Toolbox exe travels inside: the build needs it as `playbook/Executables/DomainScheduler.exe`.
 
 `./build.sh` (needs `7zr` and Python 3 with PyYAML): checks the task files and every PowerShell script, writes `expected.json` (the build also stops when `Tasks/options.yml` does not record exactly the options of `playbook.conf`), then packs `playbook/` into a 7z archive with the password `malte`, as AME Wizard expects.
 
@@ -252,7 +252,7 @@ One exe, `DomainOS-Setup-<version>.exe`, with the playbook inside. It is the onl
 
 **Proof that a Toolbox exe is built from this source:** Toolbox is built on GitHub's own machines by `.github/workflows/toolbox-build.yml` (tests first), and every exe gets a signed build-provenance attestation. The workflow cross-builds the native exe on ubuntu-latest with the pinned toolchain (`.github/actions/native-toolchain`, llvm-mingw checked by SHA-256), the crates exactly as in `Cargo.lock` (`--locked`) and build paths taken out of the exe (`--remap-path-prefix`), and also attests an SPDX SBOM made by `tools/make-sbom-native.py` (the crates, Dear ImGui, the fonts, the build tools). Check any copy with the GitHub CLI: `gh attestation verify DomainOS-Toolbox-2.1.0.exe -R 6kane1/DomainOS` — it names the workflow and the exact commit; a file changed by even one byte fails.
 
-**Proof that the playbook archive is built from this source:** `Domain-OS-<version>.apbx` is built by `.github/workflows/apbx-build.yml` on GitHub's machines: it takes the attested Toolbox exe (and checks its attestation), runs the whole test suite, packs and attests the archive. Check it with `gh attestation verify Domain-OS-2.5.12.apbx -R 6kane1/DomainOS`. The archive is encrypted with a random salt, so a rebuild never has the same SHA-256: the attestation binds the published file.
+**Proof that the playbook archive is built from this source:** `Domain-OS-<version>.apbx` is built by `.github/workflows/apbx-build.yml` on GitHub's machines: it takes the attested Toolbox exe (and checks its attestation), runs the whole test suite, packs and attests the archive. Check it with `gh attestation verify Domain-OS-2.5.13.apbx -R 6kane1/DomainOS`. The archive is encrypted with a random salt, so a rebuild never has the same SHA-256: the attestation binds the published file.
 
 ## Team
 

@@ -317,7 +317,13 @@ const FileEntry* FindFile(const std::string& path)
 // the plan, the options and their texts
 // ================================================================================================================
 json::Value g_plan;
-std::string g_version;
+std::string g_version;   // the Domain OS (playbook) version inside this exe
+#ifndef DOS_SETUP_VERSION
+#define DOS_SETUP_VERSION "0.0.0"
+#endif
+/// 15.12.2026 owner: Setup is its own program, installed once, named just "Domain OS Setup" (DomainOS-Setup.exe) with
+/// its own version (setup/VERSION, from 1.0.0), shown inside next to the Domain OS version it installs.
+const std::string kSetupVer = DOS_SETUP_VERSION;
 std::set<std::string> g_builds;
 struct Option {
 	std::string name, text;
@@ -1095,6 +1101,7 @@ void InstallThread(std::string options)
 		multi += L'\0';
 		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"OfferedOptions", REG_MULTI_SZ, multi.data(), (DWORD)(multi.size() * sizeof(wchar_t)));
 		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"Version", REG_SZ, W(g_version).c_str(), (DWORD)((g_version.size() + 1) * sizeof(wchar_t)));
+		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"SetupVersion", REG_SZ, W(kSetupVer).c_str(), (DWORD)((kSetupVer.size() + 1) * sizeof(wchar_t)));
 		WIN32_FIND_DATAW f;
 		HANDLE h = FindFirstFileW((AppDir() + L"\\Setup\\*").c_str(), &f);
 		if (h != INVALID_HANDLE_VALUE)
@@ -1286,7 +1293,7 @@ const char* kTestRepoApi = "https://api.github.com/repos/6kane1/DomainOS-test/re
 std::wstring g_feedFile, g_testFeedFile;   // --feed-file / --test-feed-file <path>: the lists from files (tests); signature checked all the same
 
 struct UpdateInfo {
-	std::string version, url, sha256, token, channel, error;
+	std::string version, setupVer, url, sha256, token, channel, error;
 	bool sealed = false;
 	double size = 0;
 	std::vector<std::array<std::string, 3>> notes;   // title, text, section
@@ -1493,10 +1500,10 @@ bool ReadEntry(const json::Value& v, bool test, UpdateInfo& u)
 {
 	const json::Value& e = v["setup"];
 	if (!e.IsObj()) return false;
-	u.version = e["version"].Str(), u.url = e["url"].Str(), u.sha256 = e["sha256"].Str(), u.token = e["token"].Str();
+	u.version = e["version"].Str(), u.setupVer = e["setup_version"].Str(), u.url = e["url"].Str(), u.sha256 = e["sha256"].Str(), u.token = e["token"].Str();
 	u.size = e["size"].Num(), u.sealed = e["sealed"].Bool(false), u.channel = test ? "test" : "stable";
 	for (char& c : u.sha256) c = (char)tolower((unsigned char)c);
-	bool ok = !u.version.empty() && u.version.find_first_not_of("0123456789.") == std::string::npos && u.sha256.size() == 64 &&
+	bool ok = !u.version.empty() && u.version.find_first_not_of("0123456789.") == std::string::npos && u.setupVer.find_first_not_of("0123456789.") == std::string::npos && u.sha256.size() == 64 &&
 	          u.sha256.find_first_not_of("0123456789abcdef") == std::string::npos && u.size > 0 && u.size <= (512.0 * 1048576);
 	bool tokenOk = u.token.size() > 10 && u.token.size() < 512 && std::all_of(u.token.begin(), u.token.end(), [](char c) { return isalnum((unsigned char)c) || c == '_'; });
 	if (test) ok = ok && u.sealed && tokenOk && u.url.rfind(kTestRepoApi, 0) == 0;
@@ -1518,6 +1525,12 @@ bool ReadEntry(const json::Value& v, bool test, UpdateInfo& u)
 		}
 	}
 	return true;
+}
+/// Domain OS version first; at the same Domain OS version a newer Setup is an update too.
+int CompareUpd(const std::string& v, const std::string& sv, const std::string& v0, const std::string& sv0)
+{
+	int c = CompareVer(v, v0);
+	return c ? c : CompareVer(sv.empty() ? "0" : sv, sv0.empty() ? "0" : sv0);
 }
 void UpdateCheckThread()
 {
@@ -1544,8 +1557,8 @@ void UpdateCheckThread()
 	}
 	// the newest version above what is on this PC; the same number in both lists: the stable one
 	const std::string now = g_installed.empty() ? g_version : g_installed;
-	if (haveSt && CompareVer(st.version, now) > 0) best = st;
-	if (haveTs && CompareVer(ts.version, now) > 0 && (best.version.empty() || CompareVer(ts.version, best.version) > 0)) best = ts;
+	if (haveSt && CompareUpd(st.version, st.setupVer, now, kSetupVer) > 0) best = st;
+	if (haveTs && CompareUpd(ts.version, ts.setupVer, now, kSetupVer) > 0 && (best.version.empty() || CompareUpd(ts.version, ts.setupVer, best.version, best.setupVer) > 0)) best = ts;
 	if (best.version.empty() && !haveSt && !err.empty()) best.error = err;
 	best.asked = true;
 	best.test = test;
@@ -1563,7 +1576,13 @@ void StartUpdateCheck()
 	}
 	std::thread(UpdateCheckThread).detach();
 }
-bool HasUpdate(const UpdateInfo& u) { return !u.version.empty() && CompareVer(u.version, g_installed.empty() ? g_version : g_installed) > 0; }
+bool HasUpdate(const UpdateInfo& u) { return !u.version.empty() && CompareUpd(u.version, u.setupVer, g_installed.empty() ? g_version : g_installed, kSetupVer) > 0; }
+/// What the update brings, for the page: the Domain OS version, or the Setup version when only Setup is newer.
+std::string UpdName(const UpdateInfo& u)
+{
+	const std::string now = g_installed.empty() ? g_version : g_installed;
+	return CompareVer(u.version, now) > 0 ? "Domain OS " + u.version : "Domain OS Setup " + u.setupVer;
+}
 
 /// Downloads into memory, checks size and SHA-256 of those bytes (a test build: then opens them with the tester key),
 /// writes the new Setup into Program Files (administrators only), starts it and leaves.
@@ -1850,7 +1869,15 @@ int TiMain(const wchar_t* cmd)
 // ================================================================================================================
 // drawing (Toolbox look: theme.cpp palette, Golos Text + JetBrains Mono)
 // ================================================================================================================
-using ui::C;
+/// 15.12.2026 owner: "меньше розового, акцент на тёмные цвета и немного белого". Setup draws the accent keys of the
+/// shared theme in white; the rest of the palette (near-black surfaces, grey text) is the Toolbox's.
+ImU32 C(std::string_view k, float o = 1.0f)
+{
+	if (k == "Accent" || k == "AccentText") return ui::Fade(IM_COL32(236, 236, 240, 255), o);
+	if (k == "AccentSoft") return ui::Fade(IM_COL32(255, 255, 255, 20), o);
+	if (k == "AccentLine") return ui::Fade(IM_COL32(255, 255, 255, 64), o);
+	return ui::C(k, o);
+}
 using ui::S;
 ImDrawList* g_dl = nullptr;
 InstallGuard::~InstallGuard()
@@ -1930,7 +1957,7 @@ bool Button(const char* id, float right, float top, const std::string& label, bo
 	ImGui::EndDisabled();
 	float alpha = enabled ? 1.0f : 0.35f;
 	if (primary)
-		g_dl->AddRectFilled(a, b, ui::Fade(danger ? C("Error") : hov && enabled ? IM_COL32(248, 198, 215, 255) : C("Accent"), alpha), S(4));
+		g_dl->AddRectFilled(a, b, ui::Fade(danger ? C("Error") : hov && enabled ? IM_COL32(255, 255, 255, 255) : C("Accent"), alpha), S(4));
 	else
 		g_dl->AddRect(a, b, ui::Fade(hov && enabled ? C("Dim") : C("Line2"), alpha), S(4));
 	ImU32 tc = ui::Fade(primary ? C("Ink") : C("Text"), alpha);
@@ -2081,7 +2108,7 @@ void Frame(const Side& side, const std::string& status0, const std::string& stat
 	float x = S(46);
 	Text(ImVec2(x, (top - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Medium, 14, C("Strong"), "Domain OS Setup");
 	x += TextSize(ui::Face::Ui, ui::Weight::Medium, 14.0f, "Domain OS Setup").x + S(10);
-	Caps(ImVec2(x, (top - Px(ui::Face::Mono, 11)) / 2 + S(1)), g_version, 11, C("Faint"), 0.1f);
+	Caps(ImVec2(x, (top - Px(ui::Face::Mono, 11)) / 2 + S(1)), kSetupVer, 11, C("Faint"), 0.1f);
 	const char* tabs[4] = {Tr("Установка", "Setup"), Tr("Проверка", "Check"), Tr("Обновление", "Update"), Tr("Откат", "Undo")};
 	float total = 0, gap = S(34), pad = S(4);
 	for (const char* t : tabs) total += CapsWidth(t, 11) + pad * 2;
@@ -2159,7 +2186,7 @@ void Frame(const Side& side, const std::string& status0, const std::string& stat
 	Caps(ImVec2(S(16), ly), status0, 10, C("Faint"));
 	float mw = CapsWidth(status1, 10);
 	Caps(ImVec2((g_L.W - mw) / 2, ly), status1, 10, C("Text"));
-	std::string r = "Domain OS Setup " + g_version;
+	std::string r = "Domain OS " + g_version;
 	Caps(ImVec2(g_L.W - S(16) - CapsWidth(r, 10), ly), r, 10, C("Faint"));
 }
 
@@ -2660,7 +2687,7 @@ void PageUpdate()
 	const bool has = HasUpdate(u), busy = g_updBusy;
 	const std::string now = g_installed.empty() ? g_version : g_installed;
 	Side side{Tr("версии", "versions"), {}, 0};
-	if (has) side.items.push_back({u.version, u.channel == "test" ? Tr("тест", "test") : Tr("новая", "new")});
+	if (has) side.items.push_back({UpdName(u), u.channel == "test" ? Tr("тест", "test") : Tr("новая", "new")});
 	side.items.push_back({now, Tr("стоит", "installed")});
 	float bt, l, right = g_L.c1.x - S(24);
 	if (g_updRun)
@@ -2674,12 +2701,12 @@ void PageUpdate()
 		std::vector<Item> v;
 		for (int i = 0; i < 3; i++) v.push_back({t[i], "", i < st ? Tr("готово", "done") : i == st ? Tr("идёт", "running") : Tr("ждёт", "waiting"), i < st ? "ok" : i == st ? "run" : "wait"});
 		Table("ur", y, v, Tr("этап", "stage"), Tr("состояние", "state"), nullptr);
-		float dy = DetTitle(DetailsTop(), Tr("обновление", "update"), Fmt(Tr("Обновляем до %s", "Updating to %s"), u.version.c_str()), "", 0);
+		float dy = DetTitle(DetailsTop(), Tr("обновление", "update"), Fmt(Tr("Обновляем до %s", "Updating to %s"), UpdName(u).c_str()), "", 0);
 		DetPara(dy, Tr("Файл запустится, только если SHA-256 совпадёт с подписанным списком. Дальше новая версия поставит себя сама с вашими опциями.", "The file starts only when its SHA-256 matches the signed list. The new version then installs itself with your options."));
 		return;
 	}
-	Frame(side, Tr("ничего не ставится без нажатия", "nothing installs by itself"), busy ? Tr("спрашиваем сайт", "asking the site") : has ? Fmt(Tr("есть %s", "%s is out"), u.version.c_str()) : "");
-	std::string title = busy ? std::string(Tr("Проверяем", "Checking")) : has ? Fmt(Tr("Есть %s", "%s is out"), u.version.c_str()) : !u.error.empty() ? std::string(Tr("Не удалось узнать", "Could not check")) : std::string(Tr("Стоит последняя", "Up to date"));
+	Frame(side, Tr("ничего не ставится без нажатия", "nothing installs by itself"), busy ? Tr("спрашиваем сайт", "asking the site") : has ? Fmt(Tr("есть %s", "%s is out"), UpdName(u).c_str()) : "");
+	std::string title = busy ? std::string(Tr("Проверяем", "Checking")) : has ? Fmt(Tr("Есть %s", "%s is out"), UpdName(u).c_str()) : !u.error.empty() ? std::string(Tr("Не удалось узнать", "Could not check")) : std::string(Tr("Стоит последняя", "Up to date"));
 	std::string meta = has ? Fmt(Tr("сейчас %s · %.0f МБ · нужна перезагрузка", "now %s · %.0f MB · needs a restart"), now.c_str(), u.size / 1048576) : Fmt(Tr("сейчас %s", "now %s"), now.c_str());
 	float y = Header("", title, meta, &bt);
 	if (has && Button("go", right, bt, Tr("Обновить", "Update"), true, !busy, &l))
@@ -2693,7 +2720,7 @@ void PageUpdate()
 	float dy = DetailsTop();
 	if (!has)
 	{
-		Table("uv", y, {{"Domain OS", Fmt(Tr("Версия %s", "Version %s"), now.c_str()), busy ? Tr("проверяем", "checking") : u.error.empty() ? Tr("последняя", "latest") : "?", busy ? "run" : u.error.empty() ? "ok" : "warn"}}, Tr("что", "what"), Tr("состояние", "state"), nullptr);
+		Table("uv", y, {{"Domain OS", Fmt(Tr("Версия %s · Setup %s", "Version %s · Setup %s"), now.c_str(), kSetupVer.c_str()), busy ? Tr("проверяем", "checking") : u.error.empty() ? Tr("последняя", "latest") : "?", busy ? "run" : u.error.empty() ? "ok" : "warn"}}, Tr("что", "what"), Tr("состояние", "state"), nullptr);
 		dy = DetTitle(dy, Tr("обновления", "updates"), "Domain OS " + now, "", 0);
 		dy = DetPara(dy, Tr("Новая версия появится здесь. Без вашего нажатия ничего не скачивается и не ставится.", "A new version shows up here. Nothing is downloaded or installed until you press the button."));
 		if (!u.error.empty() && !busy) DetNote(dy, u.error, true);
@@ -2704,11 +2731,13 @@ void PageUpdate()
 	for (auto& n : u.notes) v.push_back({n[0], n[1], n[2], ""});
 	Table("un", y, v, Tr("что нового", "what is new"), Tr("раздел", "section"), &g_selNote);
 	const int s = std::clamp(g_selNote, 0, std::max(0, (int)v.size() - 1));
-	dy = DetTitle(dy, Tr("что нового", "what is new"), v.empty() ? "Domain OS " + u.version : v[s].t, "", 0);
+	dy = DetTitle(dy, Tr("что нового", "what is new"), v.empty() ? UpdName(u) : v[s].t, "", 0);
 	if (!v.empty()) dy = DetPara(dy, v[s].d);
 	dy = DetGroup(dy, "");
 	dy = DetKv(dy, Tr("Опции", "Options"), Tr("как сейчас", "as now"));
 	dy = DetKv(dy, Tr("Точка отката", "Saved state"), Tr("прежняя", "the same"));
+	dy = DetKv(dy, "Domain OS", u.version);
+	if (!u.setupVer.empty()) dy = DetKv(dy, "Domain OS Setup", u.setupVer);
 	dy = DetKv(dy, Tr("Канал", "Channel"), u.channel == "test" ? Tr("тестовый", "test") : Tr("основной", "stable"));
 	dy = DetKv(dy, "SHA-256", u.sha256.substr(0, 12) + "...");
 	if (!err.empty()) DetNote(dy + S(8), err, true);
@@ -3048,7 +3077,7 @@ static int SilentMain()
 					if (op.name == o["name"].Str()) { op.on = all || (def ? o["default"].Bool(true) : want.count(op.name) > 0); want.erase(op.name); }
 		if (!all && !def && !want.empty()) { say("unknown option: " + *want.begin()); return 3; }
 	}
-	say("Domain OS Setup " + g_version);
+	say("Domain OS Setup " + kSetupVer + ", Domain OS " + g_version);
 	RunChecks();
 	bool stop = false;
 	for (const CheckRow& r : g_checks)

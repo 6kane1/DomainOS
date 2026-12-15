@@ -24,8 +24,9 @@ BEGIN
       VALUE "FileDescription", "Domain OS Setup"
       VALUE "FileVersion", DOS_VERSION_STR
       VALUE "OriginalFilename", "DomainOS-Setup.exe"
-      VALUE "ProductName", "Domain OS"
+      VALUE "ProductName", "Domain OS Setup"
       VALUE "ProductVersion", DOS_VERSION_STR
+      VALUE "Comments", "Installs Domain OS " DOS_PLAYBOOK_STR
       VALUE "LegalCopyright", "Copyright (c) 2026 Domain OS"
     END
   END
