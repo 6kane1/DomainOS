@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What Domain OS is | Domain OS Knowledge base</title>
+<meta name="description" content="A short, documented list of changes that prepares Windows 11 Pro for games; a playbook installed with AME Wizard, checked and undone from Start &gt; Domain OS.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/start/what-is-domain-os.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/start/what-is-domain-os.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="index.html" aria-current="true">Getting started</a><span>7</span><ul><li><a href="what-is-domain-os.html" aria-current="page">What Domain OS is</a></li><li><a href="requirements.html">Which PC it is for</a></li><li><a href="install.html">Install with AME Wizard</a></li><li><a href="first-steps.html">First steps after the install</a></li><li><a href="update.html">Update and change options</a></li><li><a href="undo.html">Undo Domain OS</a></li></ul></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Getting started</a> / <span aria-current="page">What Domain OS is</span></nav>
+<h1>What Domain OS is</h1>
+<p class="kb-sum">A short, documented list of changes that prepares Windows 11 Pro for games; a playbook installed with AME Wizard, checked and undone from Start &gt; Domain OS.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#in-one-paragraph">In one paragraph</a><a href="#what-it-does">What it does</a><a href="#what-it-does-not-do">What it does not do</a><a href="#how-it-stays-safe">How it stays safe</a><a href="#where-to-go-next">Where to go next</a></nav>
+<h2 id="in-one-paragraph">In one paragraph</h2>
+<p>Domain OS prepares <b>Windows 11 Pro, 25H2 and 26H2 (builds 26200 and 26300)</b>, for games. It is a short list of changes to an installed Windows: settings, services, scheduled tasks and preinstalled apps. Each change names the registry key, service or setting it touches and the reason for it; the full list is the <a href="../reference/index.html">reference of changes</a>. It is a playbook for AME Wizard: version 2.5.1 with Toolbox 2.1.1 is installed with AME Wizard and <code>Domain-OS-2.5.1.apbx</code>, and Start &gt; Domain OS holds <b>Check Domain OS</b> and <b>Undo Domain OS</b>. Domain OS Setup, our own installer, is in testing.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul><li>Removes preinstalled apps that advertise or start in the background (an option), switches off diagnostic uploads beyond the required level, advertising and suggestions.</li><li>Switches off scheduled jobs and services that do nothing useful on a gaming PC; services of hardware the PC does not have only by your choice.</li><li>Holds Windows on 26H2 and keeps drivers out of Windows Update (two options); security updates always stay on.</li><li>Sets a few gaming defaults with a documented effect: captures and Game Bar off, Game Mode on, pointer acceleration off, hardware-accelerated GPU scheduling on, <code>Win32PrioritySeparation</code> = 0x26.</li><li>Installs the Domain OS app (Toolbox), the runtimes games need, wallpapers and its own power plan (options).</li></ul>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul><li>It does not touch Microsoft Defender, SmartScreen, Secure Boot, TPM, VBS, memory integrity or kernel mitigations: anti-cheats check them.</li><li>It does not switch off security or quality updates, the Microsoft Store, Edge, WebView2 or the Xbox services games sign in through.</li><li>SysMain stays on in every case. Game Bar's overlay is off, the app stays installed.</li><li>It does not raise average FPS by itself. What you get is fewer background processes, no advertising, no forced restarts, and a system that is set up the same way every time.</li></ul>
+<h2 id="how-it-stays-safe">How it stays safe</h2>
+<ul><li>Before the first change the current state of everything the playbook may touch is saved; if it cannot be saved, nothing is changed. See <a href="undo.html">Undo</a>.</li><li>The last step of every install compares the PC with the list of every change and stops with an error on any difference. See <a href="../check/index.html">Check results</a>.</li><li>Every option can be changed later: apply the playbook again with AME Wizard with the option unticked, and that update puts back what it changed (removed apps excepted).</li></ul>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul><li><a href="requirements.html">Which PC it is for</a></li><li><a href="install.html">Install with AME Wizard</a></li><li><a href="first-steps.html">First steps after the install</a></li></ul>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>README.md</code></li><li><code>playbook/playbook.conf</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="index.html"><small>Previous</small>Getting started</a><a class="n" href="requirements.html"><small>Next</small>Which PC it is for</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/start/what-is-domain-os.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

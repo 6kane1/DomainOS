@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DPC latency and interrupts | Domain OS Knowledge base</title>
+<meta name="description" content="What DPCs and ISRs are, why driver work on the game&#x27;s core causes stutters and how to see it.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/guides/dpc-latency.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/guides/dpc-latency.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="index.html" aria-current="true">Guides</a><span>9</span><ul><li><a href="cs2-stutter.html">CS2 stutters and microstutters</a></li><li><a href="1-percent-low.html">1% low and 0.1% low FPS</a></li><li><a href="dpc-latency.html" aria-current="page">DPC latency and interrupts</a></li><li><a href="cs2-death-stutter.html">Why CS2 stutters, measured frame by frame</a></li><li><a href="thread-waits.html">What gets in the way of game threads</a></li><li><a href="fortnite-valorant.html">Fortnite and VALORANT in Toolbox 2.0.2</a></li><li><a href="interrupts-by-hand.html">Interrupts by hand</a></li><li><a href="measure-yourself.html">Measure it yourself</a></li></ul></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Guides</a> / <span aria-current="page">DPC latency and interrupts</span></nav>
+<h1>DPC latency and interrupts</h1>
+<p class="kb-sum">What DPCs and ISRs are, why driver work on the game's core causes stutters and how to see it.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#what-a-dpc-and-an-isr-are">What a DPC and an ISR are</a><a href="#how-to-see-it">How to see it</a><a href="#what-toolbox-does">What Toolbox does</a><a href="#what-to-measure-with">What to measure with</a></nav>
+<h2 id="what-a-dpc-and-an-isr-are">What a DPC and an ISR are</h2>
+<p>When a device (graphics card, network card, USB) reports an event, the processor interrupts its current work and runs a short piece of driver code: the ISR, the interrupt service routine. Longer work is deferred to a DPC, a deferred procedure call that runs on the same core before any normal thread.</p>
+<p>While a DPC or ISR runs on a core, a game thread on that core waits, even at the highest priority. Usually that is microseconds. But if a driver works often and for long on the same core as the game's main thread, the delays add up, and the 1% and 0.1% low show them as stutters.</p>
+<h2 id="how-to-see-it">How to see it</h2>
+<ul><li>Toolbox shows which cores the drivers run on, and its thread map shows who gets in the game's way.</li><li>The DomainSchedTest report shows the game threads' waits: how often a thread waited for a core and for how long.</li><li>Most interrupts and DPCs usually come from the graphics driver and the Windows graphics kernel, almost always on the same cores.</li></ul>
+<h2 id="what-toolbox-does">What Toolbox does</h2>
+<p>Toolbox measures which cores drivers use, live during the game. It gives the game's busiest threads preferred cores without that work. It is a hint to the Windows scheduler (the ideal processor), not hard pinning: threads still move to other cores freely when that is faster. Moves happen only for a clear reason, at most a couple per second. Turning it off puts everything back.</p>
+<p>We do not change random registry keys "to reduce latency" and we do not turn off Windows security. If a change does not show in measurements, it is not in Domain OS.</p>
+<p>Interrupts themselves are never moved automatically: placing them is up to you, see <a href="interrupts-by-hand.html">Interrupts by hand</a>.</p>
+<h2 id="what-to-measure-with">What to measure with</h2>
+<p>DomainSchedTest, the project's benchmark tool, makes several runs in a row and one table with means and ranges. It is provided by the owner during tuning sessions; the rules are in <a href="measure-yourself.html">Measure it yourself</a>.</p>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>https://6kane1.github.io/DomainOS/guide-dpc-latency.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="1-percent-low.html"><small>Previous</small>1% low and 0.1% low FPS</a><a class="n" href="cs2-death-stutter.html"><small>Next</small>Why CS2 stutters, measured frame by frame</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/guides/dpc-latency.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

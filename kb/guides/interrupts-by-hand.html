@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Interrupts by hand | Domain OS Knowledge base</title>
+<meta name="description" content="How to choose a core for a device&#x27;s interrupts yourself with the Toolbox Interrupts tool, check the result and undo it.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/guides/interrupts-by-hand.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/guides/interrupts-by-hand.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="index.html" aria-current="true">Guides</a><span>9</span><ul><li><a href="cs2-stutter.html">CS2 stutters and microstutters</a></li><li><a href="1-percent-low.html">1% low and 0.1% low FPS</a></li><li><a href="dpc-latency.html">DPC latency and interrupts</a></li><li><a href="cs2-death-stutter.html">Why CS2 stutters, measured frame by frame</a></li><li><a href="thread-waits.html">What gets in the way of game threads</a></li><li><a href="fortnite-valorant.html">Fortnite and VALORANT in Toolbox 2.0.2</a></li><li><a href="interrupts-by-hand.html" aria-current="page">Interrupts by hand</a></li><li><a href="measure-yourself.html">Measure it yourself</a></li></ul></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Guides</a> / <span aria-current="page">Interrupts by hand</span></nav>
+<h1>Interrupts by hand</h1>
+<p class="kb-sum">How to choose a core for a device's interrupts yourself with the Toolbox Interrupts tool, check the result and undo it.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#the-rule">The rule</a><a href="#the-tool">The tool</a><a href="#how-to-choose-a-core">How to choose a core</a><a href="#after-a-driver-update">After a driver update</a><a href="#how-to-undo">How to undo</a></nav>
+<h2 id="the-rule">The rule</h2>
+<p>Interrupt affinity is placed by the user, by hand, only. Neither the Domain OS playbook nor Toolbox pins interrupts automatically, also not after an update from an older Toolbox. A device's interrupts move only when you press the button for that device.</p>
+<h2 id="the-tool">The tool</h2>
+<p>Toolbox, section Cores, tool <b>Interrupts</b>:</p>
+<ul><li>It shows which core each device is served on.</li><li>A 5-second check only measures; it changes nothing.</li><li>Writing a core first saves the current values, then writes the device's interrupt affinity policy and restarts the device.</li><li><b>Put all back</b> restores the saved values.</li><li>Nothing is written or put back while a game runs.</li></ul>
+<p>Toolbox writes the pin itself (<code>DevicePolicy</code> and <code>AssignmentSetOverride</code> under the device's <code>Interrupt Management\Affinity Policy</code> key). It does not write <code>DevicePriority</code>: acpi.sys overwrites that value before the interrupt vectors are chosen, so it has no effect.</p>
+<h2 id="how-to-choose-a-core">How to choose a core</h2>
+<ol><li>Measure first. Record a few runs as described in <a href="measure-yourself.html">Measure it yourself</a>. The DomainSchedTest report lists the game's busiest threads and the cores they ran on; note where the main thread and the render thread run.</li><li>Keep the graphics card and the mouse's USB controller off the cores the game's main and render threads use. While a DPC or ISR runs on a core, a game thread there waits, whatever its priority.</li><li>Avoid CPU 0 for the game's main thread and be careful with it for devices: Windows does much of its own work there.</li><li>Pick one logical CPU for the busy device and keep the game off exactly that one with the Toolbox game mask. Do not remove more CPUs than needed: CS2 has more than 15 threads of equal priority, and with fewer cores they wait for each other.</li><li>Measure again with the same number of runs and the same scene, and compare means and ranges.</li></ol>
+<p>What was measured on one PC (Ryzen 7 7800X3D, RTX 5060, CS2):</p>
+<div class="kb-tbl"><table><thead><tr><th>Layout</th><th>Result</th></tr></thead><tbody><tr><td>GPU interrupts on CPU 14, no game mask</td><td>730 to 915 game waits over 0.1 ms per 90 s</td></tr><tr><td>GPU interrupts on CPU 14, mask without 14</td><td>4 waits over 0.1 ms per 150 s</td></tr><tr><td>GPU interrupts on CPU 4 and 6 (cores the game uses), no mask</td><td>game waits over 20 us rose from 5 to 6 to 159 per second</td></tr><tr><td>Mouse controller on CPU 0</td><td>mouse path p99 53 us</td></tr><tr><td>Mouse controller on CPU 14 with the GPU</td><td>mouse path p99 107 us (one recording)</td></tr></tbody></table></div>
+<p>Frames did not change beyond the noise in any of these layouts; the waits did. Details: <a href="../research/cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a> and <a href="../research/mouse-path-dwm.html">The mouse path from USB to CS2</a>.</p>
+<h2 id="after-a-driver-update">After a driver update</h2>
+<p>A graphics driver update can make Windows recreate the device, and its pin is then gone. Toolbox names a lost pin of the graphics card. Open Interrupts after every driver update and set the core again if you want it.</p>
+<h2 id="how-to-undo">How to undo</h2>
+<ul><li>In the Interrupts tool: <b>Put all back</b>, outside a game.</li><li><b>Restore all devices</b> and Toolbox Undo also put the saved device values back. One failing device does not stop the rest.</li><li>If you never pressed a write button, nothing was changed.</li></ul>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>toolbox/README.md</code></li><li><code>research notes MYSH-ot-USB-do-igry-2026-12-13.txt (not published)</code></li><li><code>research notes ITOG-chto-dobavit-i-testirovat.md (not published)</code></li><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="fortnite-valorant.html"><small>Previous</small>Fortnite and VALORANT in Toolbox 2.0.2</a><a class="n" href="measure-yourself.html"><small>Next</small>Measure it yourself</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/guides/interrupts-by-hand.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Interrupts | Domain OS Knowledge base</title>
+<meta name="description" content="Which processor a device&#x27;s interrupts are served on; you choose it by hand and it is written only when you press Write.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/toolbox/interrupts.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/toolbox/interrupts.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="index.html" aria-current="true">Toolbox tools</a><span>24</span><ul><li><a href="game-threads.html">Game threads</a></li><li><a href="game-profile.html">Game profile</a></li><li><a href="thread-rules.html">Thread rules</a></li><li><a href="game-mask.html">Game mask</a></li><li><a href="process-affinity.html">Process affinity</a></li><li><a href="programs.html">Programs</a></li><li><a href="interrupts.html" aria-current="page">Interrupts</a></li><li><a href="core-reserve.html">Core reserve</a></li><li><a href="cpu-topology.html">CPU topology</a></li><li><a href="update-cache.html">Update cache</a></li><li><a href="temporary-files.html">Temporary files</a></li><li><a href="error-reports.html">Error reports</a></li><li><a href="program-caches.html">Program caches</a></li><li><a href="shader-caches.html">Shader caches</a></li><li><a href="recycle-bin.html">Recycle bin</a></li><li><a href="power-plan.html">Power plan</a></li><li><a href="graphics-card.html">Graphics card</a></li><li><a href="nvidia-driver.html">NVIDIA driver</a></li><li><a href="system-changes.html">System changes</a></li><li><a href="autostart.html">Autostart</a></li><li><a href="profiles.html">Profiles</a></li><li><a href="action-journal.html">Action journal</a></li><li><a href="put-everything-back.html">Put everything back</a></li></ul></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Toolbox tools</a> / <span aria-current="page">Interrupts</span></nav>
+<h1>Interrupts</h1>
+<p class="kb-sum">Which processor a device's interrupts are served on; you choose it by hand and it is written only when you press Write.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#what-it-does">What it does</a><a href="#what-it-writes">What it writes</a><a href="#how-to-put-it-back">How to put it back</a><a href="#when-you-do-not-need-it">When you do not need it</a></nav>
+<h2 id="what-it-does">What it does</h2>
+<p>Lists the PCI devices with their current pin ("Now any" or the processor). Interrupt placement is the user's decision: you choose a core for a device by hand, and Toolbox writes only when you press <b>Write</b>. Toolbox never places interrupts by itself, not at start, not after an update and not while a game runs.</p>
+<ul><li><b>Check 5 s</b>: measures for 5 seconds on which processors the device's driver did its interrupt work (for example "97% on 14"). It only measures and changes nothing.</li><li><b>Write</b>: for each device with a chosen core, saves the current values, writes the new policy, restarts the device and reads the values back; if they did not stick, the backup is put back.</li><li>Storage controllers and devices without MSI are not shown and never changed.</li><li>If the pin of the graphics card is gone (for example after a driver update), the tool only says so; you write it again or not.</li><li>Refused while a game runs: the change restarts the device.</li></ul>
+<h2 id="what-it-writes">What it writes</h2>
+<p>In <code>HKLM\SYSTEM\CurrentControlSet\Enum\&lt;device&gt;\Device Parameters\Interrupt Management\</code>:</p>
+<ul><li><code>Affinity Policy</code>: <code>AssignmentSetOverride</code> (binary mask of the chosen processor) and <code>DevicePolicy</code> = 4 (specified processors);</li><li><code>MessageSignaledInterruptProperties</code>: <code>MSISupported</code> and <code>MessageNumberLimit</code> are written with the device's current values.</li><li><code>DevicePriority</code> is never written; a <code>DevicePriority</code> that an older Toolbox version created where the device had none is deleted.</li></ul>
+<p>Also, in <code>%ProgramData%\Domain OS Toolbox</code>: <code>irq-backup.json</code> (the previous values of <code>AssignmentSetOverride</code>, <code>DevicePolicy</code>, <code>DevicePriority</code>, <code>MSISupported</code>, <code>MessageNumberLimit</code>) and <code>device-boot-guard.json</code>. The feature flag <code>devices-write</code> is set in <code>HKLM\SOFTWARE\Domain OS\Toolbox\Flags</code>. A restart of the graphics card resets an overclock to stock until it is applied again.</p>
+<h2 id="how-to-put-it-back">How to put it back</h2>
+<ul><li><b>Put all back</b> in this tool restores every device from the backup and restarts the devices; then restart Windows.</li><li>Boot guard: if Windows goes down unexpectedly after a change, or a boot ends before Toolbox could confirm it, the next start of Toolbox reverts the changes by itself.</li><li><code>DomainScheduler.exe --revert-devices</code> reverts them without the window, also from Safe Mode.</li><li>Factory reset in Parameters reverts them too. <a href="put-everything-back.html">Put everything back</a> does not touch device interrupts.</li></ul>
+<h2 id="when-you-do-not-need-it">When you do not need it</h2>
+<p>When you have not measured where a device's interrupt work lands and what it costs the game. The Windows default is fine for most systems; a pin to a busy game core can make things worse.</p>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>toolbox/app/src/shell_tools.cpp</code></li><li><code>toolbox/core/src/ffi/pages/hw.rs</code></li><li><code>toolbox/core/src/system/devices.rs</code></li><li><code>toolbox/core/src/system/boot_guard.rs</code></li><li><code>toolbox/README.md</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="programs.html"><small>Previous</small>Programs</a><a class="n" href="core-reserve.html"><small>Next</small>Core reserve</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/toolbox/interrupts.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

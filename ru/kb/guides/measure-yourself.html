@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Как мерить самому | Domain OS База знаний</title>
+<meta name="description" content="Как записать честное сравнение A/B через WPR и DomainSchedTest и как читать результат.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/guides/measure-yourself.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/guides/measure-yourself.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="index.html" aria-current="true">Гайды</a><span>9</span><ul><li><a href="cs2-stutter.html">Фризы и микрофризы в CS2</a></li><li><a href="1-percent-low.html">1% low и 0.1% low</a></li><li><a href="dpc-latency.html">DPC и прерывания</a></li><li><a href="cs2-death-stutter.html">Почему CS2 дёргается, разбор по кадрам</a></li><li><a href="thread-waits.html">Кто мешает потокам игры</a></li><li><a href="fortnite-valorant.html">Fortnite и VALORANT в Toolbox 2.0.2</a></li><li><a href="interrupts-by-hand.html">Прерывания вручную</a></li><li><a href="measure-yourself.html" aria-current="page">Как мерить самому</a></li></ul></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Гайды</a> / <span aria-current="page">Как мерить самому</span></nav>
+<h1>Как мерить самому</h1>
+<p class="kb-sum">Как записать честное сравнение A/B через WPR и DomainSchedTest и как читать результат.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#правила-честного-сравнения">Правила честного сравнения</a><a href="#сначала-запись-потом-разбор">Сначала запись, потом разбор</a><a href="#команды">Команды</a><a href="#плавность-пока-вы-живы-cs2">Плавность, пока вы живы (CS2)</a><a href="#как-читать-результат">Как читать результат</a><a href="#приватность">Приватность</a></nav>
+<h2 id="правила-честного-сравнения">Правила честного сравнения</h2>
+<ul><li>Тот же ПК, те же драйверы и настройки игры. Меняйте одно: то, что сравниваете.</li><li>Поровну прогонов в каждом варианте, например 3 и 3 (5 и 5 лучше). Сравнивайте средние и разброс: если разбросы пересекаются, разница в пределах шума.</li><li>Каждый раз одна и та же сцена, например Deathmatch с ботами на одной карте. Живая игра шумит, поэтому смотрите на разброс, а не на одно число.</li><li>По возможности чередуйте варианты (A, B, A, B), чтобы время и нагрев не играли в пользу одного из них.</li><li>В Deathmatch считайте свои смерти: каждая смерть и возрождение добавляют пару долгих кадров, и несколько смертей в коротком прогоне двигают 0.1% low сильнее большинства настроек. См. <a href="../research/cs2-death-respawn-hitches.html">Видимые рывки CS2 в Deathmatch</a>.</li><li>Замер простоя: через 10-15 минут после загрузки, всё закрыто, ПК не трогать.</li><li>Сравнивайте числа только одной программы. Программы считают 1% low по-разному, см. <a href="1-percent-low.html">1% low и 0.1% low</a>.</li></ul>
+<h2 id="сначала-запись-потом-разбор">Сначала запись, потом разбор</h2>
+<p>Записывайте Windows Performance Recorder (<code>wpr.exe</code>, входит в Windows) в файл <code>.etl</code>, а потом отдавайте файл DomainSchedTest. Живые замеры не сравнивайте: файл WPR можно прочитать заново, проверить в другой программе и сравнить одним и тем же кодом.</p>
+<p>DomainSchedTest выдаёт владелец проекта на сессиях настройки, публичной загрузки нет. В его комплекте лежат профили WPR:</p>
+<div class="kb-tbl"><table><thead><tr><th>Профиль</th><th>Что пишет</th></tr></thead><tbody><tr><td><code>DomainOS-Scheduler-Frames.wprp</code></td><td>переключения потоков, ReadyThread, DPC, прерывания, кадры DirectX</td></tr><tr><td><code>DomainOS-Smoothness.wprp</code></td><td>те же события планировщика плюс поставщики, которые нужны PresentMon для занятости процессора и видеокарты в каждом кадре</td></tr><tr><td><code>DomainOS-Anatomy.wprp</code></td><td>события планировщика плюс выборки процессора, чтобы видеть, в каких модулях работает поток</td></tr></tbody></table></div>
+<h2 id="команды">Команды</h2>
+<p>В терминале администратора, в папке SchedTest. Каждый раз заходите в игре в одно и то же место, вставляйте строку и сразу возвращайтесь в игру; запись начнётся через 10 с и продлится 35 с:</p>
+<pre><code>Start-Sleep 10; wpr -start .\DomainOS-Scheduler-Frames.wprp -filemode; Start-Sleep 35; wpr -stop .\base1.etl</code></pre>
+<p>Отчёт (для другой игры замените <code>cs2</code>; <code>240</code> это частота вашего монитора):</p>
+<pre><code>.\DomainSchedTest.exe --etl .\base1.etl --mode game --process cs2 --hz 240 --label "base" --out C:\SchedTest\results --yes</code></pre>
+<p>Первые 5 секунд записи не считаются. Повторите для <code>base2.etl</code> и <code>base3.etl</code> с подписью <code>base</code>, поменяйте одну настройку, сделайте ещё три записи с подписью <code>test</code> и сравните средние из трёх.</p>
+<p>Если WPR пишет, что запись уже идёт: <code>wpr -cancel</code> (остановит и любую другую запись WPR).</p>
+<p>Окно записи <code>DomainSchedRec.exe</code> из того же комплекта делает то же по горячей клавише (по умолчанию Ctrl + Alt + F10): выберите режим «WPR + SchedTest», чтобы файл <code>.etl</code> сохранился.</p>
+<h2 id="плавность-пока-вы-живы-cs2">Плавность, пока вы живы (CS2)</h2>
+<p>SchedTest может считать только кадры, пока вы живы, через собственную функцию игры Game State Integration:</p>
+<pre><code>.\DomainSchedTest.exe --gsi-config
+Start-Process .\DomainSchedTest.exe -ArgumentList '--gsi-listen','--out',"$pwd\gsi.log"
+Start-Sleep 10; wpr -start .\DomainOS-Smoothness.wprp -filemode; Start-Sleep 60; wpr -stop .\A1.etl
+.\DomainSchedTest.exe --smooth --etl .\A1.etl --label A --out C:\SchedTest\smooth</code></pre>
+<p>Первая строка один раз (потом перезапустите CS2; чтобы убрать, удалите <code>gamestate_integration_domainos_schedtest.cfg</code> из папки CS2), вторая один раз на серию, последние две на каждый прогон. Когда есть две подписи, программа печатает сравнение по равному числу прогонов на подпись.</p>
+<h2 id="как-читать-результат">Как читать результат</h2>
+<ul><li>Средние и разброс среднего FPS, 1% low и 0.1% low по вариантам. Если разбросы пересекаются, разница не доказана.</li><li>Ожидания потоков: p99.9 ожиданий игры и число ожиданий дольше 20 мкс в секунду. Если ожидания короткие, а рывки есть, причина в видеокарте или в игре, а не в Windows.</li><li>Кадры меряются по вызовам Present игры, а не по экрану; 1% и 0.1% low по Present немного пессимистичнее того, что показывает экран.</li></ul>
+<h2 id="приватность">Приватность</h2>
+<p>Файл <code>.etl</code> никуда не выкладывайте: в нём видны названия ваших программ. Для отчёта нужна только папка с результатами.</p>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>https://6kane1.github.io/DomainOS/ru/measure.html</code></li><li><code>DomainSchedTest/kit/README.txt</code></li><li><code>https://6kane1.github.io/DomainOS/ru/guide-thread-waits.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="interrupts-by-hand.html"><small>Назад</small>Прерывания вручную</a><span></span></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/guides/measure-yourself.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

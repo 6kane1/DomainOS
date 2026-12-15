@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Прерывания | Domain OS База знаний</title>
+<meta name="description" content="На каком процессоре обслуживаются прерывания устройства; выбираете вы вручную, записывается только по кнопке «Записать».">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/toolbox/interrupts.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/toolbox/interrupts.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="index.html" aria-current="true">Инструменты Toolbox</a><span>24</span><ul><li><a href="game-threads.html">Потоки игры</a></li><li><a href="game-profile.html">Профиль игры</a></li><li><a href="thread-rules.html">Правила потоков</a></li><li><a href="game-mask.html">Маска игры</a></li><li><a href="process-affinity.html">Аффинити процесса</a></li><li><a href="programs.html">Программы</a></li><li><a href="interrupts.html" aria-current="page">Прерывания</a></li><li><a href="core-reserve.html">Резерв ядер</a></li><li><a href="cpu-topology.html">Топология процессора</a></li><li><a href="update-cache.html">Кэш обновлений</a></li><li><a href="temporary-files.html">Временные файлы</a></li><li><a href="error-reports.html">Отчёты об ошибках</a></li><li><a href="program-caches.html">Кэши программ</a></li><li><a href="shader-caches.html">Кэши шейдеров</a></li><li><a href="recycle-bin.html">Корзина</a></li><li><a href="power-plan.html">План питания</a></li><li><a href="graphics-card.html">Видеокарта</a></li><li><a href="nvidia-driver.html">Драйвер NVIDIA</a></li><li><a href="system-changes.html">Изменения системы</a></li><li><a href="autostart.html">Автозапуск</a></li><li><a href="profiles.html">Профили</a></li><li><a href="action-journal.html">Журнал действий</a></li><li><a href="put-everything-back.html">Вернуть всё как было</a></li></ul></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Инструменты Toolbox</a> / <span aria-current="page">Прерывания</span></nav>
+<h1>Прерывания</h1>
+<p class="kb-sum">На каком процессоре обслуживаются прерывания устройства; выбираете вы вручную, записывается только по кнопке «Записать».</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#что-делает">Что делает</a><a href="#что-записывает">Что записывает</a><a href="#как-вернуть">Как вернуть</a><a href="#когда-не-нужен">Когда не нужен</a></nav>
+<h2 id="что-делает">Что делает</h2>
+<p>Показывает PCI-устройства и их текущее закрепление («Сейчас любое» или номер процессора). Размещение прерываний - решение пользователя: вы вручную выбираете ядро для устройства, и Toolbox пишет только тогда, когда вы нажимаете <b>«Записать»</b>. Сам Toolbox прерывания никогда не размещает: ни при запуске, ни после обновления, ни во время игры.</p>
+<ul><li><b>«Проверить 5 с»</b> - 5 секунд замеряет, на каких процессорах драйвер устройства выполнял работу прерываний (например, «97% на 14»). Только замер, ничего не меняет.</li><li><b>«Записать»</b> - для каждого устройства с выбранным ядром сохраняет текущие значения, пишет новую политику, перезапускает устройство и читает значения обратно; если они не применились, возвращается резервная копия.</li><li>Контроллеры накопителей и устройства без MSI не показываются и никогда не меняются.</li><li>Если закрепление видеокарты пропало (например, после обновления драйвера), инструмент только сообщает об этом; записать его снова или нет - решаете вы.</li><li>Во время игры запись запрещена: изменение перезапускает устройство.</li></ul>
+<h2 id="что-записывает">Что записывает</h2>
+<p>В <code>HKLM\SYSTEM\CurrentControlSet\Enum\&lt;устройство&gt;\Device Parameters\Interrupt Management\</code>:</p>
+<ul><li><code>Affinity Policy</code>: <code>AssignmentSetOverride</code> (двоичная маска выбранного процессора) и <code>DevicePolicy</code> = 4 (заданные процессоры);</li><li><code>MessageSignaledInterruptProperties</code>: <code>MSISupported</code> и <code>MessageNumberLimit</code> записываются с текущими значениями устройства.</li><li><code>DevicePriority</code> не пишется никогда; <code>DevicePriority</code>, созданное старой версией Toolbox там, где у устройства его не было, удаляется.</li></ul>
+<p>Также в <code>%ProgramData%\Domain OS Toolbox</code>: <code>irq-backup.json</code> (прежние значения <code>AssignmentSetOverride</code>, <code>DevicePolicy</code>, <code>DevicePriority</code>, <code>MSISupported</code>, <code>MessageNumberLimit</code>) и <code>device-boot-guard.json</code>. В <code>HKLM\SOFTWARE\Domain OS\Toolbox\Flags</code> включается флаг <code>devices-write</code>. Перезапуск видеокарты сбрасывает разгон к стандарту, пока его не применят снова.</p>
+<h2 id="как-вернуть">Как вернуть</h2>
+<ul><li><b>«Вернуть все»</b> в этом инструменте восстанавливает все устройства из резервной копии и перезапускает их; затем перезагрузите Windows.</li><li>Защита загрузки: если Windows после изменения неожиданно упала или загрузка завершилась раньше, чем Toolbox успел её подтвердить, следующий запуск Toolbox сам откатывает изменения.</li><li><code>DomainScheduler.exe --revert-devices</code> откатывает их без окна, в том числе из безопасного режима.</li><li>«Сброс к заводским» в «Параметрах» тоже их откатывает. <a href="put-everything-back.html">Вернуть всё как было</a> прерывания устройств не трогает.</li></ul>
+<h2 id="когда-не-нужен">Когда не нужен</h2>
+<p>Когда вы не замеряли, где выполняется работа прерываний устройства и чего она стоит игре. Для большинства систем подходит поведение Windows по умолчанию; закрепление на загруженное игрой ядро может сделать хуже.</p>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>toolbox/app/src/shell_tools.cpp</code></li><li><code>toolbox/core/src/ffi/pages/hw.rs</code></li><li><code>toolbox/core/src/system/devices.rs</code></li><li><code>toolbox/core/src/system/boot_guard.rs</code></li><li><code>toolbox/README.md</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="programs.html"><small>Назад</small>Программы</a><a class="n" href="core-reserve.html"><small>Дальше</small>Резерв ядер</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/toolbox/interrupts.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

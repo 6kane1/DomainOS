@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Прерывания вручную | Domain OS База знаний</title>
+<meta name="description" content="Как самому выбрать ядро для прерываний устройства в инструменте Toolbox «Прерывания», проверить результат и откатить его.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/guides/interrupts-by-hand.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/guides/interrupts-by-hand.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="index.html" aria-current="true">Гайды</a><span>9</span><ul><li><a href="cs2-stutter.html">Фризы и микрофризы в CS2</a></li><li><a href="1-percent-low.html">1% low и 0.1% low</a></li><li><a href="dpc-latency.html">DPC и прерывания</a></li><li><a href="cs2-death-stutter.html">Почему CS2 дёргается, разбор по кадрам</a></li><li><a href="thread-waits.html">Кто мешает потокам игры</a></li><li><a href="fortnite-valorant.html">Fortnite и VALORANT в Toolbox 2.0.2</a></li><li><a href="interrupts-by-hand.html" aria-current="page">Прерывания вручную</a></li><li><a href="measure-yourself.html">Как мерить самому</a></li></ul></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Гайды</a> / <span aria-current="page">Прерывания вручную</span></nav>
+<h1>Прерывания вручную</h1>
+<p class="kb-sum">Как самому выбрать ядро для прерываний устройства в инструменте Toolbox «Прерывания», проверить результат и откатить его.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#правило">Правило</a><a href="#инструмент">Инструмент</a><a href="#как-выбрать-ядро">Как выбрать ядро</a><a href="#после-обновления-драйвера">После обновления драйвера</a><a href="#как-откатить">Как откатить</a></nav>
+<h2 id="правило">Правило</h2>
+<p>Привязку прерываний назначает только сам пользователь, вручную. Ни плейбук Domain OS, ни Toolbox не назначают прерывания автоматически, в том числе после обновления со старой версии Toolbox. Прерывания устройства переносятся, только когда вы нажимаете кнопку для этого устройства.</p>
+<h2 id="инструмент">Инструмент</h2>
+<p>Toolbox, раздел «Ядра», инструмент <b>Прерывания</b>:</p>
+<ul><li>Показывает, на каком ядре обслуживается каждое устройство.</li><li>Проверка на 5 секунд только замеряет и ничего не меняет.</li><li>Запись сначала сохраняет текущие значения, потом пишет политику привязки прерываний устройства и перезапускает устройство.</li><li><b>Вернуть все</b> восстанавливает сохранённые значения.</li><li>Во время игры ничего не пишется и не возвращается.</li></ul>
+<p>Саму привязку Toolbox пишет значениями <code>DevicePolicy</code> и <code>AssignmentSetOverride</code> в ключе устройства <code>Interrupt Management\Affinity Policy</code>. <code>DevicePriority</code> он не пишет: acpi.sys перезаписывает это значение до выбора векторов прерываний, поэтому оно ни на что не влияет.</p>
+<h2 id="как-выбрать-ядро">Как выбрать ядро</h2>
+<ol><li>Сначала замер. Сделайте несколько прогонов, как описано в статье <a href="measure-yourself.html">Как мерить самому</a>. В отчёте DomainSchedTest есть самые нагруженные потоки игры и ядра, на которых они работали; запишите, где идут главный поток и поток рендера.</li><li>Держите видеокарту и USB-контроллер мыши подальше от ядер, на которых работают главный поток и поток рендера игры. Пока на ядре идёт DPC или ISR, поток игры на нём ждёт при любом приоритете.</li><li>Не ставьте главный поток игры на CPU 0 и осторожно используйте его для устройств: Windows выполняет там много своей работы.</li><li>Выберите для загруженного устройства один логический процессор и уберите игру ровно с него маской игры Toolbox. Не убирайте больше CPU, чем нужно: у CS2 больше 15 потоков с одинаковым приоритетом, и на меньшем числе ядер они ждут друг друга.</li><li>Снова замер, с тем же числом прогонов и той же сценой, и сравнение средних и разбросов.</li></ol>
+<p>Что намерено на одном ПК (Ryzen 7 7800X3D, RTX 5060, CS2):</p>
+<div class="kb-tbl"><table><thead><tr><th>Раскладка</th><th>Результат</th></tr></thead><tbody><tr><td>Прерывания видеокарты на CPU 14, без маски игры</td><td>730-915 ожиданий игры дольше 0.1 мс за 90 с</td></tr><tr><td>Прерывания видеокарты на CPU 14, маска без 14</td><td>4 ожидания дольше 0.1 мс за 150 с</td></tr><tr><td>Прерывания видеокарты на CPU 4 и 6 (ядра игры), без маски</td><td>ожиданий игры дольше 20 мкс стало 159 в секунду вместо 5-6</td></tr><tr><td>Контроллер мыши на CPU 0</td><td>p99 пути мыши 53 мкс</td></tr><tr><td>Контроллер мыши на CPU 14 вместе с видеокартой</td><td>p99 пути мыши 107 мкс (одна запись)</td></tr></tbody></table></div>
+<p>Кадры ни в одной из этих раскладок не вышли за пределы шума; ожидания изменились. Подробно: <a href="../research/cs2-interrupt-layout.html">Размещение прерываний и маска игры в CS2</a> и <a href="../research/mouse-path-dwm.html">Путь мыши от USB до CS2</a>.</p>
+<h2 id="после-обновления-драйвера">После обновления драйвера</h2>
+<p>После обновления драйвера видеокарты Windows может пересоздать устройство, и его привязка пропадает. Toolbox называет потерянную привязку видеокарты. После каждого обновления драйвера откройте «Прерывания» и, если нужно, задайте ядро снова.</p>
+<h2 id="как-откатить">Как откатить</h2>
+<ul><li>В инструменте «Прерывания»: <b>Вернуть все</b>, вне игры.</li><li><b>Вернуть все устройства</b> и Undo Toolbox тоже возвращают сохранённые значения устройств. Одно сбойное устройство не останавливает возврат остальных.</li><li>Если вы ни разу не нажимали кнопку записи, ничего не менялось.</li></ul>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>toolbox/README.ru.md</code></li><li><code>research notes MYSH-ot-USB-do-igry-2026-12-13.txt (not published)</code></li><li><code>research notes ITOG-chto-dobavit-i-testirovat.md (not published)</code></li><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="fortnite-valorant.html"><small>Назад</small>Fortnite и VALORANT в Toolbox 2.0.2</a><a class="n" href="measure-yourself.html"><small>Дальше</small>Как мерить самому</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/guides/interrupts-by-hand.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

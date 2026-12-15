@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Undo Domain OS | Domain OS Knowledge base</title>
+<meta name="description" content="Start &gt; Domain OS &gt; Undo Domain OS puts back the state saved before the first change and removes everything Domain OS added; removed apps come from the Store.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/start/undo.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/start/undo.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="index.html" aria-current="true">Getting started</a><span>7</span><ul><li><a href="what-is-domain-os.html">What Domain OS is</a></li><li><a href="requirements.html">Which PC it is for</a></li><li><a href="install.html">Install with AME Wizard</a></li><li><a href="first-steps.html">First steps after the install</a></li><li><a href="update.html">Update and change options</a></li><li><a href="undo.html" aria-current="page">Undo Domain OS</a></li></ul></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Getting started</a> / <span aria-current="page">Undo Domain OS</span></nav>
+<h1>Undo Domain OS</h1>
+<p class="kb-sum">Start &gt; Domain OS &gt; Undo Domain OS puts back the state saved before the first change and removes everything Domain OS added; removed apps come from the Store.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#how">How</a><a href="#why-it-works">Why it works</a><a href="#what-comes-back">What comes back</a><a href="#what-does-not-come-back-automatically">What does not come back automatically</a><a href="#if-something-fails">If something fails</a></nav>
+<h2 id="how">How</h2>
+<p>Start &gt; Domain OS &gt; <b>Undo Domain OS</b>. It asks for administrator rights, puts the saved state back and writes a log. Then restart. Run it with <code>-WhatIf</code> to see what would be done without changing anything.</p>
+<h2 id="why-it-works">Why it works</h2>
+<ul><li>Domain OS changes settings; it does not cut components out of Windows. The two optional components of the hardware options are removed with Windows' own command and installed again by Undo.</li><li>Before the first change the state of every registry value, service and scheduled task the playbook may touch is saved to <code>%ProgramData%\Domain OS\Undo\state.json</code>, plus <code>state.original.json</code>, a copy of the original that is written once and never changed. If the state cannot be saved, the install stops before any change.</li><li>Undo Domain OS is installed right after that, still before any change, so it is in the Start menu even if an install stops part-way.</li><li>The saved state is protected: <code>%ProgramData%\Domain OS</code> can be changed only by administrators, and Undo uses a saved file only if a trusted owner wrote it.</li></ul>
+<h2 id="what-comes-back">What comes back</h2>
+<p>Registry values, service start types, scheduled tasks, hibernation, OneDrive, the power plan, taskbar and Start pins, wallpapers and the lock screen (Windows Spotlight, unless it was off before), and the record of the chosen options is deleted. Everything Domain OS added is removed: Toolbox (its own full reset runs first), its autostart task and shortcuts, the right-click menu entries, the Weekly upkeep and Keep after updates tasks, the wallpapers, and after a complete Undo the Domain OS folders, the Start menu folder and the tasks.</p>
+<h2 id="what-does-not-come-back-automatically">What does not come back automatically</h2>
+<ul><li><b>Removed apps</b>: Undo lists them and reinstalls the Microsoft Store if it was removed; install the ones you want from the Store (Quick Assist too).</li><li><b>Removed Windows components</b> (no face sign-in, no fax and scan) need Windows Update; without it add them in Settings &gt; System &gt; Optional features.</li><li>OneDrive for accounts created later, Windows Update's to-do entries for Dev Home and the new Outlook, the installed runtimes, and the per-user settings of other accounts (Undo covers the account that runs it).</li></ul>
+<h2 id="if-something-fails">If something fails</h2>
+<p>The log names what could not be put back; the saved state, Undo itself and the Start menu folder are kept, and you run Undo again after the restart. The log is saved on your desktop: <b>Domain OS undo log.txt</b>. Undo knows every version ever published; a saved item it does not know is not written and Undo counts as not finished, keeping the state.</p>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>README.md</code></li><li><code>playbook/Executables/Undo-DomainOS.ps1</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="update.html"><small>Previous</small>Update and change options</a><span></span></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/start/undo.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

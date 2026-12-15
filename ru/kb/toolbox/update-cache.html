@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кэш обновлений | Domain OS База знаний</title>
+<meta name="description" content="Удаляет уже установленные пакеты Центра обновления Windows.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/toolbox/update-cache.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/toolbox/update-cache.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="index.html" aria-current="true">Инструменты Toolbox</a><span>24</span><ul><li><a href="game-threads.html">Потоки игры</a></li><li><a href="game-profile.html">Профиль игры</a></li><li><a href="thread-rules.html">Правила потоков</a></li><li><a href="game-mask.html">Маска игры</a></li><li><a href="process-affinity.html">Аффинити процесса</a></li><li><a href="programs.html">Программы</a></li><li><a href="interrupts.html">Прерывания</a></li><li><a href="core-reserve.html">Резерв ядер</a></li><li><a href="cpu-topology.html">Топология процессора</a></li><li><a href="update-cache.html" aria-current="page">Кэш обновлений</a></li><li><a href="temporary-files.html">Временные файлы</a></li><li><a href="error-reports.html">Отчёты об ошибках</a></li><li><a href="program-caches.html">Кэши программ</a></li><li><a href="shader-caches.html">Кэши шейдеров</a></li><li><a href="recycle-bin.html">Корзина</a></li><li><a href="power-plan.html">План питания</a></li><li><a href="graphics-card.html">Видеокарта</a></li><li><a href="nvidia-driver.html">Драйвер NVIDIA</a></li><li><a href="system-changes.html">Изменения системы</a></li><li><a href="autostart.html">Автозапуск</a></li><li><a href="profiles.html">Профили</a></li><li><a href="action-journal.html">Журнал действий</a></li><li><a href="put-everything-back.html">Вернуть всё как было</a></li></ul></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Инструменты Toolbox</a> / <span aria-current="page">Кэш обновлений</span></nav>
+<h1>Кэш обновлений</h1>
+<p class="kb-sum">Удаляет уже установленные пакеты Центра обновления Windows.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#что-делает">Что делает</a><a href="#что-записывает">Что записывает</a><a href="#как-вернуть">Как вернуть</a><a href="#когда-не-нужен">Когда не нужен</a></nav>
+<h2 id="что-делает">Что делает</h2>
+<p>Удаляет файлы старше 7 дней из <code>%SystemRoot%\SoftwareDistribution\Download</code>. Пока Windows ждёт перезагрузки, чтобы завершить обновление, эти файлы ещё нужны: тогда инструмент ничего не чистит и пишет об этом в журнал.</p>
+<ul><li>Только по кнопке <b>«Очистить»</b> и никогда во время игры (пока игра идёт, ничего не считается и не чистится).</li><li>Файлы, которые держит запущенная программа, не удаляются и пропускаются; ничего не удаляется принудительно и не откладывается до перезагрузки.</li><li>По ссылкам и точкам соединения (junction) инструмент не переходит. Сами перечисленные папки остаются; удаляются только опустевшие вложенные папки.</li><li><b>«Пересчитать»</b> заново считает, сколько можно освободить.</li></ul>
+<h2 id="что-записывает">Что записывает</h2>
+<p>Ничего не записывается. Файлы удаляются из <code>%SystemRoot%\SoftwareDistribution\Download</code>; строка с освобождённым объёмом попадает в <a href="action-journal.html">Журнал действий</a>.</p>
+<h2 id="как-вернуть">Как вернуть</h2>
+<p>Удалённые файлы не вернуть. Если пакет понадобится, Центр обновления скачает его снова.</p>
+<h2 id="когда-не-нужен">Когда не нужен</h2>
+<p>Когда на диске достаточно места. Этой папкой управляет Центр обновления, на игры она не влияет.</p>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>toolbox/app/src/shell_tools.cpp</code></li><li><code>toolbox/core/src/system/cleanup.rs</code></li><li><code>toolbox/README.md</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="cpu-topology.html"><small>Назад</small>Топология процессора</a><a class="n" href="temporary-files.html"><small>Дальше</small>Временные файлы</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/toolbox/update-cache.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

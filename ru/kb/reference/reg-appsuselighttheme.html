@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AppsUseLightTheme (Personalize) | Domain OS База знаний</title>
+<meta name="description" content="Тёмная тема для Windows и приложений (Параметры &gt; Персонализация &gt; Цвета).">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/reference/reg-appsuselighttheme.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/reference/reg-appsuselighttheme.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="index.html" aria-current="true">Справочник изменений</a><span>277</span><ul><li><a href="privacy.html">Конфиденциальность и реклама</a></li><li><a href="services.html">Службы и фоновая работа</a></li><li><a href="updates.html">Центр обновления Windows</a></li><li><a href="gaming.html">Игровые настройки</a></li><li><a href="interface.html">Интерфейс</a></li><li class="deep"><a href="reg-hidefileext.html">HideFileExt (Advanced)</a></li><li class="deep"><a href="reg-launchto.html">LaunchTo (Advanced)</a></li><li class="deep"><a href="reg-searchboxtaskbarmode.html">SearchboxTaskbarMode (Search)</a></li><li class="deep"><a href="reg-showtaskviewbutton.html">ShowTaskViewButton (Advanced)</a></li><li class="deep"><a href="reg-taskbarmn.html">TaskbarMn (Advanced)</a></li><li class="deep"><a href="reg-appsuselighttheme.html" aria-current="page">AppsUseLightTheme (Personalize)</a></li><li class="deep"><a href="reg-systemuseslighttheme.html">SystemUsesLightTheme (Personalize)</a></li><li class="deep"><a href="reg-isenabled.html">IsEnabled (Advanced)</a></li><li class="deep"><a href="reg-isresumeallowed.html">IsResumeAllowed (Configuration)</a></li><li class="deep"><a href="reg-isonedriveresumeallowed.html">IsOneDriveResumeAllowed (Configuration)</a></li><li class="deep"><a href="reg-enabledstate.html">EnabledState (1387020943)</a></li><li class="deep"><a href="reg-enabledstateoptions.html">EnabledStateOptions (1387020943)</a></li><li class="deep"><a href="reg-variant.html">Variant (1387020943)</a></li><li class="deep"><a href="reg-variantpayload.html">VariantPayload (1387020943)</a></li><li class="deep"><a href="reg-variantpayloadkind.html">VariantPayloadKind (1387020943)</a></li><li class="deep"><a href="run-set-keepafterupdates.html">Скрипт Set-KeepAfterUpdates.ps1</a></li><li class="deep"><a href="reg-toastenabled.html">ToastEnabled (PushNotifications)</a></li><li class="deep"><a href="reg-consentpromptbehavioradmin.html">ConsentPromptBehaviorAdmin (System)</a></li><li class="deep"><a href="reg-taskbarendtask.html">TaskbarEndTask (TaskbarDeveloperSettings)</a></li><li class="deep"><a href="reg-displayparameters.html">DisplayParameters (CrashControl)</a></li><li class="deep"><a href="reg-inprocserver32.html">Значение по умолчанию ключа InprocServer32</a></li><li class="deep"><a href="run-set-contextmenu.html">Скрипт Set-ContextMenu.ps1</a></li><li class="deep"><a href="reg-registeredowner.html">RegisteredOwner (CurrentVersion)</a></li><li class="deep"><a href="reg-registeredorganization.html">RegisteredOrganization (CurrentVersion)</a></li><li class="deep"><a href="run-set-drivelabel.html">Скрипт Set-DriveLabel.ps1</a></li><li class="deep"><a href="reg-jpegimportquality.html">JPEGImportQuality (Desktop)</a></li><li class="deep"><a href="run-set-wallpapers.html">Скрипт Set-Wallpapers.ps1</a></li><li class="deep"><a href="run-set-taskbar.html">Скрипт Set-Taskbar.ps1</a></li><li><a href="apps.html">Предустановленные приложения</a></li><li><a href="power.html">Питание</a></li><li><a href="tools.html">Программы Domain OS</a></li></ul></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Справочник изменений</a> / <a href="interface.html">Интерфейс</a> / <span aria-current="page">AppsUseLightTheme (Personalize)</span></nav>
+<h1>AppsUseLightTheme (Personalize)</h1>
+<p class="kb-sum">Тёмная тема для Windows и приложений (Параметры &gt; Персонализация &gt; Цвета).</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#что-меняется">Что меняется</a><a href="#значение">Значение</a><a href="#зачем">Зачем</a><a href="#опция">Опция</a><a href="#как-проверяется">Как проверяется</a><a href="#как-вернуть">Как вернуть</a><a href="#источник">Источник</a></nav>
+<h2 id="что-меняется">Что меняется</h2>
+<p>Значение реестра <code>AppsUseLightTheme</code> в ключе <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize</code>.</p>
+<h2 id="значение">Значение</h2>
+<div class="kb-tbl"><table><thead><tr><th>Значение</th><th>Опция</th><th>Сборки Windows</th><th>Где задано</th></tr></thead><tbody><tr><td><code>0</code> (REG_DWORD)</td><td><code>ui-dark</code></td><td>все</td><td><a href="https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/interface.yml#L17" rel="noopener">interface.yml:17</a></td></tr></tbody></table></div>
+<h2 id="зачем">Зачем</h2>
+<p>Тёмная тема для Windows и приложений (Параметры &gt; Персонализация &gt; Цвета). Опция, включена по умолчанию.</p>
+<h2 id="опция">Опция</h2>
+<p>Опция <code>ui-dark</code> «Dark theme for Windows and apps» (Тёмная тема) в AME Wizard (включена по умолчанию). Тёмная тема для Windows и для приложений, которые её поддерживают.</p>
+<h2 id="как-проверяется">Как проверяется</h2>
+<p>Проверка (Check Domain OS в Пуск &gt; Domain OS и последний шаг установки) читает значение. Сразу после установки расхождение = FAIL (установка останавливается). Позже это обычная настройка, которую вы можете менять сами: тогда INFO «изменено после установки».</p>
+<h2 id="как-вернуть">Как вернуть</h2>
+<p>Undo Domain OS (Пуск &gt; Domain OS) возвращает значение, которое было до первой установки: состояние сохраняется перед первым изменением. Только эту опцию: примените плейбук ещё раз через AME Wizard и не отмечайте её; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).</p>
+<h2 id="источник">Источник</h2>
+<p>Файл задач <code>playbook/Configuration/Tasks/interface.yml</code> (Interface), строка 17. Карточка создана скриптом <code>tools/gen-kb.py</code> из этого файла и <code>expected.json</code>.</p>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>playbook/Configuration/Tasks/interface.yml:17</code></li><li><code>playbook/Executables/expected.json</code></li></ul><p>Создано из исходного кода скриптом tools/gen-kb.py.</p></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="reg-taskbarmn.html"><small>Назад</small>TaskbarMn (Advanced)</a><a class="n" href="reg-systemuseslighttheme.html"><small>Дальше</small>SystemUsesLightTheme (Personalize)</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/reference/reg-appsuselighttheme.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

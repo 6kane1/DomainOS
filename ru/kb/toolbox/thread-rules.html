@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Правила потоков | Domain OS База знаний</title>
+<meta name="description" content="Правила потоков из профиля игры, сверху вниз; побеждает первое правило, подошедшее потоку.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/toolbox/thread-rules.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/toolbox/thread-rules.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="index.html" aria-current="true">Инструменты Toolbox</a><span>24</span><ul><li><a href="game-threads.html">Потоки игры</a></li><li><a href="game-profile.html">Профиль игры</a></li><li><a href="thread-rules.html" aria-current="page">Правила потоков</a></li><li><a href="game-mask.html">Маска игры</a></li><li><a href="process-affinity.html">Аффинити процесса</a></li><li><a href="programs.html">Программы</a></li><li><a href="interrupts.html">Прерывания</a></li><li><a href="core-reserve.html">Резерв ядер</a></li><li><a href="cpu-topology.html">Топология процессора</a></li><li><a href="update-cache.html">Кэш обновлений</a></li><li><a href="temporary-files.html">Временные файлы</a></li><li><a href="error-reports.html">Отчёты об ошибках</a></li><li><a href="program-caches.html">Кэши программ</a></li><li><a href="shader-caches.html">Кэши шейдеров</a></li><li><a href="recycle-bin.html">Корзина</a></li><li><a href="power-plan.html">План питания</a></li><li><a href="graphics-card.html">Видеокарта</a></li><li><a href="nvidia-driver.html">Драйвер NVIDIA</a></li><li><a href="system-changes.html">Изменения системы</a></li><li><a href="autostart.html">Автозапуск</a></li><li><a href="profiles.html">Профили</a></li><li><a href="action-journal.html">Журнал действий</a></li><li><a href="put-everything-back.html">Вернуть всё как было</a></li></ul></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Инструменты Toolbox</a> / <span aria-current="page">Правила потоков</span></nav>
+<h1>Правила потоков</h1>
+<p class="kb-sum">Правила потоков из профиля игры, сверху вниз; побеждает первое правило, подошедшее потоку.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#что-делает">Что делает</a><a href="#что-записывает">Что записывает</a><a href="#как-вернуть">Как вернуть</a><a href="#когда-не-нужен">Когда не нужен</a></nav>
+<h2 id="что-делает">Что делает</h2>
+<p>Показывает и редактирует правила выбранной игры. Правило находит потоки по <b>имени потока</b> или по <b>модулю</b> с шаблоном (<code>*</code> - любой текст) и задаёт:</p>
+<ul><li>приоритет: Не менять, Time critical, Highest, Above normal, Normal, Below normal, Lowest, Idle;</li><li>повышение приоритета потока;</li><li>предпочтительное ядро (ideal processor) или «Не задавать»;</li><li>какие потоки: все подошедшие, только первый или только последний.</li></ul>
+<p>Правила применяются сверху вниз; побеждает первое подошедшее. Щелчок по имени правила выключает и включает его. Пока игра запущена, у каждого правила видно, сколько потоков оно нашло и сколько из них не приняли приоритет.</p>
+<p>Заводские правила CS2: <code>MainThrd</code> Highest, <code>D3D11RenderThread</code> и <code>GlobPool</code> Above normal, потоки <code>embree3.dll</code> и <code>phonon.dll</code> Lowest, <code>video64.dll</code> Below normal; предпочтительного ядра нет. Игра без заводского профиля начинает без правил.</p>
+<h2 id="что-записывает">Что записывает</h2>
+<ul><li><code>%ProgramData%\Domain OS Toolbox\games.json</code> - изменённые правила (профиль становится «Своим»).</li><li>Приоритеты, повышение и ideal processor ставятся потокам игры только в памяти, пока включены <a href="game-threads.html">Потоки игры</a>.</li></ul>
+<h2 id="как-вернуть">Как вернуть</h2>
+<ul><li><b>«Сбросить к заводскому»</b> возвращает заводские правила (CS2) и удаляет сохранённую копию.</li><li>Значения потоков возвращаются при закрытии игры, при выключении «Потоков игры», при выходе из Toolbox и по <a href="put-everything-back.html">Вернуть всё как было</a>.</li></ul>
+<h2 id="когда-не-нужен">Когда не нужен</h2>
+<p>Для CS2 с заводским профилем. Для других игр пишите правило только для потока, который вы определили, и замеряйте с ним и без него; правило без замера - догадка.</p>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>toolbox/app/src/shell_tools.cpp</code></li><li><code>toolbox/core/src/ffi/pages/opt.rs</code></li><li><code>toolbox/core/src/auto/games.rs</code></li><li><code>toolbox/README.md</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="game-profile.html"><small>Назад</small>Профиль игры</a><a class="n" href="game-mask.html"><small>Дальше</small>Маска игры</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/toolbox/thread-rules.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

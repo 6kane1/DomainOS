@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ideal processor fix for a misplaced CS2 worker | Domain OS Knowledge base</title>
+<meta name="description" content="Whether moving the ideal processor of a CS2 worker that a core mask leaves on the main thread&#x27;s core makes frames better.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/research/ideal-processor-experiment.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/research/ideal-processor-experiment.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="index.html" aria-current="true">Research</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Preferred core hints in CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Visible CS2 hitches in deathmatch</a></li><li><a href="cs2-tick-64hz.html">CS2 slow frames and the 64 Hz tick</a></li><li><a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a></li><li><a href="cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a></li><li><a href="mouse-path-dwm.html">The mouse path from USB to CS2</a></li><li><a href="background-cost.html">What the background costs CS2</a></li><li><a href="ideal-processor-experiment.html" aria-current="page">Ideal processor fix for a misplaced CS2 worker</a></li><li><a href="scheduler-tweaks-measured.html">Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a></li><li><a href="cs2-frame-cap.html">Frame caps in CS2</a></li></ul></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Research</a> / <span aria-current="page">Ideal processor fix for a misplaced CS2 worker</span></nav>
+<h1>Ideal processor fix for a misplaced CS2 worker</h1>
+<p class="kb-sum">Whether moving the ideal processor of a CS2 worker that a core mask leaves on the main thread's core makes frames better.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#question">Question</a><a href="#method">Method</a><a href="#numbers">Numbers</a><a href="#verdict">Verdict</a><a href="#limits">Limits</a></nav>
+<h2 id="question">Question</h2>
+<p>With the Toolbox game mask (CPU Sets without the GPU interrupt CPU), one CS2 worker thread kept landing on the main thread's core. Does giving it an ideal processor inside the mask help?</p>
+<h2 id="method">Method</h2>
+<ul><li>13 and 14.12.2026. PC: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2, CS2 deathmatch, game mask without CPU 14.</li><li>A WPR trace and the kernel code (KiSelectIdleProcessor) were read to see where waking threads land.</li><li>A small test program, then a test Toolbox switch, moved a busy thread whose ideal processor lay outside the mask to one inside it, once.</li><li>Two launches of CS2, each with 3 runs off and 3 runs on (14 to 19 s each), SchedTest. Then one series without the mask (a "soft reservation": no mask, no hints on CPU 14).</li></ul>
+<h2 id="numbers">Numbers</h2>
+<p>What the trace showed:</p>
+<ul><li>A waking thread gets its ideal CPU only when the whole physical core is idle. MainThrd (ideal CPU 0) lands there in 93% of wake-ups when the core is free.</li><li>One <code>GlobPool</code> worker had ideal CPU 14. CPU 14 was closed by the mask, Windows does not pick a new ideal for CPU Sets, and the search goes on to 15, 0, 1, so this worker landed on the main thread's core.</li><li>MainThrd returned to its own physical core in 71% of wake-ups and ran beside a busy sibling 19% of its time.</li></ul>
+<p>Runs (average FPS, 1% low, 0.1% low, frame-to-frame jitter in ms):</p>
+<div class="kb-tbl"><table><thead><tr><th>Series</th><th>Off</th><th>On</th></tr></thead><tbody><tr><td>Launch 1 (00:07)</td><td>816 / 484 / 327 / 0.173</td><td>812 / 511 / 353 / 0.152</td></tr><tr><td>Launch 2 (01:06)</td><td>857 / 501 / 305 / 0.165</td><td>802 / 472 / 311 / 0.176</td></tr><tr><td>Both, 6 and 6 runs</td><td>837 / 493 / 316 / 0.169</td><td>807 / 491 / 332 / 0.164</td></tr><tr><td>Worst 0.1% mean with death pairs removed</td><td>291</td><td>327</td></tr></tbody></table></div>
+<p>The switch worked technically: the game's share of switch-ins on CPU 1 fell from 5.4 to 3.1%.</p>
+<p>No mask with hints kept off CPU 14: 827 / 485 / 298 / 0.174, game waits over 20 us 143 per second (with the mask: about 5), two thirds of them on CPU 14.</p>
+<h2 id="verdict">Verdict</h2>
+<ul><li>No proven effect. The jitter gain of the first launch did not repeat in the second. The +12% in the cleaned worst 0.1% is a metric chosen after the fact, and the switch always ran second.</li><li>The "soft reservation" without a mask failed: Windows still put game threads on CPU 14 while other CPUs were idle. The mask stays.</li><li>The test switch was removed from Toolbox. The topic is closed.</li><li>Side fact from the kernel: any SetThreadIdealProcessor call sets a thread flag that stops the kernel's own rebalancing of that thread, and writing the old value back does not clear it. Tools that hint ideal processors change the scheduler's behaviour even when they "restore" the value.</li></ul>
+<h2 id="limits">Limits</h2>
+<ul><li>One PC with one L3. On a CPU with two L3 dies the misplacement and its cost can differ.</li><li>6 and 6 runs over two launches; the order (off first) was not reversed in an uncapped run.</li><li>A series with a driver frame limiter on gave no information about the switch (see <a href="cs2-frame-cap.html">Frame caps in CS2</a>).</li></ul>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="background-cost.html"><small>Previous</small>What the background costs CS2</a><a class="n" href="scheduler-tweaks-measured.html"><small>Next</small>Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/research/ideal-processor-experiment.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

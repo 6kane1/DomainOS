@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Recycle bin | Domain OS Knowledge base</title>
+<meta name="description" content="Empties the Recycle Bin of every drive.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/toolbox/recycle-bin.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/toolbox/recycle-bin.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="index.html" aria-current="true">Toolbox tools</a><span>24</span><ul><li><a href="game-threads.html">Game threads</a></li><li><a href="game-profile.html">Game profile</a></li><li><a href="thread-rules.html">Thread rules</a></li><li><a href="game-mask.html">Game mask</a></li><li><a href="process-affinity.html">Process affinity</a></li><li><a href="programs.html">Programs</a></li><li><a href="interrupts.html">Interrupts</a></li><li><a href="core-reserve.html">Core reserve</a></li><li><a href="cpu-topology.html">CPU topology</a></li><li><a href="update-cache.html">Update cache</a></li><li><a href="temporary-files.html">Temporary files</a></li><li><a href="error-reports.html">Error reports</a></li><li><a href="program-caches.html">Program caches</a></li><li><a href="shader-caches.html">Shader caches</a></li><li><a href="recycle-bin.html" aria-current="page">Recycle bin</a></li><li><a href="power-plan.html">Power plan</a></li><li><a href="graphics-card.html">Graphics card</a></li><li><a href="nvidia-driver.html">NVIDIA driver</a></li><li><a href="system-changes.html">System changes</a></li><li><a href="autostart.html">Autostart</a></li><li><a href="profiles.html">Profiles</a></li><li><a href="action-journal.html">Action journal</a></li><li><a href="put-everything-back.html">Put everything back</a></li></ul></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Toolbox tools</a> / <span aria-current="page">Recycle bin</span></nav>
+<h1>Recycle bin</h1>
+<p class="kb-sum">Empties the Recycle Bin of every drive.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#what-it-does">What it does</a><a href="#what-it-writes">What it writes</a><a href="#how-to-put-it-back">How to put it back</a><a href="#when-you-do-not-need-it">When you do not need it</a></nav>
+<h2 id="what-it-does">What it does</h2>
+<p>Empties the Recycle Bin on every drive with the Windows call for it. The button names the size and asks for a confirmation ("Delete ... for good"); a double click does not confirm.</p>
+<ul><li>Only by the button, and never while a game runs.</li><li><b>Count again</b> recounts the size.</li></ul>
+<h2 id="what-it-writes">What it writes</h2>
+<p>Nothing is written. The Recycle Bin is emptied; the result goes to the <a href="action-journal.html">Action journal</a>.</p>
+<h2 id="how-to-put-it-back">How to put it back</h2>
+<p>Not possible: what is deleted from the Recycle Bin is gone for good.</p>
+<h2 id="when-you-do-not-need-it">When you do not need it</h2>
+<p>When the Recycle Bin still holds something you may want back.</p>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>toolbox/app/src/shell_tools.cpp</code></li><li><code>toolbox/core/src/system/cleanup.rs</code></li><li><code>toolbox/README.md</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="shader-caches.html"><small>Previous</small>Shader caches</a><a class="n" href="power-plan.html"><small>Next</small>Power plan</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/toolbox/recycle-bin.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

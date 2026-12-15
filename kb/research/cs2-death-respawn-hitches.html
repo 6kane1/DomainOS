@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visible CS2 hitches in deathmatch | Domain OS Knowledge base</title>
+<meta name="description" content="Where the visible hitches in CS2 deathmatch come from and whether Windows, the driver or the hardware can remove them.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/research/cs2-death-respawn-hitches.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/research/cs2-death-respawn-hitches.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="index.html" aria-current="true">Research</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Preferred core hints in CS2</a></li><li><a href="cs2-death-respawn-hitches.html" aria-current="page">Visible CS2 hitches in deathmatch</a></li><li><a href="cs2-tick-64hz.html">CS2 slow frames and the 64 Hz tick</a></li><li><a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a></li><li><a href="cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a></li><li><a href="mouse-path-dwm.html">The mouse path from USB to CS2</a></li><li><a href="background-cost.html">What the background costs CS2</a></li><li><a href="ideal-processor-experiment.html">Ideal processor fix for a misplaced CS2 worker</a></li><li><a href="scheduler-tweaks-measured.html">Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a></li><li><a href="cs2-frame-cap.html">Frame caps in CS2</a></li></ul></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Research</a> / <span aria-current="page">Visible CS2 hitches in deathmatch</span></nav>
+<h1>Visible CS2 hitches in deathmatch</h1>
+<p class="kb-sum">Where the visible hitches in CS2 deathmatch come from and whether Windows, the driver or the hardware can remove them.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#question">Question</a><a href="#method">Method</a><a href="#numbers">Numbers</a><a href="#verdict">Verdict</a><a href="#limits">Limits</a></nav>
+<h2 id="question">Question</h2>
+<p>In deathmatch CS2 shows rare long frames that you can see on a 240 Hz monitor (longer than one refresh, 4.17 ms). Are they caused by Windows, the driver, the hardware or the game?</p>
+<h2 id="method">Method</h2>
+<ul><li>PC: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2, Domain OS, CS2 deathmatch.</li><li>03.12.2026: an empty map without bots, 30 seconds with and without the <code>kill</code> console command every 5 seconds.</li><li>11 to 14.12.2026: 27 SchedTest runs (494 s in total), then all 87 unique CS2 runs. Long frames were checked for partners at fixed distances.</li><li>14.12.2026: one 60 s PresentMon 2.6.0 recording (2x MSAA, 738 FPS) to compare the time between presents (what SchedTest measures) with the time between display changes (what the screen shows). After the recording the player was asked how many times he died.</li></ul>
+<h2 id="numbers">Numbers</h2>
+<div class="kb-tbl"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody><tr><td>Empty map, no kills, 30 s</td><td>no hitch, longest frame 2.0 ms</td></tr><tr><td>Empty map, <code>kill</code> every 5 s</td><td>8 hitches as 4 pairs 1.0 s apart: 4.0 to 4.9 ms at death, 6.7 to 7.1 ms at respawn</td></tr><tr><td>27 DM runs, frames over 4.2 ms</td><td>43 pairs 0.54 to 0.61 s apart (about 6 expected by chance), about 6.6 + 7.3 ms, one pair per 11 s</td></tr><tr><td>27 DM runs, mean worst 0.1%</td><td>222 FPS, 308 FPS with the pairs removed</td></tr><tr><td>27 DM runs, mean worst 1%</td><td>395 FPS, 427 FPS with the pairs removed</td></tr><tr><td>87 runs</td><td>about 80% of visible long frames sit in pairs 0.5 to 0.7 s apart</td></tr><tr><td>PresentMon, 60 s</td><td>8 frames over 4.17 ms by present, 7 of them also on the display, none on the display only</td></tr><tr><td>PresentMon, the 7 visible frames</td><td>three pairs 0.59 to 0.61 s apart, none reaches two refreshes; CPU busy 4.1 to 6.5 ms while the GPU waited 2 to 6 ms</td></tr><tr><td>Player's deaths in that recording</td><td>exactly 3</td></tr><tr><td>1% low, present vs display</td><td>473 vs 528 FPS</td></tr><tr><td>0.1% low, present vs display</td><td>353 vs 418 FPS</td></tr></tbody></table></div>
+<h2 id="verdict">Verdict</h2>
+<ul><li>Visible hitches in CS2 deathmatch on this PC are the player's own death and respawn: three deaths gave three hitch pairs.</li><li>They are on the CPU side of the game (CPU busy while the GPU waits), so GPU settings and GPU overclocking cannot remove them, and nothing in Windows, the driver or the hardware needs fixing for them.</li><li>The number of deaths in a short run moves the 0.1% low a lot. When comparing settings in deathmatch, count deaths or remove the death and respawn pairs before comparing, or use a scene without deaths.</li><li>Lows computed from presents are more pessimistic than what the display shows (1% low 473 vs 528 FPS in the same recording).</li></ul>
+<h2 id="limits">Limits</h2>
+<ul><li>One PC. The respawn delay in deathmatch was not measured on its own; the link to death is proven on the empty map and by the death count in one recording.</li><li>Ordinary frames in the PresentMon recording were GPU-bound (GPU busy 1.34 ms of 1.33 ms per frame); on a CPU-bound PC the picture can differ.</li><li>The death panel of the CS2 interface has a world blur, a 0.3 s fade and a camera flash animation. Whether they cause the work was not tested.</li><li>See also <a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a> and the guide <a href="../guides/cs2-death-stutter.html">Why CS2 stutters</a>.</li></ul>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-preferred-core.html"><small>Previous</small>Preferred core hints in CS2</a><a class="n" href="cs2-tick-64hz.html"><small>Next</small>CS2 slow frames and the 64 Hz tick</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/research/cs2-death-respawn-hitches.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

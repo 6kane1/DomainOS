@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game threads | Domain OS Knowledge base</title>
+<meta name="description" content="The switch of the thread optimizer, which gives the threads of a running game from the list the priorities of its profile&#x27;s rules.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/toolbox/game-threads.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/toolbox/game-threads.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="index.html" aria-current="true">Toolbox tools</a><span>24</span><ul><li><a href="game-threads.html" aria-current="page">Game threads</a></li><li><a href="game-profile.html">Game profile</a></li><li><a href="thread-rules.html">Thread rules</a></li><li><a href="game-mask.html">Game mask</a></li><li><a href="process-affinity.html">Process affinity</a></li><li><a href="programs.html">Programs</a></li><li><a href="interrupts.html">Interrupts</a></li><li><a href="core-reserve.html">Core reserve</a></li><li><a href="cpu-topology.html">CPU topology</a></li><li><a href="update-cache.html">Update cache</a></li><li><a href="temporary-files.html">Temporary files</a></li><li><a href="error-reports.html">Error reports</a></li><li><a href="program-caches.html">Program caches</a></li><li><a href="shader-caches.html">Shader caches</a></li><li><a href="recycle-bin.html">Recycle bin</a></li><li><a href="power-plan.html">Power plan</a></li><li><a href="graphics-card.html">Graphics card</a></li><li><a href="nvidia-driver.html">NVIDIA driver</a></li><li><a href="system-changes.html">System changes</a></li><li><a href="autostart.html">Autostart</a></li><li><a href="profiles.html">Profiles</a></li><li><a href="action-journal.html">Action journal</a></li><li><a href="put-everything-back.html">Put everything back</a></li></ul></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Toolbox tools</a> / <span aria-current="page">Game threads</span></nav>
+<h1>Game threads</h1>
+<p class="kb-sum">The switch of the thread optimizer, which gives the threads of a running game from the list the priorities of its profile's rules.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#what-it-does">What it does</a><a href="#what-it-writes">What it writes</a><a href="#how-to-put-it-back">How to put it back</a><a href="#when-you-do-not-need-it">When you do not need it</a></nav>
+<h2 id="what-it-does">What it does</h2>
+<p>The main switch of Toolbox (<b>Turn on</b> / <b>Turn off</b>, also in the tray panel). While it is on and a game of the list runs, Toolbox applies the game's profile: the process part from <a href="game-profile.html">Game profile</a> and the thread rules from <a href="thread-rules.html">Thread rules</a>. The rules are applied again every 2 seconds in the first two minutes of a game and after any change of the settings, then every 10 seconds, so new threads are picked up.</p>
+<ul><li><code>cs2.exe</code> is on the list with a factory profile. Other games are added in Game profile and start with no rules.</li><li>Only the game's own threads are changed. Windows and background programs are never lowered.</li><li>System-critical processes, anti-cheat processes and games under a kernel anti-cheat are not opened; the only exceptions are the Easy Anti-Cheat games and VALORANT after you allow them with the switches in <a href="game-profile.html">Game profile</a>. CS2 under FACEIT is handled, CS2 under ESEA is not. When a game is not handled, the reason is shown under the switch.</li><li><a href="game-mask.html">Game mask</a> and <a href="process-affinity.html">Process affinity</a> act only while Game threads is on.</li></ul>
+<h2 id="what-it-writes">What it writes</h2>
+<ul><li>Thread priorities, priority boost and the process values of the profile: in the game process, in memory only. Nothing of this is written to the registry.</li><li><code>HKCU\Software\DomainScheduler</code>, value <code>GameThreadsOn</code>: the switch state, so it is the same after a restart of Windows or an update. A new PC starts with it off.</li><li><code>%ProgramData%\Domain OS Toolbox\session.json</code>: the original values of what was changed, so that after a crash the next start restores them.</li><li>Lines in the <a href="action-journal.html">Action journal</a>.</li></ul>
+<h2 id="how-to-put-it-back">How to put it back</h2>
+<ul><li><b>Turn off</b>: the game's threads get their own values back.</li><li>Closing the game or exiting Toolbox puts everything back as well.</li><li><a href="put-everything-back.html">Put everything back</a> returns all values at once and switches Game threads off.</li><li>After a crash of Toolbox or Windows the next start restores what was changed from the session file.</li></ul>
+<h2 id="when-you-do-not-need-it">When you do not need it</h2>
+<p>When your lows do not improve in your own measurement: record 1% low, 0.1% low and p99 frame time in a repeatable scene, the same number of runs with it off and on, and compare. If the GPU is the bottleneck, CPU scheduling has little to change. A difference of a few percent is noise. Games other than CS2 need rules you write and measure yourself.</p>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>toolbox/app/src/shell_tools.cpp</code></li><li><code>toolbox/README.md</code></li><li><code>toolbox/core/src/ffi/hub.rs</code></li><li><code>toolbox/core/src/auto/controller.rs</code></li><li><code>toolbox/core/src/auto/games.rs</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="index.html"><small>Previous</small>Toolbox tools</a><a class="n" href="game-profile.html"><small>Next</small>Game profile</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/toolbox/game-threads.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

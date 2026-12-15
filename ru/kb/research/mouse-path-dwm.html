@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Путь мыши от USB до CS2 | Domain OS База знаний</title>
+<meta name="description" content="Какие шаги проходит событие мыши в Windows 11 26H2, прежде чем его прочитает CS2, сколько длится каждый и что меняет общее ядро с видеокартой.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/research/mouse-path-dwm.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/research/mouse-path-dwm.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="index.html" aria-current="true">Исследования</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Предпочтительное ядро для потоков CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Видимые рывки CS2 в Deathmatch</a></li><li><a href="cs2-tick-64hz.html">Медленные кадры CS2 и такт 64 Гц</a></li><li><a href="cs2-panorama-hitches.html">Работа интерфейса Panorama в долгих кадрах CS2</a></li><li><a href="cs2-interrupt-layout.html">Размещение прерываний и маска игры в CS2</a></li><li><a href="mouse-path-dwm.html" aria-current="page">Путь мыши от USB до CS2</a></li><li><a href="background-cost.html">Сколько фон отнимает у CS2</a></li><li><a href="ideal-processor-experiment.html">Идеальный процессор для рабочего потока CS2 не на своём месте</a></li><li><a href="scheduler-tweaks-measured.html">Твики планировщика, DPC, таймера и MMCSS: код и замеры</a></li><li><a href="cs2-frame-cap.html">Ограничение FPS в CS2</a></li></ul></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Исследования</a> / <span aria-current="page">Путь мыши от USB до CS2</span></nav>
+<h1>Путь мыши от USB до CS2</h1>
+<p class="kb-sum">Какие шаги проходит событие мыши в Windows 11 26H2, прежде чем его прочитает CS2, сколько длится каждый и что меняет общее ядро с видеокартой.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#вопрос">Вопрос</a><a href="#метод">Метод</a><a href="#числа">Числа</a><a href="#вывод">Вывод</a><a href="#ограничения">Ограничения</a></nav>
+<h2 id="вопрос">Вопрос</h2>
+<p>Сколько идёт событие мыши от прерывания USB до потока ввода игры, и важно ли, какое ядро обслуживает USB-контроллер?</p>
+<h2 id="метод">Метод</h2>
+<ul><li>Две записи WPR по 27 с (11.12.2026), в каждой около 14-15 тысяч событий мыши. Windows 11 26H2, ядро 26300.10248, Ryzen 7 7800X3D, RTX 5060, CS2.</li><li>Запись 1: контроллер мыши обслуживает CPU 0. Запись 2: контроллер мыши на CPU 14 вместе с видеокартой.</li><li>Разобран код: win32kbase.sys, dwmcore.dll.</li><li>13.12.2026: третья раскладка, контроллер мыши на CPU 10.</li></ul>
+<h2 id="числа">Числа</h2>
+<p>Путь: прерывание USB-контроллера, DPC драйвера USB и мыши (Wdf01000), DWM Kernel Sensor Thread (dwm.exe, приоритет 16), поток ввода игры SDLRawInput (приоритет 15).</p>
+<div class="kb-tbl"><table><thead><tr><th>Шаг, мкс</th><th>CPU 0 p50</th><th>CPU 0 p99</th><th>CPU 14 с видеокартой p50</th><th>CPU 14 с видеокартой p99</th></tr></thead><tbody><tr><td>Прерывание, начало работы драйвера</td><td>1.4</td><td>2.7</td><td>1.5</td><td>65.0</td></tr><tr><td>Драйвер, пробуждение потока DWM</td><td>4.7</td><td>7.4</td><td>5.2</td><td>35.1</td></tr><tr><td>DWM ждёт ядро</td><td>2.1</td><td>10.3</td><td>2.2</td><td>7.3</td></tr><tr><td>DWM работает, будит поток игры</td><td>15.8</td><td>32.7</td><td>16.1</td><td>25.7</td></tr><tr><td>Поток игры ждёт ядро</td><td>2.2</td><td>3.6</td><td>2.2</td><td>3.7</td></tr><tr><td>Всего</td><td>26.7</td><td>52.6</td><td>28.4</td><td>107.1</td></tr></tbody></table></div>
+<ul><li>Всего, p90: 31.9 мкс на CPU 0, 49.1 мкс на CPU 14. Максимум: 673 и 181 мкс.</li><li>Контроллер мыши на CPU 10 (13.12): всего p50 27 мкс, p99 65-75 мкс; ждёт поток датчиков DWM.</li><li>Поток ввода игры просыпается 860-890 раз в секунду, его ожидание ядра p99 3.6-3.7 мкс. Поток сырого ввода Windows в csrss во время игры просыпается всего 32 раза в секунду.</li></ul>
+<h2 id="вывод">Вывод</h2>
+<ul><li>В Windows 11 26H2 ввод мыши идёт через dwm.exe. Завершать dwm или понижать его приоритет нельзя: это задержит мышь.</li><li>Контроллер мыши на одном ядре с прерываниями видеокарты удваивает p99 пути (107 мкс против 53 мкс): событие мыши стоит в очереди за DPC видеокарты.</li><li>Медиана от ядра не зависит (около 27-28 мкс). Зависит только хвост.</li><li>Значения <code>RawMouseThrottle*</code> ограничивают только фоновые программы и игру не ускоряют. <code>MouseDataQueueSize</code> плацебо.</li></ul>
+<h2 id="ограничения">Ограничения</h2>
+<ul><li>По одной записи на вариант, поэтому сравнение предварительное.</li><li>Не измерено: время внутри самой мыши, опрос USB (до 1 мс при 1000 Гц) и путь после SDLRawInput до кадра. Это больше, чем всё, что выше.</li><li>На этом ПК CPU 15 несёт поток драйвера видеокарты (самое занятое ядро игры), так что контроллеру мыши там тоже не место. Какое ядро свободно, зависит от ПК; проверьте свой, прежде чем что-то переносить. См. <a href="../guides/interrupts-by-hand.html">Прерывания вручную</a>.</li></ul>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>research notes MYSH-ot-USB-do-igry-2026-12-13.txt (not published)</code></li><li><code>author&#x27;s measurement notes (not published)</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-interrupt-layout.html"><small>Назад</small>Размещение прерываний и маска игры в CS2</a><a class="n" href="background-cost.html"><small>Дальше</small>Сколько фон отнимает у CS2</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/research/mouse-path-dwm.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

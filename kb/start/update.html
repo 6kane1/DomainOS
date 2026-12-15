@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Update and change options | Domain OS Knowledge base</title>
+<meta name="description" content="A newer Domain OS is applied with AME Wizard over the installed one; Toolbox&#x27;s update card can download it; applying again with other ticks changes the options.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/start/update.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/start/update.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="index.html" aria-current="true">Getting started</a><span>7</span><ul><li><a href="what-is-domain-os.html">What Domain OS is</a></li><li><a href="requirements.html">Which PC it is for</a></li><li><a href="install.html">Install with AME Wizard</a></li><li><a href="first-steps.html">First steps after the install</a></li><li><a href="update.html" aria-current="page">Update and change options</a></li><li><a href="undo.html">Undo Domain OS</a></li></ul></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Getting started</a> / <span aria-current="page">Update and change options</span></nav>
+<h1>Update and change options</h1>
+<p class="kb-sum">A newer Domain OS is applied with AME Wizard over the installed one; Toolbox's update card can download it; applying again with other ticks changes the options.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#a-newer-domain-os">A newer Domain OS</a><a href="#what-an-update-puts-back">What an update puts back</a><a href="#change-options">Change options</a><a href="#after-a-windows-update">After a Windows update</a><a href="#the-26h2-hold-ends">The 26H2 hold ends</a></nav>
+<h2 id="a-newer-domain-os">A newer Domain OS</h2>
+<p>Download the newer <code>Domain-OS-&lt;version&gt;.apbx</code> and apply it with AME Wizard <b>over</b> the installed version, without undoing first: the original state is kept, and whatever the newer version touches in addition is added to it, so one Undo still returns everything.</p>
+<p>Toolbox checks the signed update list of Domain OS. When a newer playbook is out it shows an update card that downloads the <code>.apbx</code>, checks its size and SHA-256 against the signed list and shows the file; AME Wizard installs it. Toolbox itself updates the same way, from the same signed list.</p>
+<h2 id="what-an-update-puts-back">What an update puts back</h2>
+<p>Settings of an earlier version that the new one no longer makes, and everything an option had changed that you ticked last time and not now: services (file indexing, printing, file sharing and the others), the 26H2 hold, drivers from Windows Update, notifications, dark theme, the administrator prompt, hibernation, the power plan, the wallpapers, the taskbar pins, removed Windows components. A value you changed yourself since stays as you set it.</p>
+<p>Not put back: removed apps and OneDrive (get them from the Store or microsoft.com), the runtimes and Toolbox (they stay installed). Something Windows refused is named in <code>install.log</code> (<code>NOT PUT BACK</code>) and tried again by the next install and by Undo.</p>
+<h2 id="change-options">Change options</h2>
+<p>Apply the playbook again with AME Wizard and tick the options you want now. Unticking an option puts back what it changed (removed apps excepted). The options of the last install are recorded in <code>HKLM\SOFTWARE\Domain OS\Options</code>.</p>
+<p>To give Windows Update back its defaults, run Start &gt; Domain OS &gt; <b>"Give Windows Update back its defaults"</b>.</p>
+<h2 id="after-a-windows-update">After a Windows update</h2>
+<p>If a Windows update changed a setting of the playbook, Check Domain OS shows it and applying the playbook again puts it right. The five Cross Device Resume values are written again at every start by the task <code>\Domain OS\Keep after updates</code>.</p>
+<h2 id="the-26h2-hold-ends">The 26H2 hold ends</h2>
+<p>26H2 gets security updates until October 2028. Before then, apply a newer Domain OS (it moves the hold) or run "Give Windows Update back its defaults". From April 2028 the check warns about it.</p>
+<p>Domain OS Setup, our own installer, is in testing; it is not part of 2.5.1.</p>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>README.md</code></li><li><code>toolbox/core/src/system/updater.rs</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="first-steps.html"><small>Previous</small>First steps after the install</a><a class="n" href="undo.html"><small>Next</small>Undo Domain OS</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/start/update.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

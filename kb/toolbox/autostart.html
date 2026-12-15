@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Autostart | Domain OS Knowledge base</title>
+<meta name="description" content="The programs Windows starts at logon from the Run keys; switch an entry off like Task Manager does, or delete it with a kept copy.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/toolbox/autostart.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/toolbox/autostart.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="index.html" aria-current="true">Toolbox tools</a><span>24</span><ul><li><a href="game-threads.html">Game threads</a></li><li><a href="game-profile.html">Game profile</a></li><li><a href="thread-rules.html">Thread rules</a></li><li><a href="game-mask.html">Game mask</a></li><li><a href="process-affinity.html">Process affinity</a></li><li><a href="programs.html">Programs</a></li><li><a href="interrupts.html">Interrupts</a></li><li><a href="core-reserve.html">Core reserve</a></li><li><a href="cpu-topology.html">CPU topology</a></li><li><a href="update-cache.html">Update cache</a></li><li><a href="temporary-files.html">Temporary files</a></li><li><a href="error-reports.html">Error reports</a></li><li><a href="program-caches.html">Program caches</a></li><li><a href="shader-caches.html">Shader caches</a></li><li><a href="recycle-bin.html">Recycle bin</a></li><li><a href="power-plan.html">Power plan</a></li><li><a href="graphics-card.html">Graphics card</a></li><li><a href="nvidia-driver.html">NVIDIA driver</a></li><li><a href="system-changes.html">System changes</a></li><li><a href="autostart.html" aria-current="page">Autostart</a></li><li><a href="profiles.html">Profiles</a></li><li><a href="action-journal.html">Action journal</a></li><li><a href="put-everything-back.html">Put everything back</a></li></ul></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Toolbox tools</a> / <span aria-current="page">Autostart</span></nav>
+<h1>Autostart</h1>
+<p class="kb-sum">The programs Windows starts at logon from the Run keys; switch an entry off like Task Manager does, or delete it with a kept copy.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#what-it-does">What it does</a><a href="#what-it-writes">What it writes</a><a href="#how-to-put-it-back">How to put it back</a><a href="#when-you-do-not-need-it">When you do not need it</a></nav>
+<h2 id="what-it-does">What it does</h2>
+<p>Lists the entries of the Run key of this user and of the 64-bit and 32-bit Run keys of all users. For each entry:</p>
+<ul><li>the switch works like the one in Task Manager: the entry stays, Windows just does not start it;</li><li>the bin icon deletes the entry; a deleted entry is kept and shown under <b>Deleted here</b>, where <b>Bring back</b> restores it exactly as it was.</li></ul>
+<p>Entries of Windows, security software, anti-cheats and of Toolbox itself are shown but locked (Toolbox's own autostart is switched in Parameters).</p>
+<h2 id="what-it-writes">What it writes</h2>
+<ul><li>Switch: <code>Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run</code> (or <code>Run32</code> for 32-bit HKLM entries) in HKCU or HKLM, a 12-byte value with the first byte 02 (on) or 03 (off), the same flag Task Manager writes.</li><li>Delete: the value is removed from <code>Software\Microsoft\Windows\CurrentVersion\Run</code> (HKCU or HKLM) or <code>SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run</code>, after it was written to <code>%ProgramData%\Domain OS Toolbox\startup-removed.json</code>.</li></ul>
+<h2 id="how-to-put-it-back">How to put it back</h2>
+<ul><li>Switch the entry on again.</li><li><b>Bring back</b> under Deleted here restores a deleted entry.</li><li>Factory reset in Parameters brings back every entry deleted here. It does not switch on entries you switched off; switch them on in this tool or in Task Manager.</li></ul>
+<h2 id="when-you-do-not-need-it">When you do not need it</h2>
+<p>When nothing unwanted starts at logon. Task Manager's Startup apps page does the same switch.</p>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>toolbox/app/src/shell_tools.cpp</code></li><li><code>toolbox/core/src/system/startup.rs</code></li><li><code>toolbox/core/src/ffi/pages/opt.rs</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="system-changes.html"><small>Previous</small>System changes</a><a class="n" href="profiles.html"><small>Next</small>Profiles</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/toolbox/autostart.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

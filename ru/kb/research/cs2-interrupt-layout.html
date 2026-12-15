@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Размещение прерываний и маска игры в CS2 | Domain OS База знаний</title>
+<meta name="description" content="Что происходит с ожиданиями потоков CS2 и с кадрами, когда прерывания видеокарты переходят на ядра игры, с маской и без неё.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/research/cs2-interrupt-layout.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/research/cs2-interrupt-layout.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="index.html" aria-current="true">Исследования</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Предпочтительное ядро для потоков CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Видимые рывки CS2 в Deathmatch</a></li><li><a href="cs2-tick-64hz.html">Медленные кадры CS2 и такт 64 Гц</a></li><li><a href="cs2-panorama-hitches.html">Работа интерфейса Panorama в долгих кадрах CS2</a></li><li><a href="cs2-interrupt-layout.html" aria-current="page">Размещение прерываний и маска игры в CS2</a></li><li><a href="mouse-path-dwm.html">Путь мыши от USB до CS2</a></li><li><a href="background-cost.html">Сколько фон отнимает у CS2</a></li><li><a href="ideal-processor-experiment.html">Идеальный процессор для рабочего потока CS2 не на своём месте</a></li><li><a href="scheduler-tweaks-measured.html">Твики планировщика, DPC, таймера и MMCSS: код и замеры</a></li><li><a href="cs2-frame-cap.html">Ограничение FPS в CS2</a></li></ul></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Исследования</a> / <span aria-current="page">Размещение прерываний и маска игры в CS2</span></nav>
+<h1>Размещение прерываний и маска игры в CS2</h1>
+<p class="kb-sum">Что происходит с ожиданиями потоков CS2 и с кадрами, когда прерывания видеокарты переходят на ядра игры, с маской и без неё.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#вопрос">Вопрос</a><a href="#метод">Метод</a><a href="#числа">Числа</a><a href="#вывод">Вывод</a><a href="#ограничения">Ограничения</a></nav>
+<h2 id="вопрос">Вопрос</h2>
+<p>Где держать прерывания видеокарты, USB, звука и сети, и меняет ли раскладка ожидания потоков или кадры в CS2?</p>
+<h2 id="метод">Метод</h2>
+<ul><li>13.12.2026. ПК: Ryzen 7 7800X3D (16 логических процессоров, один L3), RTX 5060, Windows 11 26H2, CS2 Deathmatch.</li><li>Исходная раскладка: прерывания видеокарты и USB-контроллера на CPU 14, маска игры Toolbox со всеми CPU, кроме 14, звук и сеть не назначены.</li><li>Другая раскладка: видеокарта на CPU 4 и 6, USB на 10, звук PCI на 2, сеть на 12. Замер без маски и с маской без CPU 4 и 6.</li><li>По 3 прогона SchedTest на вариант. Кадры даны как средний FPS / 1% low / 0.1% low.</li><li>Все изменения прерываний владелец ПК делал вручную.</li></ul>
+<h2 id="числа">Числа</h2>
+<div class="kb-tbl"><table><thead><tr><th>Раскладка</th><th>Ожиданий cs2 дольше 20 мкс в секунду</th><th>из них у MainThrd</th><th>p99.9 ожиданий cs2, мкс</th><th>Кадры</th></tr></thead><tbody><tr><td>Видеокарта + USB на 14, маска без 14 (утро)</td><td>5-6</td><td>0.8</td><td>5</td><td>777 / 498 / 350</td></tr><tr><td>Видеокарта на 4 + 6, USB 10, без маски</td><td>159</td><td>27</td><td>39</td><td>770 / 499 / 339</td></tr><tr><td>Видеокарта на 4 + 6, USB 10, маска без 4 и 6</td><td>19</td><td>1.5</td><td>7.9</td><td>759 / 462 / 314</td></tr><tr><td>Видеокарта + USB на 14, маска без 14, MSAA 2x (вечер)</td><td>нет данных</td><td>0.6</td><td>4.7</td><td>728 / 441 / 281</td></tr><tr><td>Видеокарта + USB на 14, маска без 14, без MSAA (вечер)</td><td>нет данных (1-3 ожидания дольше 50 мкс за прогон)</td><td>нет данных</td><td>4.3-4.5</td><td>825 / 523 / 350</td></tr></tbody></table></div>
+<p>В другой раскладке без маски прерывания видеокарты разошлись примерно поровну на CPU 4 (8.7%) и CPU 6 (7.5%), и 85% ожиданий игры были на этих двух CPU за nvlddmkm и dxgkrnl.</p>
+<p>Более ранняя серия (03.12) с прерываниями видеокарты на CPU 14: без маски 730-915 ожиданий дольше 0.1 мс за 90 с, с маской без 14 только 4 за 150 с; маски, убиравшие больше CPU, были хуже. Подробно в гайде <a href="../guides/cs2-death-stutter.html">Почему CS2 дёргается</a>. Маска без CPU 0 (11.12) дала в 5-10 раз больше очередей между потоками самой игры.</p>
+<h2 id="вывод">Вывод</h2>
+<ul><li>Прерывания видеокарты на ядрах игры подняли ожидания игры примерно в 30 раз. Маска, которая уводит игру с этих ядер, возвращает большую часть назад.</li><li>Лучшие ожидания дали одно ядро прерываний для видеокарты и USB и маска без ровно этого логического процессора. Если убрать из маски больше CPU, 15 с лишним потоков игры с одинаковым приоритетом начинают ждать друг друга.</li><li>Кадры за ожиданиями не пошли. Вечернее падение до 728 / 441 / 281 дали MSAA 2x и шум матча: та же раскладка без MSAA дала 825 / 523 / 350, вровень с предыдущим днём в пределах разброса.</li><li>На этом ПК раскладка остаётся: видеокарта и USB на CPU 14, маска игры без 14.</li></ul>
+<h2 id="ограничения">Ограничения</h2>
+<ul><li>Один ПК с одним L3. В одном сравнении смешаны записи WPR и живые замеры SchedTest, а для варианта без маски не было замера исходной раскладки в тот же день, поэтому сравнение кадров нечистое; сравнение ожиданий корректно.</li><li>Третью раскладку (видеокарта на 14, USB 10, звук 2, сеть 12) владелец ПК оценил как худшую, но её файлы не разбирались.</li><li>Прерывания назначает только сам пользователь, см. <a href="../guides/interrupts-by-hand.html">Прерывания вручную</a>.</li></ul>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)</code></li><li><code>https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-panorama-hitches.html"><small>Назад</small>Работа интерфейса Panorama в долгих кадрах CS2</a><a class="n" href="mouse-path-dwm.html"><small>Дальше</small>Путь мыши от USB до CS2</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/research/cs2-interrupt-layout.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

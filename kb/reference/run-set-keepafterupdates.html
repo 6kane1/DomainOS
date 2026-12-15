@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Script Set-KeepAfterUpdates.ps1 | Domain OS Knowledge base</title>
+<meta name="description" content="Since 2.4.17: a cumulative update (26300.10248) removed these five values on the author&#x27;s PC.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/reference/run-set-keepafterupdates.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/reference/run-set-keepafterupdates.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="index.html" aria-current="true">Reference of changes</a><span>277</span><ul><li><a href="privacy.html">Privacy and advertising</a></li><li><a href="services.html">Services and background work</a></li><li><a href="updates.html">Windows Update</a></li><li><a href="gaming.html">Gaming settings</a></li><li><a href="interface.html">Interface</a></li><li class="deep"><a href="reg-hidefileext.html">HideFileExt (Advanced)</a></li><li class="deep"><a href="reg-launchto.html">LaunchTo (Advanced)</a></li><li class="deep"><a href="reg-searchboxtaskbarmode.html">SearchboxTaskbarMode (Search)</a></li><li class="deep"><a href="reg-showtaskviewbutton.html">ShowTaskViewButton (Advanced)</a></li><li class="deep"><a href="reg-taskbarmn.html">TaskbarMn (Advanced)</a></li><li class="deep"><a href="reg-appsuselighttheme.html">AppsUseLightTheme (Personalize)</a></li><li class="deep"><a href="reg-systemuseslighttheme.html">SystemUsesLightTheme (Personalize)</a></li><li class="deep"><a href="reg-isenabled.html">IsEnabled (Advanced)</a></li><li class="deep"><a href="reg-isresumeallowed.html">IsResumeAllowed (Configuration)</a></li><li class="deep"><a href="reg-isonedriveresumeallowed.html">IsOneDriveResumeAllowed (Configuration)</a></li><li class="deep"><a href="reg-enabledstate.html">EnabledState (1387020943)</a></li><li class="deep"><a href="reg-enabledstateoptions.html">EnabledStateOptions (1387020943)</a></li><li class="deep"><a href="reg-variant.html">Variant (1387020943)</a></li><li class="deep"><a href="reg-variantpayload.html">VariantPayload (1387020943)</a></li><li class="deep"><a href="reg-variantpayloadkind.html">VariantPayloadKind (1387020943)</a></li><li class="deep"><a href="run-set-keepafterupdates.html" aria-current="page">Script Set-KeepAfterUpdates.ps1</a></li><li class="deep"><a href="reg-toastenabled.html">ToastEnabled (PushNotifications)</a></li><li class="deep"><a href="reg-consentpromptbehavioradmin.html">ConsentPromptBehaviorAdmin (System)</a></li><li class="deep"><a href="reg-taskbarendtask.html">TaskbarEndTask (TaskbarDeveloperSettings)</a></li><li class="deep"><a href="reg-displayparameters.html">DisplayParameters (CrashControl)</a></li><li class="deep"><a href="reg-inprocserver32.html">Default value of InprocServer32</a></li><li class="deep"><a href="run-set-contextmenu.html">Script Set-ContextMenu.ps1</a></li><li class="deep"><a href="reg-registeredowner.html">RegisteredOwner (CurrentVersion)</a></li><li class="deep"><a href="reg-registeredorganization.html">RegisteredOrganization (CurrentVersion)</a></li><li class="deep"><a href="run-set-drivelabel.html">Script Set-DriveLabel.ps1</a></li><li class="deep"><a href="reg-jpegimportquality.html">JPEGImportQuality (Desktop)</a></li><li class="deep"><a href="run-set-wallpapers.html">Script Set-Wallpapers.ps1</a></li><li class="deep"><a href="run-set-taskbar.html">Script Set-Taskbar.ps1</a></li><li><a href="apps.html">Preinstalled apps</a></li><li><a href="power.html">Power</a></li><li><a href="tools.html">Domain OS tools</a></li></ul></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="../research/index.html">Research</a><span>11</span></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Reference of changes</a> / <a href="interface.html">Interface</a> / <span aria-current="page">Script Set-KeepAfterUpdates.ps1</span></nav>
+<h1>Script Set-KeepAfterUpdates.ps1</h1>
+<p class="kb-sum">Since 2.4.17: a cumulative update (26300.10248) removed these five values on the author's PC.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#what">What</a><a href="#value">Value</a><a href="#why">Why</a><a href="#option">Option</a><a href="#how-check-verifies-it">How Check verifies it</a><a href="#how-it-is-undone">How it is undone</a><a href="#source">Source</a></nav>
+<h2 id="what">What</h2>
+<p>Domain OS script <code>Set-KeepAfterUpdates.ps1</code> (<code>playbook/Executables/Set-KeepAfterUpdates.ps1</code>), arguments: <code>none</code>.</p>
+<h2 id="value">Value</h2>
+<div class="kb-tbl"><table><thead><tr><th>Set to</th><th>Option</th><th>Windows builds</th><th>Where</th></tr></thead><tbody><tr><td>runs during the install</td><td>always</td><td>all</td><td><a href="https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/interface.yml#L34" rel="noopener">interface.yml:34</a></td></tr></tbody></table></div>
+<h2 id="why">Why</h2>
+<p>Since 2.4.17: a cumulative update (26300.10248) removed these five values on the author's PC. A task (\Domain OS\Keep after updates, as SYSTEM) writes the same five values again at every start and does nothing else; Undo deletes the task.</p>
+<h2 id="option">Option</h2>
+<p>Always: not an option, applied whatever is chosen.</p>
+<h2 id="how-check-verifies-it">How Check verifies it</h2>
+<p>The five values this task writes are checked like any registry value (see the Cross Device Resume cards); the task itself is listed with the Domain OS tasks (normal rights, no window).</p>
+<h2 id="how-it-is-undone">How it is undone</h2>
+<p>Undo Domain OS puts back what the script did, from the saved state (details in "Why" above).</p>
+<h2 id="source">Source</h2>
+<p>Task file <code>playbook/Configuration/Tasks/interface.yml</code> (Interface), line 34. This card is generated by <code>tools/gen-kb.py</code> from that file and <code>expected.json</code>.</p>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>playbook/Configuration/Tasks/interface.yml:34</code></li><li><code>playbook/Executables/expected.json</code></li></ul><p>Generated from the source code by tools/gen-kb.py.</p></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="reg-variantpayloadkind.html"><small>Previous</small>VariantPayloadKind (1387020943)</a><a class="n" href="reg-toastenabled.html"><small>Next</small>ToastEnabled (PushNotifications)</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/reference/run-set-keepafterupdates.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The mouse path from USB to CS2 | Domain OS Knowledge base</title>
+<meta name="description" content="Which steps a mouse event takes on Windows 11 26H2 before CS2 reads it, how long each takes, and what sharing a core with the GPU does to it.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/research/mouse-path-dwm.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/research/mouse-path-dwm.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="index.html" aria-current="true">Research</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Preferred core hints in CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Visible CS2 hitches in deathmatch</a></li><li><a href="cs2-tick-64hz.html">CS2 slow frames and the 64 Hz tick</a></li><li><a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a></li><li><a href="cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a></li><li><a href="mouse-path-dwm.html" aria-current="page">The mouse path from USB to CS2</a></li><li><a href="background-cost.html">What the background costs CS2</a></li><li><a href="ideal-processor-experiment.html">Ideal processor fix for a misplaced CS2 worker</a></li><li><a href="scheduler-tweaks-measured.html">Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a></li><li><a href="cs2-frame-cap.html">Frame caps in CS2</a></li></ul></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Research</a> / <span aria-current="page">The mouse path from USB to CS2</span></nav>
+<h1>The mouse path from USB to CS2</h1>
+<p class="kb-sum">Which steps a mouse event takes on Windows 11 26H2 before CS2 reads it, how long each takes, and what sharing a core with the GPU does to it.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#question">Question</a><a href="#method">Method</a><a href="#numbers">Numbers</a><a href="#verdict">Verdict</a><a href="#limits">Limits</a></nav>
+<h2 id="question">Question</h2>
+<p>How long does a mouse event take from the USB interrupt to the game's input thread, and does it matter which core serves the USB controller?</p>
+<h2 id="method">Method</h2>
+<ul><li>Two WPR recordings of 27 s each (11.12.2026), about 14 000 to 15 000 mouse events each. Windows 11 26H2, kernel 26300.10248, Ryzen 7 7800X3D, RTX 5060, CS2.</li><li>Recording 1: mouse controller served by CPU 0. Recording 2: mouse controller on CPU 14 together with the GPU.</li><li>Code read: win32kbase.sys, dwmcore.dll.</li><li>13.12.2026: a third layout with the mouse controller on CPU 10.</li></ul>
+<h2 id="numbers">Numbers</h2>
+<p>The path: USB controller interrupt, USB and mouse driver DPC (Wdf01000), DWM Kernel Sensor Thread (dwm.exe, priority 16), the game's input thread SDLRawInput (priority 15).</p>
+<div class="kb-tbl"><table><thead><tr><th>Step, us</th><th>CPU 0 p50</th><th>CPU 0 p99</th><th>CPU 14 with GPU p50</th><th>CPU 14 with GPU p99</th></tr></thead><tbody><tr><td>Interrupt to driver start</td><td>1.4</td><td>2.7</td><td>1.5</td><td>65.0</td></tr><tr><td>Driver to DWM thread wake</td><td>4.7</td><td>7.4</td><td>5.2</td><td>35.1</td></tr><tr><td>DWM waits for a core</td><td>2.1</td><td>10.3</td><td>2.2</td><td>7.3</td></tr><tr><td>DWM runs, wakes the game thread</td><td>15.8</td><td>32.7</td><td>16.1</td><td>25.7</td></tr><tr><td>Game thread waits for a core</td><td>2.2</td><td>3.6</td><td>2.2</td><td>3.7</td></tr><tr><td>Total</td><td>26.7</td><td>52.6</td><td>28.4</td><td>107.1</td></tr></tbody></table></div>
+<ul><li>Total p90: 31.9 us on CPU 0, 49.1 us on CPU 14. Maximum: 673 and 181 us.</li><li>Mouse controller on CPU 10 (13.12): total p50 27 us, p99 65 to 75 us; the DWM sensor thread is what waits.</li><li>The game's input thread wakes 860 to 890 times per second; its wait for a core is p99 3.6 to 3.7 us. The Windows raw input thread in csrss wakes only 32 times per second during the game.</li></ul>
+<h2 id="verdict">Verdict</h2>
+<ul><li>On Windows 11 26H2 mouse input goes through dwm.exe. Ending dwm or lowering its priority delays the mouse.</li><li>A mouse controller on the same core as the GPU interrupts doubles the p99 of the path (107 us against 53 us): the mouse event queues behind GPU DPCs.</li><li>The median does not depend on the core (about 27 to 28 us). Only the tail does.</li><li><code>RawMouseThrottle*</code> values only limit background programs and do not speed up the game. <code>MouseDataQueueSize</code> is a placebo.</li></ul>
+<h2 id="limits">Limits</h2>
+<ul><li>One recording per variant, so the comparison is preliminary.</li><li>Not measured: time inside the mouse, USB polling (up to 1 ms at 1000 Hz) and the path from SDLRawInput to the frame. These are larger than everything above.</li><li>On this PC CPU 15 carries the GPU driver thread (the busiest game core), so it is no place for the mouse controller either. Which core is free depends on the PC; check your own before moving anything. See <a href="../guides/interrupts-by-hand.html">Interrupts by hand</a>.</li></ul>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>research notes MYSH-ot-USB-do-igry-2026-12-13.txt (not published)</code></li><li><code>author&#x27;s measurement notes (not published)</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-interrupt-layout.html"><small>Previous</small>Interrupt layouts and the game mask in CS2</a><a class="n" href="background-cost.html"><small>Next</small>What the background costs CS2</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/research/mouse-path-dwm.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

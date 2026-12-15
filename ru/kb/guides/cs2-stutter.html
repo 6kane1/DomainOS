@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Фризы и микрофризы в CS2 | Domain OS База знаний</title>
+<meta name="description" content="Почему CS2 дёргается при высоком FPS, какой из четырёх источников ваш и что из этого исправляется в Windows.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/guides/cs2-stutter.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/guides/cs2-stutter.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="index.html" aria-current="true">Гайды</a><span>9</span><ul><li><a href="cs2-stutter.html" aria-current="page">Фризы и микрофризы в CS2</a></li><li><a href="1-percent-low.html">1% low и 0.1% low</a></li><li><a href="dpc-latency.html">DPC и прерывания</a></li><li><a href="cs2-death-stutter.html">Почему CS2 дёргается, разбор по кадрам</a></li><li><a href="thread-waits.html">Кто мешает потокам игры</a></li><li><a href="fortnite-valorant.html">Fortnite и VALORANT в Toolbox 2.0.2</a></li><li><a href="interrupts-by-hand.html">Прерывания вручную</a></li><li><a href="measure-yourself.html">Как мерить самому</a></li></ul></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Гайды</a> / <span aria-current="page">Фризы и микрофризы в CS2</span></nav>
+<h1>Фризы и микрофризы в CS2</h1>
+<p class="kb-sum">Почему CS2 дёргается при высоком FPS, какой из четырёх источников ваш и что из этого исправляется в Windows.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#дело-не-в-среднем-fps">Дело не в среднем FPS</a><a href="#четыре-источника-рывков">Четыре источника рывков</a><a href="#как-найти-свою-причину">Как найти свою причину</a><a href="#что-делает-domain-os-а-что-нет">Что делает Domain OS, а что нет</a></nav>
+<h2 id="дело-не-в-среднем-fps">Дело не в среднем FPS</h2>
+<p>Средний FPS в CS2 может быть 700 и выше, а игра всё равно дёргается. Дело не в среднем, а в отдельных долгих кадрах. При 240 Гц экран обновляется каждые 4.2 мс. Пока кадры укладываются в это время, движение плавное. Кадр, который считался дольше, чем длится одно-два обновления экрана, и есть рывок, который видно глазом.</p>
+<h2 id="четыре-источника-рывков">Четыре источника рывков</h2>
+<ol><li><b>Видеокарта загружена на 100%.</b> Кадры встают в очередь, и время кадра начинает скакать. Признак: загрузка видеокарты около 100% и рывки на тяжёлых сценах (дым, взрывы, много игроков).</li><li><b>Сама игра.</b> Подгрузка ресурсов, компиляция шейдеров после обновления драйвера, паузы движка. Это не исправить настройкой Windows.</li><li><b>Потоку игры не досталось ядро.</b> Поток готов работать, но ядро занято другой программой или драйвером. Такие ожидания измеряются в микросекундах, и долгие из них дают рывки. Подробно в статье <a href="dpc-latency.html">DPC и прерывания</a>.</li><li><b>Фоновые программы.</b> Браузер, лаунчеры, оверлеи, которые просыпаются во время игры и забирают ядро.</li></ol>
+<p>Причины разные, и лечатся они по-разному. Поэтому сначала замер, потом изменения.</p>
+<h2 id="как-найти-свою-причину">Как найти свою причину</h2>
+<p>DomainSchedTest, программа замеров проекта, делает несколько прогонов подряд и общую таблицу со средними и разбросом. Её выдаёт владелец проекта на сессиях настройки; правила честного сравнения в статье <a href="measure-yourself.html">Как мерить самому</a>.</p>
+<p>Смотрите на три числа: 1% low и 0.1% low, самый долгий кадр и ожидания потоков игры. Если ожидания потоков короткие, а рывки есть, причина в видеокарте или в самой игре, а не в Windows.</p>
+<h2 id="что-делает-domain-os-а-что-нет">Что делает Domain OS, а что нет</h2>
+<p>Плейбук Domain OS убирает из Windows то, что просыпается во время игры, и ничего не трогает без описания. Каждое изменение откатывается. Toolbox следит за игрой во время матча: даёт самым загруженным потокам игры ядра, свободные от драйверов и фона, и сам при этом почти не нагружает процессор.</p>
+<p>На ПК разработчика (Ryzen 7 7800X3D, RTX 5060, CS2, DM, по 3 прогона) при переходе с Toolbox 1.16.1 на 1.17.0 1% low вырос с 429 до 454, а 0.1% low с 230 до 294. Это один ПК, поэтому все замеры и методика открыты в документации.</p>
+<p>Чего Domain OS не сделает: не ускорит видеокарту, которая уже работает на 100%, и не исправит паузы самого движка. Если замер показывает именно это, мы так и скажем.</p>
+<p>Вопросы и свои замеры присылайте в Discord проекта.</p>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>https://6kane1.github.io/DomainOS/ru/guide-cs2-stutter.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="index.html"><small>Назад</small>Гайды</a><a class="n" href="1-percent-low.html"><small>Дальше</small>1% low и 0.1% low</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/guides/cs2-stutter.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Исследования | Domain OS База знаний</title>
+<meta name="description" content="Одна статья на исследование: вопрос, метод, цифры, вывод, ограничения.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/research/index.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/research/index.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="index.html" aria-current="true">Исследования</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Предпочтительное ядро для потоков CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Видимые рывки CS2 в Deathmatch</a></li><li><a href="cs2-tick-64hz.html">Медленные кадры CS2 и такт 64 Гц</a></li><li><a href="cs2-panorama-hitches.html">Работа интерфейса Panorama в долгих кадрах CS2</a></li><li><a href="cs2-interrupt-layout.html">Размещение прерываний и маска игры в CS2</a></li><li><a href="mouse-path-dwm.html">Путь мыши от USB до CS2</a></li><li><a href="background-cost.html">Сколько фон отнимает у CS2</a></li><li><a href="ideal-processor-experiment.html">Идеальный процессор для рабочего потока CS2 не на своём месте</a></li><li><a href="scheduler-tweaks-measured.html">Твики планировщика, DPC, таймера и MMCSS: код и замеры</a></li><li><a href="cs2-frame-cap.html">Ограничение FPS в CS2</a></li></ul></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Исследования</a> / <span aria-current="page">Исследования</span></nav>
+<h1>Исследования</h1>
+<p class="kb-sum">Одна статья на исследование: вопрос, метод, цифры, вывод, ограничения.</p>
+<ul><li><a href="cs2-preferred-core.html">Предпочтительное ядро для потоков CS2</a>: Делают ли подсказки предпочтительного ядра в правилах потоков Toolbox кадры CS2 ровнее, чем выбор самой Windows.</li><li><a href="cs2-death-respawn-hitches.html">Видимые рывки CS2 в Deathmatch</a>: Откуда берутся видимые рывки в Deathmatch CS2 и могут ли их убрать Windows, драйвер или железо.</li><li><a href="cs2-tick-64hz.html">Медленные кадры CS2 и такт 64 Гц</a>: Почему самые медленные кадры CS2 идут с тактом игры 64 Гц и может ли настройка Windows сократить эту работу.</li><li><a href="cs2-panorama-hitches.html">Работа интерфейса Panorama в долгих кадрах CS2</a>: Чем занят главный поток CS2 во время долгих кадров и объясняют ли их драйверы или ожидания потоков.</li><li><a href="cs2-interrupt-layout.html">Размещение прерываний и маска игры в CS2</a>: Что происходит с ожиданиями потоков CS2 и с кадрами, когда прерывания видеокарты переходят на ядра игры, с маской и без неё.</li><li><a href="mouse-path-dwm.html">Путь мыши от USB до CS2</a>: Какие шаги проходит событие мыши в Windows 11 26H2, прежде чем его прочитает CS2, сколько длится каждый и что меняет общее ядро с видеокартой.</li><li><a href="background-cost.html">Сколько фон отнимает у CS2</a>: Сколько процессорного времени во время CS2 берёт каждый компонент вне игры и как часто он на деле задерживает поток игры.</li><li><a href="ideal-processor-experiment.html">Идеальный процессор для рабочего потока CS2 не на своём месте</a>: Улучшает ли кадры перенос идеального процессора рабочего потока CS2, которого маска ядер оставляет на ядре главного потока.</li><li><a href="scheduler-tweaks-measured.html">Твики планировщика, DPC, таймера и MMCSS: код и замеры</a>: Какие популярные значения планировщика, DPC, таймера, MMCSS и питания Windows вообще читает и какие из них изменили кадры CS2 на замере.</li><li><a href="cs2-frame-cap.html">Ограничение FPS в CS2</a>: Делает ли ограничение FPS в игре или в драйвере чуть ниже свободного FPS кадры CS2 ровнее на ПК, который упирается в видеокарту.</li></ul>
+<nav class="kb-pn" aria-label="prev next"><span></span><a class="n" href="cs2-preferred-core.html"><small>Дальше</small>Предпочтительное ядро для потоков CS2</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/research/index.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

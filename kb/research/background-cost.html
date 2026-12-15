@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What the background costs CS2 | Domain OS Knowledge base</title>
+<meta name="description" content="How much CPU time every non-game component takes during CS2 and how often it actually delays a game thread.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/research/background-cost.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/research/background-cost.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="index.html" aria-current="true">Research</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Preferred core hints in CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Visible CS2 hitches in deathmatch</a></li><li><a href="cs2-tick-64hz.html">CS2 slow frames and the 64 Hz tick</a></li><li><a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a></li><li><a href="cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a></li><li><a href="mouse-path-dwm.html">The mouse path from USB to CS2</a></li><li><a href="background-cost.html" aria-current="page">What the background costs CS2</a></li><li><a href="ideal-processor-experiment.html">Ideal processor fix for a misplaced CS2 worker</a></li><li><a href="scheduler-tweaks-measured.html">Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a></li><li><a href="cs2-frame-cap.html">Frame caps in CS2</a></li></ul></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Research</a> / <span aria-current="page">What the background costs CS2</span></nav>
+<h1>What the background costs CS2</h1>
+<p class="kb-sum">How much CPU time every non-game component takes during CS2 and how often it actually delays a game thread.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#question">Question</a><a href="#method">Method</a><a href="#numbers">Numbers</a><a href="#verdict">Verdict</a><a href="#limits">Limits</a></nav>
+<h2 id="question">Question</h2>
+<p>How much do Windows services, the shell, the launcher, the antivirus and other programs take from CS2 during a match, and which of them actually delay game threads?</p>
+<h2 id="method">Method</h2>
+<ul><li>PC: Ryzen 7 7800X3D (16 logical CPUs), RTX 5060, Windows 11 26H2 build 26300, CS2 GPU-bound.</li><li>Four WPR kernel recordings during CS2 (11.12 and 13.12.2026), 0 lost events, the first 5 s left out.</li><li>For every non-game process: CPU time in ms per second, context switches and wake-ups per second, how often it took a core from a ready game thread, and how many game waits over 20 and 50 us fell on a core it held. DPC and ISR time per driver.</li></ul>
+<h2 id="numbers">Numbers</h2>
+<p>CPU time per second of play, four recordings:</p>
+<div class="kb-tbl"><table><thead><tr><th>Component</th><th>ms per second</th></tr></thead><tbody><tr><td>All non-game threads together</td><td>125 to 152 (under 1% of 16 logical CPUs)</td></tr><tr><td>dwm</td><td>50.8</td></tr><tr><td>System (kernel threads)</td><td>38.4</td></tr><tr><td>audiodg</td><td>11.5</td></tr><tr><td>svchost (all services)</td><td>9.4</td></tr><tr><td>steam</td><td>8.4</td></tr><tr><td>Toolbox (DomainScheduler)</td><td>4.9</td></tr><tr><td>NVDisplay.Container</td><td>2.5</td></tr><tr><td>Defender</td><td>1.5</td></tr><tr><td>Search</td><td>0.05</td></tr></tbody></table></div>
+<p>Two of the recordings in detail:</p>
+<div class="kb-tbl"><table><thead><tr><th>Measure</th><th>Value</th></tr></thead><tbody><tr><td>Game CPU time</td><td>4638 and 5022 ms per second (about 5 of 16 logical CPUs)</td></tr><tr><td>Game thread waits per recording</td><td>about 1.7 million</td></tr><tr><td>Waits over 20 us caused by another process</td><td>3 and 7 per recording</td></tr><tr><td>Waits over 50 us caused by another process</td><td>1 (audiodg, 1.0 ms, it delayed the game's AudioMixer thread, not the main thread)</td></tr><tr><td>Game threads preempted</td><td>about 1040 to 1100 times per second</td></tr><tr><td>of them by other processes</td><td>about 5 per second (99.5% of preemptions are the game's own threads)</td></tr><tr><td>Delays of the game over 20 us, all four recordings</td><td>about 3 ms in 107 s</td></tr></tbody></table></div>
+<h2 id="verdict">Verdict</h2>
+<ul><li>The background takes almost nothing from CS2 on this PC. Delays caused by other processes are a few per recording.</li><li>There is no Cortana process; the search box (SearchHost with 6 WebView2 children) costs about 0.05 ms per second during a game.</li><li>Of all services, GraphicsPerfSvc took about 8 ms per second, about 90% of the service total. It is started when a program is recognised as a game: dxgi.dll publishes a notification with the process id at the 10th present and every 1000th present, and the service then runs the ETW session GraphicsPerfMonitorSession and counts present statistics. It is not changed by the playbook; the effect of stopping it on frames was not measured.</li><li>Toolbox itself took 4.9 ms per second in these recordings. A later test build that checks the rules every 10 s after the first 2 minutes measured 2.01, 1.52 and under 0.51 ms per second, with frames unchanged.</li></ul>
+<h2 id="limits">Limits</h2>
+<ul><li>One PC with 8 cores and a light background. On a PC with fewer cores or a heavy background (browser with video, many launchers) the numbers will be higher.</li><li>A kernel trace does not show work inside drivers that does not appear as a thread, DPC or interrupt.</li><li>The GraphicsPerfSvc trigger was read in part of the code, not all of it.</li></ul>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>research notes third-party-background.txt (not published)</code></li><li><code>author&#x27;s measurement notes (not published)</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="mouse-path-dwm.html"><small>Previous</small>The mouse path from USB to CS2</a><a class="n" href="ideal-processor-experiment.html"><small>Next</small>Ideal processor fix for a misplaced CS2 worker</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/research/background-cost.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

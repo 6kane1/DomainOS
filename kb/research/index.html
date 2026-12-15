@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Research | Domain OS Knowledge base</title>
+<meta name="description" content="One article per study: question, method, numbers, verdict, limits.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/research/index.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/research/index.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="index.html" aria-current="true">Research</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Preferred core hints in CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Visible CS2 hitches in deathmatch</a></li><li><a href="cs2-tick-64hz.html">CS2 slow frames and the 64 Hz tick</a></li><li><a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a></li><li><a href="cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a></li><li><a href="mouse-path-dwm.html">The mouse path from USB to CS2</a></li><li><a href="background-cost.html">What the background costs CS2</a></li><li><a href="ideal-processor-experiment.html">Ideal processor fix for a misplaced CS2 worker</a></li><li><a href="scheduler-tweaks-measured.html">Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a></li><li><a href="cs2-frame-cap.html">Frame caps in CS2</a></li></ul></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Research</a> / <span aria-current="page">Research</span></nav>
+<h1>Research</h1>
+<p class="kb-sum">One article per study: question, method, numbers, verdict, limits.</p>
+<ul><li><a href="cs2-preferred-core.html">Preferred core hints in CS2</a>: Whether setting a preferred core for CS2 threads in Toolbox thread rules makes frames smoother than leaving the choice to Windows.</li><li><a href="cs2-death-respawn-hitches.html">Visible CS2 hitches in deathmatch</a>: Where the visible hitches in CS2 deathmatch come from and whether Windows, the driver or the hardware can remove them.</li><li><a href="cs2-tick-64hz.html">CS2 slow frames and the 64 Hz tick</a>: Why the slowest CS2 frames follow the game's 64 Hz tick and whether Windows tuning can shorten that work.</li><li><a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a>: What the CS2 main thread is doing during long frames, and whether drivers or thread waits explain them.</li><li><a href="cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a>: What happens to CS2 thread waits and frames when the GPU interrupts move onto cores the game uses, with and without a game mask.</li><li><a href="mouse-path-dwm.html">The mouse path from USB to CS2</a>: Which steps a mouse event takes on Windows 11 26H2 before CS2 reads it, how long each takes, and what sharing a core with the GPU does to it.</li><li><a href="background-cost.html">What the background costs CS2</a>: How much CPU time every non-game component takes during CS2 and how often it actually delays a game thread.</li><li><a href="ideal-processor-experiment.html">Ideal processor fix for a misplaced CS2 worker</a>: Whether moving the ideal processor of a CS2 worker that a core mask leaves on the main thread's core makes frames better.</li><li><a href="scheduler-tweaks-measured.html">Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a>: Which popular scheduler, DPC, timer, MMCSS and power values Windows actually reads, and which of them changed CS2 frames when measured.</li><li><a href="cs2-frame-cap.html">Frame caps in CS2</a>: Whether an in-game or driver frame cap just below the uncapped frame rate makes CS2 frames more even on a GPU-bound PC.</li></ul>
+<nav class="kb-pn" aria-label="prev next"><span></span><a class="n" href="cs2-preferred-core.html"><small>Next</small>Preferred core hints in CS2</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/research/index.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

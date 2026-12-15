@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frame caps in CS2 | Domain OS Knowledge base</title>
+<meta name="description" content="Whether an in-game or driver frame cap just below the uncapped frame rate makes CS2 frames more even on a GPU-bound PC.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/research/cs2-frame-cap.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/research/cs2-frame-cap.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="index.html" aria-current="true">Research</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Preferred core hints in CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Visible CS2 hitches in deathmatch</a></li><li><a href="cs2-tick-64hz.html">CS2 slow frames and the 64 Hz tick</a></li><li><a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a></li><li><a href="cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a></li><li><a href="mouse-path-dwm.html">The mouse path from USB to CS2</a></li><li><a href="background-cost.html">What the background costs CS2</a></li><li><a href="ideal-processor-experiment.html">Ideal processor fix for a misplaced CS2 worker</a></li><li><a href="scheduler-tweaks-measured.html">Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a></li><li><a href="cs2-frame-cap.html" aria-current="page">Frame caps in CS2</a></li></ul></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Research</a> / <span aria-current="page">Frame caps in CS2</span></nav>
+<h1>Frame caps in CS2</h1>
+<p class="kb-sum">Whether an in-game or driver frame cap just below the uncapped frame rate makes CS2 frames more even on a GPU-bound PC.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#question">Question</a><a href="#method">Method</a><a href="#numbers">Numbers</a><a href="#verdict">Verdict</a><a href="#limits">Limits</a></nav>
+<h2 id="question">Question</h2>
+<p>A common idea: cap the frame rate a little below what the PC reaches, and frames become more even. Does that hold in CS2 on a GPU-bound PC?</p>
+<h2 id="method">Method</h2>
+<ul><li>PC: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2, CS2 deathmatch.</li><li>03.12.2026: in-game cap of 500 FPS against no cap, two recordings each.</li><li>14.12.2026: NVIDIA driver frame limiter at 600 FPS, six runs in one launch, against uncapped runs 20 minutes earlier in the same launch.</li><li>SchedTest frame statistics.</li></ul>
+<h2 id="numbers">Numbers</h2>
+<p>In-game cap 500 (03.12):</p>
+<div class="kb-tbl"><table><thead><tr><th></th><th>500 FPS</th><th>500 FPS</th><th>No cap</th><th>No cap</th></tr></thead><tbody><tr><td>FPS</td><td>496</td><td>497</td><td>764</td><td>693</td></tr><tr><td>Frames over 3 ms</td><td>125</td><td>73</td><td>12</td><td>23</td></tr><tr><td>Change between frames</td><td>0.48 ms</td><td>0.42 ms</td><td>0.15 ms</td><td>0.15 ms</td></tr></tbody></table></div>
+<p>Driver limiter 600 (14.12):</p>
+<div class="kb-tbl"><table><thead><tr><th></th><th>Driver limiter 600</th><th>No cap</th></tr></thead><tbody><tr><td>FPS</td><td>594</td><td>832</td></tr><tr><td>1% low</td><td>385</td><td>486</td></tr><tr><td>0.1% low</td><td>279</td><td>308</td></tr><tr><td>Frame-to-frame jitter</td><td>0.354 ms</td><td>0.171 ms</td></tr></tbody></table></div>
+<p>With the driver limiter only 40% of frames were within 5% of the 1.667 ms target.</p>
+<h2 id="verdict">Verdict</h2>
+<p>Both caps made frames less even on this PC, on every number. Run CS2 uncapped here.</p>
+<h2 id="limits">Limits</h2>
+<ul><li>One PC, GPU-bound in normal frames. A PC whose frame rate swings far above the monitor refresh, or a CPU-bound PC, was not measured.</li><li>The two cap tests were on different days with different counts of runs.</li></ul>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html</code></li><li><code>author&#x27;s measurement notes (not published)</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="scheduler-tweaks-measured.html"><small>Previous</small>Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a><span></span></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/research/cs2-frame-cap.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>

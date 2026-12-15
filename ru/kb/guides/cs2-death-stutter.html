@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Почему CS2 дёргается, разбор по кадрам | Domain OS База знаний</title>
+<meta name="description" content="Замеры автора на Ryzen 7 7800X3D с проверкой в MXA: драйвер видеокарты на одном ядре, маска без него, рывки при смерти и возрождении, ограничение FPS.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/guides/cs2-death-stutter.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/guides/cs2-death-stutter.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="index.html" aria-current="true">Гайды</a><span>9</span><ul><li><a href="cs2-stutter.html">Фризы и микрофризы в CS2</a></li><li><a href="1-percent-low.html">1% low и 0.1% low</a></li><li><a href="dpc-latency.html">DPC и прерывания</a></li><li><a href="cs2-death-stutter.html" aria-current="page">Почему CS2 дёргается, разбор по кадрам</a></li><li><a href="thread-waits.html">Кто мешает потокам игры</a></li><li><a href="fortnite-valorant.html">Fortnite и VALORANT в Toolbox 2.0.2</a></li><li><a href="interrupts-by-hand.html">Прерывания вручную</a></li><li><a href="measure-yourself.html">Как мерить самому</a></li></ul></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Гайды</a> / <span aria-current="page">Почему CS2 дёргается, разбор по кадрам</span></nav>
+<h1>Почему CS2 дёргается, разбор по кадрам</h1>
+<p class="kb-sum">Замеры автора на Ryzen 7 7800X3D с проверкой в MXA: драйвер видеокарты на одном ядре, маска без него, рывки при смерти и возрождении, ограничение FPS.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#кто-и-как-мерил">Кто и как мерил</a><a href="#что-такое-ожидание-потока">Что такое ожидание потока</a><a href="#находка-1-долгие-ожидания-даёт-драйвер-видеокарты-на-одном-л">Находка 1: долгие ожидания даёт драйвер видеокарты на одном логическом процессоре</a><a href="#находка-2-маска-без-этого-ядра-почти-убирает-ожидания">Находка 2: маска без этого ядра почти убирает ожидания</a><a href="#находка-3-ожидания-не-были-причиной-рывков">Находка 3: ожидания не были причиной рывков</a><a href="#находка-4-большие-рывки-идут-парами-ровно-через-0-6-секунды">Находка 4: большие рывки идут парами ровно через 0.6 секунды</a><a href="#находка-5-ограничение-500-fps-делает-кадры-менее-ровными">Находка 5: ограничение 500 FPS делает кадры менее ровными</a><a href="#что-это-значит">Что это значит</a></nav>
+<h2 id="кто-и-как-мерил">Кто и как мерил</h2>
+<p>Серия замеров сделана на ПК автора проекта: Ryzen 7 7800X3D (8 ядер, 16 логических процессоров, один кристалл с кэшем 96 МБ), RTX 5060, Windows 11 26H2, Domain OS, CS2 в режиме Deathmatch. Использовались два независимых инструмента:</p>
+<ul><li><b>MXA.</b> По его графику ReadyThread Wait Latency видно, сколько каждый поток ждал свободное ядро, с точностью до наносекунды. Все значения автор проверил по нему вручную.</li><li><b>DomainSchedTest.</b> Программа проекта читает те же события ядра Windows (переключения потоков, ReadyThread, DPC и прерывания) и считает статистику: перцентили ожиданий, причины, имена потоков, кадры.</li></ul>
+<p>Сначала инструменты сверили между собой. Из 56 подписанных значений на графике MXA 54 точно совпали с SchedTest. Живая запись SchedTest и запись Windows Performance Recorder одного и того же момента дали 4650 и 4665 ожиданий, событий не потеряно.</p>
+<h2 id="что-такое-ожидание-потока">Что такое ожидание потока</h2>
+<p>Поток игры проснулся и готов работать, но ядро занято или спит. Время от сигнала готовности до запуска и есть ожидание. Обычно это около 2 микросекунд. Если дольше 50 или 100 мкс, поток опаздывает, и кадр может выйти длиннее.</p>
+<h2 id="находка-1-долгие-ожидания-даёт-драйвер-видеокарты-на-одном-л">Находка 1: долгие ожидания даёт драйвер видеокарты на одном логическом процессоре</h2>
+<p>За 90 секунд игры потоки CS2 ждали дольше 0.1 мс от 730 до 915 раз. Почти все такие ожидания были на логическом процессоре 14, а на нём в это время работал DPC драйвера видеокарты nvlddmkm.sys. Обработку прерываний видеокарты Windows посадила на это ядро, и игра попадала под неё.</p>
+<h2 id="находка-2-маска-без-этого-ядра-почти-убирает-ожидания">Находка 2: маска без этого ядра почти убирает ожидания</h2>
+<p>В Toolbox есть маска игры: Windows предлагает игре только выбранные ядра, но остальные жёстко не запрещает. Проверили пять вариантов.</p>
+<div class="kb-tbl"><table><thead><tr><th>Маска</th><th>Ожиданий дольше 0.1 мс</th><th>Вывод</th></tr></thead><tbody><tr><td>Без маски</td><td>730-915 за 90 с</td><td>драйвер мешает игре</td></tr><tr><td>Без логического процессора 14</td><td>4 за 150 с</td><td>лучший вариант</td></tr><tr><td>Без 14 и 15 (целое ядро)</td><td>25 за 75 с</td><td>игре тесно</td></tr><tr><td>Без 12 и 14</td><td>12 за 75 с</td><td>игре тесно</td></tr><tr><td>Без 12, 13, 14, 15</td><td>440 за 30 с, до 0.58 мс</td><td>заметно хуже</td></tr></tbody></table></div>
+<p>Почему убирать больше ядер хуже: у CS2 больше 15 активных потоков с одинаковым приоритетом. Когда ядер меньше, они чаще ждут друг друга, и эти ожидания длиннее, чем от драйвера. Жёсткая привязка (affinity) поверх маски ничего не добавила.</p>
+<h2 id="находка-3-ожидания-не-были-причиной-рывков">Находка 3: ожидания не были причиной рывков</h2>
+<p>Ожиданий стало в сотни раз меньше, а FPS и рывки не изменились: в одинаковых условиях от 678 до 731 FPS, и сама игра менялась от прогона к прогону сильнее, чем от маски. 0.08 мс в одном потоке не удлиняют кадр, который длится 1.4 мс: работа идёт параллельно в других потоках.</p>
+<h2 id="находка-4-большие-рывки-идут-парами-ровно-через-0-6-секунды">Находка 4: большие рывки идут парами ровно через 0.6 секунды</h2>
+<p>Проверили время каждого кадра в 62 замерах за день. Из 334 рывков дольше 5.5 мс у 306 была пара с разницей от 0.55 до 0.65 секунды. Если бы рывки были случайными, такая пара нашлась бы примерно у 15. Пары были с маской и без, с ограничением FPS и без. Значит, их причина не в настройках.</p>
+<p>Проверка. Пустая карта без ботов, 30 секунд: ни одного рывка, самый долгий кадр 2.0 мс, ожиданий дольше 0.1 мс ноль. Та же карта, каждые 5 секунд команда <code>kill</code>: 8 рывков, ровно 4 пары с разницей 1.0 секунды. Первый рывок, от 4.0 до 4.9 мс, в момент смерти, второй, от 6.7 до 7.1 мс, в момент возрождения. В Deathmatch возрождение быстрее, поэтому там пары через 0.6 секунды. Эта часть предположение: что рывки дают смерть и возрождение, проверено, а задержку возрождения в DM отдельно не мерили.</p>
+<h2 id="находка-5-ограничение-500-fps-делает-кадры-менее-ровными">Находка 5: ограничение 500 FPS делает кадры менее ровными</h2>
+<div class="kb-tbl"><table><thead><tr><th></th><th>500 FPS</th><th>500 FPS</th><th>Без ограничения</th><th>Без ограничения</th></tr></thead><tbody><tr><td>FPS</td><td>496</td><td>497</td><td>764</td><td>693</td></tr><tr><td>Кадров дольше 3 мс</td><td>125</td><td>73</td><td>12</td><td>23</td></tr><tr><td>Разница соседних кадров</td><td>0.48 мс</td><td>0.42 мс</td><td>0.15 мс</td><td>0.15 мс</td></tr></tbody></table></div>
+<p>На этом ПК обе записи без ограничения лучше по каждому числу.</p>
+<h2 id="что-это-значит">Что это значит</h2>
+<p>Ожидания от драйвера можно убрать маской, но плавнее игра от этого может не стать. Большие рывки в Deathmatch идут от смерти и возрождения внутри CS2, Windows их не исправит. Это один ПК, на других будет иначе. Правила честного сравнения в статье <a href="measure-yourself.html">Как мерить самому</a>. Более поздние замеры: <a href="../research/cs2-death-respawn-hitches.html">Видимые рывки CS2 в Deathmatch</a> и <a href="../research/cs2-frame-cap.html">Ограничение FPS в CS2</a>.</p>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="dpc-latency.html"><small>Назад</small>DPC и прерывания</a><a class="n" href="thread-waits.html"><small>Дальше</small>Кто мешает потокам игры</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/guides/cs2-death-stutter.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

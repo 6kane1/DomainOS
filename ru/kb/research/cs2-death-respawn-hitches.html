@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Видимые рывки CS2 в Deathmatch | Domain OS База знаний</title>
+<meta name="description" content="Откуда берутся видимые рывки в Deathmatch CS2 и могут ли их убрать Windows, драйвер или железо.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/research/cs2-death-respawn-hitches.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/research/cs2-death-respawn-hitches.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="index.html" aria-current="true">Исследования</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Предпочтительное ядро для потоков CS2</a></li><li><a href="cs2-death-respawn-hitches.html" aria-current="page">Видимые рывки CS2 в Deathmatch</a></li><li><a href="cs2-tick-64hz.html">Медленные кадры CS2 и такт 64 Гц</a></li><li><a href="cs2-panorama-hitches.html">Работа интерфейса Panorama в долгих кадрах CS2</a></li><li><a href="cs2-interrupt-layout.html">Размещение прерываний и маска игры в CS2</a></li><li><a href="mouse-path-dwm.html">Путь мыши от USB до CS2</a></li><li><a href="background-cost.html">Сколько фон отнимает у CS2</a></li><li><a href="ideal-processor-experiment.html">Идеальный процессор для рабочего потока CS2 не на своём месте</a></li><li><a href="scheduler-tweaks-measured.html">Твики планировщика, DPC, таймера и MMCSS: код и замеры</a></li><li><a href="cs2-frame-cap.html">Ограничение FPS в CS2</a></li></ul></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Исследования</a> / <span aria-current="page">Видимые рывки CS2 в Deathmatch</span></nav>
+<h1>Видимые рывки CS2 в Deathmatch</h1>
+<p class="kb-sum">Откуда берутся видимые рывки в Deathmatch CS2 и могут ли их убрать Windows, драйвер или железо.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#вопрос">Вопрос</a><a href="#метод">Метод</a><a href="#числа">Числа</a><a href="#вывод">Вывод</a><a href="#ограничения">Ограничения</a></nav>
+<h2 id="вопрос">Вопрос</h2>
+<p>В Deathmatch CS2 изредка выдаёт долгие кадры, которые видно на мониторе 240 Гц (дольше одного обновления экрана, 4.17 мс). Их причина в Windows, драйвере, железе или в самой игре?</p>
+<h2 id="метод">Метод</h2>
+<ul><li>ПК: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2, Domain OS, CS2 Deathmatch.</li><li>03.12.2026: пустая карта без ботов, 30 секунд без команды <code>kill</code> и с ней каждые 5 секунд.</li><li>11-14.12.2026: 27 прогонов SchedTest (всего 494 с), затем все 87 уникальных прогонов CS2. Для долгих кадров искали пару на фиксированном расстоянии.</li><li>14.12.2026: одна запись PresentMon 2.6.0 на 60 с (MSAA 2x, 738 FPS), чтобы сравнить время между Present (это меряет SchedTest) со временем между сменами изображения на экране. После записи игрока спросили, сколько раз он умер.</li></ul>
+<h2 id="числа">Числа</h2>
+<div class="kb-tbl"><table><thead><tr><th>Проверка</th><th>Результат</th></tr></thead><tbody><tr><td>Пустая карта, без kill, 30 с</td><td>ни одного рывка, самый долгий кадр 2.0 мс</td></tr><tr><td>Пустая карта, <code>kill</code> каждые 5 с</td><td>8 рывков, 4 пары через 1.0 с: 4.0-4.9 мс при смерти, 6.7-7.1 мс при возрождении</td></tr><tr><td>27 прогонов DM, кадры дольше 4.2 мс</td><td>43 пары через 0.54-0.61 с (случайно ожидалось около 6), примерно 6.6 + 7.3 мс, одна пара на 11 с</td></tr><tr><td>27 прогонов DM, среднее худших 0.1%</td><td>222 FPS, без пар 308 FPS</td></tr><tr><td>27 прогонов DM, среднее худшего 1%</td><td>395 FPS, без пар 427 FPS</td></tr><tr><td>87 прогонов</td><td>около 80% видимых долгих кадров стоят парами через 0.5-0.7 с</td></tr><tr><td>PresentMon, 60 с</td><td>8 кадров дольше 4.17 мс по Present, 7 из них и на экране, ни одного только на экране</td></tr><tr><td>PresentMon, 7 видимых кадров</td><td>три пары через 0.59-0.61 с, ни один не дотянул до двух обновлений; процессор занят 4.1-6.5 мс, видеокарта в это время ждёт 2-6 мс</td></tr><tr><td>Смертей игрока за эту запись</td><td>ровно 3</td></tr><tr><td>1% low, по Present и по экрану</td><td>473 и 528 FPS</td></tr><tr><td>0.1% low, по Present и по экрану</td><td>353 и 418 FPS</td></tr></tbody></table></div>
+<h2 id="вывод">Вывод</h2>
+<ul><li>Видимые рывки в Deathmatch на этом ПК это собственная смерть и возрождение игрока: три смерти дали три пары рывков.</li><li>Они на стороне процессора внутри игры (процессор занят, видеокарта ждёт), поэтому настройки и разгон видеокарты их не уберут, а в Windows, драйвере и железе чинить нечего.</li><li>Число смертей в коротком прогоне сильно двигает 0.1% low. При сравнении настроек в Deathmatch считайте смерти или убирайте пары смерти и возрождения перед сравнением, либо берите сцену без смертей.</li><li>1% и 0.1% low по Present пессимистичнее того, что показывает экран (1% low 473 против 528 FPS в одной записи).</li></ul>
+<h2 id="ограничения">Ограничения</h2>
+<ul><li>Один ПК. Задержка возрождения в DM отдельно не мерилась; связь со смертью доказана на пустой карте и числом смертей в одной записи.</li><li>Обычные кадры в записи PresentMon упирались в видеокарту (видеокарта занята 1.34 мс на кадр 1.33 мс); на ПК, который упирается в процессор, картина может быть другой.</li><li>Панель смерти в интерфейсе CS2 содержит размытие мира, затухание 0.3 с и анимацию вспышки камеры. Дают ли работу именно они, не проверялось.</li><li>См. также <a href="cs2-panorama-hitches.html">Работа интерфейса Panorama в долгих кадрах CS2</a> и гайд <a href="../guides/cs2-death-stutter.html">Почему CS2 дёргается</a>.</li></ul>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-preferred-core.html"><small>Назад</small>Предпочтительное ядро для потоков CS2</a><a class="n" href="cs2-tick-64hz.html"><small>Дальше</small>Медленные кадры CS2 и такт 64 Гц</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/research/cs2-death-respawn-hitches.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

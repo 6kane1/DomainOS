@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сколько фон отнимает у CS2 | Domain OS База знаний</title>
+<meta name="description" content="Сколько процессорного времени во время CS2 берёт каждый компонент вне игры и как часто он на деле задерживает поток игры.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/research/background-cost.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/research/background-cost.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="../start/index.html">Начало</a><span>7</span></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="index.html" aria-current="true">Исследования</a><span>11</span><ul><li><a href="cs2-preferred-core.html">Предпочтительное ядро для потоков CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Видимые рывки CS2 в Deathmatch</a></li><li><a href="cs2-tick-64hz.html">Медленные кадры CS2 и такт 64 Гц</a></li><li><a href="cs2-panorama-hitches.html">Работа интерфейса Panorama в долгих кадрах CS2</a></li><li><a href="cs2-interrupt-layout.html">Размещение прерываний и маска игры в CS2</a></li><li><a href="mouse-path-dwm.html">Путь мыши от USB до CS2</a></li><li><a href="background-cost.html" aria-current="page">Сколько фон отнимает у CS2</a></li><li><a href="ideal-processor-experiment.html">Идеальный процессор для рабочего потока CS2 не на своём месте</a></li><li><a href="scheduler-tweaks-measured.html">Твики планировщика, DPC, таймера и MMCSS: код и замеры</a></li><li><a href="cs2-frame-cap.html">Ограничение FPS в CS2</a></li></ul></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Исследования</a> / <span aria-current="page">Сколько фон отнимает у CS2</span></nav>
+<h1>Сколько фон отнимает у CS2</h1>
+<p class="kb-sum">Сколько процессорного времени во время CS2 берёт каждый компонент вне игры и как часто он на деле задерживает поток игры.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#вопрос">Вопрос</a><a href="#метод">Метод</a><a href="#числа">Числа</a><a href="#вывод">Вывод</a><a href="#ограничения">Ограничения</a></nav>
+<h2 id="вопрос">Вопрос</h2>
+<p>Сколько во время матча отнимают у CS2 службы Windows, оболочка, лаунчер, антивирус и другие программы, и кто из них на деле задерживает потоки игры?</p>
+<h2 id="метод">Метод</h2>
+<ul><li>ПК: Ryzen 7 7800X3D (16 логических процессоров), RTX 5060, Windows 11 26H2 сборка 26300, CS2 упирается в видеокарту.</li><li>Четыре записи ядра WPR во время CS2 (11.12 и 13.12.2026), потерянных событий 0, первые 5 с не считаются.</li><li>Для каждого процесса вне игры: время на ядрах в мс за секунду, переключения и пробуждения в секунду, сколько раз он занял ядро у готового потока игры и сколько ожиданий игры дольше 20 и 50 мкс пришлось на ядро, которое он держал. Отдельно время DPC и ISR по драйверам.</li></ul>
+<h2 id="числа">Числа</h2>
+<p>Время процессора за секунду игры, четыре записи:</p>
+<div class="kb-tbl"><table><thead><tr><th>Компонент</th><th>мс в секунду</th></tr></thead><tbody><tr><td>Все потоки вне игры вместе</td><td>125-152 (меньше 1% от 16 логических процессоров)</td></tr><tr><td>dwm</td><td>50.8</td></tr><tr><td>System (потоки ядра)</td><td>38.4</td></tr><tr><td>audiodg</td><td>11.5</td></tr><tr><td>svchost (все службы)</td><td>9.4</td></tr><tr><td>steam</td><td>8.4</td></tr><tr><td>Toolbox (DomainScheduler)</td><td>4.9</td></tr><tr><td>NVDisplay.Container</td><td>2.5</td></tr><tr><td>Defender</td><td>1.5</td></tr><tr><td>Поиск</td><td>0.05</td></tr></tbody></table></div>
+<p>Две записи подробнее:</p>
+<div class="kb-tbl"><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody><tr><td>Время игры на ядрах</td><td>4638 и 5022 мс в секунду (около 5 из 16 логических процессоров)</td></tr><tr><td>Ожиданий ядра у потоков игры за запись</td><td>около 1.7 млн</td></tr><tr><td>Ожиданий дольше 20 мкс из-за другого процесса</td><td>3 и 7 за запись</td></tr><tr><td>Ожиданий дольше 50 мкс из-за другого процесса</td><td>1 (audiodg, 1.0 мс, задержан звуковой поток игры AudioMixer, а не главный)</td></tr><tr><td>Вытеснений потоков игры</td><td>около 1040-1100 в секунду</td></tr><tr><td>из них другими процессами</td><td>около 5 в секунду (99.5% вытеснений делают потоки самой игры)</td></tr><tr><td>Задержек игры дольше 20 мкс, все четыре записи</td><td>около 3 мс за 107 с</td></tr></tbody></table></div>
+<h2 id="вывод">Вывод</h2>
+<ul><li>Фон на этом ПК почти ничего не отнимает у CS2. Задержек из-за других процессов единицы за запись.</li><li>Процесса Cortana нет; поле поиска (SearchHost с 6 дочерними WebView2) во время игры стоит около 0.05 мс в секунду.</li><li>Из всех служб около 8 мс в секунду, примерно 90% от всех служб, взяла GraphicsPerfSvc. Её запускает распознавание программы как игры: dxgi.dll публикует уведомление с номером процесса на 10-м Present и на каждом 1000-м, после чего служба запускает сессию ETW GraphicsPerfMonitorSession и считает статистику Present. Плейбук её не меняет; влияние её остановки на кадры не измерялось.</li><li>Сам Toolbox в этих записях брал 4.9 мс в секунду. Более поздняя тестовая сборка, которая после первых 2 минут проверяет правила раз в 10 с, намерила 2.01, 1.52 и меньше 0.51 мс в секунду, кадры не изменились.</li></ul>
+<h2 id="ограничения">Ограничения</h2>
+<ul><li>Один ПК с 8 ядрами и лёгким фоном. На ПК с меньшим числом ядер или тяжёлым фоном (браузер с видео, много лаунчеров) числа будут больше.</li><li>Запись ядра не видит работу внутри драйверов, которая не выглядит как поток, DPC или прерывание.</li><li>Запуск GraphicsPerfSvc разобран по части кода, не по всему.</li></ul>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>research notes third-party-background.txt (not published)</code></li><li><code>author&#x27;s measurement notes (not published)</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="mouse-path-dwm.html"><small>Назад</small>Путь мыши от USB до CS2</a><a class="n" href="ideal-processor-experiment.html"><small>Дальше</small>Идеальный процессор для рабочего потока CS2 не на своём месте</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/research/background-cost.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Обновление и смена опций | Domain OS База знаний</title>
+<meta name="description" content="Новая версия Domain OS применяется через AME Wizard поверх установленной; карточка обновления в Toolbox может её скачать; повторное применение с другими галочками меняет опции.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/start/update.html">
+<link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../../site.css">
+<link rel="stylesheet" href="../../../kb/kb.css">
+<script src="../../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../../ru/index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">БАЗА ЗНАНИЙ</span>
+    <nav class="nav" aria-label="Pages"><a href="../../../ru/index.html">Главная</a><a href="../../../ru/install.html">Установка</a><a href="../../../ru/changes.html">Что меняется</a><a href="../../../ru/scheduler.html">Toolbox</a><a href="../../../ru/support.html">Услуги</a><a href="../../../ru/reviews.html">Отзывы</a><a href="../../../ru/docs.html" aria-current="page">Документация</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../../../kb/start/update.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="../../../ru/download.html">Скачать</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Разделы"><div class="kb-search"><input id="kb-q" type="search" placeholder="Поиск по базе знаний" aria-label="Поиск по базе знаний" autocomplete="off" data-lang="ru" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Разделы</p><ul class="kb-secs"><li><a href="index.html" aria-current="true">Начало</a><span>7</span><ul><li><a href="what-is-domain-os.html">Что такое Domain OS</a></li><li><a href="requirements.html">Для какого ПК</a></li><li><a href="install.html">Установка через AME Wizard</a></li><li><a href="first-steps.html">Первые шаги после установки</a></li><li><a href="update.html" aria-current="page">Обновление и смена опций</a></li><li><a href="undo.html">Откат Domain OS</a></li></ul></li><li><a href="../guides/index.html">Гайды</a><span>9</span></li><li><a href="../reference/index.html">Справочник изменений</a><span>277</span></li><li><a href="../toolbox/index.html">Инструменты Toolbox</a><span>24</span></li><li><a href="../check/index.html">Результаты проверки</a><span>112</span></li><li><a href="../research/index.html">Исследования</a><span>11</span></li><li><a href="../versions/index.html">Версии</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Начало</a> / <span aria-current="page">Обновление и смена опций</span></nav>
+<h1>Обновление и смена опций</h1>
+<p class="kb-sum">Новая версия Domain OS применяется через AME Wizard поверх установленной; карточка обновления в Toolbox может её скачать; повторное применение с другими галочками меняет опции.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#новая-версия-domain-os">Новая версия Domain OS</a><a href="#что-возвращает-обновление">Что возвращает обновление</a><a href="#сменить-опции">Сменить опции</a><a href="#после-обновления-windows">После обновления Windows</a><a href="#конец-удержания-на-26h2">Конец удержания на 26H2</a></nav>
+<h2 id="новая-версия-domain-os">Новая версия Domain OS</h2>
+<p>Скачайте более новый <code>Domain-OS-&lt;версия&gt;.apbx</code> и примените его через AME Wizard <b>поверх</b> установленной версии, без отката: исходное состояние сохраняется, а то, что новая версия трогает дополнительно, к нему добавляется, так что один откат по-прежнему возвращает всё.</p>
+<p>Toolbox проверяет подписанный список обновлений Domain OS. Когда выходит новый плейбук, он показывает карточку обновления: она скачивает <code>.apbx</code>, сверяет размер и SHA-256 с подписанным списком и показывает файл; ставит его AME Wizard. Сам Toolbox обновляется так же, по тому же подписанному списку.</p>
+<h2 id="что-возвращает-обновление">Что возвращает обновление</h2>
+<p>Настройки прошлой версии, которые новая больше не делает, и всё, что меняла опция, отмеченная в прошлый раз и не отмеченная сейчас: службы (индексация файлов, печать, общий доступ и другие), удержание на 26H2, драйверы из Центра обновления, уведомления, тёмная тема, запрос прав администратора, гибернация, план питания, обои, значки панели задач, удалённые компоненты Windows. Значение, которое вы с тех пор изменили сами, остаётся вашим.</p>
+<p>Не возвращаются: удалённые приложения и OneDrive (берите их в Store или на microsoft.com), библиотеки и Toolbox (остаются установленными). То, что Windows не дала вернуть, названо в <code>install.log</code> (<code>NOT PUT BACK</code>); следующая установка и откат попробуют ещё раз.</p>
+<h2 id="сменить-опции">Сменить опции</h2>
+<p>Примените плейбук ещё раз через AME Wizard и отметьте те опции, которые нужны теперь. Снятая опция возвращает то, что меняла (кроме удалённых приложений). Опции последней установки записаны в <code>HKLM\SOFTWARE\Domain OS\Options</code>.</p>
+<p>Чтобы вернуть Центру обновления настройки по умолчанию, запустите Пуск &gt; Domain OS &gt; <b>"Give Windows Update back its defaults"</b>.</p>
+<h2 id="после-обновления-windows">После обновления Windows</h2>
+<p>Если обновление Windows изменило настройку плейбука, Check Domain OS это покажет, а повторное применение плейбука исправит. Пять значений Cross Device Resume при каждом запуске заново пишет задача <code>\Domain OS\Keep after updates</code>.</p>
+<h2 id="конец-удержания-на-26h2">Конец удержания на 26H2</h2>
+<p>26H2 получает обновления безопасности до октября 2028. До этого примените более новую Domain OS (она передвинет удержание) или запустите "Give Windows Update back its defaults". С апреля 2028 проверка об этом предупреждает.</p>
+<p>Domain OS Setup, наш собственный установщик, сейчас в тестировании; в 2.5.1 его нет.</p>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>README.ru.md</code></li><li><code>toolbox/core/src/system/updater.rs</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="first-steps.html"><small>Назад</small>Первые шаги после установки</a><a class="n" href="undo.html"><small>Дальше</small>Откат Domain OS</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/start/update.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>
+</body></html>

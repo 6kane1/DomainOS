@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Preferred core hints in CS2 | Domain OS Knowledge base</title>
+<meta name="description" content="Whether setting a preferred core for CS2 threads in Toolbox thread rules makes frames smoother than leaving the choice to Windows.">
+<meta name="theme-color" content="#08080A">
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/research/cs2-preferred-core.html">
+<link rel="icon" href="../../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="../../site.css">
+<link rel="stylesheet" href="../../kb/kb.css">
+<script src="../../kb/kb.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="../../index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">KNOWLEDGE BASE</span>
+    <nav class="nav" aria-label="Pages"><a href="../../index.html">Home</a><a href="../../install.html">Install</a><a href="../../changes.html">What changes</a><a href="../../scheduler.html">Toolbox</a><a href="../../support.html">Services</a><a href="../../reviews.html">Reviews</a><a href="../../docs.html" aria-current="page">Documentation</a></nav>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+    <a class="lang" href="../../ru/kb/research/cs2-preferred-core.html" hreflang="ru" lang="ru">RU</a>
+    <a class="btn main small" href="../../download.html">Download</a>
+  </div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main class="kb-wrap">
+<aside class="kb-side" aria-label="Sections"><div class="kb-search"><input id="kb-q" type="search" placeholder="Search the knowledge base" aria-label="Search the knowledge base" autocomplete="off" data-lang="en" data-root="../"><div id="kb-res" class="kb-res" hidden></div></div><p class="kb-lbl">Sections</p><ul class="kb-secs"><li><a href="../start/index.html">Getting started</a><span>7</span></li><li><a href="../guides/index.html">Guides</a><span>9</span></li><li><a href="../reference/index.html">Reference of changes</a><span>277</span></li><li><a href="../toolbox/index.html">Toolbox tools</a><span>24</span></li><li><a href="../check/index.html">Check results</a><span>112</span></li><li><a href="index.html" aria-current="true">Research</a><span>11</span><ul><li><a href="cs2-preferred-core.html" aria-current="page">Preferred core hints in CS2</a></li><li><a href="cs2-death-respawn-hitches.html">Visible CS2 hitches in deathmatch</a></li><li><a href="cs2-tick-64hz.html">CS2 slow frames and the 64 Hz tick</a></li><li><a href="cs2-panorama-hitches.html">Panorama UI work in CS2 long frames</a></li><li><a href="cs2-interrupt-layout.html">Interrupt layouts and the game mask in CS2</a></li><li><a href="mouse-path-dwm.html">The mouse path from USB to CS2</a></li><li><a href="background-cost.html">What the background costs CS2</a></li><li><a href="ideal-processor-experiment.html">Ideal processor fix for a misplaced CS2 worker</a></li><li><a href="scheduler-tweaks-measured.html">Scheduler, DPC, timer and MMCSS tweaks: code and measurements</a></li><li><a href="cs2-frame-cap.html">Frame caps in CS2</a></li></ul></li><li><a href="../versions/index.html">Versions</a><span>19</span></li></ul></aside>
+<article class="kb-main">
+<nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Research</a> / <span aria-current="page">Preferred core hints in CS2</span></nav>
+<h1>Preferred core hints in CS2</h1>
+<p class="kb-sum">Whether setting a preferred core for CS2 threads in Toolbox thread rules makes frames smoother than leaving the choice to Windows.</p>
+<nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#question">Question</a><a href="#method">Method</a><a href="#numbers">Numbers</a><a href="#verdict">Verdict</a><a href="#limits">Limits</a></nav>
+<h2 id="question">Question</h2>
+<p>Toolbox thread rules can give a thread a preferred core. This is the ideal processor: a soft hint to the Windows scheduler, not affinity, so the thread can still run on any other core. Does any set of such hints make CS2 smoother than no hints at all?</p>
+<h2 id="method">Method</h2>
+<ul><li>Date: 15.12.2026, 04:28 to 04:42.</li><li>PC: Ryzen 7 7800X3D (8 cores, 16 logical CPUs, one L3), RTX 5060, Windows 11 build 26300.10253, Domain OS 2.5.1. CS2 with 2x MSAA.</li><li>15 SchedTest 2.0.1 runs, 3 per variant, all in one deathmatch match (one cs2 process), so every variant ran in the same game launch.</li><li>Five variants:</li></ul>
+<ol><li>None: no preferred core.</li><li>2 and 4: <code>MainThrd</code> on CPU 2, <code>D3D11RenderThread</code> on CPU 4.</li><li>0 and 2: <code>MainThrd</code> on CPU 0, render thread on CPU 2.</li><li>2, 4 and modules: as variant 2, plus the threads of <code>embree3.dll</code> and <code>phonon.dll</code> on CPU 13 and <code>video64.dll</code> on CPU 1.</li><li>All: as variant 4, plus the seven <code>GlobPool</code> workers on CPU 6, 8, 10, 12, 7, 9, 11.</li></ol>
+<p>Average FPS was not used: within one variant it moved by 50 to 90 FPS between runs, more than between variants.</p>
+<h2 id="numbers">Numbers</h2>
+<p>Frame evenness, mean of three runs:</p>
+<div class="kb-tbl"><table><thead><tr><th>Variant</th><th>Frame time spread, ms</th><th>Frame p99.9, ms</th><th>Frames over 1.5x median, %</th><th>Hitches per second</th></tr></thead><tbody><tr><td>1. None</td><td>0.233</td><td>2.92</td><td>1.95</td><td>0.70</td></tr><tr><td>2. 2 and 4</td><td>0.242</td><td>3.09</td><td>2.23</td><td>0.83</td></tr><tr><td>3. 0 and 2</td><td>0.261</td><td>3.19</td><td>2.80</td><td>1.21</td></tr><tr><td>4. 2, 4, modules</td><td>0.241</td><td>2.91</td><td>1.87</td><td>0.69</td></tr><tr><td>5. All</td><td>0.275</td><td>3.08</td><td>2.51</td><td>0.92</td></tr></tbody></table></div>
+<p>Thread waits for a core:</p>
+<div class="kb-tbl"><table><thead><tr><th>Variant</th><th>cs2 wait p99.9, us</th><th>Longest cs2 wait, us</th><th>cs2 waits over 20 us per second</th><th>of them MainThrd</th></tr></thead><tbody><tr><td>1. None</td><td>4.2</td><td>54</td><td>4.8</td><td>0.41</td></tr><tr><td>2. 2 and 4</td><td>4.2</td><td>50</td><td>4.0</td><td>0.60</td></tr><tr><td>3. 0 and 2</td><td>4.4</td><td>111</td><td>5.4</td><td>0.56</td></tr><tr><td>4. 2, 4, modules</td><td>4.3</td><td>65</td><td>3.9</td><td>0.25</td></tr><tr><td>5. All</td><td>4.4</td><td>456</td><td>4.3</td><td>0.33</td></tr></tbody></table></div>
+<h2 id="verdict">Verdict</h2>
+<ul><li>No set of hints beat no hints.</li><li>The main thread on CPU 0 was the worst variant: 1.21 hitches per second against 0.70 without hints, the most long frames and the longest waits after variant 5. Windows does much of its own work on CPU 0. Do not put the main thread there.</li><li>Hints for the seven <code>GlobPool</code> workers made it worse: the largest frame time spread (0.275 ms against 0.233 ms), more hitches and one wait of 456 us. A likely reason: the workers wake together every frame, and a fixed hint keeps them from taking the first free core.</li><li>Main thread on 2, render on 4 and the modules on 13 and 1 (variant 4) was as good as no hints: the fewest main-thread waits over 20 us (0.25 per second against 0.41), frame numbers within the spread of three runs.</li><li>The p99.9 wait of cs2 threads was 4.2 to 4.4 us in every variant. The scheduler did not keep the game waiting without hints either, so hints had almost nothing to improve.</li></ul>
+<h2 id="limits">Limits</h2>
+<ul><li>One PC, one match, 3 runs per variant. Only the results for CPU 0 and for the worker hints are clear; the other differences are small.</li><li>Frame peaks of 12 to 20 ms appeared in all variants alike. They look like own death and respawn in deathmatch, see <a href="cs2-death-respawn-hitches.html">Visible CS2 hitches in deathmatch</a>.</li><li>Earlier the same day one run on the CS2 benchmark map with main 2 and render 4 gave 850 average FPS and 350 P1, against 789 and 330 from an older run. The date of the older run is unknown, and the Windows build and playbook version changed in between, so this is not a comparison.</li><li>On a CPU with two L3 dies or with P and E cores the result can differ; not measured.</li></ul>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>SchedTest report of 15.12.2026 (not published)</code></li><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>toolbox/README.md</code></li></ul></details>
+<nav class="kb-pn" aria-label="prev next"><a class="p" href="index.html"><small>Previous</small>Research</a><a class="n" href="cs2-death-respawn-hitches.html"><small>Next</small>Visible CS2 hitches in deathmatch</a></nav>
+</article></main>
+<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/research/cs2-preferred-core.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
+</body></html>
