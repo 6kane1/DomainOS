@@ -95,11 +95,19 @@ def main():
                              check=True, capture_output=True, text=True).stdout.strip()
         if not aid.isdigit(): sys.exit('asset id not found')
     else: aid = '0'
-    feed = {'toolbox': {'version': version, 'sealed': True,
+    # The other entries of the sealed feed (a test playbook, a test Setup) stay: only "toolbox" is replaced.
+    old = {}
+    tb_old = os.path.join(site, 'update', feed_name)
+    if os.path.exists(tb_old):
+        raw = open(tb_old, 'rb').read()
+        try: old = json.loads(AESGCM(key).decrypt(raw[5:17], raw[33:] + raw[17:33], None))
+        except Exception: old = {}
+    feed = {k: v for k, v in old.items() if k != 'toolbox'}
+    feed['toolbox'] = {'version': version, 'sealed': True,
                         'url': f'https://api.github.com/repos/{REPO}/releases/assets/{aid}',
                         'token': token,
                         'sha256': hashlib.sha256(open(binf, 'rb').read()).hexdigest(), 'size': os.path.getsize(binf),
-                        'notes_en': en, 'notes_ru': ru}}
+                        'notes_en': en, 'notes_ru': ru}
     upd = os.path.join(site, 'update'); os.makedirs(upd, exist_ok=True)
     tb = os.path.join(upd, feed_name)
     open(tb, 'wb').write(seal(json.dumps(feed, ensure_ascii=False).encode(), key))

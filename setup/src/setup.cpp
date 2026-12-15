@@ -40,6 +40,7 @@
 #include <cstdint>
 #include <cstring>
 #include <functional>
+#include <ctime>
 #include <map>
 #include <mutex>
 #include <set>
@@ -604,7 +605,7 @@ struct CheckResult {
 std::vector<CheckResult> g_results;
 std::map<std::string, int> g_count;
 std::atomic<bool> g_afterRunning{false}, g_afterQuick{true};
-std::string g_afterError;
+std::string g_afterError, g_checkWhen;   // g_checkWhen: when the result shown was made
 int g_selArea = 0;
 ULONGLONG g_afterStart = 0;
 
@@ -1127,6 +1128,28 @@ int RunToFile(const std::wstring& exe, const std::wstring& args, const std::wstr
 }
 std::wstring CheckLiveFile() { return DataDir() + L"\\Setup\\check-live.txt"; }
 
+/// The result Check Domain OS left in check.json (the last check of this PC). False when there is none.
+bool LoadCheck(std::string& err)
+{
+	std::string text;
+	json::Value v;
+	if (ReadAll(DataDir() + L"\\Setup\\check.json", text)) v = json::Parse(text);
+	if (!v.IsObj()) return false;
+	std::vector<CheckResult> rs;
+	for (const json::Value& r : v["results"].Arr())
+		rs.push_back({r["status"].Str(), r["area"].Str(), r["what"].Str(), r["expected"].Str(), r["actual"].Str(), r["advice"].Str()});
+	std::map<std::string, int> c;
+	for (const char* s : {"FAIL", "WARN", "PASS", "SKIP", "INFO"}) c[s] = v["count"][s].Int();
+	std::string when = v["started"].Str().substr(0, 16);
+	std::replace(when.begin(), when.end(), 'T', ' ');
+	std::lock_guard<std::mutex> l(g_mx);
+	g_results = rs;
+	g_count = c;
+	g_checkWhen = when;
+	(void)err;
+	return true;
+}
+
 void AfterThread(bool quick)
 {
 	Run(SysDir() + L"\\schtasks.exe", std::wstring(L"/Delete /TN \"") + kAfterTask + L"\" /F", L"", true);
@@ -1139,21 +1162,7 @@ void AfterThread(bool quick)
 	{
 		MakeDirs(DataDir() + L"\\Setup");
 		RunToFile(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + check + L"\" -NoPause" + (quick ? L" -Quick" : L"") + L" -Json \"" + out + L"\"", AppDir() + L"\\Tools", CheckLiveFile());
-		std::string text;
-		json::Value v;
-		if (ReadAll(out, text)) v = json::Parse(text);
-		if (!v.IsObj()) err = Tr("Check Domain OS не выдал результат.", "Check Domain OS gave no result.");
-		else
-		{
-			std::vector<CheckResult> rs;
-			for (const json::Value& r : v["results"].Arr())
-				rs.push_back({r["status"].Str(), r["area"].Str(), r["what"].Str(), r["expected"].Str(), r["actual"].Str(), r["advice"].Str()});
-			std::map<std::string, int> c;
-			for (const char* s : {"FAIL", "WARN", "PASS", "SKIP", "INFO"}) c[s] = v["count"][s].Int();
-			std::lock_guard<std::mutex> l(g_mx);
-			g_results = rs;
-			g_count = c;
-		}
+		if (!LoadCheck(err)) err = Tr("Check Domain OS не выдал результат.", "Check Domain OS gave no result.");
 	}
 	std::lock_guard<std::mutex> l(g_mx);
 	g_afterError = err;
@@ -1176,14 +1185,22 @@ void StartAfter(bool quick)
 // The public halves of the update keys (the same as Updater::trusted_keys in toolbox/core/src/system/updater.rs).
 const char* kUpdateKeys[] = {"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENxIGlvWT392aI8r24XWshofv30+lyxs2sEMlNVslbKJh1UNZzJEu5Jx1h0EFzmnaNv1fGMBTHHU5mp/rz8gcWg==", "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEqHD2RMemyHHX5CUG0TWCJfJEIkYzQClvrLb8rmC/BIO/oPJKJsxCoP5Dd4HwUAfdaj9jDeQIQcHPwUN1Qh84lw=="};
 const wchar_t* kFeedHost = L"6kane1.github.io";
-const wchar_t* kFeedPath = L"/DomainOS/update/setup.json.signed";
-std::wstring g_feedFile;   // --feed-file <path>: the list from a file (tests); the signature is checked all the same
+const wchar_t* kFeedDir = L"/DomainOS/update/";
+// The same lists as Toolbox (Updater::STABLE_FEED / TEST_FEED): each has a "setup" entry next to "toolbox" and "playbook".
+const wchar_t* kStableFeed = L"stable-native.json";
+const wchar_t* kTestFeed = L"test-native.bin";
+// The tester key is Toolbox's own setting (HKCU\Software\DomainScheduler, TesterKey and TestBuilds): one key for both.
+const wchar_t* kToolboxSettings = L"Software\\DomainScheduler";
+const char* kTestRepoApi = "https://api.github.com/repos/6kane1/DomainOS-test/releases/assets/";
+std::wstring g_feedFile, g_testFeedFile;   // --feed-file / --test-feed-file <path>: the lists from files (tests); signature checked all the same
 
 struct UpdateInfo {
-	std::string version, url, sha256, error;
+	std::string version, url, sha256, token, channel, error;
+	bool sealed = false;
 	double size = 0;
 	std::vector<std::array<std::string, 3>> notes;   // title, text, section
 	bool asked = false;
+	std::string test;   // the test channel: "nokey", "off", "on", "refused", or why it could not be read
 };
 UpdateInfo g_upd;
 std::atomic<bool> g_updBusy{false}, g_updRun{false};
@@ -1238,23 +1255,111 @@ bool VerifySig(const char* key, const std::vector<unsigned char>& sig, const std
 	if (alg) BCryptCloseAlgorithmProvider(alg, 0);
 	return ok;
 }
-/// HTTPS GET; every piece goes to `sink` (false = stop). Redirects are followed, HTTPS only.
-bool HttpGet(const std::wstring& url, const std::function<bool(const char*, DWORD)>& sink, std::string& err)
+
+// ---- the tester key: "DOST-XXXX-…", base32 of 32 bytes (TesterKey in updater.rs) ----
+std::vector<unsigned char> ParseTesterKey(std::string t)
+{
+	std::string u;
+	for (char c : t) u += (char)toupper((unsigned char)c);
+	size_t a = u.find_first_not_of(" \t\r\n");
+	u = a == std::string::npos ? "" : u.substr(a);
+	if (u.rfind("DOST", 0) == 0) u = u.substr(4);
+	std::vector<unsigned char> out;
+	int bits = 0, acc = 0;
+	for (char c : u)
+	{
+		if (c == '-' || c == ' ' || c == '\r' || c == '\n' || c == '\t') continue;
+		const char* abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+		const char* f = strchr(abc, c);
+		if (!f || !c) return {};
+		acc = (acc << 5) | (int)(f - abc);
+		if ((bits += 5) >= 8) { out.push_back((unsigned char)(acc >> (bits - 8))); bits -= 8; acc &= (1 << bits) - 1; }
+	}
+	return out.size() == 32 ? out : std::vector<unsigned char>{};
+}
+std::string FormatTesterKey(const std::vector<unsigned char>& k)
+{
+	const char* abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+	std::string b;
+	int bits = 0, acc = 0;
+	for (unsigned char x : k)
+	{
+		acc = (acc << 8) | x;
+		for (bits += 8; bits >= 5; bits -= 5) b += abc[(acc >> (bits - 5)) & 31];
+		acc &= (1 << bits) - 1;
+	}
+	if (bits > 0) b += abc[(acc << (5 - bits)) & 31];
+	std::string o = "DOST";
+	for (size_t i = 0; i < b.size(); i += 4) o += "-" + b.substr(i, 4);
+	return o;
+}
+std::vector<unsigned char> TesterKey() { return ParseTesterKey(RegStr(HKEY_CURRENT_USER, kToolboxSettings, L"TesterKey")); }
+bool TestBuildsWanted() { return _stricmp(RegStr(HKEY_CURRENT_USER, kToolboxSettings, L"TestBuilds").c_str(), "false") != 0; }
+bool SetToolboxSetting(const wchar_t* name, const std::string& value)
+{
+	HKEY k = nullptr;
+	if (RegCreateKeyExW(HKEY_CURRENT_USER, kToolboxSettings, 0, nullptr, 0, KEY_SET_VALUE, nullptr, &k, nullptr) != ERROR_SUCCESS) return false;
+	std::wstring v = W(value);
+	bool ok = value.empty() ? (RegDeleteValueW(k, name), true) : RegSetValueExW(k, name, 0, REG_SZ, (const BYTE*)v.c_str(), (DWORD)((v.size() + 1) * sizeof(wchar_t))) == ERROR_SUCCESS;
+	RegCloseKey(k);
+	return ok;
+}
+/// "DOSE1" | nonce 12 | tag 16 | ciphertext, AES-256-GCM (TesterKey::open). False for a wrong key or a changed file.
+bool Unseal(const std::string& sealed, const std::vector<unsigned char>& key, std::string& plain)
+{
+	if (key.size() != 32 || sealed.size() < 33 || sealed.compare(0, 5, "DOSE1") != 0) return false;
+	BCRYPT_ALG_HANDLE alg = nullptr;
+	BCRYPT_KEY_HANDLE k = nullptr;
+	bool ok = BCryptOpenAlgorithmProvider(&alg, BCRYPT_AES_ALGORITHM, nullptr, 0) == 0 &&
+	          BCryptSetProperty(alg, BCRYPT_CHAINING_MODE, (PUCHAR)BCRYPT_CHAIN_MODE_GCM, sizeof(BCRYPT_CHAIN_MODE_GCM), 0) == 0 &&
+	          BCryptGenerateSymmetricKey(alg, &k, nullptr, 0, (PUCHAR)key.data(), 32, 0) == 0;
+	if (ok)
+	{
+		BCRYPT_AUTHENTICATED_CIPHER_MODE_INFO info;
+		BCRYPT_INIT_AUTH_MODE_INFO(info);
+		info.pbNonce = (PUCHAR)sealed.data() + 5, info.cbNonce = 12;
+		info.pbTag = (PUCHAR)sealed.data() + 17, info.cbTag = 16;
+		ULONG n = (ULONG)(sealed.size() - 33), got = 0;
+		plain.assign(n, '\0');
+		ok = BCryptDecrypt(k, (PUCHAR)sealed.data() + 33, n, &info, nullptr, 0, (PUCHAR)plain.data(), n, &got, 0) == 0 && got == n;
+		if (!ok) plain.clear();
+	}
+	if (k) BCryptDestroyKey(k);
+	if (alg) BCryptCloseAlgorithmProvider(alg, 0);
+	return ok;
+}
+
+/// HTTPS GET; every piece goes to `sink` (false = stop). `headers`: extra request headers. With `location` set, a
+/// redirect is not followed: its address goes there (the token of a test download is sent to the GitHub API only).
+bool HttpGet(const std::wstring& url, const std::function<bool(const char*, DWORD)>& sink, std::string& err, const std::wstring& headers = L"", std::string* location = nullptr)
 {
 	URL_COMPONENTS u{sizeof u};
-	wchar_t host[256], path[2048];
-	u.lpszHostName = host, u.dwHostNameLength = 256, u.lpszUrlPath = path, u.dwUrlPathLength = 2048;
+	wchar_t host[256], path[4096];
+	u.lpszHostName = host, u.dwHostNameLength = 256, u.lpszUrlPath = path, u.dwUrlPathLength = 4096;
 	if (!WinHttpCrackUrl(url.c_str(), 0, 0, &u) || u.nScheme != INTERNET_SCHEME_HTTPS) { err = "bad address"; return false; }
 	HINTERNET s = WinHttpOpen(L"DomainOS-Setup", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
 	if (s) WinHttpSetTimeouts(s, 10000, 10000, 15000, 30000);
 	HINTERNET c = s ? WinHttpConnect(s, host, u.nPort, 0) : nullptr;
 	HINTERNET q = c ? WinHttpOpenRequest(c, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE | WINHTTP_FLAG_REFRESH) : nullptr;
+	if (q && location)
+	{
+		DWORD off = WINHTTP_DISABLE_REDIRECTS;
+		WinHttpSetOption(q, WINHTTP_OPTION_DISABLE_FEATURE, &off, sizeof off);
+	}
 	bool ok = false;
 	DWORD code = 0, n = sizeof code;
-	if (q && WinHttpSendRequest(q, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) && WinHttpReceiveResponse(q, nullptr) &&
+	if (q && WinHttpSendRequest(q, headers.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : headers.c_str(), headers.empty() ? 0 : (DWORD)-1L, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) &&
+	    WinHttpReceiveResponse(q, nullptr) &&
 	    WinHttpQueryHeaders(q, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &code, &n, WINHTTP_NO_HEADER_INDEX))
 	{
-		if (code != 200) err = Fmt("HTTP %lu", (unsigned long)code);
+		if (location && code >= 300 && code < 400)
+		{
+			wchar_t loc[4096];
+			DWORD ln = sizeof loc;
+			if (WinHttpQueryHeaders(q, WINHTTP_QUERY_LOCATION, WINHTTP_HEADER_NAME_BY_INDEX, loc, &ln, WINHTTP_NO_HEADER_INDEX)) { *location = U(loc); ok = true; }
+			else err = "no download address";
+		}
+		else if (code != 200) err = Fmt("HTTP %lu", (unsigned long)code);
 		else
 		{
 			std::vector<char> buf(256 << 10);
@@ -1273,71 +1378,140 @@ bool HttpGet(const std::wstring& url, const std::function<bool(const char*, DWOR
 	if (s) WinHttpCloseHandle(s);
 	return ok;
 }
-void UpdateCheckThread()
+/// "<name>.signed" of the site (a base64 signature line, then the list) with a valid Domain OS signature.
+bool FetchSigned(const wchar_t* name, const std::wstring& file, std::string& data, std::string& err)
 {
-	UpdateInfo u;
-	u.asked = true;
 	std::string body;
-	if (!g_feedFile.empty() ? ReadAll(g_feedFile, body, 1u << 20) : HttpGet(std::wstring(L"https://") + kFeedHost + kFeedPath, [&](const char* p, DWORD n) { body.append(p, n); return body.size() < (1u << 20); }, u.error))
+	// ?t= changes every minute: the site's cache would otherwise hand out an old list for up to 10 minutes
+	std::wstring url = std::wstring(L"https://") + kFeedHost + kFeedDir + name + L".signed?t=" + std::to_wstring(GetTickCount64() / 60000 + (ULONGLONG)time(nullptr) / 60);
+	bool got = !file.empty() ? ReadAll(file, body, 64u << 20) : HttpGet(url, [&](const char* p, DWORD n) { body.append(p, n); return body.size() < (64u << 20); }, err);
+	if (!got) { if (err.empty()) err = "could not read"; return false; }
+	size_t nl = body.find('\n');
+	if (nl == std::string::npos || nl == 0 || nl > 512) { err = Tr("список обновлений не читается", "the update list cannot be read"); return false; }
+	data = body.substr(nl + 1);
+	std::vector<unsigned char> sig = B64(body.substr(0, nl));
+	for (const char* k : kUpdateKeys)
+		if (VerifySig(k, sig, data)) return true;
+	err = Tr("подпись списка обновлений не подошла", "the signature of the update list does not match");
+	data.clear();
+	return false;
+}
+/// The "setup" entry of a list. A test entry is sealed and fetched through the GitHub API of the private test
+/// repository with its read-only token; a stable entry is a public release file without a token.
+bool ReadEntry(const json::Value& v, bool test, UpdateInfo& u)
+{
+	const json::Value& e = v["setup"];
+	if (!e.IsObj()) return false;
+	u.version = e["version"].Str(), u.url = e["url"].Str(), u.sha256 = e["sha256"].Str(), u.token = e["token"].Str();
+	u.size = e["size"].Num(), u.sealed = e["sealed"].Bool(false), u.channel = test ? "test" : "stable";
+	for (char& c : u.sha256) c = (char)tolower((unsigned char)c);
+	bool ok = !u.version.empty() && u.version.find_first_not_of("0123456789.") == std::string::npos && u.sha256.size() == 64 &&
+	          u.sha256.find_first_not_of("0123456789abcdef") == std::string::npos && u.size > 0 && u.size <= (512.0 * 1048576);
+	bool tokenOk = u.token.size() > 10 && u.token.size() < 512 && std::all_of(u.token.begin(), u.token.end(), [](char c) { return isalnum((unsigned char)c) || c == '_'; });
+	if (test) ok = ok && u.sealed && tokenOk && u.url.rfind(kTestRepoApi, 0) == 0;
+	else ok = ok && !u.sealed && u.token.empty() && u.url.rfind("https://github.com/6kane1/", 0) == 0;
+	if (!ok) return false;
+	for (const json::Value& x : e["notes"].Arr()) u.notes.push_back({x[g_ru ? "title_ru" : "title"].Str(), x[g_ru ? "text_ru" : "text"].Str(), x["area"].Str()});
+	if (u.notes.empty())   // the short form: one line per point, "title: text"
 	{
-		size_t nl = body.find('\n');
-		std::string data = nl == std::string::npos ? "" : body.substr(nl + 1);
-		std::vector<unsigned char> sig = B64(body.substr(0, nl == std::string::npos ? 0 : nl));
-		bool good = false;
-		for (const char* k : kUpdateKeys) good = good || VerifySig(k, sig, data);
-		json::Value v = good ? json::Parse(data) : json::Value();
-		if (!good) u.error = Tr("подпись списка обновлений не подошла", "the signature of the update list does not match");
-		else if (!v.IsObj()) u.error = Tr("список обновлений не читается", "the update list cannot be read");
-		else
+		std::string t = e[g_ru ? "notes_ru" : "notes_en"].Str();
+		for (size_t i = 0; i < t.size();)
 		{
-			u.version = v["version"].Str(), u.url = v["url"].Str(), u.sha256 = v["sha256"].Str(), u.size = v["size"].Num();
-			for (const json::Value& x : v["notes"].Arr()) u.notes.push_back({x[g_ru ? "title_ru" : "title"].Str(), x[g_ru ? "text_ru" : "text"].Str(), x["area"].Str()});
-			if (u.url.rfind("https://github.com/6kane1/", 0) != 0 || u.sha256.size() != 64 || u.version.empty()) u = UpdateInfo{"", "", "", Tr("в списке обновлений нет нужных данных", "the update list lacks what is needed"), 0, {}, true};
+			size_t j = std::min(t.find('\n', i), t.size());
+			std::string line = t.substr(i, j - i);
+			i = j + 1;
+			while (!line.empty() && (line[0] == '-' || line[0] == ' ')) line.erase(0, 1);
+			if (line.empty()) continue;
+			size_t c = line.find(": ");
+			u.notes.push_back({c == std::string::npos ? line : line.substr(0, c), c == std::string::npos ? "" : line.substr(c + 2), ""});
 		}
 	}
-	if (u.error == "HTTP 404") u.error = Tr("на сайте ещё нет списка обновлений для Setup", "the site has no update list for Setup yet");
+	return true;
+}
+void UpdateCheckThread()
+{
+	UpdateInfo best, st, ts;
+	std::string data, err, terr;
+	bool haveSt = false, haveTs = false;
+	if (FetchSigned(kStableFeed, g_feedFile, data, err))
+	{
+		json::Value v = json::Parse(data);
+		haveSt = v.IsObj() && ReadEntry(v, false, st);
+	}
+	std::vector<unsigned char> key = TesterKey();
+	std::string test = key.empty() ? "nokey" : !TestBuildsWanted() ? "off" : "on";
+	if (test == "on")
+	{
+		std::string plain;
+		if (!FetchSigned(kTestFeed, g_testFeedFile, data, terr)) test = terr;
+		else if (!Unseal(data, key, plain)) test = "refused";
+		else
+		{
+			json::Value v = json::Parse(plain);
+			haveTs = v.IsObj() && ReadEntry(v, true, ts);
+		}
+	}
+	// the newest version above what is on this PC; the same number in both lists: the stable one
+	const std::string now = g_installed.empty() ? g_version : g_installed;
+	if (haveSt && CompareVer(st.version, now) > 0) best = st;
+	if (haveTs && CompareVer(ts.version, now) > 0 && (best.version.empty() || CompareVer(ts.version, best.version) > 0)) best = ts;
+	if (best.version.empty() && !haveSt && !err.empty()) best.error = err;
+	best.asked = true;
+	best.test = test;
 	std::lock_guard<std::mutex> l(g_mx);
-	g_upd = u;
+	g_upd = best;
 	g_selNote = 0;
 	g_updBusy = false;
 }
 void StartUpdateCheck()
 {
-	if (!g_updBusy.exchange(true)) std::thread(UpdateCheckThread).detach();
+	if (g_updBusy.exchange(true)) return;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		g_updError.clear();
+	}
+	std::thread(UpdateCheckThread).detach();
 }
 bool HasUpdate(const UpdateInfo& u) { return !u.version.empty() && CompareVer(u.version, g_installed.empty() ? g_version : g_installed) > 0; }
 
-/// Downloads into Program Files (administrators only), checks size and SHA-256, starts the new file and leaves.
+/// Downloads into memory, checks size and SHA-256 of those bytes (a test build: then opens them with the tester key),
+/// writes the new Setup into Program Files (administrators only), starts it and leaves.
 void UpdateRunThread(UpdateInfo u)
 {
-	std::string err;
+	std::string err, bytes, exe;
 	std::wstring dir = AppDir() + L"\\Setup", file = dir + L"\\DomainOS-Setup-new.exe";
-	MakeDirs(dir);
-	DeleteFileW(file.c_str());
-	HANDLE h = CreateFileW(file.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-	double got = 0;
-	if (h == INVALID_HANDLE_VALUE) err = "could not write to Program Files";
-	else
+	std::wstring url = W(u.url);
+	if (!u.token.empty())
 	{
-		HttpGet(W(u.url), [&](const char* p, DWORD n) {
-			DWORD put = 0;
-			got += n;
-			g_updDone = u.size > 0 ? got / u.size : 0;
-			return got <= u.size && WriteFile(h, p, n, &put, nullptr) && put == n;
-		}, err);
-		CloseHandle(h);
+		std::string loc;
+		if (!HttpGet(url, [](const char*, DWORD) { return false; }, err, L"Authorization: Bearer " + W(u.token) + L"\r\nAccept: application/octet-stream\r\nX-GitHub-Api-Version: 2022-11-28", &loc))
+			err = err == "HTTP 404" || err == "HTTP 401" || err == "HTTP 403" ? Tr("доступ тестировщиков к сборке изменился: возьмите новую сборку в канале тестировщиков", "the testers' access to this build changed: take the new build from the testers channel") : err;
+		else if (loc.rfind("https://", 0) != 0) err = "the test download did not point to an https address";
+		else url = W(loc);
 	}
+	if (err.empty())
+		HttpGet(url, [&](const char* p, DWORD n) {
+			bytes.append(p, n);
+			g_updDone = bytes.size() / u.size;
+			return bytes.size() <= u.size;
+		}, err);
 	if (err.empty())
 	{
 		g_updStage = 1;
-		std::string all, hex;
 		unsigned char sum[32];
-		if (!ReadAll(file, all, 256u << 20) || !Sha256((const unsigned char*)all.data(), all.size(), sum)) err = "could not read the downloaded file";
+		std::string hex;
+		if (bytes.size() != (size_t)u.size || !Sha256((const unsigned char*)bytes.data(), bytes.size(), sum)) err = Tr("файл скачался не целиком", "the download is incomplete");
 		else
 		{
 			for (unsigned char b : sum) hex += Fmt("%02x", b);
-			if (_stricmp(hex.c_str(), u.sha256.c_str()) != 0) err = Tr("файл скачался с ошибкой (SHA-256 не совпал), он удалён", "the download is damaged (SHA-256 does not match), it was deleted");
+			if (hex != u.sha256) err = Tr("файл скачался с ошибкой (SHA-256 не совпал), он не сохранён", "the download is damaged (SHA-256 does not match), it was not saved");
 		}
+		if (err.empty() && u.sealed && !Unseal(bytes, TesterKey(), exe)) err = Tr("ключ тестировщика не открыл сборку", "the tester key did not open the build");
+		if (err.empty() && !u.sealed) exe.swap(bytes);
+		if (err.empty() && (exe.size() < 2 || exe[0] != 'M' || exe[1] != 'Z')) err = "the download is not a program";
+		MakeDirs(dir);
+		DeleteFileW(file.c_str());
+		if (err.empty() && !WriteAll(file, exe.data(), exe.size())) err = "could not write to Program Files";
 	}
 	if (err.empty())
 	{
@@ -1354,6 +1528,27 @@ void UpdateRunThread(UpdateInfo u)
 	std::lock_guard<std::mutex> l(g_mx);
 	g_updError = err;
 	g_updRun = false;
+}
+
+// ---- the tester key typed in Setup: checked against the test list first, then saved for Toolbox and Setup ----
+char g_keyBuf[160];
+bool g_keyOpen = false;
+std::atomic<bool> g_keyBusy{false};
+std::string g_keyMsg;
+void KeyThread(std::string typed)
+{
+	std::vector<unsigned char> k = ParseTesterKey(typed);
+	std::string msg, data, plain, err;
+	if (k.empty()) msg = Tr("Это не ключ тестировщика. Скопируйте его целиком, начиная с DOST-.", "This is not a tester key. Copy it whole, starting with DOST-.");
+	else if (!FetchSigned(kTestFeed, g_testFeedFile, data, err)) msg = err;
+	else if (!Unseal(data, k, plain)) msg = Tr("Ключ не открывает тестовые сборки (его могли заменить). Возьмите текущий ключ в канале тестировщиков.", "The key does not open the test builds (it may have been replaced). Take the current key from the testers channel.");
+	else if (!SetToolboxSetting(L"TesterKey", FormatTesterKey(k))) msg = "the key could not be saved";
+	SecureZeroMemory(k.data(), k.size());
+	std::lock_guard<std::mutex> l(g_mx);
+	g_keyMsg = msg;
+	if (msg.empty()) g_keyOpen = false;
+	g_keyBusy = false;
+	if (msg.empty()) StartUpdateCheck();
 }
 
 // ================================================================================================================
@@ -1773,7 +1968,8 @@ bool Busy() { return g_running || g_undoRun || g_updRun; }
 void GoTab(Tab t)
 {
 	g_tab = t;
-	if (t == Tab::Check && g_results.empty() && !g_afterRunning) StartAfter(true);
+	// Opening the tab shows the last result; a new check runs on the button (by itself only after the install restart).
+	if (t == Tab::Check && g_results.empty() && !g_afterRunning) { std::string e; LoadCheck(e); }
 	if (t == Tab::Update && !g_upd.asked) StartUpdateCheck();
 	if (t == Tab::Undo) { g_undoAck = false; ReadUndoInfo(); }
 }
@@ -2193,11 +2389,12 @@ void PageAfter()
 	Frame({Tr("итог", "result"), {{Tr("Совпало", "Match"), running ? "-" : Fmt("%d", c["PASS"])}, {Tr("Внимание", "Warnings"), running ? "-" : Fmt("%d", c["WARN"])}, {Tr("Расхождений", "Mismatches"), running ? "-" : Fmt("%d", c["FAIL"])}, {Tr("Пропущено", "Skipped"), running ? "-" : Fmt("%d", c["SKIP"])}}, -1},
 	      s0, running ? Tr("идёт проверка", "checking") : Tr("проверка завершена", "check finished"));
 	float bt;
-	std::string title = running ? std::string(Tr("Проверяем", "Checking")) : !err.empty() ? std::string(Tr("Не проверено", "Not checked")) : c["FAIL"] ? Fmt(Tr("Расхождений: %d", "Mismatches: %d"), c["FAIL"]) : c["WARN"] ? Fmt(Tr("Замечаний: %d", "Warnings: %d"), c["WARN"]) : std::string(Tr("Всё на месте", "All in place"));
+	std::string title = running ? std::string(Tr("Проверяем", "Checking")) : !err.empty() || rs.empty() ? std::string(Tr("Не проверено", "Not checked")) : c["FAIL"] ? Fmt(Tr("Расхождений: %d", "Mismatches: %d"), c["FAIL"]) : c["WARN"] ? Fmt(Tr("Замечаний: %d", "Warnings: %d"), c["WARN"]) : std::string(Tr("Всё на месте", "All in place"));
 	const int secs = (int)((GetTickCount64() - g_afterStart) / 1000);
 	std::string meta = running ? g_afterQuick ? Fmt(Tr("идёт %d с", "%d s"), secs)
 	                                          : Fmt(Tr("идёт %d с · dism и sfc могут занять до 10 минут", "%d s · dism and sfc can take up to 10 minutes"), secs)
-	                           : Fmt("%s · %s: %d", g_afterQuick ? Tr("быстрая", "quick") : Tr("полная", "full"), Tr("проверено", "checked"), checked);
+	                           : rs.empty() ? std::string(Tr("нажмите «Проверить»: около минуты", "press Check: about a minute"))
+	                                        : Fmt(Tr("последняя проверка %s · проверено: %d", "last check %s · checked: %d"), g_checkWhen.c_str(), checked);
 	float y = Header("05 — check domain os", title, meta, &bt);
 	float l, right = g_L.c1.x - S(24);
 	// The Start menu shortcut builds the page for this PC's hardware and opens it, with the user's normal rights.
@@ -2285,7 +2482,7 @@ void Table(const char* id, float y, const std::vector<Item>& v, const char* h0, 
 		if (sel && Hit(Fmt("%s%d", id, i).c_str(), a, b, &hov)) *sel = i;
 		RowFrame(a, b, sel ? i == *sel : v[i].k == "run", hov);
 		RowText(a, rh, i + 1, v[i].t, v[i].d, v[i].k == "wait", "", b.x - S(210));
-		State(ImVec2(b.x - S(200), a.y + (rh - Px(ui::Face::Mono, 10.5f)) / 2), v[i].k == "wait" ? "" : v[i].k, v[i].s);
+		if (!v[i].s.empty()) State(ImVec2(b.x - S(200), a.y + (rh - Px(ui::Face::Mono, 10.5f)) / 2), v[i].k == "wait" ? "" : v[i].k, v[i].s);
 	});
 }
 void Bar(float y, double frac)
@@ -2293,6 +2490,55 @@ void Bar(float y, double frac)
 	float x0 = g_L.c0.x + S(24), x1 = g_L.c1.x - S(24), by = y - S(18);
 	g_dl->AddRectFilled(ImVec2(x0, by), ImVec2(x1, by + S(2)), C("T5"));
 	g_dl->AddRectFilled(ImVec2(x0, by), ImVec2(x0 + (x1 - x0) * (float)std::clamp(frac, 0.0, 1.0), by + S(2)), C("Accent"));
+}
+
+/// The channels at the foot of the details column: stable always; test with the tester key (shared with Toolbox).
+void ChannelBlock(const UpdateInfo& u)
+{
+	const bool hasKey = !TesterKey().empty(), busy = g_keyBusy;
+	std::string msg;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		msg = g_keyMsg;
+	}
+	float x = g_L.d0.x + S(16), w = g_L.d1.x - x - S(16), l;
+	float dy = g_L.H - g_L.status - S(g_keyOpen ? 196 : 150) - (msg.empty() ? 0 : S(56));
+	if (!msg.empty()) dy = DetNote(dy, msg, true) - S(4);
+	dy = DetGroup(dy, Tr("каналы обновлений", "update channels"));
+	dy = DetKv(dy, Tr("Основной", "Stable"), Tr("включён", "on"));
+	const std::string& t = u.test;
+	dy = DetKv(dy, Tr("Тестовый", "Test"), !hasKey ? Tr("нет ключа", "no key") : t == "off" ? Tr("выключен", "off") : t == "refused" ? Tr("ключ не подошёл", "key refused") : t == "on" ? Tr("включён", "on") : t.empty() ? "..." : Tr("не прочитан", "not read"));
+	float by = g_L.H - g_L.status - S(56);
+	if (g_keyOpen)
+	{
+		ImGui::SetCursorScreenPos(ImVec2(x, by - S(46)));
+		ImGui::PushItemWidth(w);
+		ImGui::PushStyleColor(ImGuiCol_FrameBg, C("Panel"));
+		ImGui::PushStyleColor(ImGuiCol_Text, C("Strong"));
+		ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(S(10), S(9)));
+		static bool focus = false;
+		if (!focus) { ImGui::SetKeyboardFocusHere(); focus = true; }
+		ImGui::InputTextWithHint("##key", "DOST-XXXX-XXXX-...", g_keyBuf, sizeof g_keyBuf, ImGuiInputTextFlags_Password);
+		ImGui::PopStyleVar();
+		ImGui::PopStyleColor(2);
+		ImGui::PopItemWidth();
+		if (Button("keysave", g_L.d1.x - S(16), by, busy ? Tr("Проверяем", "Checking") : Tr("Сохранить", "Save"), true, !busy && g_keyBuf[0], &l))
+		{
+			g_keyBusy = true;
+			g_keyMsg.clear();
+			std::thread(KeyThread, std::string(g_keyBuf)).detach();
+			SecureZeroMemory(g_keyBuf, sizeof g_keyBuf);
+			focus = false;
+		}
+		if (Button("keyno", l - S(10), by, Tr("Отмена", "Cancel"), false, !busy, &l)) { g_keyOpen = false, focus = false; SecureZeroMemory(g_keyBuf, sizeof g_keyBuf); g_keyMsg.clear(); }
+		return;
+	}
+	if (Button("keyopen", g_L.d1.x - S(16), by, hasKey ? Tr("Новый ключ", "New key") : Tr("Ключ тестировщика", "Tester key"), false, !g_updRun, &l)) { g_keyOpen = true; g_keyMsg.clear(); }
+	if (hasKey && Button("keyuse", l - S(10), by, t == "off" ? Tr("Включить тест", "Test on") : Tr("Выключить тест", "Test off"), false, !g_updRun && !g_updBusy, &l))
+	{
+		SetToolboxSetting(L"TestBuilds", t == "off" ? "true" : "false");
+		StartUpdateCheck();
+	}
 }
 
 void PageUpdate()
@@ -2307,7 +2553,7 @@ void PageUpdate()
 	const bool has = HasUpdate(u), busy = g_updBusy;
 	const std::string now = g_installed.empty() ? g_version : g_installed;
 	Side side{Tr("версии", "versions"), {}, 0};
-	if (has) side.items.push_back({u.version, Tr("новая", "new")});
+	if (has) side.items.push_back({u.version, u.channel == "test" ? Tr("тест", "test") : Tr("новая", "new")});
 	side.items.push_back({now, Tr("стоит", "installed")});
 	float bt, l, right = g_L.c1.x - S(24);
 	if (g_updRun)
@@ -2344,6 +2590,7 @@ void PageUpdate()
 		dy = DetTitle(dy, Tr("обновления", "updates"), "Domain OS " + now, "", 0);
 		dy = DetPara(dy, Tr("Новая версия появится здесь. Без вашего нажатия ничего не скачивается и не ставится.", "A new version shows up here. Nothing is downloaded or installed until you press the button."));
 		if (!u.error.empty() && !busy) DetNote(dy, u.error, true);
+		ChannelBlock(u);
 		return;
 	}
 	std::vector<Item> v;
@@ -2355,10 +2602,10 @@ void PageUpdate()
 	dy = DetGroup(dy, "");
 	dy = DetKv(dy, Tr("Опции", "Options"), Tr("как сейчас", "as now"));
 	dy = DetKv(dy, Tr("Точка отката", "Saved state"), Tr("прежняя", "the same"));
-	dy = DetKv(dy, Tr("Подпись списка", "List signature"), Tr("верна", "valid"));
-	dy = DetGroup(dy + S(6), "sha-256");
-	dy = DetMono(dy, u.sha256.substr(0, 32) + "\n" + u.sha256.substr(32));
+	dy = DetKv(dy, Tr("Канал", "Channel"), u.channel == "test" ? Tr("тестовый", "test") : Tr("основной", "stable"));
+	dy = DetKv(dy, "SHA-256", u.sha256.substr(0, 12) + "...");
 	if (!err.empty()) DetNote(dy + S(8), err, true);
+	ChannelBlock(u);
 }
 
 void PageUndo()
@@ -2704,6 +2951,14 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	if (!wcsncmp(cmd, L"--ti", 4)) return TiMain(cmd);
 	if (!wcsncmp(cmd, L"--silent", 8)) return SilentMain();
 	g_ru = PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN;
+	{
+		ULONG n = 0, len = 0;
+		if (GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &n, nullptr, &len) && len)
+		{
+			std::wstring list(len, L'\0');
+			if (GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &n, list.data(), &len) && n) g_ru = _wcsnicmp(list.c_str(), L"ru", 2) == 0;
+		}
+	}
 	if (wcsstr(cmd, L"--lang en")) g_ru = false;
 	if (wcsstr(cmd, L"--lang ru")) g_ru = true;
 	g_afterMode = wcsstr(cmd, L"--after") != nullptr;
@@ -2717,11 +2972,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	}
 	if (LoadPayload()) LoadPlan();
 	g_build = RegStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", L"CurrentBuild");
-	if (const wchar_t* f = wcsstr(cmd, L"--feed-file ")) { g_feedFile = f + 12; g_feedFile = g_feedFile.substr(0, g_feedFile.find(L' ')); }
+	if (const wchar_t* f = wcsstr(cmd, L" --feed-file ")) { g_feedFile = f + 13; g_feedFile = g_feedFile.substr(0, g_feedFile.find(L' ')); }
+	if (const wchar_t* f = wcsstr(cmd, L"--test-feed-file ")) { g_testFeedFile = f + 17; g_testFeedFile = g_testFeedFile.substr(0, g_testFeedFile.find(L' ')); }
 	ReadInstalled();
 	g_autoInstall = wcsstr(cmd, L"--update") != nullptr && g_payloadError.empty();
 	StartChecks();
-	if (g_afterMode && g_payloadError.empty()) GoTab(Tab::Check);
+	if (g_afterMode && g_payloadError.empty()) { GoTab(Tab::Check); StartAfter(true); }   // after the install restart: once, by itself
 	else if (g_has && !g_autoInstall)
 	{
 		g_page = Page::Options;

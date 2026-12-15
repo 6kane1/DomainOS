@@ -22,7 +22,7 @@ K='HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 "$W" reg add "$K" /v DisplayVersion /d 25H2 /f >/dev/null 2>&1
 "$W" reg add "$K" /v UBR /t REG_DWORD /d 7462 /f >/dev/null 2>&1
 EXE=$(ls -t "$HERE"/../out/DomainOS-Setup-*.exe | head -1)
-shot() { python3 "$HERE/xshot24.py" "$OUT/$1.png" > /dev/null 2>&1 && python3 -c "from PIL import Image;Image.open('$OUT/$1.png').crop((320,165,1600,940)).save('$OUT/$1.png')"; }
+shot() { python3 "$HERE/xshot24.py" "$OUT/$1.png" > /dev/null 2>&1 && python3 -c "from PIL import Image;Image.open('$OUT/$1.png').crop((320,140,1600,940)).save('$OUT/$1.png')"; }
 click() { "$W" "$LAB/labprobe.exe" click "$1" "$2" > /dev/null 2>&1; sleep 1.2; }
 # The sections of a PC that has Domain OS: a history line and a saved state are planted, Check cannot run here (no PowerShell).
 if [ "${3:-}" = installed ]; then
@@ -35,12 +35,12 @@ import json;json.dump({'saved':'2026-12-14T23:01:07','registry':[{}]*128,'servic
   ("$W" "$EXE" --lang $LANGX ${FEED:-} > "$OUT/setup-stdout.txt" 2>&1 &)
   sleep 13; shot "i1-options-$LANGX"
   # the tabs, in screen pixels: Setup, Check, Update, Undo
-  click ${TX2:-895} 193; sleep 3; shot "i2-check-$LANGX"
-  click ${TX3:-1010} 193; sleep 4; shot "i3-update-$LANGX"
-  click ${TX4:-1110} 193; sleep 2; shot "i4-undo-$LANGX"
-  click ${AX:-1301} ${AY:-512}; sleep 1; shot "i5-undo-ack-$LANGX"
+  click ${TX2:-895} 167; sleep 3; shot "i2-check-$LANGX"
+  click ${TX3:-1010} 167; sleep 4; shot "i3-update-$LANGX"
+  click ${TX4:-1110} 167; sleep 2; shot "i4-undo-$LANGX"
+  click ${AX:-1301} ${AY:-486}; sleep 1; shot "i5-undo-ack-$LANGX"
   # an update from a signed list file (FEED="--feed-file C:\\feed.signed", UX UY = the button Update)
-  if [ -n "${FEED:-}" ]; then click ${TX3:-1010} 193; sleep 1; click ${UX:-1190} 300; sleep ${UWAIT:-9}; shot "i6-update-run-$LANGX"; fi
+  if [ -n "${FEED:-}" ]; then click ${TX3:-1010} 167; sleep 1; click ${UX:-1190} 274; sleep ${UWAIT:-9}; shot "i6-update-run-$LANGX"; fi
   "$WS" -k > /dev/null 2>&1; rm -rf "$D" "$WINEPREFIX/drive_c/Program Files/Domain OS"
   echo "lab done"; exit 0
 fi
@@ -50,9 +50,9 @@ sleep 12; shot "1-checks-$LANGX"
 "$W" "$LAB/labprobe.exe" windows 2>/dev/null | tr -d '\r' | grep -a "DomainOSSetup" > "$OUT/window.txt"
 echo "window: $(cat "$OUT/window.txt")"
 # Clicks in screen pixels of the 1920x1080 display (the window is 1280x800 at 320,166).
-NX=1205; NY=302
-click 900 250; click $NX $NY; sleep 2; shot "2-options-$LANGX"
-click 1235 822; click 700 598; sleep 1; shot "3-option-selected-$LANGX"
+NX=1205; NY=276
+click 900 224; click $NX $NY; sleep 2; shot "2-options-$LANGX"
+click 1235 796; click 700 572; sleep 1; shot "3-option-selected-$LANGX"
 click $NX $NY; sleep 25; shot "4-install-$LANGX"
 sleep 20; shot "5-install-later-$LANGX"
 "$WS" -k > /dev/null 2>&1; sleep 2
