@@ -31,7 +31,7 @@ Always: not an option, applied whatever is chosen.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install looks whether the key is there. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
+The check (the Check section of Domain OS Setup and the last step of the install) looks whether the key is there. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
 
 ## How it is undone
 

@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 210
 summary: "Папке данных нужны три разрешающих правила: SYSTEM FullControl, Administrators FullControl и Users ReadAndExecute."
-sources: ["playbook/Executables/Check-DomainOS.ps1:518"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:521"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 518. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 521. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 90
 summary: "Проверка читает Get-AppxProvisionedPackage -Online, чтобы узнать, не подготовлены ли удалённые приложения для новых учётных записей."
-sources: ["playbook/Executables/Check-DomainOS.ps1:422"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:425"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 422. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 425. Страница создана скриптом `tools/gen-kb.py`.

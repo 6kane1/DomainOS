@@ -5,7 +5,7 @@ section: "check"
 area: "script-results"
 order: 120
 summary: "С опцией hibernate-off установка выключает гибернацию; проверка читает HibernateEnabled в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power и ждёт 0 (отсутствие значения тоже засчитывается)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:464"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:467"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 464. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 467. Страница создана скриптом `tools/gen-kb.py`.

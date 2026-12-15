@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 660
 summary: "Get-MMAgent сообщает, что MemoryCompression выключено."
-sources: ["playbook/Executables/Check-DomainOS.ps1:865"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:868"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Get-MMAgent сообщает, что MemoryCompression выключено. Сж�
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 865. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 868. Страница создана скриптом `tools/gen-kb.py`.

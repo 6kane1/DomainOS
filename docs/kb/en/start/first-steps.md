@@ -3,26 +3,30 @@ id: first-steps
 title: First steps after the install
 section: start
 order: 40
-summary: Restart, switch Windows Security back on, install the drivers from the makers' sites with the driver guide, and run Check Domain OS.
-sources: [README.md, playbook/Executables/Install-DomainOS.ps1, playbook/Executables/Check-DomainOS.ps1, playbook/Executables/Guide/guide.html]
+summary: Restart, install the drivers from the makers' sites with the driver guide, and read the check in Domain OS Setup.
+sources: [README.md, setup/src/setup.cpp, playbook/Executables/Check-DomainOS.ps1, playbook/Executables/Guide/New-DriverGuide.ps1]
 ---
 ## 1. Restart
 
-After the restart "What's new in Domain OS" opens once; at the same sign-in the clean-up of removed apps runs once more for this account. Switch the four Windows Security toggles back on (Windows Security > Virus & threat protection > Manage settings) if AME Wizard asked you to switch them off.
+After the restart Domain OS Setup opens once by itself: it runs the clean-up of removed apps for this account and the quick check. Defender was on the whole time; nothing needs to be switched back on.
 
 ## 2. Drivers
 
-With the option "No drivers from Windows Update" (on by default) Windows Update no longer installs or replaces drivers. Start > Domain OS > **"First steps (drivers)"** opens a page built for your PC (with your account's normal rights): which drivers to install, in which order, with links to the official pages, and how to install an NVIDIA driver without extras. It also checks the monitor's refresh rate and whether the memory runs at its rated speed.
+With the option "No drivers from Windows Update" (on by default) Windows Update no longer installs or replaces drivers. The **Drivers guide** button in Setup's Check section opens a page built for your PC (with your account's normal rights): which drivers to install, in which order, with links to the official pages, and how to install an NVIDIA driver without extras. It also checks the monitor's refresh rate and whether the memory runs at its rated speed. **What's new** next to it shows the notes of this version.
 
-## 3. Run the check
+## 3. Read the check
 
-Start > Domain OS > **Check Domain OS** asks for administrator rights, shows PASS, INFO, SKIP, WARN or FAIL on screen and saves the full report on the desktop (`Domain OS check <date>.txt`). The full run includes DISM and sfc and can take several minutes. Each WARN and FAIL has a page in [Check results](kb:check/index). A FAIL in the Domain OS part usually means another program or a Windows update changed something; applying the playbook again puts it right. Your own choices (theme, taskbar buttons, notifications, mouse, the UAC slider, the power plan) are INFO, not failures.
+The Check section of Domain OS Setup shows PASS, INFO, SKIP, WARN or FAIL by area and saves the full report on the desktop (`Domain OS check <date>.txt`). **Check** runs the quick check; **Full** adds DISM and sfc and can take several minutes. Each WARN and FAIL has a page in [Check results](kb:check/index). A FAIL in the Domain OS part usually means another program or a Windows update changed something; installing Domain OS again puts it right (`DomainOS-Setup.exe --silent` installs again with the options of this PC). Your own choices (theme, taskbar buttons, notifications, mouse, the UAC slider, the power plan) are INFO, not failures.
 
 ## 4. Toolbox
 
-With the app option, Domain OS Toolbox starts with Windows and stays in the tray. CS2 has a factory profile in **Game threads**; other games get the rules you add yourself. See [Toolbox tools](kb:toolbox/index).
+With the Toolbox option, Domain OS Toolbox starts with Windows and stays in the tray. CS2 has a factory profile in **Game threads**; other games get the rules you add yourself. See [Toolbox tools](kb:toolbox/index).
 
-## 5. What to leave alone
+## 5. After a Windows update
+
+At sign-in Setup compares the Windows build (with its update number) with the one Domain OS was installed on. After a Windows update it opens with **Install again** and the same options, so the update cannot leave Domain OS half applied. **Not now** keeps it quiet for that build.
+
+## 6. What to leave alone
 
 - SysMain stays on; the check warns if another tool switches it off.
 - Game Bar stays off; Game Mode stays on.
@@ -31,4 +35,4 @@ With the app option, Domain OS Toolbox starts with Windows and stays in the tray
 
 ## When you ask for help
 
-Send the report Check Domain OS saved on the desktop (`Domain OS check <date>.txt`), and `%ProgramData%\Domain OS\Logs\install.log` if the install or an update stopped.
+Press **Archive** in Setup's Check section and send the zip it puts on the desktop: the newest check report, the Domain OS logs (`install.log`, `setup.log` and the others), the chosen options, drivers and running processes, with the user name, PC name and account SID replaced.

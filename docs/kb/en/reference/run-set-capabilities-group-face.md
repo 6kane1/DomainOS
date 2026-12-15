@@ -27,7 +27,7 @@ Part of the task file: Hardware this PC does not have (since 2.5.7; each an opti
 
 ## Option
 
-Option `cap-no-face` "No face sign-in: remove Hello face (PCs without an IR camera)" in AME Wizard (off by default). Removes the Windows Hello face recognition component. Only makes sense on a PC without an infrared camera. Undo installs it again through Windows Update.
+Option `cap-no-face` "No face sign-in" in Domain OS Setup (off by default). Removes the Windows Hello face recognition component. Only makes sense on a PC without an infrared camera. Undo installs it again through Windows Update.
 
 ## How Check verifies it
 
@@ -35,7 +35,7 @@ Check lists the Windows components of the group: still installed is WARN (the re
 
 ## How it is undone
 
-Undo Domain OS puts back what the script did, from the saved state (details in "Why" above). Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo puts back what the script did, from the saved state (details in "Why" above). Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

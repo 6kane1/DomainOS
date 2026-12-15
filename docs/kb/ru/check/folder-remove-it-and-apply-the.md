@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 180
 summary: "%ProgramData%\\Domain OS должна быть обычной папкой."
-sources: ["playbook/Executables/Check-DomainOS.ps1:509"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:512"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 509. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 512. Страница создана скриптом `tools/gen-kb.py`.

@@ -28,15 +28,15 @@ Part of the task file: Hardware this PC does not have (since 2.5.7; each an opti
 
 ## Option
 
-Option `svc-no-sharing` "No file sharing from this PC (other PCs' shares still open)" in AME Wizard (off by default). Switches off the Server service (LanmanServer): other computers cannot open this PC's shared folders and printers, port 445 closes. Opening other PCs' shares still works.
+Option `svc-no-sharing` "No file sharing from this PC" in Domain OS Setup (off by default). Switches off the Server service (LanmanServer): other computers cannot open this PC's shared folders and printers, port 445 closes. Opening other PCs' shares still works.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the start type (and whether the service runs, when the playbook stops it). A difference is FAIL; right after the install it stops the install. A service or task this Windows build does not have is SKIP. A service that is disabled but still running (a trigger started it during the install) is WARN: it stops after the restart.
+The check (the Check section of Domain OS Setup and the last step of the install) reads the start type (and whether the service runs, when the playbook stops it). A difference is FAIL; right after the install it stops the install. A service or task this Windows build does not have is SKIP. A service that is disabled but still running (a trigger started it during the install) is WARN: it stops after the restart.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

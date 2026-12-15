@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1000
 summary: "nvidia-smi сообщает, что текущая ширина линии PCIe карты меньше максимальной."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1141"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1144"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ nvidia-smi сообщает, что текущая ширина линии PCIe 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1141. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1144. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os"
 order: 1070
 summary: "Большая часть проверки читает то, что обычной учётной записи недоступно: ключи HKLM, настройки служб, права папки данных, задачи планировщика, журналы событий."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1294"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1297"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Запустите проверку от имени администратора (ярлык в меню «Пуск» сам запрашивает права). Пуск > Domain OS > Check Domain OS сам просит права администратора.
+Запустите проверку от имени администратора. Domain OS Setup сам просит права администратора; запустите проверку в его разделе «Проверка» ещё раз.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1294. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1297. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 650
 summary: "SysMain должна быть установлена, с типом запуска «Автоматически» и запущена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:861", "playbook/Executables/Check-DomainOS.ps1:862"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:864", "playbook/Executables/Check-DomainOS.ps1:865"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ SysMain должна быть установлена, с типом запуск
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 861, 862. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 864, 865. Страница создана скриптом `tools/gen-kb.py`.

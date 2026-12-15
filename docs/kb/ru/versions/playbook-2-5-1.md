@@ -3,7 +3,7 @@ id: "playbook-2-5-1"
 title: "Плейбук 2.5.1 (14.12.2026)"
 section: "versions"
 area: "playbook"
-order: 10
+order: 30
 summary: "Quick Assist удаляется всегда, при любых опциях; откат перечисляет его для Store."
 sources: ["CHANGELOG.ru.md"]
 generated: true

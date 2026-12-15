@@ -8,7 +8,7 @@ sources: ["playbook/Executables/Check-DomainOS.ps1"]
 generated: true
 ---
 
-Проверка (Пуск > Domain OS > Check Domain OS) только читает и ничего не меняет. Статусы: PASS как ожидалось, INFO для сведения, SKIP нет на этом ПК или не выбрано, WARN стоит посмотреть (не сбой Domain OS), FAIL отличается от того, что задал Domain OS, или сломано. Здесь одна страница на каждый вид WARN и FAIL.
+Проверка (раздел «Проверка» в Domain OS Setup) только читает и ничего не меняет. Статусы: PASS как ожидалось, INFO для сведения, SKIP нет на этом ПК или не выбрано, WARN стоит посмотреть (не сбой Domain OS), FAIL отличается от того, что задал Domain OS, или сломано. Здесь одна страница на каждый вид WARN и FAIL.
 
 | Область | Результат | Статус |
 |---|---|---|
@@ -39,9 +39,9 @@ generated: true
 | Папка данных Domain OS | [Файл в папке данных принадлежит чужой учётной записи](kb:check/folder-fullname-belongs-to-o) | WARN |
 | Папка данных Domain OS | [Права файла в папке данных не читаются](kb:check/folder-fullname) | WARN |
 | Откат Domain OS | [Сохранённое состояние для отката отсутствует или непригодно](kb:check/undo-saved-state-f) | FAIL |
-| Откат Domain OS | [Инструмент отката отсутствует или недоверенный](kb:check/undo-tool-f) | FAIL |
-| Откат Domain OS | [Список разрешённого отката неполный](kb:check/undo-undo-allowlist-txt-does-not-cover-everything-the) | FAIL |
-| Откат Domain OS | [Список отката называет собственную запись Domain OS](kb:check/undo-undo-allowlist-txt-lists-domain-os-own-record) | FAIL |
+| Откат Domain OS | [Копия Domain OS Setup в Program Files](kb:check/undo-domain-os-setup) | FAIL |
+| Откат Domain OS | [Список разрешённого для отката неполный](kb:check/undo-undo-s-allow-list-does-not-cover-everything-the) | FAIL |
+| Откат Domain OS | [В списке отката есть собственная запись Domain OS](kb:check/undo-undo-s-allow-list-lists-domain-os-own-record) | FAIL |
 | Откат Domain OS | [Пробный прогон отката не завершился](kb:check/undo-dry-run-of-undo-whatif) | WARN |
 | Откат Domain OS | [Пробный прогон отката сообщает о проблеме](kb:check/undo-undo-dry-run) | WARN/FAIL |
 | Задачи Domain OS | [Задачи Domain OS не читаются](kb:check/tasks-domain-os) | WARN |

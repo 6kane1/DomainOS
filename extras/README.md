@@ -10,4 +10,4 @@ file runs before Domain OS saves its state, Undo treats the values as your own a
 set `ExcludeWUDriversInQualityUpdate` to 0 (or delete it) and `SearchOrderConfig` to 1.
 
 Run: double-click the file and confirm, or `reg import No-WU-Drivers.reg` in an administrator terminal.
-Which drivers to install instead: Start > Domain OS > "First steps (drivers)" after the install.
+Which drivers to install instead: after the install, Domain OS Setup, Check section, the **Drivers guide** button.

@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 40
 summary: "Плейбук удаляет эту службу, но её ключ в HKLM\\SYSTEM\\CurrentControlSet\\Services ещё есть."
-sources: ["playbook/Executables/Check-DomainOS.ps1:364"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:367"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Примените плейбук снова (AME Wizard и `Domain-OS-<версия>.apbx`); поищите в install.log строку FAILED про эту службу.
+Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК); поищите в install.log строку FAILED про эту службу.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 364. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 367. Страница создана скриптом `tools/gen-kb.py`.

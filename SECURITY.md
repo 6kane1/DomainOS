@@ -19,7 +19,7 @@ Anything that lets a **standard user, a network attacker or a crafted file** mak
 do something it should not; a way to get an unsigned update installed; a way to change the website's payment or
 download links. The threat model and its known limits are in [THREATMODEL.md](THREATMODEL.md).
 
-Not in scope: an attacker who already has administrator rights; problems in Windows, AME Wizard or third-party
+Not in scope: an attacker who already has administrator rights; problems in Windows or third-party
 services themselves.
 
 ## Payment links

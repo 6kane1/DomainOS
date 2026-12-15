@@ -27,15 +27,15 @@ Part of the task file: Basic list: nothing here is needed by games, drivers or a
 
 ## Option
 
-Option `apps-basic` "Remove preinstalled apps (news, Teams, Copilot, ...)" in AME Wizard (on by default). Removes ad and rarely used apps for every user and from the image new users get. Store, Xbox, Edge, Calculator and Notepad stay.
+Option `apps-basic` "Remove preinstalled apps" in Domain OS Setup (on by default). Removes ad and rarely used apps for every user and from the image new users get. Store, Xbox, Edge, Calculator and Notepad stay.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install looks whether the key is there. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
+The check (the Check section of Domain OS Setup and the last step of the install) looks whether the key is there. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
 
 ## How it is undone
 
-Undo deletes this mark, so the Store can bring the app back. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo deletes this mark, so the Store can bring the app back. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

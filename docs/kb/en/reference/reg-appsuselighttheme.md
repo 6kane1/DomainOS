@@ -25,15 +25,15 @@ Dark theme for Windows and for apps (Settings > Personalization > Colors). An op
 
 ## Option
 
-Option `ui-dark` "Dark theme for Windows and apps" in AME Wizard (on by default). Dark mode for Windows and for apps that support it.
+Option `ui-dark` "Dark theme" in Domain OS Setup (on by default). Dark mode for Windows and for apps that support it.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the value. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
+The check (the Check section of Domain OS Setup and the last step of the install) reads the value. Right after the install a difference is FAIL (the install stops). Later this is an ordinary setting you may change yourself: then it is INFO "changed since the install".
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

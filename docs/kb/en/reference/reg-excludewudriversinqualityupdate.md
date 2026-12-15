@@ -4,7 +4,7 @@ title: "ExcludeWUDriversInQualityUpdate (WindowsUpdate)"
 section: "reference"
 area: "updates"
 order: 40
-summary: "Drivers are not delivered by Windows Update: you install the makers' own (see the driver guide in Start > Domain OS > \"First steps (drivers)\")."
+summary: "Drivers are not delivered by Windows Update: you install the makers' own (see the driver guide: Domain OS Setup, Check section, Drivers guide)."
 sources: ["playbook/Configuration/Tasks/updates.yml:15", "playbook/Executables/expected.json"]
 generated: true
 ---
@@ -21,19 +21,19 @@ Registry value `ExcludeWUDriversInQualityUpdate` in `HKLM\SOFTWARE\Policies\Micr
 
 ## Why
 
-Drivers are not delivered by Windows Update: you install the makers' own (see the driver guide in Start > Domain OS > "First steps (drivers)").
+Drivers are not delivered by Windows Update: you install the makers' own (see the driver guide: Domain OS Setup, Check section, Drivers guide).
 
 ## Option
 
-Option `updates-no-drivers` "No drivers from Windows Update" in AME Wizard (on by default). Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites. The guide: Start > Domain OS > First steps (drivers).
+Option `updates-no-drivers` "No drivers from Windows Update" in Domain OS Setup (on by default). Windows Update stops installing and replacing drivers. Install graphics, chipset and network drivers from the makers' sites. The guide: Domain OS Setup, Check, the Drivers guide button.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the value. A difference is FAIL; right after the install it stops the install.
+The check (the Check section of Domain OS Setup and the last step of the install) reads the value. A difference is FAIL; right after the install it stops the install.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

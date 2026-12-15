@@ -29,11 +29,11 @@ Always: not an option, applied whatever is chosen.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the value. A difference is WARN, not FAIL: some Windows builds refuse this write or rewrite it themselves; the install does not stop.
+The check (the Check section of Domain OS Setup and the last step of the install) reads the value. A difference is WARN, not FAIL: some Windows builds refuse this write or rewrite it themselves; the install does not stop.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change.
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change.
 
 ## Source
 

@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os"
 order: 1100
 summary: "Только в проверке в конце установки."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1310"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1313"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Tasks\options.yml не выполнился. Найдите причину в in
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1310. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1313. Страница создана скриптом `tools/gen-kb.py`.

@@ -4,7 +4,7 @@ title: Which PC it is for
 section: start
 order: 20
 summary: Windows 11 Pro 25H2 or 26H2 (builds 26200 or 26300), administrator rights, a power cable and internet; 24H2 and other editions are refused before any change.
-sources: [README.md, playbook/playbook.conf]
+sources: [README.md, playbook/playbook.conf, setup/src/setup.cpp]
 ---
 ## Windows
 
@@ -14,15 +14,15 @@ sources: [README.md, playbook/playbook.conf]
 | 25H2 | 26200 | until October 2027 | supported |
 | 24H2 | 26100 | ended in October 2026 | not supported |
 
-- **Pro only.** On Home and other editions the install stops at its first step, before any change. AME Wizard refuses to run the playbook on builds other than 26200 and 26300.
+- **Pro only.** On Home and other editions the PC check of Domain OS Setup says no, before any change. Setup does not install on builds other than 26200 and 26300.
 - **24H2 is not supported**: its security updates have ended. Update Windows first: Settings > Windows Update installs 25H2 or 26H2.
 - The option "Hold Windows on 26H2" keeps the system on 26H2; a PC on 25H2 gets the 26H2 update first (a small enablement update with one restart).
 - Dates are from Microsoft's lifecycle page for Windows 11 Home and Pro.
 
 ## Before you start
 
-- An administrator account, internet (the runtimes are downloaded from the vendors) and, on a laptop, the power cable.
-- AME Wizard asks to switch off the four main toggles in Windows Security while it works; Domain OS does not change Defender. Switch them back on after the restart.
+- An administrator account, no restart pending, 2 GB free on the system drive, internet (the runtimes are downloaded from the vendors) and, on a laptop, the power cable. Setup's PC check looks at each of these before any change.
+- Defender stays on: Setup does not need it switched off.
 
 ## Hardware
 

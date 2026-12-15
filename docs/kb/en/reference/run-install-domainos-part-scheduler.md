@@ -25,7 +25,7 @@ Each Domain OS script ends with exit code 0 when it did its work or had nothing 
 
 ## Option
 
-Option `install-scheduler` "Install the Domain OS app and start it with Windows" in AME Wizard (on by default). Toolbox: game threads, profiles, cleanup. Starts with Windows and stays in the tray. Removed like any program.
+Option `install-scheduler` "Toolbox" in Domain OS Setup (on by default). Toolbox: game threads, profiles, cleanup. Starts with Windows and stays in the tray. Removed like any program.
 
 ## How Check verifies it
 
@@ -33,7 +33,7 @@ Check looks for the autostart task `\DomainScheduler` and the Toolbox program: m
 
 ## How it is undone
 
-Undo Domain OS puts back what the script did, from the saved state (details in "Why" above). Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo puts back what the script did, from the saved state (details in "Why" above). Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

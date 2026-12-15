@@ -5,7 +5,7 @@ section: "check"
 area: "good-to-know"
 order: 500
 summary: "Domain OS удерживает Windows на своей версии политикой TargetReleaseVersion = 1, TargetReleaseVersionInfo = 26H2 (HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:776"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:779"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ Domain OS удерживает Windows на своей версии полити
 
 ## Что делать
 
-Поставьте более новый Domain OS (он переносит закрепление) или запустите «Give Windows Update back its defaults» из папки Domain OS в меню «Пуск».
+Поставьте более новый Domain OS (он переносит закрепление; Domain OS Setup, раздел «Обновление») или снимите «Остаться на Windows 26H2» в Domain OS Setup и нажмите «Применить».
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ Domain OS удерживает Windows на своей версии полити
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 776. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 779. Страница создана скриптом `tools/gen-kb.py`.

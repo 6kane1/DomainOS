@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 570
 summary: "ThreadDpcEnable = 0 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel."
-sources: ["playbook/Executables/Check-DomainOS.ps1:823"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:826"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ ThreadDpcEnable = 0 в HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\ker
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 823. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 826. Страница создана скриптом `tools/gen-kb.py`.

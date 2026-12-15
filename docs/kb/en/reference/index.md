@@ -19,4 +19,4 @@ One card per change. The cards are generated from the playbook task files and `e
 | [Interface](kb:reference/interface) | 28 | Explorer, taskbar, theme, notifications, UAC prompt, right-click menu, wallpapers. |
 | [Preinstalled apps](kb:reference/apps) | 89 | Removed apps, the marks that keep them from coming back, OneDrive, Start pins. |
 | [Power](kb:reference/power) | 3 | The Domain OS power plan, hibernation and device power saving. |
-| [Domain OS tools](kb:reference/tools) | 3 | Runtimes and the Domain OS app (Toolbox). |
+| [Domain OS tools](kb:reference/tools) | 2 | Runtimes and the Domain OS app (Toolbox). |

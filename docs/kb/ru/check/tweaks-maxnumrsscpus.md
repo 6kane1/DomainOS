@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 730
 summary: "MaxNumRssCpus в HKLM\\SYSTEM\\CurrentControlSet\\Services\\Ndis\\Parameters меньше 2: вся обработка приёма сети идёт на одном ядре."
-sources: ["playbook/Executables/Check-DomainOS.ps1:903"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:906"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ MaxNumRssCpus в HKLM\SYSTEM\CurrentControlSet\Services\Ndis\Parameters мень
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 903. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 906. Страница создана скриптом `tools/gen-kb.py`.

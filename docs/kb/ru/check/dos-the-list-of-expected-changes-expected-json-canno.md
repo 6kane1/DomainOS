@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os"
 order: 10
 summary: "Проверка сравнивает ПК с expected.json: это список всех изменений плейбука, его собирают при сборке из файлов задач."
-sources: ["playbook/Executables/Check-DomainOS.ps1:173"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:176"]
 generated: true
 ---
 
@@ -19,8 +19,8 @@ generated: true
 
 ## Что делать
 
-Примените плейбук снова: он ставит проверку вместе с её списком (AME Wizard и `Domain-OS-<версия>.apbx`).
+Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК): проверка и её список идут вместе с Setup.
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 173. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 176. Страница создана скриптом `tools/gen-kb.py`.

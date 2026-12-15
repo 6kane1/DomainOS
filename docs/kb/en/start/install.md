@@ -1,52 +1,54 @@
 ---
 id: install
-title: Install with AME Wizard
+title: Install with Domain OS Setup
 section: start
 order: 30
-summary: Clean Windows 11 Pro, the driver block before the first connection, then AME Wizard with Domain-OS-2.5.1.apbx, the options and a restart.
-sources: [README.md, playbook/playbook.conf]
+summary: Clean Windows 11 Pro, the driver block before the first connection, then DomainOS-Setup.exe: the PC check, the options, Install and a restart.
+sources: [README.md, playbook/playbook.conf, setup/src/setup.cpp]
 ---
 ## Steps
 
 1. Install a clean Windows 11 Pro, 25H2 or 26H2. **Before the first connection to the internet** run `extras/No-WU-Drivers.reg` from the repository: otherwise Windows Update installs its own drivers before Domain OS can forbid it. Then finish Windows Update and restart.
-2. Download AME Wizard and `Domain-OS-2.5.1.apbx` (GitHub Releases). Check the file: `Get-FileHash .\Domain-OS-2.5.1.apbx` in PowerShell must match the SHA-256 on the website and in the release notes.
-3. AME Wizard asks to switch off the four main toggles in Windows Security (real-time protection and the others) before it starts. Domain OS does not change Defender; the wizard only needs it quiet while it works.
-4. Drag the `.apbx` into AME Wizard, choose the options, start.
-5. Restart. "What's new in Domain OS" opens. **Switch the Windows Security toggles back on** (Windows Security > Virus & threat protection > Manage settings).
-6. Drivers: Start > Domain OS > "First steps (drivers)". See [First steps](kb:start/first-steps).
+2. Download `DomainOS-Setup.exe` (GitHub Releases). Check the file: `Get-FileHash .\DomainOS-Setup.exe` in PowerShell must match the SHA-256 in the release notes.
+3. Run it. It asks for administrator rights; Defender stays on. The window follows the Windows display language (Russian or English) and shows Setup 1.0.0 and the Domain OS version it installs (2.5.13).
+4. Setup checks the PC: Windows 11 Pro 25H2 / 26H2, administrator, no restart pending, disk space, internet, power, an earlier Domain OS. The check changes nothing; a STOP line names what to fix.
+5. Choose the options and press **Install**. While it runs the PC does not go to sleep and Windows asks before a restart.
+6. Restart. Setup opens once by itself, runs the app clean-up for this account and the quick check. Drivers: the **Drivers guide** button in the Check section. See [First steps](kb:start/first-steps).
 
-AME Wizard says that the playbook is not verified: verification is issued by the AME team and this project does not have it.
+Later, Start > Domain OS > **Domain OS Setup** changes the options, checks, updates and undoes Domain OS. Its four sections are Setup, Check, Update and Undo.
 
-Domain OS Setup, our own installer, is in testing; until it is released, AME Wizard is the way to install.
+## Without the window
+
+`DomainOS-Setup.exe --silent --options default|all|a,b,c` runs the same checks and the same install without the window (no `--options`: the earlier choice of this PC, else the defaults; the names are the option names below). Run it from an administrator terminal to see the output. Exit code: 0 installed (restart Windows), 1 the install stopped (`%ProgramData%\Domain OS\Logs\setup.log`), 2 a check says no, 3 a bad argument or a damaged file.
 
 ## The options
 
-The texts are the ones AME Wizard shows.
+The titles are the ones Setup shows.
 
-| Option | Default | What it does |
-|---|---|---|
-| Install the Domain OS app and start it with Windows | on | Toolbox: game threads, profiles, cleanup; starts with Windows, stays in the tray. |
-| Install Visual C++, DirectX runtime and 7-Zip | on | Runtimes games need, downloaded from the vendors. Needs internet. |
-| Domain OS wallpapers (desktop slideshow + lock screen) | on | Desktop slideshow and a lock screen picture. |
-| Hold Windows on 26H2 (no further feature updates) | on | No feature updates; security and cumulative updates come as usual. |
-| No drivers from Windows Update | on | You install graphics, chipset and network drivers from the makers' sites. |
-| Clean taskbar: only the Start button, no pins | on | Only the Start button, no pins. |
-| Dark theme for Windows and apps | on | For Windows and apps. |
-| Turn off all notifications | off | No app can show a notification. |
-| Administrator rights without the UAC prompt | off | Administrator rights without the prompt; a real security cost. |
-| Remove preinstalled apps (news, Teams, Copilot, ...) | on | News, Teams, Copilot and more. Store, Xbox and Edge stay. |
-| Remove OneDrive | on | Cloud files stay online, local files stay in your folder. |
-| Maximum: also Xbox app, Photos, Camera, Clock | off | Also the Xbox app, Photos, Camera, Clock and more. |
-| Unused jobs off, Edge does not stay in the background | on | Data-collection jobs off; Edge does not stay in the background. |
-| Switch off file indexing (file search gets slow) | off | File search gets slow. |
-| No printer / No file sharing from this PC / No sensors, fingerprint, smart cards, location | off | Switch off services of hardware the PC does not have. |
-| No face sign-in / No fax and scan | off | Remove the Windows components; Settings can add them back. |
-| Domain OS power plan: Balanced, no USB and PCIe power saving | on | Balanced, no USB and PCIe power saving. |
-| Switch off hibernation and Fast Startup | off | Hibernation and Fast Startup off. |
-| Store apps do not run in the background | off | Their alarms and notifications will not come. |
+| Option | Name | Default | What it does |
+|---|---|---|---|
+| Toolbox | `install-scheduler` | on | Toolbox: game threads, profiles, cleanup; starts with Windows, stays in the tray. |
+| Visual C++, DirectX and 7-Zip | `install-runtimes` | on | Runtimes games need, downloaded from the vendors. Needs internet. |
+| Domain OS wallpapers | `wallpaper` | on | Desktop slideshow and a lock screen picture. |
+| Hold Windows on 26H2 | `updates-no-feature` | on | No feature updates; security and cumulative updates come as usual. |
+| No drivers from Windows Update | `updates-no-drivers` | on | You install graphics, chipset and network drivers from the makers' sites. |
+| Clean taskbar | `taskbar-clean` | on | No search, widgets, task view or pinned icons. |
+| Dark theme | `ui-dark` | on | For Windows and apps. |
+| Turn off all notifications | `ui-no-notifications` | off | No app can show a notification. |
+| No UAC prompt | `uac-no-prompt` | off | Administrator rights without the prompt; a real security cost. |
+| Remove preinstalled apps | `apps-basic` | on | News, Teams, Copilot and more. Store, Xbox and Edge stay. |
+| Remove OneDrive | `apps-onedrive` | on | Cloud files stay online, local files stay in your folder. |
+| Remove the most | `apps-max` | off | Also the Xbox app, Photos, Camera, Clock and more. |
+| Unused background jobs | `svc-basic` | on | Data-collection jobs off; Edge does not stay in the background. |
+| Switch off file indexing | `svc-search` | off | File search gets slow. |
+| No printer / No file sharing from this PC / No sensors, fingerprint, smart cards | `svc-no-printer`, `svc-no-sharing`, `svc-no-sensors` | off | Switch off services of hardware the PC does not have. |
+| No face sign-in / No fax and scan | `cap-no-face`, `cap-no-fax` | off | Remove the Windows components; Settings can add them back. |
+| Domain OS power plan | `power-plan` | on | Balanced, no USB and PCIe power saving. |
+| Switch off hibernation | `hibernate-off` | off | Hibernation and Fast Startup off. |
+| Store apps stay out of the background | `bg-apps` | off | Their alarms and notifications will not come. |
 
 Every change each option makes is listed in the [reference of changes](kb:reference/index) with the option it belongs to. The options chosen are recorded in `HKLM\SOFTWARE\Domain OS\Options`.
 
 ## If the install stops
 
-The install stops at the first error in its own steps and writes the reason to `%ProgramData%\Domain OS\Logs\install.log` (a line with `FAILED`). The last step compares the PC with the list of every change; each difference is a line in `%ProgramData%\Domain OS\Logs\check.log` with the task file and line that sets it. The state for Undo is saved before the first change and Undo Domain OS is installed right after, so a stopped install can always be undone from Start > Domain OS. The one exception: a failed download of the runtimes only goes to `runtimes.log` (Start > Domain OS > Install runtimes tries again).
+Before any change Setup copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe`; if the copy fails, nothing is changed. The install stops at the first error in its own steps and writes the reason to `%ProgramData%\Domain OS\Logs\install.log` (a line with `FAILED`); Setup's own log is `setup.log` in the same folder. The last step compares the PC with the list of every change; each difference is a line in `%ProgramData%\Domain OS\Logs\check.log` with the task file and line that sets it. The state for Undo is saved before the first change, so a stopped install can always be undone: Start > Domain OS > Domain OS Setup, Undo section. The one exception: a failed download of the runtimes only goes to `runtimes.log` (`DomainOS-Setup.exe --silent` installs again and tries the downloads again).

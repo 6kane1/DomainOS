@@ -27,7 +27,7 @@ Part of the task file: The user's choice (off by default): each takes a real fun
 
 ## Option
 
-Option `hibernate-off` "Switch off hibernation and Fast Startup" in AME Wizard (off by default). Switches off hibernation and Fast Startup: every power-on is a full boot and hiberfil.sys space is freed.
+Option `hibernate-off` "Switch off hibernation" in Domain OS Setup (off by default). Switches off hibernation and Fast Startup: every power-on is a full boot and hiberfil.sys space is freed.
 
 ## How Check verifies it
 
@@ -35,7 +35,7 @@ Check reads `HibernateEnabled` in `HKLM\SYSTEM\CurrentControlSet\Control\Power`:
 
 ## How it is undone
 
-Undo Domain OS puts back what the script did, from the saved state (details in "Why" above). Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo puts back what the script did, from the saved state (details in "Why" above). Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 

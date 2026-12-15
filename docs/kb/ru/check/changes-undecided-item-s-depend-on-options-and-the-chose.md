@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 160
 summary: "Часть изменений в expected.json зависит от опций."
-sources: ["playbook/Executables/Check-DomainOS.ps1:495"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:498"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 495. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 498. Страница создана скриптом `tools/gen-kb.py`.

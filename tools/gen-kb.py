@@ -9,8 +9,8 @@ It rewrites ONLY these folders, for both languages (docs/kb/en, docs/kb/ru):
   reference/  one card per change of the playbook, grouped by area, with an index page per area.
               Source: playbook/Executables/expected.json (every change with its task file and line; built by
               tools/gen-expected.py), the task files playbook/Configuration/Tasks/*.yml (the comment block above an
-              action is the WHY), playbook/playbook.conf (the option texts AME Wizard shows) and setup/src/setup.cpp (the Russian option
-              titles and the short descriptions).
+              action is the WHY), playbook/playbook.conf (the option names and defaults) and setup/src/setup.cpp (the option
+              titles and short descriptions Domain OS Setup shows, English and Russian).
   check/      one page per kind of WARN or FAIL result of playbook/Executables/Check-DomainOS.ps1 (its Add-Result
               calls: area, what, advice).
   versions/   one page per version of CHANGELOG.md / CHANGELOG.ru.md.
@@ -465,20 +465,20 @@ def option_text(opt, opts, lang):
     neg = opt.startswith('!')
     name = opt.lstrip('!')
     o = opts.get(name, {})
-    # AME Wizard shows the <Text> of playbook.conf (English only); the Russian card adds the Russian title.
-    text = o.get('text') or name
+    # Domain OS Setup shows the titles of setup/src/setup.cpp in the language of Windows (the <Text> of playbook.conf
+    # when setup.cpp has none).
+    text = o.get('title_en') or o.get('text') or name
     det = o.get('det_ru' if ru else 'det_en') or ''
     dflt = o.get('default')
     if ru:
         d = 'включена по умолчанию' if dflt else 'выключена по умолчанию'
-        tru = o.get('title_ru')
-        lab = f'«{text}»' + (f' ({tru})' if tru else '')
-        s = (f'Только когда опция `{name}` {lab} в AME Wizard НЕ отмечена ({d}).' if neg
-             else f'Опция `{name}` {lab} в AME Wizard ({d}).')
+        lab = f'«{o.get("title_ru") or text}»'
+        s = (f'Только когда опция `{name}` {lab} в Domain OS Setup НЕ отмечена ({d}).' if neg
+             else f'Опция `{name}` {lab} в Domain OS Setup ({d}).')
     else:
         d = 'on by default' if dflt else 'off by default'
-        s = (f'Only when the option `{name}` "{text}" is NOT ticked in AME Wizard ({d}).' if neg
-             else f'Option `{name}` "{text}" in AME Wizard ({d}).')
+        s = (f'Only when the option `{name}` "{text}" is NOT ticked in Domain OS Setup ({d}).' if neg
+             else f'Option `{name}` "{text}" in Domain OS Setup ({d}).')
     if det:
         s += ' ' + det
     return s
@@ -523,7 +523,7 @@ def check_text(items, lang):
         'appx': ('lists the installed and provisioned packages of the family', 'смотрит установленные и подготовленные для новых учётных записей пакеты семейства'),
     }[k][1 if ru else 0]
     if ru:
-        s = f'Проверка (Check Domain OS в Пуск > Domain OS и последний шаг установки) {what}. '
+        s = f'Проверка (раздел «Проверка» в Domain OS Setup и последний шаг установки) {what}. '
         if chk == 'warn':
             s += 'Расхождение = WARN, не FAIL: на некоторых сборках Windows не даёт записать это или переписывает его сама; установка не останавливается.'
         elif chk == 'user':
@@ -537,7 +537,7 @@ def check_text(items, lang):
         if k == 'appx':
             s += ' Позже: приложение, установленное снова (вами или обновлением Windows), = INFO; снова подготовленное для новых учётных записей = WARN.'
     else:
-        s = f'Check Domain OS (Start > Domain OS) and the last step of the install {what}. '
+        s = f'The check (the Check section of Domain OS Setup and the last step of the install) {what}. '
         if chk == 'warn':
             s += 'A difference is WARN, not FAIL: some Windows builds refuse this write or rewrite it themselves; the install does not stop.'
         elif chk == 'user':
@@ -559,8 +559,8 @@ def undo_text(items, opt, lang):
     k = it['kind']
     path = (it.get('path') or '').lower()
     if k == 'appx':
-        s = ('Undo Domain OS (Пуск > Domain OS) не ставит удалённые приложения сами: он показывает их список, а вы ставите нужные из Microsoft Store (сам Store возвращается автоматически).' if ru
-             else 'Undo Domain OS (Start > Domain OS) does not reinstall removed apps: it lists them and you install the ones you want from the Microsoft Store (the Store itself comes back automatically).')
+        s = ('Откат (раздел «Откат» в Domain OS Setup) не ставит удалённые приложения сам: он показывает их список, а вы ставите нужные из Microsoft Store (сам Store возвращается автоматически).' if ru
+             else 'Undo (the Undo section of Domain OS Setup) does not reinstall removed apps: it lists them and you install the ones you want from the Microsoft Store (the Store itself comes back automatically).')
     elif k == 'registryKey' and '\\deprovisioned\\' in path:
         s = ('Undo удаляет эту метку, после чего Store снова может поставить приложение.' if ru
              else 'Undo deletes this mark, so the Store can bring the app back.')
@@ -568,14 +568,14 @@ def undo_text(items, opt, lang):
         s = ('Не сохраняется и не возвращается Undo: Windows сама создаёт этот ключ снова со следующим обновлением компонентов.' if ru
              else 'Not saved and not put back by Undo: Windows writes this key again with the next feature update.')
     elif k == 'run':
-        s = ('Undo Domain OS возвращает то, что сделал скрипт, по сохранённому состоянию (подробности в разделе «Зачем» выше).' if ru
-             else 'Undo Domain OS puts back what the script did, from the saved state (details in "Why" above).')
+        s = ('Откат возвращает то, что сделал скрипт, по сохранённому состоянию (подробности в разделе «Зачем» выше).' if ru
+             else 'Undo puts back what the script did, from the saved state (details in "Why" above).')
     else:
-        s = ('Undo Domain OS (Пуск > Domain OS) возвращает значение, которое было до первой установки: состояние сохраняется перед первым изменением.' if ru
-             else 'Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change.')
+        s = ('Откат (раздел «Откат» в Domain OS Setup) возвращает значение, которое было до первой установки: состояние сохраняется перед первым изменением.' if ru
+             else 'Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change.')
     if opt and not opt.startswith('!'):
-        s += (' Только эту опцию: примените плейбук ещё раз через AME Wizard и не отмечайте её; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).' if ru
-              else ' Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).')
+        s += (' Только эту опцию: снимите её в Domain OS Setup (раздел «Установка») и нажмите «Применить»; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).' if ru
+              else ' Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).')
     return s
 
 
@@ -902,8 +902,8 @@ def build_check(texts, written):
                     fixes.append('*(Перевод совета ещё не готов: выше текст проверки на английском.)*')
             if not fixes:
                 fixes.append(d.get('fix_ru' if ru else 'fix_en') or (
-                    'Примените плейбук ещё раз через AME Wizard (`Domain-OS-<версия>.apbx`): это возвращает то, что задал плейбук. Если это ваш собственный выбор, ничего делать не нужно.' if ru
-                    else 'Apply the playbook again with AME Wizard (`Domain-OS-<version>.apbx`): it puts back what the playbook sets. If it is your own choice, nothing to do.'))
+                    'Установите Domain OS снова через Domain OS Setup (`DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК): это возвращает то, что задал плейбук. Если это ваш собственный выбор, ничего делать не нужно.' if ru
+                    else 'Install Domain OS again with Domain OS Setup (`DomainOS-Setup.exe --silent` installs again with the options of this PC): it puts back what the playbook sets. If it is your own choice, nothing to do.'))
             b.append('## ' + ('Что делать' if ru else 'What to do') + '\n\n' + '\n\n'.join(fixes) + '\n')
             exp = [v[1] for v in k['variants'] if v[1]]
             if exp:
@@ -918,8 +918,8 @@ def build_check(texts, written):
                             else 'What each WARN and FAIL of the Domain OS check means and what to do about it.'),
                 'sources': ['playbook/Executables/Check-DomainOS.ps1'], 'generated': True}
         b = [front(meta)]
-        b.append(('Проверка (Пуск > Domain OS > Check Domain OS) только читает и ничего не меняет. Статусы: PASS как ожидалось, INFO для сведения, SKIP нет на этом ПК или не выбрано, WARN стоит посмотреть (не сбой Domain OS), FAIL отличается от того, что задал Domain OS, или сломано. Здесь одна страница на каждый вид WARN и FAIL.' if ru
-                  else 'The check (Start > Domain OS > Check Domain OS) only reads and changes nothing. Statuses: PASS as expected, INFO for your information, SKIP not on this PC or not chosen, WARN worth a look (not a Domain OS failure), FAIL differs from what Domain OS set, or broken. One page per kind of WARN and FAIL.') + '\n')
+        b.append(('Проверка (раздел «Проверка» в Domain OS Setup) только читает и ничего не меняет. Статусы: PASS как ожидалось, INFO для сведения, SKIP нет на этом ПК или не выбрано, WARN стоит посмотреть (не сбой Domain OS), FAIL отличается от того, что задал Domain OS, или сломано. Здесь одна страница на каждый вид WARN и FAIL.' if ru
+                  else 'The check (the Check section of Domain OS Setup) only reads and changes nothing. Statuses: PASS as expected, INFO for your information, SKIP not on this PC or not chosen, WARN worth a look (not a Domain OS failure), FAIL differs from what Domain OS set, or broken. One page per kind of WARN and FAIL.') + '\n')
         b.append('\n'.join(rows) + '\n')
         write(os.path.join(KB, lang, 'check', 'index.md'), '\n'.join(b), written)
     return korder, missing

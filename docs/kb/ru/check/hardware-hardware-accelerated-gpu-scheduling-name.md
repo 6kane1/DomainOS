@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1060
 summary: "Проверка спрашивает сам драйвер видеокарты (D3DKMTQueryAdapterInfo), поддерживается ли и используется ли аппаратное планирование GPU."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1270"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1273"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Domain OS его запрашивает (HwSchMode = 2), включается о
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1270. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1273. Страница создана скриптом `tools/gen-kb.py`.

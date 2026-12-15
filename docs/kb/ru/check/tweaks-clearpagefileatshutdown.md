@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 690
 summary: "ClearPageFileAtShutdown в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management не равен 0."
-sources: ["playbook/Executables/Check-DomainOS.ps1:873"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:876"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ ClearPageFileAtShutdown в HKLM\SYSTEM\CurrentControlSet\Control\Session Manager
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 873. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 876. Страница создана скриптом `tools/gen-kb.py`.

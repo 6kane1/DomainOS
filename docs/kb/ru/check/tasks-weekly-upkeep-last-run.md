@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 360
 summary: "Weekly upkeep (TRIM, очистка хранилища компонентов) должна была запускаться за последние 30 дней."
-sources: ["playbook/Executables/Check-DomainOS.ps1:661", "playbook/Executables/Check-DomainOS.ps1:666"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:664", "playbook/Executables/Check-DomainOS.ps1:669"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Weekly upkeep (TRIM, очистка хранилища компонентов) �
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 661, 666. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 664, 669. Страница создана скриптом `tools/gen-kb.py`.

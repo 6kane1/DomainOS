@@ -27,15 +27,15 @@ Part of the task file: Basic set (option svc-basic, on by default).
 
 ## Option
 
-Option `svc-basic` "Unused jobs off, Edge does not stay in the background" in AME Wizard (on by default). Turns off data collection jobs and unused background services; Edge no longer runs after you close it. SysMain and everything games need stays.
+Option `svc-basic` "Unused background jobs" in Domain OS Setup (on by default). Turns off data collection jobs and unused background services; Edge no longer runs after you close it. SysMain and everything games need stays.
 
 ## How Check verifies it
 
-Check Domain OS (Start > Domain OS) and the last step of the install reads the value. A difference is FAIL; right after the install it stops the install.
+The check (the Check section of Domain OS Setup and the last step of the install) reads the value. A difference is FAIL; right after the install it stops the install.
 
 ## How it is undone
 
-Undo Domain OS (Start > Domain OS) puts back what was there before the first install: the state is saved before the first change. Only this option: apply the playbook again with AME Wizard and leave it unticked; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
 
 ## Source
 
