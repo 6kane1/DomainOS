@@ -283,7 +283,70 @@ def _verify(pub_b64, data, sig_b64):
         return False
 
 
+def _J_packages(R, ctx):
+    """Setup 2.0.0: a Domain OS package (setup/tools-pack.py) is what tools/add-domainos.py reads and lists."""
+    import importlib.util, struct
+    tools = os.path.join(ctx.repo, 'tools')
+    def load(name, file):
+        spec = importlib.util.spec_from_file_location(name, os.path.join(tools, file))
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        return m
+    def package():
+        root = os.path.join(ctx.tmp, 'pkg-root')
+        ex = os.path.join(root, 'playbook', 'Executables')
+        os.makedirs(ex, exist_ok=True)
+        files = {'setup-plan.json': json.dumps({'version': '9.8.7', 'builds': ['26200', '26300'], 'pages': [], 'actions': []}),
+                 'expected.json': '{}', 'Run-Setup.ps1': '#', 'DomainScheduler.exe': 'MZ'}
+        for n, t in files.items():
+            open(os.path.join(ex, n), 'w', encoding='utf-8').write(t)
+        open(os.path.join(root, 'playbook', 'playbook.conf'), 'w').write('<Version>9.8.7</Version>')
+        out = os.path.join(ctx.tmp, 'domainos-9.8.7.pkg')
+        r = subprocess.run([sys.executable, os.path.join(ctx.repo, 'setup', 'tools-pack.py'), root, out], capture_output=True, text=True)
+        assert r.returncode == 0, r.stdout + r.stderr
+        dos = load('adddos', 'add-domainos.py')
+        data = open(out, 'rb').read()
+        assert dos.package_info(data) == ('9.8.7', ['26200', '26300']), dos.package_info(data)
+        bad = bytearray(data); bad[40] ^= 1
+        try:
+            dos.package_info(bytes(bad)); raise AssertionError('a changed byte was accepted')
+        except ValueError:
+            pass
+        # a path that leaves the folder is refused even with a correct checksum
+        evil = b'DOSPAY1\0' + struct.pack('<I', 1) + struct.pack('<H', 6) + b'../x.y' + struct.pack('<Q', 1) + b'x'
+        evil += hashlib.sha256(evil).digest()
+        try:
+            dos.read_package(evil); raise AssertionError('a path with .. was accepted')
+        except ValueError:
+            pass
+    R.run(J, 'add-domainos.py reads a tools-pack.py package (version, builds); a changed byte or a ../ path is refused', package)
+    def setup_entry():
+        dos = load('adddos', 'add-domainos.py')
+        old = {'setup': {'version': '2.5.2', 'setup_version': '1.0.0'}}
+        dos.bump_setup(old, '2.5.3')
+        assert old['setup']['version'] == '2.5.2', 'the entry of a Setup without packages was moved'
+        new = {'setup': {'version': '2.5.2', 'setup_version': '2.0.0'}}
+        dos.bump_setup(new, '2.5.3')
+        assert new['setup']['version'] == '2.5.3', 'the entry of Setup 2.0.0 does not follow the package'
+        dos.bump_setup(new, '2.5.1')
+        assert new['setup']['version'] == '2.5.3', 'an older package moved the entry back'
+        try:
+            add = load('addsetup', 'add-setup.py')
+        except ImportError as e:   # cryptography missing: only this half is skipped
+            return
+        assert add.entry_version({'domainos': {'version': '2.5.4'}}, '2.5.2', '2.0.0') == '2.5.4'
+        assert add.entry_version({'domainos': {'version': '2.5.4'}}, '2.5.2', '1.0.0') == '2.5.2'
+        assert add.entry_version({'domainos': {'version': '2.5.1'}}, '2.5.2', '2.0.0') == '2.5.2'
+    R.run(J, 'list layout: "setup".version follows the newest package only for Setup 2.0.0+ (Toolbox 2.1.2 card)', setup_entry)
+    def setup_reads():
+        src = open(os.path.join(ctx.repo, 'setup', 'src', 'setup.cpp'), encoding='utf-8').read()
+        for need in ('ReadEntry(v, "domainos", false', 'ReadEntry(v, "domainos", true', 'ReadEntry(v, "setup", false', 'Sha256Hex(bytes) != u.sha256',
+                     'CompareVer(u->setupVer, kSetupVer) > 0', 'L"Channel"', 'return 4;'):
+            assert need in src, f'setup.cpp no longer has: {need}'
+    R.run(J, 'Setup reads "domainos" from both lists, checks SHA-256, self-updates by setup_version, records the channel', setup_reads)
+
+
 def area_J(R, ctx):
+    _J_packages(R, ctx)
     site = ctx.site
     if not os.path.isdir(site):
         R.add(J, 'website checkout', SKIP, f'{site} not found (gh-pages checkout)')
@@ -437,10 +500,14 @@ def area_J(R, ctx):
         def stable(f=f):
             d = json.load(open(f, encoding='utf-8'))
             probs = []
-            assert set(d) <= {'toolbox', 'playbook', 'tables'} and d, f'unexpected keys {list(d)}'
+            assert set(d) <= {'toolbox', 'playbook', 'tables', 'setup', 'domainos'} and d, f'unexpected keys {list(d)}'
             for k, v in d.items():
                 if k == 'tables':
                     continue
+                if k == 'setup' and not str(v.get('url', '')).endswith('/DomainOS-Setup.exe'):
+                    probs.append('setup url is not DomainOS-Setup.exe')
+                if k == 'domainos' and not str(v.get('url', '')).endswith(f'/domainos-{v.get("version")}.pkg'):
+                    probs.append(f'domainos url does not end with domainos-{v.get("version")}.pkg')
                 if not re.fullmatch(r'\d+\.\d+\.\d+(-test\d+(\.\d+)?)?', str(v.get('version', ''))):
                     probs.append(f'{k}.version "{v.get("version")}" is not a version')
                 url = str(v.get('url', ''))
@@ -448,7 +515,8 @@ def area_J(R, ctx):
                 if not re.fullmatch(r'https://github\.com/6kane1/(DomainOS|DomainScheduler)/releases/download/[\w.\-]+/[\w.\-]+', url):
                     probs.append(f'{k}.url "{url}" is not a GitHub release download of 6kane1/DomainOS or 6kane1/DomainScheduler')
                 # "0.0.0" = this feed offers no Toolbox (the C# feed since 05.12.2026: the 1.16.1 release was removed)
-                if v.get('version') and v['version'] != '0.0.0' and v['version'] not in url:
+                # "setup".version follows the newest Domain OS package (tools/add-domainos.py): the exe keeps its release
+                if k != 'setup' and v.get('version') and v['version'] != '0.0.0' and v['version'] not in url:
                     probs.append(f'{k}: the url does not name version {v["version"]}')
                 if not re.fullmatch(r'[0-9a-f]{64}', str(v.get('sha256', ''))):
                     probs.append(f'{k}.sha256 is not 64 lower-case hex characters')
@@ -461,6 +529,11 @@ def area_J(R, ctx):
                     probs.append('toolbox url is not an .exe')
                 if k == 'playbook' and not url.endswith('.apbx'):
                     probs.append('playbook url is not an .apbx')
+            # Toolbox 2.1.2 reads "setup".version as the Domain OS update: it must not lag behind the package (Setup 2.0.0+)
+            s, p = d.get('setup') or {}, d.get('domainos') or {}
+            vt = lambda x: tuple(int(n) for n in str(x).split('-')[0].split('.') if n.isdigit())
+            if s and p and vt(s.get('setup_version', '0')) >= (2, 0, 0) and vt(s.get('version', '0')) < vt(p.get('version', '0')):
+                probs.append(f'setup.version {s.get("version")} is older than domainos {p.get("version")}: Toolbox 2.1.2 would not offer it')
             assert not probs, '\n'.join(probs)
         R.run(J, f'update/{feed_name}: versions, https GitHub release URLs, sha256, sizes, notes', stable)
     # Owner's decision 2026-11-27: the C# Toolbox is never offered the native exe (it moves to it only through the

@@ -14,14 +14,25 @@
 //   --after  the task removes itself, Check-DomainOS.ps1 (installed in %ProgramFiles%\Domain OS\Tools) runs with
 //            -Quick -Json, the window shows the result by area; "Full check" runs it again with DISM and sfc;
 //            "Drivers" opens the First steps page.
-//   --update started by an older Setup after it downloaded this file: installs at once with the options of this PC.
+//   --update started by an older Setup after it downloaded this file: installs at once with the options of this PC
+//            (the newest Domain OS of the channel; only Setup itself when Domain OS is already the newest).
 //   Sections (the tabs): Setup (options, install), Check (Check Domain OS), Update (the signed list on the site, see
 //            kUpdateKeys) and Undo (Undo-DomainOS.ps1). On a PC without Domain OS only Setup is open.
+//   Packages (Setup 2.0.0, owner 2026-12-17): Setup is a final program, updated rarely; Domain OS comes as signed
+//            packages through two channels. The lists' "domainos" entry names the newest package of a channel (the
+//            same bytes as the payload inside this exe, domainos-<version>.pkg; a test one sealed with the tester key).
+//            When it is newer than the payload inside, Install downloads only that package (size and SHA-256 against
+//            the signed list), loads it instead of the payload inside and installs it. Offline: the payload inside.
+//            The installed package is kept in Program Files\Domain OS\Setup\domainos.pkg (administrators only) with its
+//            SHA-256 in HKLM\SOFTWARE\Domain OS\Setup (PackageSha256, PackageVersion) and is loaded again only when the
+//            hash matches: Check, Undo and Apply then use the files of the installed version.
 //   --silent --undo  Undo Domain OS without the window (exit 0 complete, 1 not complete, 2 nothing saved).
 //   --silent the same checks and the same install without the window: --options default | all | a,b,c (none given: the
 //            earlier choice of this PC, else the defaults). The text goes to standard output when there is one. Exit
 //            code: 0 installed (restart Windows; the check window comes at the next sign-in), 1 the install stopped
 //            (Logs\setup.log), 2 a check says no, 3 a bad option or a damaged file. tests/ci/RoundTrip.ps1 -Setup uses it.
+//            It installs the payload inside unless --channel stable|test is given: then the newest package of that
+//            channel as in the window; a list or a download that fails ends with exit code 4 and changes nothing.
 // Russian when the Windows display language is Russian, English otherwise.
 #include <windows.h>
 #include <windowsx.h>
@@ -43,6 +54,7 @@
 #include <functional>
 #include <ctime>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
@@ -271,39 +283,77 @@ bool Sha256(const unsigned char* data, size_t size, unsigned char out[32])
 	return ok;
 }
 
-bool LoadPayload()
+std::string Hex(const unsigned char* b, size_t n)
 {
-	HRSRC r = FindResourceW(nullptr, L"PAYLOAD", MAKEINTRESOURCEW(10));
-	HGLOBAL g = r ? LoadResource(nullptr, r) : nullptr;
-	const unsigned char* p = g ? (const unsigned char*)LockResource(g) : nullptr;
-	size_t n = r ? SizeofResource(nullptr, r) : 0;
-	if (!p || n < 12 + 32 || memcmp(p, "DOSPAY1\0", 8) != 0) { g_payloadError = "the playbook is not inside this file"; return false; }
+	static const char* d = "0123456789abcdef";
+	std::string s;
+	for (size_t i = 0; i < n; i++) s += d[b[i] >> 4], s += d[b[i] & 15];
+	return s;
+}
+std::string Sha256Hex(const std::string& data)
+{
 	unsigned char sum[32];
-	if (!Sha256(p, n - 32, sum) || memcmp(sum, p + n - 32, 32) != 0) { g_payloadError = "the file is damaged (checksum): download it again"; return false; }
+	return Sha256((const unsigned char*)data.data(), data.size(), sum) ? Hex(sum, 32) : "";
+}
+
+/// A payload (the one inside this exe or a Domain OS package: the same format) into a file list pointing into `p`.
+bool ParsePayload(const unsigned char* p, size_t n, std::vector<FileEntry>& files, std::string& err)
+{
+	files.clear();
+	if (!p || n < 12 + 32 || memcmp(p, "DOSPAY1\0", 8) != 0) { err = "the playbook is not inside this file"; return false; }
+	unsigned char sum[32];
+	if (!Sha256(p, n - 32, sum) || memcmp(sum, p + n - 32, 32) != 0) { err = "the file is damaged (checksum): download it again"; return false; }
 	size_t at = 8, end = n - 32;
 	uint32_t count;
 	memcpy(&count, p + at, 4);
 	at += 4;
 	for (uint32_t i = 0; i < count; i++)
 	{
-		if (at + 2 > end) return g_payloadError = "bad payload", false;
+		if (at + 2 > end) return err = "bad payload", false;
 		uint16_t len;
 		memcpy(&len, p + at, 2);
 		at += 2;
-		if (at + len + 8 > end) return g_payloadError = "bad payload", false;
+		if (at + len + 8 > end) return err = "bad payload", false;
 		FileEntry e;
 		e.path.assign((const char*)p + at, len);
 		at += len;
 		memcpy(&e.size, p + at, 8);
 		at += 8;
-		if (e.size > end - at) return g_payloadError = "bad payload", false;
+		if (e.size > end - at) return err = "bad payload", false;
 		e.data = p + at;
 		at += (size_t)e.size;
 		// Only plain relative paths.
 		if (e.path.empty() || e.path[0] == '/' || e.path.find("..") != std::string::npos || e.path.find(':') != std::string::npos || e.path.find('\\') != std::string::npos)
-			return g_payloadError = "bad path in payload", false;
-		g_files.push_back(e);
+			return err = "bad path in payload", false;
+		files.push_back(e);
 	}
+	return true;
+}
+
+// Where the loaded payload comes from: "embedded" (inside this exe), "download" (a package downloaded in this run) or
+// "kept" (the installed package, Program Files\Domain OS\Setup\domainos.pkg, hash checked against HKLM).
+std::string g_payloadSrc = "embedded";
+#ifndef DOS_PAYLOAD_CHANNEL
+#define DOS_PAYLOAD_CHANNEL "stable"
+#endif
+const std::string kEmbChannel = DOS_PAYLOAD_CHANNEL;   // setup/build.sh: DOS_CHANNEL (a test Setup build carries a test payload)
+std::string g_payloadChannel = kEmbChannel;
+const unsigned char* g_embData = nullptr;
+size_t g_embSize = 0;
+std::string g_embSha;   // SHA-256 of the payload inside (= the SHA-256 of its stable package file)
+// Payloads loaded in this run stay in memory until the exe ends: the file list points into them.
+std::vector<std::unique_ptr<std::string>> g_bufs;
+const std::string* g_curBuf = nullptr;   // the loaded one of them (src "download" / "kept")
+
+bool LoadPayload()
+{
+	HRSRC r = FindResourceW(nullptr, L"PAYLOAD", MAKEINTRESOURCEW(10));
+	HGLOBAL g = r ? LoadResource(nullptr, r) : nullptr;
+	g_embData = g ? (const unsigned char*)LockResource(g) : nullptr;
+	g_embSize = r ? SizeofResource(nullptr, r) : 0;
+	if (!ParsePayload(g_embData, g_embSize, g_files, g_payloadError)) return false;
+	unsigned char sum[32];
+	if (Sha256(g_embData, g_embSize, sum)) g_embSha = Hex(sum, 32);
 	return true;
 }
 const FileEntry* FindFile(const std::string& path)
@@ -317,12 +367,14 @@ const FileEntry* FindFile(const std::string& path)
 // the plan, the options and their texts
 // ================================================================================================================
 json::Value g_plan;
-std::string g_version;   // the Domain OS (playbook) version inside this exe
+std::string g_version;   // the Domain OS (playbook) version of the loaded payload
+std::string g_embVer;    // the Domain OS version inside this exe
 #ifndef DOS_SETUP_VERSION
 #define DOS_SETUP_VERSION "0.0.0"
 #endif
 /// 15.12.2026 owner: Setup is its own program, installed once, named just "Domain OS Setup" (DomainOS-Setup.exe) with
-/// its own version (setup/VERSION, from 1.0.0), shown inside next to the Domain OS version it installs.
+/// its own version (setup/VERSION, from 1.0.0), shown inside next to the Domain OS version it installs. 17.12.2026 owner:
+/// Setup 2.0.0 is the final program, updated very rarely; Domain OS comes as packages (see the top of this file).
 const std::string kSetupVer = DOS_SETUP_VERSION;
 std::set<std::string> g_builds;
 struct Option {
@@ -459,6 +511,8 @@ std::string AreaTr(const std::string& en)
 
 std::string g_build;   // CurrentBuild of this PC
 std::string g_installed;   // the Domain OS version applied last on this PC (history.log), "" = none
+std::string g_lastVer;      // the version of the last install, also one that did not finish ("started")
+std::string g_instChannel;  // HKLM\SOFTWARE\Domain OS\Setup "Channel": where the installed version came from (Setup 2.0.0+)
 /// -1, 0, 1 like strcmp, numerically per part ("2.4.9" < "2.4.16").
 int CompareVer(const std::string& a, const std::string& b)
 {
@@ -507,6 +561,8 @@ bool LoadPlan()
 	g_plan = json::Parse(std::string((const char*)f->data, (size_t)f->size));
 	if (!g_plan.IsObj()) { g_payloadError = "setup-plan.json is damaged"; return false; }
 	g_version = g_plan["version"].Str();
+	g_builds.clear();
+	g_opts.clear();
 	for (const json::Value& b : g_plan["builds"].Arr()) g_builds.insert(b.Str());
 	// The earlier choice of this PC, else the defaults of playbook.conf.
 	std::set<std::string> earlier;
@@ -578,6 +634,8 @@ enum class Tab { Setup, Check, Update, Undo };   // the four sections of the win
 Tab g_tab = Tab::Setup;
 bool g_has = false;                    // Domain OS is on this PC (also a cut-off install): the other sections are open
 bool g_autoInstall = false;            // --update: the new version installs itself with the options of this PC
+bool g_selfUpdate = false;             // started with --update (a Setup update: this exe is the new Setup)
+std::string g_selfNote;                // --update when only Setup was new
 bool g_afterMode = false;
 std::mutex g_mx;
 HWND g_hwnd = nullptr;
@@ -683,13 +741,42 @@ bool ReadInstalled()
 	}
 	const std::string what = t.size() > 2 ? t[2] : "";
 	g_installed = what == "applied" && t.size() > 3 ? t[3] : "";
+	g_lastVer = (what == "applied" || what == "started") && t.size() > 3 ? t[3] : "";
 	g_has = what == "applied" || what == "started" || what == "undo-incomplete";
+	g_instChannel = RegStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"Channel");
 	return g_has;
 }
+
+/// What the Setup section installs: a package of the chosen channel to download first, or the loaded payload. Made from
+/// the update lists (OfferLocked, with the lists).
+struct Offer {
+	std::string version, channel, sha256, listError, loaded;   // loaded: the version of the loaded payload
+	double size = 0;
+	bool download = false;    // the package is downloaded on Install
+	bool switching = false;   // the move from the test channel back to stable: an older number is allowed
+	bool asking = false;      // the lists are being read
+	bool read = false;        // the stable list was read
+	bool off = false;         // --silent without --channel: no list is read
+	std::string installedChannel, src;   // src: g_payloadSrc
+	std::vector<std::string> builds;
+	std::vector<std::array<std::string, 3>> notes;
+};
+Offer OfferLocked();   // with g_mx held
+std::string ChannelName(const std::string& c) { return c == "test" ? Tr("тестовый", "test") : Tr("стабильный", "stable"); }
 
 void RunChecks()
 {
 	std::vector<CheckRow> rows;
+	Offer offer;
+	std::set<std::string> builds;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		offer = OfferLocked();
+		builds = g_builds;
+	}
+	// A package to download names the Windows builds it supports (a newer Windows than the payload inside knows).
+	if (offer.download && !offer.builds.empty()) builds = std::set<std::string>(offer.builds.begin(), offer.builds.end());
+	const std::string target = offer.version;
 	const wchar_t* cv = L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
 	g_build = RegStr(HKEY_LOCAL_MACHINE, cv, L"CurrentBuild");
 	std::string edition = RegStr(HKEY_LOCAL_MACHINE, cv, L"EditionID"), display = RegStr(HKEY_LOCAL_MACHINE, cv, L"DisplayVersion");
@@ -697,7 +784,7 @@ void RunChecks()
 	{
 		CheckRow r;
 		bool pro = edition == "Professional" || edition == "ProfessionalN" || edition == "ProfessionalWorkstation" || edition == "ProfessionalWorkstationN";
-		bool build = g_builds.count(g_build) > 0;
+		bool build = builds.count(g_build) > 0;
 		std::string ed = edition.rfind("Professional", 0) == 0 ? "Pro" : edition;
 		r.title = "Windows 11 " + ed + (display.empty() ? "" : " " + display);
 		r.desc = Fmt(Tr("Сборка %s.%lu", "Build %s.%lu"), g_build.c_str(), (unsigned long)ubr);
@@ -816,38 +903,90 @@ void RunChecks()
 			if ((applied || unfinished) && t.size() >= 4) ver = t[3];
 		}
 		g_installed = applied ? ver : "";
-		int cmp = applied || unfinished ? CompareVer(ver, g_version) : -1;
-		r.desc = unfinished && cmp <= 0 ? Fmt(Tr("Установка %s не закончилась", "The install of %s did not finish"), ver.c_str())
+		int cmp = applied || unfinished ? CompareVer(ver, target) : -1;
+		// Back from the test channel to stable (owner 2026-12-17): the stable version may carry a lower number than the
+		// test one installed (stable 2.5.2 = test 2.5.13); it is the user's choice of channel, so it does not block.
+		const bool sw = applied && offer.switching;
+		r.desc = sw ? Fmt(Tr("Переход на стабильный канал: %s поверх тестовой %s", "Switch to the stable channel: %s over test %s"), target.c_str(), ver.c_str())
+		         : unfinished && cmp <= 0 ? Fmt(Tr("Установка %s не закончилась", "The install of %s did not finish"), ver.c_str())
 		         : !applied && !unfinished ? Tr("Новая установка", "A new install")
-		         : cmp < 0 ? Fmt(Tr("Стоит %s, обновится до %s", "%s is installed, it will be updated to %s"), ver.c_str(), g_version.c_str())
+		         : cmp < 0 ? Fmt(Tr("Стоит %s, обновится до %s", "%s is installed, it will be updated to %s"), ver.c_str(), target.c_str())
 		         : cmp == 0 ? Fmt(Tr("Стоит та же версия %s: установка заново", "The same version %s is installed: a reinstall"), ver.c_str())
 		                    : Fmt(Tr("Стоит более новая %s", "A newer %s is installed"), ver.c_str());
 		r.state = applied ? ver : Tr("нет", "none");
-		if (applied) r.facts = {{Tr("Стоит", "Installed"), ver}, {Tr("Будет", "Will be"), g_version}, {Tr("Опции", "Options"), Tr("как в прошлый раз", "as last time")}};
-		bool newer = (applied || unfinished) && cmp > 0;
+		if (applied) r.facts = {{Tr("Стоит", "Installed"), ver}, {Tr("Будет", "Will be"), target}, {Tr("Опции", "Options"), Tr("как в прошлый раз", "as last time")}};
+		bool newer = (applied || unfinished) && cmp > 0 && !sw;
 		if (unfinished && !newer)
 		{
 			r.level = 1;
 			r.state = Tr("не закончена", "unfinished");
-			r.facts = {{Tr("Начата", "Started"), ver}, {Tr("Будет", "Will be"), g_version}};
+			r.facts = {{Tr("Начата", "Started"), ver}, {Tr("Будет", "Will be"), target}};
 			r.fix = Tr("Поставьте Domain OS снова: установка пройдёт с начала. Либо верните всё назад: Domain OS Setup, вкладка «Откат».",
 			           "Install Domain OS again: it starts from the beginning. Or put everything back: Domain OS Setup, the Undo tab.");
+		}
+		if (sw)
+		{
+			r.level = 1;
+			r.state = Tr("смена канала", "channel switch");
+			r.facts = {{Tr("Стоит", "Installed"), ver + " " + Tr("(тест)", "(test)")}, {Tr("Будет", "Will be"), target + " " + Tr("(стабильный)", "(stable)")}, {Tr("Опции", "Options"), Tr("как в прошлый раз", "as last time")}};
 		}
 		if (newer)
 		{
 			r.level = 2;
 			r.state = Tr("новее", "newer");
-			r.facts = {{Tr("Стоит", "Installed"), ver}, {Tr("Этот установщик", "This Setup"), g_version}};
-			r.fix = Tr("Скачайте последнюю версию Domain OS Setup с сайта.", "Download the latest Domain OS Setup from the site.");
+			r.facts = {{Tr("Стоит", "Installed"), ver}, {Tr("Этот установщик", "This Setup"), target}};
+			r.fix = offer.read ? Tr("Выберите канал, с которого она стоит (вкладка «Обновление»), или дождитесь новой версии.", "Choose the channel it came from (the Update tab), or wait for a newer version.")
+			                   : Tr("Подключитесь к интернету и проверьте снова: Setup возьмёт последнюю версию Domain OS с сайта.", "Go online and check again: Setup takes the newest Domain OS from the site.");
 		}
-		r.detail = newer ? Tr("На этом ПК стоит более новая версия Domain OS, чем в этом установщике. Старая версия поверх новой может вернуть то, что новая уже исправила.",
-		                      "This PC has a newer Domain OS than this Setup carries. An older version over a newer one can bring back what the newer one fixed.")
+		r.detail = sw ? Fmt(Tr("Переход на стабильный канал: Domain OS %s ставится поверх тестовой %s. Содержимое то же или старше; опции и точка отката остаются прежними.",
+		                       "Switch to the stable channel: install Domain OS %s over test %s (same content or older; your options stay). The saved state for Undo stays the same."), target.c_str(), ver.c_str())
+		         : newer ? Tr("На этом ПК стоит более новая версия Domain OS, чем есть у установщика. Старая версия поверх новой может вернуть то, что новая уже исправила.",
+		                      "This PC has a newer Domain OS than Setup has. An older version over a newer one can bring back what the newer one fixed.")
 		         : unfinished ? Tr("Прошлая установка оборвалась, часть изменений могла остаться. Состояние до первой установки сохранено.",
 		                           "The last install was cut off, some changes may be in place. The state from before the first install is saved.")
 		         : applied ? Tr("Установка поверх: прошлые настройки Domain OS заменятся настройками этой версии, а то, что меняла снятая теперь опция, вернётся как было. Сохранённое для отката состояние останется прежним (до первой установки).",
 		                        "An update: the settings of the earlier version are replaced by this one, and what an option you now switch off had changed is put back. The state saved for Undo stays the one from before the first install.")
 		                   : Tr("Перед первым изменением сохранится всё, что Domain OS может тронуть. Domain OS Setup, вкладка «Откат» вернёт это.",
 		                        "Everything Domain OS may touch is saved before the first change. Domain OS Setup, the Undo tab puts it back.");
+		rows.push_back(r);
+	}
+	{
+		// The version Setup installs: the newest package of the chosen channel when it is newer than the payload inside
+		// (downloaded on Install), else the payload inside. Offline or an unreadable list: the payload inside, a note.
+		CheckRow r;
+		r.title = Tr("Версия Domain OS", "Domain OS version");
+		const std::string ch = ChannelName(offer.channel);
+		r.state = target;
+		if (offer.asking)
+		{
+			r.desc = Tr("Спрашиваем сайт о новой версии", "Asking the site for a newer version");
+			r.state = Tr("проверяем", "checking");
+			r.detail = Tr("Setup читает подписанный список версий. Пока он не прочитан, установка ждёт.", "Setup reads the signed version list. The install waits until it is read.");
+		}
+		else if (offer.download)
+		{
+			r.desc = Fmt(Tr("%s, %s канал · скачается %.0f МБ", "%s, %s channel · a %.0f MB download"), target.c_str(), ch.c_str(), offer.size / 1048576);
+			r.detail = Fmt(Tr("Новее версии %s, которая есть у Setup. «Установить» скачает только пакет Domain OS %s, сверит размер и SHA-256 с подписанным списком и поставит его. Если скачать не выйдет, ничего не изменится, и Setup предложит свою версию.",
+			                  "Newer than the %s Setup has. Install downloads only the Domain OS %s package, checks its size and SHA-256 against the signed list and installs it. If the download fails, nothing changes and Setup offers its own version."), offer.loaded.c_str(), target.c_str());
+			for (auto& n : offer.notes) r.facts.push_back({n[0], n[1]});
+		}
+		else
+		{
+			r.desc = offer.src == "embedded" ? Fmt(Tr("%s встроена в Setup · %s канал", "%s built into Setup · %s channel"), target.c_str(), ch.c_str())
+			         : offer.src == "kept"   ? Fmt(Tr("%s, установленный пакет · %s канал", "%s, the installed package · %s channel"), target.c_str(), ch.c_str())
+			                                 : Fmt(Tr("%s, скачанный пакет · %s канал", "%s, the downloaded package · %s channel"), target.c_str(), ch.c_str());
+			if (offer.off) r.detail = Tr("Тихий режим без --channel ставит версию, встроенную в Setup.", "The silent mode without --channel installs the version built into Setup.");
+			else if (!offer.read)
+			{
+				r.level = 1;
+				r.state = target;
+				r.detail = Tr("Список версий на сайте не прочитан (нет сети или он не открылся). Ставится версия, встроенная в Setup; новую можно поставить позже на вкладке «Обновление».",
+				              "The version list on the site was not read (offline, or it did not open). Setup installs the version built into it; a newer one can be installed later on the Update tab.");
+				if (!offer.listError.empty()) r.facts = {{Tr("Причина", "Reason"), offer.listError}};
+			}
+			else r.detail = Tr("Это последняя версия канала: ничего не скачивается.", "This is the newest version of the channel: nothing is downloaded.");
+		}
+		r.facts.insert(r.facts.begin(), {Tr("Канал", "Channel"), ch});
 		rows.push_back(r);
 	}
 	std::lock_guard<std::mutex> l(g_mx);
@@ -857,10 +996,17 @@ void RunChecks()
 		if (rows[i].level > 0) { g_selCheck = (int)i; break; }
 }
 
+std::atomic<bool> g_recheck{false};
+/// Runs the checks; asked again while they run (the version list came in, a package was loaded), they run once more.
 void StartChecks()
 {
+	g_recheck = true;
 	if (g_checking.exchange(true)) return;
-	std::thread([] { RunChecks(); g_checking = false; }).detach();
+	std::thread([] {
+		while (g_recheck.exchange(false)) RunChecks();
+		g_checking = false;
+		if (g_recheck && !g_checking.exchange(true)) { while (g_recheck.exchange(false)) RunChecks(); g_checking = false; }
+	}).detach();
 }
 
 // ================================================================================================================
@@ -990,8 +1136,101 @@ std::wstring CopySelf()
 	GetModuleFileNameW(nullptr, self, MAX_PATH);
 	std::wstring exe = AppDir() + L"\\Setup\\DomainOS-Setup.exe";
 	MakeDirs(AppDir() + L"\\Setup");
-	if (_wcsicmp(self, exe.c_str()) != 0 && !CopyFileW(self, exe.c_str(), FALSE)) return L"";
-	return exe;
+	if (_wcsicmp(self, exe.c_str()) == 0) return exe;
+	// The Setup that started this one (--update) may still be closing: a few tries.
+	for (int i = 0; i < 20; i++)
+	{
+		if (CopyFileW(self, exe.c_str(), FALSE)) return exe;
+		Sleep(500);
+	}
+	return L"";
+}
+
+// ---- Domain OS packages: the same format as the payload inside; loaded instead of it ----
+std::wstring KeptFile() { return AppDir() + L"\\Setup\\domainos.pkg"; }
+const wchar_t* kSetupKey = L"SOFTWARE\\Domain OS\\Setup";
+
+/// Makes `p`/`n` (kept alive by the caller for the whole run) the payload: its files, its plan, its options. With `carry`
+/// the options chosen in this window stay as they are; an option the earlier payload did not have is marked new and
+/// counted in `fresh`. `expect`: the version the signed list names (the plan inside must say the same). UI thread
+/// (or the silent mode); nothing may be unpacked or installing.
+bool UsePayload(const unsigned char* p, size_t n, const std::string& expect, const std::string& src, const std::string& channel, bool carry, int* fresh, std::string& err)
+{
+	std::vector<FileEntry> files;
+	if (!ParsePayload(p, n, files, err)) return false;
+	const FileEntry* f = nullptr;
+	for (const FileEntry& e : files)
+		if (e.path == "Executables/setup-plan.json") f = &e;
+	json::Value plan = f ? json::Parse(std::string((const char*)f->data, (size_t)f->size)) : json::Value();
+	if (!plan.IsObj() || !plan["pages"].IsArr() || plan["version"].Str().empty()) { err = "the package has no setup plan"; return false; }
+	if (!expect.empty() && plan["version"].Str() != expect) { err = "the package is Domain OS " + plan["version"].Str() + ", the signed list names " + expect; return false; }
+	std::map<std::string, bool> before;
+	for (const Option& o : g_opts) before[o.name] = o.on;
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		g_files.swap(files);
+		g_payloadSrc = src;
+		g_payloadChannel = channel;
+		if (!LoadPlan())   // cannot fail after the checks above; the old payload comes back if it does
+		{
+			g_files.swap(files);
+			LoadPlan();
+			err = g_payloadError;
+			g_payloadError.clear();
+			return false;
+		}
+	}
+	int added = 0;
+	if (carry)
+		for (Option& o : g_opts)
+		{
+			auto it = before.find(o.name);
+			if (it != before.end()) o.on = it->second;
+			else if (!before.empty()) o.isNew = true, added++;
+		}
+	if (fresh) *fresh = added;
+	return true;
+}
+bool UseBytes(std::unique_ptr<std::string> b, const std::string& expect, const std::string& src, const std::string& channel, bool carry, int* fresh, std::string& err)
+{
+	if (!UsePayload((const unsigned char*)b->data(), b->size(), expect, src, channel, carry, fresh, err)) return false;   // nothing points into b
+	g_curBuf = b.get();
+	g_bufs.push_back(std::move(b));   // kept to the end of the run: the file list points into it
+	return true;
+}
+
+/// Before the first change of an install: the package being installed stays (administrators only) with its SHA-256 in
+/// HKLM, so Check, Undo and Apply use the files of that version, also when the install is cut off; an install of the
+/// payload inside removes it.
+void KeepPackage()
+{
+	if (g_payloadSrc == "kept") return;
+	if (g_payloadSrc == "embedded" || !g_curBuf)
+	{
+		DeleteFileW(KeptFile().c_str());
+		RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, kSetupKey, L"PackageSha256");
+		RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, kSetupKey, L"PackageVersion");
+		return;
+	}
+	const std::string& b = *g_curBuf;
+	RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, kSetupKey, L"PackageSha256");
+	if (WriteAll(KeptFile(), b.data(), b.size()))
+	{
+		SetSetupValue(L"PackageSha256", Sha256Hex(b));
+		SetSetupValue(L"PackageVersion", g_version);
+	}
+}
+
+/// At start: the installed package when it is newer than the payload inside and its SHA-256 matches the one recorded
+/// at the install. Anything else (no file, another hash, an older version): the payload inside.
+void LoadKept()
+{
+	const std::string ver = RegStr(HKEY_LOCAL_MACHINE, kSetupKey, L"PackageVersion"), sha = RegStr(HKEY_LOCAL_MACHINE, kSetupKey, L"PackageSha256");
+	if (ver.empty() || sha.size() != 64 || ver != g_lastVer || CompareVer(ver, g_version) <= 0) return;
+	auto b = std::make_unique<std::string>();
+	if (!ReadAll(KeptFile(), *b, 512u << 20) || Sha256Hex(*b) != sha) return;
+	std::string ch = RegStr(HKEY_LOCAL_MACHINE, kSetupKey, L"Channel"), err;
+	UseBytes(std::move(b), ver, "kept", ch == "test" ? "test" : "stable", false, nullptr, err);
 }
 
 /// The one-shot logon task that brings this window back after the restart (Check Domain OS).
@@ -1061,6 +1300,7 @@ void InstallThread(std::string options)
 		g_prog.error = "Setup: could not copy itself to Program Files\\Domain OS\\Setup (needed for Undo): nothing was changed";
 		return;
 	}
+	KeepPackage();
 	int started = Run(PowerShell(), L"-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + exeDir + L"\\Run-Setup.ps1\" -Options \"" + W(options) +
 	                                    L"\" -Helper \"" + helper + L"\" -UserSid \"" + UserSid() + L"\"", exeDir, false, &proc);
 	{
@@ -1102,6 +1342,7 @@ void InstallThread(std::string options)
 		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"OfferedOptions", REG_MULTI_SZ, multi.data(), (DWORD)(multi.size() * sizeof(wchar_t)));
 		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"Version", REG_SZ, W(g_version).c_str(), (DWORD)((g_version.size() + 1) * sizeof(wchar_t)));
 		RegSetKeyValueW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Domain OS\\Setup", L"SetupVersion", REG_SZ, W(kSetupVer).c_str(), (DWORD)((kSetupVer.size() + 1) * sizeof(wchar_t)));
+		SetSetupValue(L"Channel", g_payloadChannel);   // where this version came from (stable / test), for the channel switch
 		WIN32_FIND_DATAW f;
 		HANDLE h = FindFirstFileW((AppDir() + L"\\Setup\\*").c_str(), &f);
 		if (h != INVALID_HANDLE_VALUE)
@@ -1293,18 +1534,27 @@ const char* kTestRepoApi = "https://api.github.com/repos/6kane1/DomainOS-test/re
 std::wstring g_feedFile, g_testFeedFile;   // --feed-file / --test-feed-file <path>: the lists from files (tests); signature checked all the same
 
 struct UpdateInfo {
-	std::string version, setupVer, url, sha256, token, channel, error;
+	std::string version, setupVer, url, sha256, token, channel;
 	bool sealed = false;
 	double size = 0;
 	std::vector<std::array<std::string, 3>> notes;   // title, text, section
-	bool asked = false;
-	std::string test;   // the test channel: "nokey", "off", "on", "refused", or why it could not be read
+	std::vector<std::string> builds;                 // "domainos": the Windows builds the package supports
 };
-UpdateInfo g_upd;
-std::atomic<bool> g_updBusy{false}, g_updRun{false};
+/// What the lists say: the "domainos" (package) and "setup" (Setup itself) entries of the stable and the test list.
+struct Lists {
+	bool asked = false, stRead = false;
+	UpdateInfo st, ts, stSetup, tsSetup;   // version "" = none
+	std::string error;                     // why the stable list could not be read
+	std::string test;                      // the test list: "nokey", "off", "on", "refused", or why it could not be read
+};
+Lists g_lists;
+std::atomic<bool> g_updBusy{false}, g_updRun{false}, g_pkgRun{false};
 std::atomic<double> g_updDone{0};
 std::atomic<int> g_updStage{0};
 std::string g_updError;
+std::string g_pkgError, g_pkgNote;   // a package that did not come / a package that brings new options
+bool g_pkgFailed = false;            // a package download failed in this run: the loaded payload is offered (until "Check again")
+std::string g_forceChannel;          // --silent --channel stable|test
 int g_selNote = 0;
 
 std::vector<unsigned char> B64(const std::string& t)
@@ -1494,11 +1744,13 @@ bool FetchSigned(const wchar_t* name, const std::wstring& file, std::string& dat
 	data.clear();
 	return false;
 }
-/// The "setup" entry of a list. A test entry is sealed and fetched through the GitHub API of the private test
-/// repository with its read-only token; a stable entry is a public release file without a token.
-bool ReadEntry(const json::Value& v, bool test, UpdateInfo& u)
+/// The "setup" (Setup itself) or "domainos" (a Domain OS package) entry of a list. A test entry is sealed and fetched
+/// through the GitHub API of the private test repository with its read-only token; a stable entry is a public release
+/// file without a token.
+bool ReadEntry(const json::Value& v, const char* name, bool test, UpdateInfo& u)
 {
-	const json::Value& e = v["setup"];
+	u = UpdateInfo();
+	const json::Value& e = v[name];
 	if (!e.IsObj()) return false;
 	u.version = e["version"].Str(), u.setupVer = e["setup_version"].Str(), u.url = e["url"].Str(), u.sha256 = e["sha256"].Str(), u.token = e["token"].Str();
 	u.size = e["size"].Num(), u.sealed = e["sealed"].Bool(false), u.channel = test ? "test" : "stable";
@@ -1508,7 +1760,9 @@ bool ReadEntry(const json::Value& v, bool test, UpdateInfo& u)
 	bool tokenOk = u.token.size() > 10 && u.token.size() < 512 && std::all_of(u.token.begin(), u.token.end(), [](char c) { return isalnum((unsigned char)c) || c == '_'; });
 	if (test) ok = ok && u.sealed && tokenOk && u.url.rfind(kTestRepoApi, 0) == 0;
 	else ok = ok && !u.sealed && u.token.empty() && u.url.rfind("https://github.com/6kane1/", 0) == 0;
-	if (!ok) return false;
+	if (!ok) { u = UpdateInfo(); return false; }
+	for (const json::Value& b : e["builds"].Arr())
+		if (!b.Str().empty() && b.Str().find_first_not_of("0123456789") == std::string::npos) u.builds.push_back(b.Str());
 	for (const json::Value& x : e["notes"].Arr()) u.notes.push_back({x[g_ru ? "title_ru" : "title"].Str(), x[g_ru ? "text_ru" : "text"].Str(), x["area"].Str()});
 	if (u.notes.empty())   // the short form: one line per point, "title: text"
 	{
@@ -1526,71 +1780,172 @@ bool ReadEntry(const json::Value& v, bool test, UpdateInfo& u)
 	}
 	return true;
 }
-/// Domain OS version first; at the same Domain OS version a newer Setup is an update too.
-int CompareUpd(const std::string& v, const std::string& sv, const std::string& v0, const std::string& sv0)
+// ---- the channel: stable always; test with the tester key and test builds on (Toolbox's settings, shared) ----
+std::atomic<bool> g_testOn{false};
+bool g_listsOff = false;   // --silent without --channel: the lists are not read, the payload inside is installed
+void RefreshChannel() { g_testOn = !TesterKey().empty() && TestBuildsWanted(); }
+bool ChosenTest() { return !g_forceChannel.empty() ? g_forceChannel == "test" : g_testOn.load(); }
+
+/// Reads both lists (the test one only in the test channel). Never fails; what went wrong is in the result.
+void ReadLists(Lists& r)
 {
-	int c = CompareVer(v, v0);
-	return c ? c : CompareVer(sv.empty() ? "0" : sv, sv0.empty() ? "0" : sv0);
-}
-void UpdateCheckThread()
-{
-	UpdateInfo best, st, ts;
-	std::string data, err, terr;
-	bool haveSt = false, haveTs = false;
+	std::string data, err;
 	if (FetchSigned(kStableFeed, g_feedFile, data, err))
 	{
 		json::Value v = json::Parse(data);
-		haveSt = v.IsObj() && ReadEntry(v, false, st);
+		r.stRead = v.IsObj();
+		if (r.stRead) ReadEntry(v, "domainos", false, r.st), ReadEntry(v, "setup", false, r.stSetup);
+		else r.error = Tr("список обновлений не читается", "the update list cannot be read");
 	}
+	else r.error = err;
 	std::vector<unsigned char> key = TesterKey();
-	std::string test = key.empty() ? "nokey" : !TestBuildsWanted() ? "off" : "on";
-	if (test == "on")
+	r.test = key.empty() ? "nokey" : !ChosenTest() ? "off" : "on";
+	if (r.test == "on")
 	{
-		std::string plain;
-		if (!FetchSigned(kTestFeed, g_testFeedFile, data, terr)) test = terr;
-		else if (!Unseal(data, key, plain)) test = "refused";
+		std::string plain, terr;
+		if (!FetchSigned(kTestFeed, g_testFeedFile, data, terr)) r.test = terr;
+		else if (!Unseal(data, key, plain)) r.test = "refused";
 		else
 		{
 			json::Value v = json::Parse(plain);
-			haveTs = v.IsObj() && ReadEntry(v, true, ts);
+			if (v.IsObj()) ReadEntry(v, "domainos", true, r.ts), ReadEntry(v, "setup", true, r.tsSetup);
 		}
 	}
-	// the newest version above what is on this PC; the same number in both lists: the stable one
-	const std::string now = g_installed.empty() ? g_version : g_installed;
-	if (haveSt && CompareUpd(st.version, st.setupVer, now, kSetupVer) > 0) best = st;
-	if (haveTs && CompareUpd(ts.version, ts.setupVer, now, kSetupVer) > 0 && (best.version.empty() || CompareUpd(ts.version, ts.setupVer, best.version, best.setupVer) > 0)) best = ts;
-	if (best.version.empty() && !haveSt && !err.empty()) best.error = err;
-	best.asked = true;
-	best.test = test;
+	if (!key.empty()) SecureZeroMemory(key.data(), key.size());
+	r.asked = true;
+}
+
+UpdateInfo EmbeddedEntry(const std::string& channel)
+{
+	UpdateInfo e;
+	e.version = g_embVer, e.channel = channel, e.url = "embedded", e.sha256 = g_embSha, e.size = (double)g_embSize;
+	return e;
+}
+/// The newest stable Domain OS: the stable package, or the payload inside when it is a stable one and not older.
+UpdateInfo StableTarget(const Lists& L)
+{
+	const bool embStable = kEmbChannel == "stable" && L.stRead && !g_embVer.empty();
+	if (!L.st.version.empty() && !(embStable && CompareVer(g_embVer, L.st.version) > 0)) return L.st;
+	return embStable ? EmbeddedEntry("stable") : UpdateInfo();
+}
+/// Where the installed version came from. Installed before Setup 2.0.0 (no "Channel"): a version above the newest
+/// stable one is a test build.
+std::string InstalledChannel(const Lists& L)
+{
+	if (g_instChannel == "stable" || g_instChannel == "test") return g_instChannel;
+	const std::string sv = !L.st.version.empty() ? L.st.version : L.stSetup.version;
+	return !g_installed.empty() && !sv.empty() && CompareVer(g_installed, sv) > 0 ? "test" : "stable";
+}
+/// Back from the test channel to stable: the newest stable version is offered even when its number is lower than the
+/// installed test one (stable 2.5.2 = test 2.5.13, Restore-Defaults.ps1 $stableAs).
+bool Switching(const Lists& L)
+{
+	if (!g_has || g_installed.empty() || ChosenTest() || InstalledChannel(L) != "test") return false;
+	const UpdateInfo s = StableTarget(L);
+	return !s.version.empty() && s.version != g_installed;
+}
+/// The Domain OS the chosen channel wants on this PC: the newest stable one; in the test channel the newer of stable and
+/// test (the same number: the stable one).
+UpdateInfo Wanted(const Lists& L)
+{
+	UpdateInfo b = StableTarget(L);
+	if (Switching(L) || !ChosenTest()) return b;
+	if (!L.ts.version.empty() && (b.version.empty() || CompareVer(L.ts.version, b.version) > 0)) b = L.ts;
+	if (kEmbChannel == "test" && !g_embVer.empty() && (b.version.empty() || CompareVer(g_embVer, b.version) > 0)) b = EmbeddedEntry("test");
+	return b;
+}
+/// The package to load before an install in the Setup section: the wanted one when it is newer than the loaded payload
+/// (or the switch to stable). Empty: the loaded payload is installed.
+UpdateInfo ToFetch(const Lists& L)
+{
+	if (g_pkgFailed || g_listsOff) return {};
+	UpdateInfo w = Wanted(L);
+	if (w.version.empty() || w.version == g_version) return {};
+	return Switching(L) || CompareVer(w.version, g_version) > 0 ? w : UpdateInfo();
+}
+Offer OfferLocked()
+{
+	Offer o;
+	const Lists& L = g_lists;
+	o.asking = !g_listsOff && (g_updBusy || !L.asked);
+	o.off = g_listsOff;
+	o.read = L.stRead;
+	o.listError = g_listsOff ? "" : L.error;
+	o.loaded = g_version;
+	o.src = g_payloadSrc;
+	o.installedChannel = InstalledChannel(L);
+	o.switching = Switching(L);
+	UpdateInfo f = ToFetch(L);
+	if (!f.version.empty())
+	{
+		o.download = f.url != "embedded";
+		o.version = f.version, o.channel = f.channel, o.size = f.size, o.sha256 = f.sha256, o.builds = f.builds, o.notes = f.notes;
+		if (!o.download) o.src = "embedded";
+	}
+	else o.version = g_version, o.channel = g_payloadChannel;
+	return o;
+}
+Offer CurrentOffer()
+{
 	std::lock_guard<std::mutex> l(g_mx);
-	g_upd = best;
-	g_selNote = 0;
-	g_updBusy = false;
+	return OfferLocked();
+}
+Lists CurrentLists()
+{
+	std::lock_guard<std::mutex> l(g_mx);
+	return g_lists;
+}
+
+void UpdateCheckThread()
+{
+	Lists r;
+	ReadLists(r);
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		g_lists = r;
+		g_selNote = 0;
+		g_updBusy = false;
+	}
+	StartChecks();   // the version rows of the PC check follow the lists
 }
 void StartUpdateCheck()
 {
 	if (g_updBusy.exchange(true)) return;
+	RefreshChannel();
 	{
 		std::lock_guard<std::mutex> l(g_mx);
 		g_updError.clear();
+		g_pkgError.clear();
+		g_pkgFailed = false;
 	}
 	std::thread(UpdateCheckThread).detach();
 }
-bool HasUpdate(const UpdateInfo& u) { return !u.version.empty() && CompareUpd(u.version, u.setupVer, g_installed.empty() ? g_version : g_installed, kSetupVer) > 0; }
-/// What the update brings, for the page: the Domain OS version, or the Setup version when only Setup is newer.
-std::string UpdName(const UpdateInfo& u)
+/// The Update section: the Domain OS the channel wants when it is newer than the installed one (or the switch).
+UpdateInfo UpdPkg(const Lists& L)
 {
+	UpdateInfo w = Wanted(L);
 	const std::string now = g_installed.empty() ? g_version : g_installed;
-	return CompareVer(u.version, now) > 0 ? "Domain OS " + u.version : "Domain OS Setup " + u.setupVer;
+	return !w.version.empty() && (Switching(L) || CompareVer(w.version, now) > 0) ? w : UpdateInfo();
 }
-
-/// Downloads into memory, checks size and SHA-256 of those bytes (a test build: then opens them with the tester key),
-/// writes the new Setup into Program Files (administrators only), starts it and leaves.
-void UpdateRunThread(UpdateInfo u)
+/// Setup itself (rare): a "setup" entry whose setup_version is newer than this Setup (the test list only in the test
+/// channel). Its "version" is the newest Domain OS of that list (Toolbox 2.1.2 reads it), not Setup's.
+UpdateInfo UpdSetup(const Lists& L)
 {
-	std::string err, bytes, exe;
-	std::wstring dir = AppDir() + L"\\Setup", file = dir + L"\\DomainOS-Setup-new.exe";
+	UpdateInfo b;
+	for (const UpdateInfo* u : {&L.stSetup, &L.tsSetup})
+		if ((u == &L.stSetup || ChosenTest()) && !u->setupVer.empty() && CompareVer(u->setupVer, kSetupVer) > 0 && (b.setupVer.empty() || CompareVer(u->setupVer, b.setupVer) > 0)) b = *u;
+	return b;
+}
+bool HasUpdate(const Lists& L) { return !UpdPkg(L).version.empty() || !UpdSetup(L).setupVer.empty(); }
+
+/// Downloads into memory and checks size and SHA-256 of those bytes against the signed list; a test file is then opened
+/// with the tester key. `out`: the checked (opened) bytes. Nothing is written to disk here.
+bool DownloadVerified(const UpdateInfo& u, std::string& out, std::string& err)
+{
+	std::string bytes;
 	std::wstring url = W(u.url);
+	g_updDone = 0, g_updStage = 0;
+	if (u.size <= 0 || u.sha256.size() != 64) { err = "bad list entry"; return false; }
 	if (!u.token.empty())
 	{
 		std::string loc;
@@ -1608,20 +1963,32 @@ void UpdateRunThread(UpdateInfo u)
 	if (err.empty())
 	{
 		g_updStage = 1;
-		unsigned char sum[32];
-		std::string hex;
-		if (bytes.size() != (size_t)u.size || !Sha256((const unsigned char*)bytes.data(), bytes.size(), sum)) err = Tr("файл скачался не целиком", "the download is incomplete");
-		else
+		if (bytes.size() != (size_t)u.size) err = Tr("файл скачался не целиком", "the download is incomplete");
+		else if (Sha256Hex(bytes) != u.sha256) err = Tr("файл скачался с ошибкой (SHA-256 не совпал), он не сохранён", "the download is damaged (SHA-256 does not match), it was not saved");
+		if (err.empty() && u.sealed)
 		{
-			for (unsigned char b : sum) hex += Fmt("%02x", b);
-			if (hex != u.sha256) err = Tr("файл скачался с ошибкой (SHA-256 не совпал), он не сохранён", "the download is damaged (SHA-256 does not match), it was not saved");
+			std::vector<unsigned char> key = TesterKey();
+			if (!Unseal(bytes, key, out)) err = Tr("ключ тестировщика не открыл сборку", "the tester key did not open the build");
+			if (!key.empty()) SecureZeroMemory(key.data(), key.size());
 		}
-		if (err.empty() && u.sealed && !Unseal(bytes, TesterKey(), exe)) err = Tr("ключ тестировщика не открыл сборку", "the tester key did not open the build");
-		if (err.empty() && !u.sealed) exe.swap(bytes);
-		if (err.empty() && (exe.size() < 2 || exe[0] != 'M' || exe[1] != 'Z')) err = "the download is not a program";
+		if (err.empty() && !u.sealed) out.swap(bytes);
+	}
+	if (!err.empty()) out.clear();
+	return err.empty();
+}
+
+/// Setup itself: the new exe goes into Program Files (administrators only), starts with --update and this one leaves.
+/// The new Setup installs the newest Domain OS of the channel with the options of this PC (or only puts itself in place).
+void UpdateRunThread(UpdateInfo u)
+{
+	std::string err, exe;
+	std::wstring dir = AppDir() + L"\\Setup", file = dir + L"\\DomainOS-Setup-new.exe";
+	if (DownloadVerified(u, exe, err) && (exe.size() < 2 || exe[0] != 'M' || exe[1] != 'Z')) err = "the download is not a program";
+	if (err.empty())
+	{
 		MakeDirs(dir);
 		DeleteFileW(file.c_str());
-		if (err.empty() && !WriteAll(file, exe.data(), exe.size())) err = "could not write to Program Files";
+		if (!WriteAll(file, exe.data(), exe.size())) err = "could not write to Program Files";
 	}
 	if (err.empty())
 	{
@@ -1640,6 +2007,84 @@ void UpdateRunThread(UpdateInfo u)
 	g_updRun = false;
 }
 
+// ---- a Domain OS package: downloaded, checked, then loaded on the window's thread (WM_PKG_READY) ----
+const UINT WM_PKG_READY = WM_APP + 3;
+struct PkgResult {
+	std::unique_ptr<std::string> bytes;
+	UpdateInfo u;
+	std::string err;
+	bool install = false, embedded = false;
+};
+UpdateInfo g_pkgTarget;   // what is being downloaded (for the progress text)
+/// The package bytes: the payload inside when the list names it (its SHA-256), else downloaded and checked.
+bool FetchPackage(const UpdateInfo& u, std::string& out, bool& embedded, std::string& err)
+{
+	embedded = u.url == "embedded" || (!g_embSha.empty() && u.sha256 == g_embSha && !u.sealed);
+	if (embedded)
+	{
+		out.assign((const char*)g_embData, g_embSize);
+		g_updStage = 1;
+		return true;
+	}
+	if (!DownloadVerified(u, out, err)) return false;
+	if (out.size() < 8 || memcmp(out.data(), "DOSPAY1\0", 8) != 0) { err = "the download is not a Domain OS package"; out.clear(); return false; }
+	return true;
+}
+void PkgThread(UpdateInfo u, bool install)
+{
+	auto* r = new PkgResult;
+	r->u = u, r->install = install, r->bytes = std::make_unique<std::string>();
+	FetchPackage(u, *r->bytes, r->embedded, r->err);
+	g_updStage = 2;
+	if (!PostMessageW(g_hwnd, WM_PKG_READY, 0, (LPARAM)r)) delete r;
+}
+/// Install (Setup section) or Update (Update section) with a package to load first. Nothing installs before it is checked.
+void StartPkg(const UpdateInfo& u, bool install)
+{
+	if (g_pkgRun.exchange(true)) return;
+	g_pkgError.clear(), g_pkgNote.clear();
+	g_updDone = 0, g_updStage = 0;
+	g_pkgTarget = u;
+	std::thread(PkgThread, u, install).detach();
+}
+void GoTab(Tab t);
+void OnPkgReady(PkgResult* p)
+{
+	std::unique_ptr<PkgResult> r(p);
+	int fresh = 0;
+	std::string err = r->err;
+	if (err.empty())
+	{
+		DropUnpacked();   // the files of the earlier payload (Check, the guide) go; the new ones are unpacked when needed
+		UseBytes(std::move(r->bytes), r->u.version, r->embedded ? "embedded" : "download", r->embedded ? kEmbChannel : r->u.channel, true, &fresh, err);
+	}
+	g_pkgRun = false;
+	if (!err.empty())
+	{
+		// Nothing was changed: the loaded payload stays and is what Install offers now.
+		{
+			std::lock_guard<std::mutex> l(g_mx);
+			g_pkgFailed = true;
+		}
+		g_autoInstall = false;
+		g_pkgError = Fmt(Tr("Domain OS %s не загрузилась: %s. Ничего не изменено. Кнопка ставит Domain OS %s, которая есть у Setup; «Проверить снова» на вкладке «Обновление» пробует ещё раз.",
+		                    "Domain OS %s did not load: %s. Nothing was changed. The button installs Domain OS %s that Setup has; Check again on the Update tab tries once more."),
+		                 r->u.version.c_str(), err.c_str(), g_version.c_str());
+		StartChecks();
+		return;
+	}
+	g_tab = Tab::Setup;
+	StartChecks();
+	if (fresh > 0)
+	{
+		g_page = Page::Options;
+		g_pkgNote = Fmt(Tr("В Domain OS %s новых опций: %d (метка «новое»). Проверьте их и нажмите кнопку ещё раз.", "Domain OS %s brings %d new options (marked new). Look at them, then press the button again."), g_version.c_str(), fresh);
+		return;
+	}
+	g_page = Page::Checks;
+	g_autoInstall = r->install;   // after the PC check with this version's own plan (PageChecks)
+}
+
 // ---- the tester key typed in Setup: checked against the test list first, then saved for Toolbox and Setup ----
 char g_keyBuf[160];
 bool g_keyOpen = false;
@@ -1654,11 +2099,13 @@ void KeyThread(std::string typed)
 	else if (!Unseal(data, k, plain)) msg = Tr("Ключ не открывает тестовые сборки (его могли заменить). Возьмите текущий ключ в канале тестировщиков.", "The key does not open the test builds (it may have been replaced). Take the current key from the testers channel.");
 	else if (!SetToolboxSetting(L"TesterKey", FormatTesterKey(k))) msg = "the key could not be saved";
 	SecureZeroMemory(k.data(), k.size());
-	std::lock_guard<std::mutex> l(g_mx);
-	g_keyMsg = msg;
-	if (msg.empty()) g_keyOpen = false;
-	g_keyBusy = false;
-	if (msg.empty()) StartUpdateCheck();
+	{
+		std::lock_guard<std::mutex> l(g_mx);
+		g_keyMsg = msg;
+		if (msg.empty()) g_keyOpen = false;
+		g_keyBusy = false;
+	}
+	if (msg.empty()) StartUpdateCheck();   // outside the lock: it takes g_mx itself
 }
 
 // ================================================================================================================
@@ -2089,13 +2536,13 @@ struct Side {
 	std::vector<std::pair<std::string, std::string>> items;   // name, value on the right ("" = a tick when it is behind)
 	int cur;
 };
-bool Busy() { return g_running || g_undoRun || g_updRun; }
+bool Busy() { return g_running || g_undoRun || g_updRun || g_pkgRun; }
 void GoTab(Tab t)
 {
 	g_tab = t;
 	// Opening the tab shows the last result; a new check runs on the button (by itself only after the install restart).
 	if (t == Tab::Check && g_results.empty() && !g_afterRunning) { std::string e; LoadCheck(e); }
-	if (t == Tab::Update && !g_upd.asked) StartUpdateCheck();
+	if (t == Tab::Update && !CurrentLists().asked) StartUpdateCheck();
 	if (t == Tab::Undo) { g_undoAck = false; ReadUndoInfo(); }
 }
 void Frame(const Side& side, const std::string& status0, const std::string& status1)
@@ -2109,6 +2556,7 @@ void Frame(const Side& side, const std::string& status0, const std::string& stat
 	Text(ImVec2(x, (top - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Medium, 14, C("Strong"), "Domain OS Setup");
 	x += TextSize(ui::Face::Ui, ui::Weight::Medium, 14.0f, "Domain OS Setup").x + S(10);
 	Caps(ImVec2(x, (top - Px(ui::Face::Mono, 11)) / 2 + S(1)), kSetupVer, 11, C("Faint"), 0.1f);
+	const Lists lists = CurrentLists();
 	const char* tabs[4] = {Tr("Установка", "Setup"), Tr("Проверка", "Check"), Tr("Обновление", "Update"), Tr("Откат", "Undo")};
 	float total = 0, gap = S(34), pad = S(4);
 	for (const char* t : tabs) total += CapsWidth(t, 11) + pad * 2;
@@ -2122,7 +2570,7 @@ void Frame(const Side& side, const std::string& status0, const std::string& stat
 		if (open && !on && !Busy() && Hit(Fmt("tab%d", i).c_str(), ImVec2(tx, S(6)), ImVec2(tx + w, top - S(4)), &hov)) GoTab((Tab)i);
 		if (open) chrome::AddHit(ImRect(ImVec2(tx, 0), ImVec2(tx + w + S(10), top)));
 		Caps(ImVec2(tx + pad, ty), tabs[i], 11, !open ? C("T5") : on || hov ? C("Strong") : C("Dim"));
-		if (i == 2 && g_has && HasUpdate(g_upd)) g_dl->AddRectFilled(ImVec2(tx + w + S(2), ty + S(3)), ImVec2(tx + w + S(7), ty + S(8)), C("Accent"));
+		if (i == 2 && g_has && HasUpdate(lists)) g_dl->AddRectFilled(ImVec2(tx + w + S(2), ty + S(3)), ImVec2(tx + w + S(7), ty + S(8)), C("Accent"));
 		if (on) g_dl->AddRectFilled(ImVec2(tx, top - S(2)), ImVec2(tx + w, top), C("Accent"));
 		tx += w + gap;
 	}
@@ -2186,7 +2634,9 @@ void Frame(const Side& side, const std::string& status0, const std::string& stat
 	Caps(ImVec2(S(16), ly), status0, 10, C("Faint"));
 	float mw = CapsWidth(status1, 10);
 	Caps(ImVec2((g_L.W - mw) / 2, ly), status1, 10, C("Text"));
-	std::string r = "Domain OS " + g_version;
+	// what Setup installs: the package of the channel when one is to be loaded, else the loaded payload
+	const Offer o = CurrentOffer();
+	std::string r = "Domain OS " + o.version + " (" + ChannelName(o.channel) + ")";
 	Caps(ImVec2(g_L.W - S(16) - CapsWidth(r, 10), ly), r, 10, C("Faint"));
 }
 
@@ -2247,7 +2697,28 @@ void PageChecks()
 	bool busy = g_checking || rows.empty();
 	int warn = 0, stop = 0;
 	for (auto& r : rows) (r.level == 1 ? warn : r.level == 2 ? stop : warn) += r.level > 0 ? 1 : 0;
-	if (g_autoInstall && !busy && stop == 0) { g_autoInstall = false; StartInstall(); }
+	// --update, or a package loaded for Install / Update: goes on by itself once the PC check and the lists are done
+	if (g_autoInstall && !busy && !g_updBusy && !g_pkgRun)
+	{
+		const Lists L = CurrentLists();
+		const UpdateInfo f = L.asked ? ToFetch(L) : UpdateInfo();
+		if (!L.asked) {}
+		else if (!f.version.empty()) { g_autoInstall = false; StartPkg(f, true); }
+		else if (g_selfUpdate && g_has && !g_installed.empty() && !Switching(L) && CompareVer(g_version, g_installed) <= 0)
+		{
+			// only Setup was new: it is in place (SelfCopy), Domain OS stays as it is
+			g_autoInstall = false;
+			g_selfNote = Fmt(Tr("Domain OS Setup %s на месте. Domain OS %s уже последняя в канале: ставить нечего.", "Domain OS Setup %s is in place. Domain OS %s is already the newest of the channel: nothing to install."), kSetupVer.c_str(), g_installed.c_str());
+			g_page = Page::Options;
+			GoTab(Tab::Update);
+			return;
+		}
+		else
+		{
+			g_autoInstall = false;   // a check says no: nothing goes on by itself later (the user presses again)
+			if (stop == 0) StartInstall();
+		}
+	}
 	Frame(SetupSide(0), busy ? Tr("проверяем", "checking") : Fmt(Tr("проверок: %d · мешает: %d", "checks: %d · blocking: %d"), (int)rows.size(), stop),
 	      busy ? Tr("проверяем пк", "checking the pc") : stop ? Tr("установка невозможна", "cannot install") : Tr("можно продолжать", "ready to go on"));
 	float bt;
@@ -2292,21 +2763,34 @@ void PageOptions()
 		std::lock_guard<std::mutex> l(g_mx);
 		for (auto& r : g_checks) stop += r.level == 2;
 	}
-	const bool newer = g_has && CompareVer(g_installed.empty() ? "0" : g_installed, g_version) < 0;
+	const Offer offer = CurrentOffer();
+	const Lists lists = CurrentLists();
+	const std::string target = offer.version;
+	const bool sw = offer.switching && !g_installed.empty();
+	const bool newer = g_has && (sw || CompareVer(g_installed.empty() ? "0" : g_installed, target) < 0);
 	const bool rebuilt = g_has && !g_buildFrom.empty();   // Windows was updated since the install
+	const bool pkg = g_pkgRun;
+	const bool idle = !g_checking && !offer.asking && !pkg && !g_afterRunning && !g_pageRun && !g_zipRun;
 	Frame(SetupSide(1), Fmt(Tr("опций: %d · включено: %d", "options: %d · on: %d"), (int)g_opts.size(), on),
-	      stop ? Tr("сначала проверка пк", "the pc check first") : g_has && !newer ? Fmt(Tr("стоит domain os %s", "domain os %s is installed"), g_installed.c_str()) : Tr("готово к установке", "ready to install"));
+	      pkg ? Fmt(Tr("загружаем domain os %s", "loading domain os %s"), g_pkgTarget.version.c_str()) : stop ? Tr("сначала проверка пк", "the pc check first") : g_has && !newer ? Fmt(Tr("стоит domain os %s", "domain os %s is installed"), g_installed.c_str()) : Tr("готово к установке", "ready to install"));
 	float bt;
-	std::string title = !g_has ? Tr("Что сделать", "What to do") : rebuilt ? Tr("Windows обновилась", "Windows was updated") : Tr("Опции", "Options");
-	std::string meta = rebuilt ? Fmt(Tr("%s → %s · те же опции", "%s → %s · the same options"), g_buildFrom.c_str(), g_buildTo.c_str())
-	                   : !g_has ? Fmt(Tr("включено: %d из %d · около 5-10 мин", "on: %d of %d · about 5-10 min"), on, (int)g_opts.size())
-	                   : newer ? Fmt(Tr("с %s до %s · включено: %d из %d", "from %s to %s · on: %d of %d"), g_installed.empty() ? "?" : g_installed.c_str(), g_version.c_str(), on, (int)g_opts.size())
+	std::string title = !g_has ? Tr("Что сделать", "What to do") : rebuilt ? Tr("Windows обновилась", "Windows was updated") : sw ? Tr("Стабильный канал", "Stable channel") : Tr("Опции", "Options");
+	std::string meta = pkg ? Fmt(Tr("скачиваем Domain OS %s · %d%% из %.0f МБ · ничего не меняется до проверки", "downloading Domain OS %s · %d%% of %.0f MB · nothing changes before the check"), g_pkgTarget.version.c_str(), (int)(g_updDone * 100), g_pkgTarget.size / 1048576)
+	                   : rebuilt ? Fmt(Tr("%s → %s · те же опции", "%s → %s · the same options"), g_buildFrom.c_str(), g_buildTo.c_str())
+	                   : sw ? Fmt(Tr("Domain OS %s поверх тестовой %s · опции прежние", "Domain OS %s over test %s · your options stay"), target.c_str(), g_installed.c_str())
+	                   : !g_has ? Fmt(Tr("Domain OS %s · включено: %d из %d · около 5-10 мин", "Domain OS %s · on: %d of %d · about 5-10 min"), target.c_str(), on, (int)g_opts.size())
+	                   : newer ? Fmt(Tr("с %s до %s · включено: %d из %d", "from %s to %s · on: %d of %d"), g_installed.empty() ? "?" : g_installed.c_str(), target.c_str(), on, (int)g_opts.size())
 	                           : Fmt(Tr("включено: %d из %d · изменено: %d", "on: %d of %d · changed: %d"), on, (int)g_opts.size(), changed);
+	if (!pkg && offer.download) meta += Fmt(Tr(" · скачается %.0f МБ", " · a %.0f MB download"), offer.size / 1048576);
 	float y = Header("", title, meta, &bt);
 	float l, right = g_L.c1.x - S(24);
-	if (Button("install", right, bt, !g_has ? Tr("Установить", "Install") : newer ? Tr("Обновить", "Update") : rebuilt && !changed ? Tr("Установить снова", "Install again") : Tr("Применить", "Apply"), true,
-	           !g_checking && !stop && (!g_has || newer || rebuilt || changed > 0), &l))
-		StartInstall();
+	const char* label = pkg ? Tr("Загружаем", "Loading") : offer.asking ? Tr("Проверяем версию", "Checking the version") : sw ? Tr("Перейти", "Switch") : !g_has ? Tr("Установить", "Install") : newer ? Tr("Обновить", "Update") : rebuilt && !changed ? Tr("Установить снова", "Install again") : Tr("Применить", "Apply");
+	if (Button("install", right, bt, label, true, idle && !stop && (!g_has || newer || rebuilt || changed > 0), &l))
+	{
+		const UpdateInfo f = ToFetch(lists);
+		if (!f.version.empty()) StartPkg(f, true);   // only that package is downloaded; it is checked, loaded, then installed
+		else StartInstall();
+	}
 	if (rebuilt && Button("notnow", l - S(12), bt, Tr("Не сейчас", "Not now"), false, true, &l))
 	{
 		SetSetupValue(L"DeclinedBuild", g_buildTo);   // not asked again for this build
@@ -2352,11 +2836,19 @@ void PageOptions()
 		int shown = 0;
 		for (const std::string& a : o.apps)
 		{
-			if (dy > g_L.H - g_L.status - S(40)) break;
+			if (dy > g_L.H - g_L.status - S(g_pkgError.empty() && g_pkgNote.empty() ? 40 : 150)) break;
 			dy = DetMono(dy, a, "Strong");
 			shown++;
 		}
 		if (shown < (int)o.apps.size()) DetMono(dy, Fmt(Tr("и ещё %d", "and %d more"), (int)o.apps.size() - shown));
+	}
+	const std::string& msg = !g_pkgError.empty() ? g_pkgError : g_pkgNote;
+	if (!msg.empty())
+	{
+		float th = TextSize(ui::Face::Ui, ui::Weight::Normal, 13, msg, g_L.d1.x - g_L.d0.x - S(56)).y;
+		float ny = g_L.H - g_L.status - S(40) - th;
+		g_dl->AddRectFilled(ImVec2(g_L.d0.x + 1, ny - S(10)), ImVec2(g_L.d1.x, g_L.H - g_L.status), C("Bg"));
+		DetNote(ny, msg, !g_pkgError.empty());
 	}
 }
 
@@ -2626,22 +3118,25 @@ void Bar(float y, double frac)
 	g_dl->AddRectFilled(ImVec2(x0, by), ImVec2(x0 + (x1 - x0) * (float)std::clamp(frac, 0.0, 1.0), by + S(2)), C("Accent"));
 }
 
-/// The channels at the foot of the details column: stable always; test with the tester key (shared with Toolbox).
-void ChannelBlock(const UpdateInfo& u)
+/// The channels at the foot of the details column: Stable always; Test with the tester key (shared with Toolbox: its
+/// TesterKey and TestBuilds settings). The choice is made here; each install records where it came from.
+void ChannelBlock(const Lists& L)
 {
-	const bool hasKey = !TesterKey().empty(), busy = g_keyBusy;
+	const bool hasKey = !TesterKey().empty(), busy = g_keyBusy, test = ChosenTest();
 	std::string msg;
 	{
 		std::lock_guard<std::mutex> l(g_mx);
 		msg = g_keyMsg;
 	}
 	float x = g_L.d0.x + S(16), w = g_L.d1.x - x - S(16), l;
-	float dy = g_L.H - g_L.status - S(g_keyOpen ? 196 : 150) - (msg.empty() ? 0 : S(56));
+	float dy = g_L.H - g_L.status - S(g_keyOpen ? 196 : 216) - (msg.empty() ? 0 : S(56));
+	g_dl->AddRectFilled(ImVec2(g_L.d0.x + 1, dy - S(8)), ImVec2(g_L.d1.x, g_L.H - g_L.status), C("Bg"));
 	if (!msg.empty()) dy = DetNote(dy, msg, true) - S(4);
-	dy = DetGroup(dy, Tr("каналы обновлений", "update channels"));
-	dy = DetKv(dy, Tr("Основной", "Stable"), Tr("включён", "on"));
-	const std::string& t = u.test;
-	dy = DetKv(dy, Tr("Тестовый", "Test"), !hasKey ? Tr("нет ключа", "no key") : t == "off" ? Tr("выключен", "off") : t == "refused" ? Tr("ключ не подошёл", "key refused") : t == "on" ? Tr("включён", "on") : t.empty() ? "..." : Tr("не прочитан", "not read"));
+	dy = DetGroup(dy, Tr("канал обновлений", "update channel"));
+	const std::string& t = L.test;
+	dy = DetKv(dy, Tr("Выбран", "Chosen"), test ? Tr("тестовый", "test") : Tr("стабильный", "stable"));
+	if (g_has && !g_installed.empty()) dy = DetKv(dy, Tr("Стоит из канала", "Installed from"), ChannelName(InstalledChannel(L)));
+	dy = DetKv(dy, Tr("Тестовый список", "Test list"), !hasKey ? Tr("нет ключа", "no key") : t == "off" ? Tr("не читается (стабильный канал)", "not read (stable)") : t == "refused" ? Tr("ключ не подошёл", "key refused") : t == "on" ? Tr("прочитан", "read") : t.empty() ? "..." : Tr("не прочитан", "not read"));
 	float by = g_L.H - g_L.status - S(56);
 	if (g_keyOpen)
 	{
@@ -2667,81 +3162,106 @@ void ChannelBlock(const UpdateInfo& u)
 		if (Button("keyno", l - S(10), by, Tr("Отмена", "Cancel"), false, !busy, &l)) { g_keyOpen = false, focus = false; SecureZeroMemory(g_keyBuf, sizeof g_keyBuf); g_keyMsg.clear(); }
 		return;
 	}
-	if (Button("keyopen", g_L.d1.x - S(16), by, hasKey ? Tr("Новый ключ", "New key") : Tr("Ключ тестировщика", "Tester key"), false, !g_updRun, &l)) { g_keyOpen = true; g_keyMsg.clear(); }
-	if (hasKey && Button("keyuse", l - S(10), by, t == "off" ? Tr("Включить тест", "Test on") : Tr("Выключить тест", "Test off"), false, !g_updRun && !g_updBusy, &l))
+	const bool free = !g_updRun && !g_pkgRun && !g_updBusy;
+	// Stable / Test: the chosen one is drawn as the primary button; Test needs the tester key
+	if (Button("chtest", g_L.d1.x - S(16), by - S(44), Tr("Тестовый", "Test"), test, free && hasKey && !test, &l))
 	{
-		SetToolboxSetting(L"TestBuilds", t == "off" ? "true" : "false");
+		SetToolboxSetting(L"TestBuilds", "true");
 		StartUpdateCheck();
 	}
+	if (Button("chstable", l - S(10), by - S(44), Tr("Стабильный", "Stable"), !test, free && test, &l))
+	{
+		SetToolboxSetting(L"TestBuilds", "false");
+		StartUpdateCheck();
+	}
+	if (Button("keyopen", g_L.d1.x - S(16), by, hasKey ? Tr("Новый ключ", "New key") : Tr("Ключ тестировщика", "Tester key"), false, free, &l)) { g_keyOpen = true; g_keyMsg.clear(); }
 }
 
 void PageUpdate()
 {
-	UpdateInfo u;
+	const Lists L = CurrentLists();
 	std::string err;
 	{
 		std::lock_guard<std::mutex> l(g_mx);
-		u = g_upd;
 		err = g_updError;
 	}
-	const bool has = HasUpdate(u), busy = g_updBusy;
+	if (err.empty()) err = g_pkgError;
+	const UpdateInfo su = UpdSetup(L), pk = UpdPkg(L);
+	const bool self = !su.setupVer.empty(), has = self || !pk.version.empty(), busy = g_updBusy, sw = !self && !pk.version.empty() && Switching(L);
 	const std::string now = g_installed.empty() ? g_version : g_installed;
+	const std::string name = self ? "Domain OS Setup " + su.setupVer : "Domain OS " + pk.version;
 	Side side{Tr("версии", "versions"), {}, 0};
-	if (has) side.items.push_back({UpdName(u), u.channel == "test" ? Tr("тест", "test") : Tr("новая", "new")});
+	if (has) side.items.push_back({name, self ? "setup" : pk.channel == "test" ? Tr("тест", "test") : sw ? Tr("стабильная", "stable") : Tr("новая", "new")});
 	side.items.push_back({now, Tr("стоит", "installed")});
 	float bt, l, right = g_L.c1.x - S(24);
-	if (g_updRun)
+	if (g_updRun || g_pkgRun)
 	{
+		const bool pkg = g_pkgRun;
+		const UpdateInfo& u = pkg ? g_pkgTarget : su;
 		Frame(side, Tr("скачиваем", "downloading"), Tr("не выключайте пк", "keep the pc on"));
 		const double d = g_updDone;
 		const int st = g_updStage;
 		float y = Header("", st ? "100%" : Fmt("%d%%", (int)(d * 100)), Fmt(Tr("%.0f из %.0f МБ · опции и точка отката прежние", "%.0f of %.0f MB · options and the saved state stay"), d * u.size / 1048576, u.size / 1048576), &bt, S(18));
 		Bar(y, st ? 1 : d);
-		const char* t[3] = {Tr("Скачиваем", "Downloading"), Tr("Проверяем SHA-256", "Checking SHA-256"), Tr("Запускаем новую версию", "Starting the new version")};
+		const char* t[3] = {Tr("Скачиваем", "Downloading"), Tr("Проверяем SHA-256", "Checking SHA-256"), pkg ? Tr("Ставим с вашими опциями", "Installing with your options") : Tr("Запускаем новую версию", "Starting the new version")};
 		std::vector<Item> v;
 		for (int i = 0; i < 3; i++) v.push_back({t[i], "", i < st ? Tr("готово", "done") : i == st ? Tr("идёт", "running") : Tr("ждёт", "waiting"), i < st ? "ok" : i == st ? "run" : "wait"});
 		Table("ur", y, v, Tr("этап", "stage"), Tr("состояние", "state"), nullptr);
-		float dy = DetTitle(DetailsTop(), Tr("обновление", "update"), Fmt(Tr("Обновляем до %s", "Updating to %s"), UpdName(u).c_str()), "", 0);
-		DetPara(dy, Tr("Файл запустится, только если SHA-256 совпадёт с подписанным списком. Дальше новая версия поставит себя сама с вашими опциями.", "The file starts only when its SHA-256 matches the signed list. The new version then installs itself with your options."));
+		float dy = DetTitle(DetailsTop(), Tr("обновление", "update"), Fmt(Tr("Обновляем до %s", "Updating to %s"), (pkg ? "Domain OS " + u.version : "Domain OS Setup " + u.setupVer).c_str()), "", 0);
+		DetPara(dy, pkg ? Tr("Пакет ставится, только если размер и SHA-256 совпадут с подписанным списком. Новый Setup не скачивается.", "The package is installed only when its size and SHA-256 match the signed list. No new Setup is downloaded.")
+		                : Tr("Файл запустится, только если SHA-256 совпадёт с подписанным списком. Новый Setup поставит последнюю Domain OS канала с вашими опциями.", "The file starts only when its SHA-256 matches the signed list. The new Setup then installs the newest Domain OS of the channel with your options."));
 		return;
 	}
-	Frame(side, Tr("ничего не ставится без нажатия", "nothing installs by itself"), busy ? Tr("спрашиваем сайт", "asking the site") : has ? Fmt(Tr("есть %s", "%s is out"), UpdName(u).c_str()) : "");
-	std::string title = busy ? std::string(Tr("Проверяем", "Checking")) : has ? Fmt(Tr("Есть %s", "%s is out"), UpdName(u).c_str()) : !u.error.empty() ? std::string(Tr("Не удалось узнать", "Could not check")) : std::string(Tr("Стоит последняя", "Up to date"));
-	std::string meta = has ? Fmt(Tr("сейчас %s · %.0f МБ · нужна перезагрузка", "now %s · %.0f MB · needs a restart"), now.c_str(), u.size / 1048576) : Fmt(Tr("сейчас %s", "now %s"), now.c_str());
+	Frame(side, Tr("ничего не ставится без нажатия", "nothing installs by itself"), busy ? Tr("спрашиваем сайт", "asking the site") : has ? Fmt(Tr("есть %s", "%s is out"), name.c_str()) : "");
+	std::string title = busy ? std::string(Tr("Проверяем", "Checking")) : sw ? std::string(Tr("Стабильный канал", "Stable channel")) : has ? Fmt(Tr("Есть %s", "%s is out"), name.c_str())
+	                    : !L.error.empty() ? std::string(Tr("Не удалось узнать", "Could not check")) : std::string(Tr("Стоит последняя", "Up to date"));
+	std::string meta = sw ? Fmt(Tr("Domain OS %s поверх тестовой %s · опции прежние", "Domain OS %s over test %s · your options stay"), pk.version.c_str(), now.c_str())
+	                   : self ? Fmt(Tr("сейчас Setup %s · %.0f МБ", "now Setup %s · %.0f MB"), kSetupVer.c_str(), su.size / 1048576)
+	                   : has && pk.url == "embedded" ? Fmt(Tr("сейчас %s · есть у Setup, без загрузки · нужна перезагрузка", "now %s · Setup has it, no download · needs a restart"), now.c_str())
+	                   : has ? Fmt(Tr("сейчас %s · %.0f МБ · нужна перезагрузка", "now %s · %.0f MB · needs a restart"), now.c_str(), pk.size / 1048576) : Fmt(Tr("сейчас %s · Setup %s", "now %s · Setup %s"), now.c_str(), kSetupVer.c_str());
 	float y = Header("", title, meta, &bt);
-	if (has && Button("go", right, bt, Tr("Обновить", "Update"), true, !busy, &l))
+	const bool idle = !busy && !g_afterRunning && !g_pageRun && !g_zipRun;
+	if (has && Button("go", right, bt, sw ? Tr("Перейти", "Switch") : self ? Tr("Обновить Setup", "Update Setup") : Tr("Обновить", "Update"), true, idle, &l))
 	{
 		g_updError.clear();
-		g_updDone = 0, g_updStage = 0, g_updRun = true;
-		std::thread(UpdateRunThread, u).detach();
+		g_selfNote.clear();
+		g_updDone = 0, g_updStage = 0;
+		if (self) { g_updRun = true; std::thread(UpdateRunThread, su).detach(); }
+		else if (pk.version == g_version) { g_tab = Tab::Setup; g_page = Page::Checks; g_autoInstall = true; StartChecks(); }   // the loaded payload is that version
+		else StartPkg(pk, true);
 	}
 	if (has && Button("later", l - S(12), bt, Tr("Не сейчас", "Not now"), false, true, &l)) GoTab(Tab::Check);
 	if (!has && Button("ask", right, bt, Tr("Проверить снова", "Check again"), true, !busy, &l)) StartUpdateCheck();
 	float dy = DetailsTop();
 	if (!has)
 	{
-		Table("uv", y, {{"Domain OS", Fmt(Tr("Версия %s · Setup %s", "Version %s · Setup %s"), now.c_str(), kSetupVer.c_str()), busy ? Tr("проверяем", "checking") : u.error.empty() ? Tr("последняя", "latest") : "?", busy ? "run" : u.error.empty() ? "ok" : "warn"}}, Tr("что", "what"), Tr("состояние", "state"), nullptr);
+		Table("uv", y, {{"Domain OS", Fmt(Tr("Версия %s · Setup %s", "Version %s · Setup %s"), now.c_str(), kSetupVer.c_str()), busy ? Tr("проверяем", "checking") : L.error.empty() ? Tr("последняя", "latest") : "?", busy ? "run" : L.error.empty() ? "ok" : "warn"}}, Tr("что", "what"), Tr("состояние", "state"), nullptr);
 		dy = DetTitle(dy, Tr("обновления", "updates"), "Domain OS " + now, "", 0);
-		dy = DetPara(dy, Tr("Новая версия появится здесь. Без вашего нажатия ничего не скачивается и не ставится.", "A new version shows up here. Nothing is downloaded or installed until you press the button."));
-		if (!u.error.empty() && !busy) DetNote(dy, u.error, true);
-		ChannelBlock(u);
+		dy = DetPara(dy, Tr("Новая версия Domain OS появится здесь и скачается одним пакетом. Без вашего нажатия ничего не скачивается и не ставится.", "A new Domain OS shows up here and comes as one package. Nothing is downloaded or installed until you press the button."));
+		if (!g_selfNote.empty()) dy = DetNote(dy, g_selfNote, false);
+		if (!L.error.empty() && !busy) dy = DetNote(dy, L.error, true);
+		else if (!err.empty()) dy = DetNote(dy, err, true);
+		ChannelBlock(L);
 		return;
 	}
+	const UpdateInfo& u = self ? su : pk;
 	std::vector<Item> v;
 	for (auto& n : u.notes) v.push_back({n[0], n[1], n[2], ""});
+	if (sw && v.empty()) v.push_back({Fmt(Tr("Переход на стабильный канал: Domain OS %s", "Switch to the stable channel: Domain OS %s"), pk.version.c_str()), Tr("Содержимое то же или старше; опции остаются", "Same content or older; your options stay"), "", ""});
 	Table("un", y, v, Tr("что нового", "what is new"), Tr("раздел", "section"), &g_selNote);
 	const int s = std::clamp(g_selNote, 0, std::max(0, (int)v.size() - 1));
-	dy = DetTitle(dy, Tr("что нового", "what is new"), v.empty() ? UpdName(u) : v[s].t, "", 0);
+	dy = DetTitle(dy, Tr("что нового", "what is new"), v.empty() ? name : v[s].t, "", 0);
 	if (!v.empty()) dy = DetPara(dy, v[s].d);
+	if (sw) dy = DetNote(dy, Fmt(Tr("Переход на стабильный канал: Domain OS %s ставится поверх тестовой %s (содержимое то же или старше; опции остаются).", "Switch to the stable channel: install Domain OS %s over test %s (same content or older; your options stay)."), pk.version.c_str(), now.c_str()), false);
 	dy = DetGroup(dy, "");
 	dy = DetKv(dy, Tr("Опции", "Options"), Tr("как сейчас", "as now"));
 	dy = DetKv(dy, Tr("Точка отката", "Saved state"), Tr("прежняя", "the same"));
-	dy = DetKv(dy, "Domain OS", u.version);
-	if (!u.setupVer.empty()) dy = DetKv(dy, "Domain OS Setup", u.setupVer);
-	dy = DetKv(dy, Tr("Канал", "Channel"), u.channel == "test" ? Tr("тестовый", "test") : Tr("основной", "stable"));
-	dy = DetKv(dy, "SHA-256", u.sha256.substr(0, 12) + "...");
+	if (self) dy = DetKv(dy, "Domain OS Setup", su.setupVer);
+	else dy = DetKv(dy, "Domain OS", u.version + (u.url == "embedded" ? Tr(" (есть у Setup)", " (Setup has it)") : ""));
+	dy = DetKv(dy, Tr("Канал", "Channel"), ChannelName(u.channel));
+	if (u.url != "embedded") dy = DetKv(dy, "SHA-256", u.sha256.substr(0, 12) + "...");
 	if (!err.empty()) DetNote(dy + S(8), err, true);
-	ChannelBlock(u);
+	ChannelBlock(L);
 }
 
 void PageUndo()
@@ -3011,6 +3531,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	case WM_INSTALL_ENDED:
 		BlockShutdown(false);
 		return 0;
+	case WM_PKG_READY:
+		OnPkgReady((PkgResult*)lp);
+		return 0;
 	case WM_DESTROY:
 		if (!g_running) DropUnpacked();   // the unpacked scripts go with the window (an install still running keeps them)
 		g_quit = true;
@@ -3036,7 +3559,8 @@ static int SilentMain()
 	HANDLE one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
 	if (!one || GetLastError() == ERROR_ALREADY_EXISTS) { say("Domain OS Setup is already open"); return 2; }
 	if (!LoadPayload() || !LoadPlan()) { say("Setup: " + g_payloadError); return 3; }
-	std::string choice;
+	g_embVer = g_version;
+	std::string choice, channel;
 	int argc = 0;
 	LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
 	bool given = false, bad = false, undo = false;
@@ -3045,6 +3569,8 @@ static int SilentMain()
 		if (!wcscmp(argv[i], L"--silent")) continue;
 		if (!wcscmp(argv[i], L"--undo")) { undo = true; continue; }
 		if (!wcscmp(argv[i], L"--options") && i + 1 < argc) { choice = U(argv[++i]); given = true; }
+		else if (!wcscmp(argv[i], L"--channel") && i + 1 < argc) { channel = U(argv[++i]); if (channel != "stable" && channel != "test") { say("--channel must be stable or test"); bad = true; } }
+		else if ((!wcscmp(argv[i], L"--feed-file") || !wcscmp(argv[i], L"--test-feed-file")) && i + 1 < argc) { (argv[i][2] == L'f' ? g_feedFile : g_testFeedFile) = argv[i + 1]; i++; }
 		else { say("unknown argument: " + U(argv[i])); bad = true; }
 	}
 	if (argv) LocalFree(argv);
@@ -3053,6 +3579,7 @@ static int SilentMain()
 	{
 		// --silent --undo: Undo-DomainOS.ps1 from this Setup's own files; its log goes to the output. 0 complete, 1 not.
 		ReadInstalled();
+		LoadKept();   // the Undo of the installed version when its package is kept
 		ReadUndoInfo();
 		if (!g_undo.there) { say("Undo: there is no saved state (Domain OS is not applied, or was undone)."); return 2; }
 		UndoThread();
@@ -3060,6 +3587,31 @@ static int SilentMain()
 		DropUnpacked();
 		say(g_undoOk ? Fmt("Undone: %d items, 0 failed. Restart Windows.", g_undoItems) : Fmt("Undo is not complete: %d failed (see the lines above).", g_undoFailed));
 		return g_undoOk ? 0 : 1;
+	}
+	ReadInstalled();
+	g_listsOff = channel.empty();   // without --channel: the payload inside, no list is read
+	if (!channel.empty())
+	{
+		// The same choice as the window, for one channel; anything that does not work ends here with nothing changed.
+		g_forceChannel = channel;
+		if (channel == "test" && TesterKey().empty()) { say("--channel test: no tester key is saved (Toolbox settings, or Domain OS Setup, the Update tab). Nothing was changed."); return 4; }
+		Lists L;
+		ReadLists(L);
+		if (!L.stRead) { say("--channel " + channel + ": the stable list could not be read (" + L.error + "). Nothing was changed."); return 4; }
+		if (channel == "test" && L.test != "on") { say("--channel test: the test list could not be read (" + (L.test == "refused" ? std::string("the tester key does not open it") : L.test) + "). Nothing was changed."); return 4; }
+		g_lists = L;
+		LoadKept();   // the installed package: a later one is compared with it, the same one is not downloaded again
+		const UpdateInfo f = ToFetch(L);
+		if (!f.version.empty())
+		{
+			say(Fmt("Loading Domain OS %s (%s channel, %.1f MB)%s", f.version.c_str(), f.channel.c_str(), f.size / 1048576, Switching(L) ? ", the switch back to the stable channel" : ""));
+			auto b = std::make_unique<std::string>();
+			bool emb = false;
+			std::string err;
+			if (FetchPackage(f, *b, emb, err)) UseBytes(std::move(b), f.version, emb ? "embedded" : "download", emb ? kEmbChannel : f.channel, false, nullptr, err);
+			if (!err.empty()) { say("Domain OS " + f.version + " did not load: " + err + ". Nothing was changed."); return 4; }
+		}
+		else say("Domain OS " + g_version + " (" + g_payloadChannel + "): the newest of the " + channel + " channel, nothing to download");
 	}
 	if (given)
 	{
@@ -3077,7 +3629,7 @@ static int SilentMain()
 					if (op.name == o["name"].Str()) { op.on = all || (def ? o["default"].Bool(true) : want.count(op.name) > 0); want.erase(op.name); }
 		if (!all && !def && !want.empty()) { say("unknown option: " + *want.begin()); return 3; }
 	}
-	say("Domain OS Setup " + kSetupVer + ", Domain OS " + g_version);
+	say("Domain OS Setup " + kSetupVer + ", Domain OS " + g_version + " (" + g_payloadChannel + (g_payloadSrc == "embedded" ? ", inside Setup)" : ", package)"));
 	RunChecks();
 	bool stop = false;
 	for (const CheckRow& r : g_checks)
@@ -3122,11 +3674,25 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 		return 0;
 	}
 	if (LoadPayload()) LoadPlan();
+	g_embVer = g_version;
 	g_build = RegStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", L"CurrentBuild");
 	if (const wchar_t* f = wcsstr(cmd, L" --feed-file ")) { g_feedFile = f + 13; g_feedFile = g_feedFile.substr(0, g_feedFile.find(L' ')); }
 	if (const wchar_t* f = wcsstr(cmd, L"--test-feed-file ")) { g_testFeedFile = f + 17; g_testFeedFile = g_testFeedFile.substr(0, g_testFeedFile.find(L' ')); }
 	ReadInstalled();
+	if (g_payloadError.empty()) LoadKept();   // the installed version's files (Check, Undo, Apply) when its package is kept
 	g_autoInstall = wcsstr(cmd, L"--update") != nullptr && g_payloadError.empty();
+	g_selfUpdate = g_autoInstall;
+	{
+		// --update: this is the new Setup, written into Program Files by the one before; it takes the place of
+		// DomainOS-Setup.exe at once. Otherwise a DomainOS-Setup-new.exe left from an update goes.
+		wchar_t self[MAX_PATH];
+		GetModuleFileNameW(nullptr, self, MAX_PATH);
+		const std::wstring next = AppDir() + L"\\Setup\\DomainOS-Setup-new.exe";
+		if (g_selfUpdate)
+			std::thread([] { if (!CopySelf().empty()) SetSetupValue(L"SetupVersion", kSetupVer); }).detach();
+		else if (_wcsicmp(self, next.c_str()) != 0)
+			DeleteFileW(next.c_str());
+	}
 	if (wcsstr(cmd, L"--build-check"))
 	{
 		// Quiet unless Windows was updated since the install and the user has not said "not now" for this build.
@@ -3145,7 +3711,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 		// An older Domain OS is here: this file is its update. Otherwise the window opens with the state of this PC.
 		if (CompareVer(g_installed.empty() ? "0" : g_installed, g_version) == 0 && g_buildFrom.empty()) GoTab(Tab::Check);
 	}
-	if (g_has) StartUpdateCheck();
+	if (g_payloadError.empty()) StartUpdateCheck();   // always: the Setup section offers the newest Domain OS of the channel
 
 	WNDCLASSEXW wc{sizeof wc};
 	wc.style = CS_HREDRAW | CS_VREDRAW;
