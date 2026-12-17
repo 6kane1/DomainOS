@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 760
 summary: "bcdedit /enum {current} показывает один или несколько параметров useplatformclock, useplatformtick, disabledynamictick, tscsyncpolicy."
-sources: ["playbook/Executables/Check-DomainOS.ps1:914"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:915"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ bcdedit /enum {current} показывает один или несколько 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 914. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 915. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "script-results"
 order: 140
 summary: "С опцией приложения Domain OS (Toolbox) установка регистрирует задачу \\DomainScheduler, которая запускает %ProgramFiles%\\Domain OS\\DomainScheduler.exe при входе."
-sources: ["playbook/Executables/Check-DomainOS.ps1:490", "playbook/Executables/Check-DomainOS.ps1:491"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:491", "playbook/Executables/Check-DomainOS.ps1:492"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 490, 491. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 491, 492. Страница создана скриптом `tools/gen-kb.py`.

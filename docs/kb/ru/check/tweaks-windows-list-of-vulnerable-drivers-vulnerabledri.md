@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 630
 summary: "VulnerableDriverBlocklistEnable = 0 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config."
-sources: ["playbook/Executables/Check-DomainOS.ps1:849"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:850"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ VulnerableDriverBlocklistEnable = 0 в HKLM\SYSTEM\CurrentControlSet\Control\CI\
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 849. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 850. Страница создана скриптом `tools/gen-kb.py`.

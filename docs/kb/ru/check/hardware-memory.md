@@ -3,9 +3,9 @@ id: "hardware-memory"
 title: "Сведения о памяти не читаются"
 section: "check"
 area: "hardware-and-stability"
-order: 1050
+order: 1060
 summary: "Win32_PhysicalMemory не прочитался (ошибка в поле found), поэтому модули и скорость памяти не проверены."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1207"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1286"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ Win32_PhysicalMemory не прочитался (ошибка в поле found),
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1207. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1286. Страница создана скриптом `tools/gen-kb.py`.

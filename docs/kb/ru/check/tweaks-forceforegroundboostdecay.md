@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 550
 summary: "ForceForegroundBoostDecay в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel не равен 0."
-sources: ["playbook/Executables/Check-DomainOS.ps1:817"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:818"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ ForceForegroundBoostDecay в HKLM\SYSTEM\CurrentControlSet\Control\Session Manag
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 817. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 818. Страница создана скриптом `tools/gen-kb.py`.

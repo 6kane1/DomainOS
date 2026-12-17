@@ -306,6 +306,42 @@
   "fix_ru": "Память работает медленнее, чем продаётся комплект: обычно в BIOS выключен профиль XMP (Intel) или EXPO (AMD). После включения прогоните тест памяти. Если меньшую скорость вы поставили сами (некоторым платам это нужно с четырьмя модулями), оставьте как есть."
  },
  {
+  "id": "hardware-memory-channels",
+  "title_en": "Memory in single channel",
+  "title_ru": "Память в одном канале",
+  "meaning_en": "Win32_PhysicalMemory lists the memory modules and the slot names the board reports (BankLabel, DeviceLocator, for example \"P0 CHANNEL A\", \"ChannelA-DIMM1\", \"DIMM_A2\"). WARN when a desktop has one module, or when two or more modules all report the same channel: the memory then runs in single channel, with half the bandwidth of two channels. On a laptop or with soldered LPDDR memory one module is INFO; slot names that do not say the channel are INFO with the list, nothing is guessed.",
+  "meaning_ru": "Win32_PhysicalMemory перечисляет модули памяти и имена слотов, которые сообщает плата (BankLabel, DeviceLocator, например «P0 CHANNEL A», «ChannelA-DIMM1», «DIMM_A2»). WARN, если на настольном ПК один модуль или если два и больше модулей сообщают один и тот же канал: память тогда работает в одноканальном режиме, с половиной пропускной способности двух каналов. На ноутбуке или с распаянной памятью LPDDR один модуль показывается как INFO; если имена слотов не говорят канал, это INFO со списком, ничего не угадывается.",
+  "fix_en": "One module: add a second equal module (same kit) in the slots the board manual names for two modules (usually A2 and B2). All modules on one channel: move them to those slots, one module per channel. Then run the check again.",
+  "fix_ru": "Один модуль: добавьте второй такой же модуль (из того же комплекта) в слоты, которые руководство к плате называет для двух модулей (обычно A2 и B2). Все модули в одном канале: переставьте их в эти слоты, по одному модулю на канал. Затем запустите проверку снова."
+ },
+ {
+  "id": "hardware-monitor-connection",
+  "title_en": "Monitor on the built-in graphics",
+  "title_ru": "Монитор на встроенной графике",
+  "meaning_en": "Win32_VideoController shows which graphics adapter drives a display (it reports a current resolution). Here the display runs on the processor's built-in graphics (Intel UHD / Iris / Arc Graphics, AMD Radeon Graphics / Vega) while a graphics card (NVIDIA, AMD Radeon RX, Intel Arc A/B) is in the PC and drives no display. Games then render on the card and every frame is copied to the built-in graphics: more latency, lower FPS. On a laptop this is INFO: its built-in screen runs through the built-in graphics by design (hybrid graphics).",
+  "meaning_ru": "Win32_VideoController показывает, какой видеоадаптер выводит изображение (у него есть текущее разрешение). Здесь изображение идёт через встроенную графику процессора (Intel UHD / Iris / Arc Graphics, AMD Radeon Graphics / Vega), хотя в ПК есть видеокарта (NVIDIA, AMD Radeon RX, Intel Arc A/B), к которой не подключён ни один монитор. Игры тогда рисуются на карте, а каждый кадр копируется во встроенную графику: больше задержка, меньше FPS. На ноутбуке это INFO: его встроенный экран так и подключён через встроенную графику (гибридная графика).",
+  "fix_en": "Connect the monitor to the graphics card's outputs (the ports on the card itself, lower at the back of the case), not to the board's ports next to USB. Then run the check again.",
+  "fix_ru": "Подключите монитор к выходам видеокарты (разъёмы на самой карте, ниже на задней стенке корпуса), а не к разъёмам платы рядом с USB. Затем запустите проверку снова."
+ },
+ {
+  "id": "hardware-laptop-power-mode",
+  "title_en": "Laptop in a power saving mode",
+  "title_ru": "Ноутбук в режиме энергосбережения",
+  "meaning_en": "Checked only when the PC has a battery. Energy saver (battery saver, read from Windows.System.Power.PowerManager) is on, or the Windows power mode is Best power efficiency: plugged in (ActiveOverlayAcPowerScheme) or on battery while running on battery (ActiveOverlayDcPowerScheme), both in HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes. The power mode counts only while the Balanced plan is active. Both lower the processor and graphics clocks. Running on battery right now is a separate INFO line.",
+  "meaning_ru": "Проверяется только при наличии батареи. Включена экономия энергии (режим экономии заряда, читается из Windows.System.Power.PowerManager) или режим питания Windows «Максимальная экономия энергии»: от сети (ActiveOverlayAcPowerScheme) или от батареи, когда ПК сейчас от неё работает (ActiveOverlayDcPowerScheme), оба в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes. Режим питания учитывается только при активной схеме «Сбалансированная». Оба снижают частоты процессора и видеокарты. Работа от батареи прямо сейчас показывается отдельной строкой INFO.",
+  "fix_en": "Settings > System > Power & battery: Power mode Best performance (or Balanced) when plugged in, and Energy saver off while you play. Play plugged in.",
+  "fix_ru": "Параметры > Система > Питание и батарея: режим питания «Максимальная производительность» (или «Сбалансированный») от сети, экономия энергии выключена, пока вы играете. Играйте от сети."
+ },
+ {
+  "id": "hardware-processor-slowdowns-by-firmware-7-days",
+  "title_en": "Processor slowed down by firmware",
+  "title_ru": "Процессор замедлен прошивкой",
+  "meaning_en": "The System log of the last 7 days holds more than 3 reports of Kernel-Processor-Power ID 37 (\"The speed of processor N in group G is being limited by system firmware\"): the firmware held the processor below its full speed, usually because of heat or a power limit. Windows writes one event per processor at once, so reports are counted per minute; up to 3 are INFO (a few at start are normal). ID 35 and 55 (power management features at start) are not counted.",
+  "meaning_ru": "В журнале System за последние 7 дней больше 3 сообщений Kernel-Processor-Power ID 37 («The speed of processor N in group G is being limited by system firmware»): прошивка держала процессор ниже полной частоты, обычно из-за нагрева или ограничения мощности. Windows пишет по событию на каждый процессор сразу, поэтому сообщения считаются по минутам; до 3 это INFO (несколько при запуске нормально). ID 35 и 55 (возможности управления питанием при запуске) не считаются.",
+  "fix_en": "Check cooling: temperatures under load, the cooler mount, paste, case airflow. Check the BIOS power limits (Intel PL1/PL2, AMD PPT/TDC/EDC or Eco mode); on a laptop the maker's quiet or battery mode. Then play a while and run the check again.",
+  "fix_ru": "Проверьте охлаждение: температуры под нагрузкой, крепление кулера, термопасту, продув корпуса. Проверьте ограничения мощности в BIOS (Intel PL1/PL2, AMD PPT/TDC/EDC или Eco mode); на ноутбуке тихий или батарейный режим из программы производителя. Затем поиграйте и запустите проверку снова."
+ },
+ {
   "id": "hardware-pcie-lanes-f",
   "title_en": "Graphics card on fewer PCIe lanes (NVIDIA)",
   "title_ru": "Видеокарта на меньшем числе линий PCIe (NVIDIA)",

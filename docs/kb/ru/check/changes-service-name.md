@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 40
 summary: "Плейбук удаляет эту службу, но её ключ в HKLM\\SYSTEM\\CurrentControlSet\\Services ещё есть."
-sources: ["playbook/Executables/Check-DomainOS.ps1:367"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:368"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 367. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 368. Страница создана скриптом `tools/gen-kb.py`.

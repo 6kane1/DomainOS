@@ -5,7 +5,7 @@ section: "check"
 area: "undo-domain-os"
 order: 280
 summary: "Откат входит в Domain OS Setup: до любых изменений Setup копирует себя в `%ProgramFiles%\\Domain OS\\Setup\\DomainOS-Setup.exe`, и раздел «Откат» работает из этой копии."
-sources: ["playbook/Executables/Check-DomainOS.ps1:570", "playbook/Executables/Check-DomainOS.ps1:572"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:571", "playbook/Executables/Check-DomainOS.ps1:573"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 570, 572. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 571, 573. Страница создана скриптом `tools/gen-kb.py`.

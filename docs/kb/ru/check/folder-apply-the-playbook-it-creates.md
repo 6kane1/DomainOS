@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 170
 summary: "По history.log Domain OS установлен, но папки %ProgramData%\\Domain OS нет."
-sources: ["playbook/Executables/Check-DomainOS.ps1:509"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:510"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 509. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 510. Страница создана скриптом `tools/gen-kb.py`.

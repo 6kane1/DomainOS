@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 490
 summary: "Чтение журналов Application и System на ошибки программ Domain OS не удалось (ошибка в поле found), эта часть не проверена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:750"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:751"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 750. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 751. Страница создана скриптом `tools/gen-kb.py`.

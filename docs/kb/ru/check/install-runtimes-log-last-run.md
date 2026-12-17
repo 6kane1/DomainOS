@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 470
 summary: "В последнем запуске %ProgramData%\\Domain OS\\Logs\\runtimes.log есть строка FAILED: одна из библиотек (Visual C++, DirectX, 7-Zip) не установилась."
-sources: ["playbook/Executables/Check-DomainOS.ps1:737"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:738"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 737. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 738. Страница создана скриптом `tools/gen-kb.py`.

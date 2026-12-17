@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 680
 summary: "EnableSuperfetch в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters равен 0 или больше 3."
-sources: ["playbook/Executables/Check-DomainOS.ps1:873"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:874"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ EnableSuperfetch в HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 873. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 874. Страница создана скриптом `tools/gen-kb.py`.
