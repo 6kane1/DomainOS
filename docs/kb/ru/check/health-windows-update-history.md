@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 860
 summary: "COM-объект Microsoft.Update.AutoUpdate не ответил, поэтому даты последнего поиска и установки обновлений не проверены."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1009"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1013"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ COM-объект Microsoft.Update.AutoUpdate не ответил, поэтому
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1009. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1013. Страница создана скриптом `tools/gen-kb.py`.

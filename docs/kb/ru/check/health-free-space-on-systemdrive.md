@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 890
 summary: "FAIL: на системном диске свободно меньше 5 ГБ."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1038", "playbook/Executables/Check-DomainOS.ps1:1039"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1042", "playbook/Executables/Check-DomainOS.ps1:1043"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ FAIL: обновлениям Windows и играм нужно место: очи
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1038, 1039. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1042, 1043. Страница создана скриптом `tools/gen-kb.py`.

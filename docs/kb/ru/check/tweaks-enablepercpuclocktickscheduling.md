@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 580
 summary: "EnablePerCpuClockTickScheduling = 2 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel."
-sources: ["playbook/Executables/Check-DomainOS.ps1:828"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:829"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ EnablePerCpuClockTickScheduling = 2 в HKLM\SYSTEM\CurrentControlSet\Control\Ses
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 828. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 829. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 250
 summary: "Названный файл или папка внутри %ProgramData%\\Domain OS принадлежит учётной записи, которая не является ни администратором, ни Windows (показан SID)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:540"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:541"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 540. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 541. Страница создана скриптом `tools/gen-kb.py`.

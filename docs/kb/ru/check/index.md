@@ -115,9 +115,13 @@ generated: true
 | Железо и стабильность | [Видеокарта на меньшем числе линий PCIe](kb:check/hardware-pcie-link-name) | WARN |
 | Железо и стабильность | [Линия PCIe не читается](kb:check/hardware-pcie-link-of-the-graphics-card) | WARN |
 | Железо и стабильность | [Resizable BAR выключен (NVIDIA)](kb:check/hardware-resizable-bar-nvidia) | WARN |
+| Железо и стабильность | [Память в одном канале](kb:check/hardware-memory-channels) | WARN |
 | Железо и стабильность | [Память работает ниже номинала](kb:check/hardware-memory-speed) | WARN |
 | Железо и стабильность | [Сведения о памяти не читаются](kb:check/hardware-memory) | WARN |
 | Железо и стабильность | [Аппаратное планирование GPU поддерживается, но выключено](kb:check/hardware-hardware-accelerated-gpu-scheduling-name) | WARN |
+| Железо и стабильность | [Монитор на встроенной графике](kb:check/hardware-monitor-connection) | WARN |
+| Железо и стабильность | [Ноутбук в режиме энергосбережения](kb:check/hardware-laptop-power-mode) | WARN |
+| Железо и стабильность | [Процессор замедлен прошивкой](kb:check/hardware-processor-slowdowns-by-firmware-7-days) | WARN |
 | Domain OS | [Проверка запущена без прав администратора](kb:check/dos-administrator-rights) | FAIL |
 | Domain OS | [expected.json от другой версии плейбука](kb:check/dos-expected-json-belongs-to-this-playbook) | FAIL |
 | Domain OS | [Файл задач изменён после генерации expected.json](kb:check/dos-expected-json-matches-name) | FAIL |

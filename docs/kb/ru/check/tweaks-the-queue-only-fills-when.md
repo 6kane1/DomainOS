@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 610
 summary: "MouseDataQueueSize (mouclass) или KeyboardDataQueueSize (kbdclass) в HKLM\\SYSTEM\\CurrentControlSet\\Services\\<драйвер>\\Parameters задан от 1 до 99."
-sources: ["playbook/Executables/Check-DomainOS.ps1:838"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:839"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ MouseDataQueueSize (mouclass) или KeyboardDataQueueSize (kbdclass) в HKLM\SY
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 838. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 839. Страница создана скриптом `tools/gen-kb.py`.

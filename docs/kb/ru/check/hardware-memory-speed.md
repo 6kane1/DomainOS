@@ -3,9 +3,9 @@ id: "hardware-memory-speed"
 title: "Память работает ниже номинала"
 section: "check"
 area: "hardware-and-stability"
-order: 1040
+order: 1050
 summary: "Настроенная скорость памяти (Win32_PhysicalMemory) больше чем на 100 MT/s ниже номинала комплекта, взятого из скорости модуля или его партномера."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1203"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1282"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1203. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1282. Страница создана скриптом `tools/gen-kb.py`.

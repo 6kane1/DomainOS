@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 260
 summary: "При обходе %ProgramData%\\Domain OS проверка не смогла прочитать права названного элемента (ошибка в поле found)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:541"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:542"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 541. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 542. Страница создана скриптом `tools/gen-kb.py`.
