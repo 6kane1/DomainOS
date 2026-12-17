@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I/sqN0MUNqA/MKYeTzSxQTIrLxhvJ4yPwmHp9c/uRhM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Скачки времени кадра в CS2 и такт 64 Гц: откуда самые медленные кадры | Domain OS</title>
+<meta name="description" content="Замеры на Ryzen 7 7800X3D: худший 1% кадров CS2 идёт с частотой 64.00 Гц. Это последовательная работа главного потока в такт, Windows там почти ничего не добавляет.">
+<meta name="theme-color" content="#08080A">
+<link rel="icon" href="../img/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="256x256" href="../img/icon-256.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preload" href="../fonts/GolosText-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/JetBrainsMono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("dos-ref-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="../site.css?v=252">
+<style>.why{max-width:62ch;font:400 16px/1.65 var(--sans);color:var(--t1)}.why-by{margin-top:12px!important;font:400 13px/1.5 var(--sans);color:var(--t3)}.stamp{display:block;font:400 12px/1.6 var(--sans);color:var(--t3)}.stamp a{color:inherit}.honest>div::before,.mxa .x,.mxa-fn>div::before,.faq summary::before,details.fn summary::before,.fn-tabs button::before,.dg>button::before,.docs-cards b::before,.card h3::before{display:none!important}.honest>div{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important}.mxa-fn>div{grid-template-columns:minmax(0,1fr)!important}.faq summary,details.fn summary{grid-template-columns:minmax(0,1fr) 12px!important}details.fn p{padding-left:16px!important}.faq details>p,.faq details>div{padding-left:0!important}.mxa text{font-size:9px!important}footer nav~.stamp{max-width:1240px;margin:0 auto;padding:8px 24px 16px}@media (max-width:720px){.honest>div{grid-template-columns:minmax(0,1fr)!important}.honest>div p{grid-column:1!important}footer nav~.stamp{padding:8px 16px 16px}}</style>
+<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/guide-cs2-64-tick.html">
+<link rel="alternate" hreflang="en" href="https://6kane1.github.io/DomainOS/guide-cs2-64-tick.html">
+<link rel="alternate" hreflang="ru" href="https://6kane1.github.io/DomainOS/ru/guide-cs2-64-tick.html">
+<link rel="alternate" hreflang="x-default" href="https://6kane1.github.io/DomainOS/guide-cs2-64-tick.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Domain OS">
+<meta property="og:title" content="Скачки времени кадра в CS2 и такт 64 Гц: откуда самые медленные кадры | Domain OS">
+<meta property="og:description" content="Замеры на Ryzen 7 7800X3D: худший 1% кадров CS2 идёт с частотой 64.00 Гц. Это последовательная работа главного потока в такт, Windows там почти ничего не добавляет.">
+<meta property="og:url" content="https://6kane1.github.io/DomainOS/ru/guide-cs2-64-tick.html">
+<meta property="og:image" content="https://6kane1.github.io/DomainOS/img/og-ru.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+</head><body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
+    <span class="status">ГАЙДЫ</span>
+    <nav class="nav" aria-label="Страницы"><a href="index.html">Главная</a><a href="install.html">Установка</a><a href="changes.html">Что меняется</a><a href="scheduler.html">Toolbox</a><a href="support.html">Услуги</a><a href="reviews.html">Отзывы</a><a href="docs.html" aria-current="page">Документация</a></nav>
+    <a class="dc" href="https://discord.gg/wBGsV7WEpm" rel="noopener" aria-label="Наш Discord-сервер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0L8.8 4a16.5 16.5 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.8 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a11.9 11.9 0 0 0 10.8 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.5-4.3-.8-8.1-3.2-11.4zM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg><span>Discord</span></a>
+    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
+    <a class="lang" href="../guide-cs2-64-tick.html" hreflang="en" lang="en">EN</a>
+    <a class="btn main small" href="download.html">Скачать</a>
+  </div>
+  <div class="subnav"><div class="wrap"><span>НА СТРАНИЦЕ</span><a href="#guide">Гайд</a></div></div>
+  <i class="progress" aria-hidden="true"></i>
+</header>
+<main>
+<style>
+/* undo / measure / changelog pages */
+.xp{max-width:78ch}
+table.gt{border-collapse:collapse;margin:10px 0 14px;font-size:14px}
+table.gt th,table.gt td{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--hair, rgba(255,255,255,.08))}
+table.gt th{font-weight:600}
+.xp h3{margin:28px 0 8px;font-size:16px}
+.xp p,.xp li{line-height:1.6;font-size:14px}
+.xp ul,.xp ol{padding-left:1.2em;margin:6px 0 12px}
+.xp li{margin:4px 0}
+.xp li::marker{color:var(--t4)}
+.xp pre{overflow-x:auto;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--field);font:400 12px/1.6 var(--mono);color:var(--t1)}
+.xp .warn{padding:10px 12px;border:1px solid var(--line2);border-radius:4px;background:var(--field);margin:12px 0;font-size:13.5px}
+.ver{border-top:1px solid var(--line);padding:16px 0 8px;margin:0}
+.ver h3{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;font:400 16px var(--mono);letter-spacing:-.01em}
+.ver h3 small{font:400 11px var(--mono);letter-spacing:0;text-transform:none;color:var(--t3)}
+.ver .now{font:500 11px/1.2 var(--mono);letter-spacing:0;text-transform:none;padding:2px 5px;border:1px solid var(--edge);border-radius:4px;color:var(--t1)}
+.ver ul{margin:6px 0 0}
+</style><section class="sec" id="guide"><div class="wrap"><div class="sh"><h2>Скачки времени кадра в CS2 и такт 64 Гц: откуда самые медленные кадры</h2><p>Замеры на Ryzen 7 7800X3D: худший 1% кадров CS2 идёт с частотой 64.00 Гц. Это последовательная работа главного потока в такт, Windows там почти ничего не добавляет.</p></div><div class="xp">
+<p><b>Коротко.</b> На ПК автора самые медленные кадры CS2 не случайны: кадры длиннее 1.4 медианы идут с частотой 64.00 Гц во всех 15 прогонах. Это кадры, в которых идёт такт игры (64 tick). Такт это последовательная работа главного потока MainThrd, 0.32-0.39 мс сверху обычного кадра. Windows в этот момент ничего заметного не добавляет: главный поток ждёт ядро так же коротко, как вне такта. Приоритеты, маски ядер и перенос прерываний эту работу не сокращают.</p>
+<h3>Метод</h3>
+<ul>
+<li>ПК: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2 (ядро 26300.10248), CS2 без ограничения FPS, примерно 740-890 FPS.</li>
+<li>15 прогонов DomainSchedTest (13.12.2026): время каждого кадра длиннее 1.4 медианы проверено на период.</li>
+<li>Две записи ядра WPR по 27 с (11.12.2026): что делает каждый поток вокруг такта и сколько главный поток ждёт ядро.</li>
+<li>Один отчёт VProf из консоли CS2 на карте FPS Benchmark (локальный сервер, один прогон).</li>
+</ul>
+<h3>Числа</h3>
+<table class="gt"><tr><th>Показатель</th><th>Значение</th></tr>
+<tr><td>Период медленных кадров</td><td>64.00 Гц, 15 из 15 прогонов</td></tr>
+<tr><td>Доля всех кадров в окне в четверть такта</td><td>23%</td></tr>
+<tr><td>Доля худшего 1% в этом окне</td><td>86%</td></tr>
+<tr><td>Доля худших 0.1% в этом окне</td><td>45%</td></tr>
+<tr><td>Добавочная последовательная работа MainThrd в такт</td><td>0.32-0.39 мс</td></tr>
+<tr><td>Работа GlobPool на отрезок 0.49 мс, обычно / в такт</td><td>1.48 / 0.96 мс</td></tr>
+<tr><td>Работа потока драйвера видеокарты на отрезок, обычно / в такт</td><td>0.31 / 0.20 мс</td></tr>
+<tr><td>Ожидание ядра MainThrd в такт, p99</td><td>3.5 мкс (вне такта то же)</td></tr>
+<tr><td>Server Simulation на такт, VProf, локальный сервер</td><td>1.00 мс</td></tr>
+</table>
+<p>Примерно на 1 мс такта рабочие потоки GlobPool и поток драйвера видеокарты простаивают: им нечего делать, пока главный поток не закончит свою часть. Поэтому кадр с тактом длиннее, и поэтому с ним ничего не делает планировщик Windows: ждать ядро там некому.</p>
+<p><b>Локальный сервер и онлайн.</b> С ботами и на карте benchmark симуляция сервера идёт в том же процессе, и по VProf это около 1.0 мс на такт, самая большая часть. На онлайн-сервере этой части в клиенте нет, поэтому числа из игры с ботами нельзя напрямую переносить на матчи.</p>
+<h3>Что не измерено</h3>
+<ul>
+<li>Один ПК. Насколько такт короче на другом процессоре или с более быстрой памятью, не измерено, хотя сократить последовательную работу могут только скорость одного ядра и памяти.</li>
+<li>Какие из 15 прогонов были с ботами, а какие онлайн, не записано.</li>
+<li>VProf снят один раз и только на локальном сервере.</li>
+</ul>
+<h3>Как повторить</h3>
+<p>Запись через Windows Performance Recorder (входит в Windows), разбор файла в DomainSchedTest. Терминал администратора, папка SchedTest, одно и то же место в игре каждый раз:</p>
+<pre>Start-Sleep 10; wpr -start .\DomainOS-Scheduler-Frames.wprp -filemode; Start-Sleep 35; wpr -stop .\base1.etl
+.\DomainSchedTest.exe --etl .\base1.etl --mode game --process cs2 --hz 240 --label "base" --out C:\SchedTest\results --yes</pre>
+<p>Три прогона на вариант (лучше пять), поровну в каждом, варианты по очереди. Первые 5 секунд записи не считаются. Подробно в базе знаний: <a href="kb/guides/measure-yourself.html">Замер своими руками</a>. DomainSchedTest выдаёт владелец проекта на сессиях настройки.</p>
+<p>Затем постройте время кадров по времени записи и посмотрите, повторяются ли самые долгие кадры через 15.6 мс (1/64 с). В Deathmatch не забудьте про смерти: каждая даёт пару длинных кадров, см. <a href="guide-cs2-death-stutter.html">разбор рывков</a>.</p>
+<h3>Ещё по теме</h3>
+<ul><li><a href="kb/research/cs2-tick-64hz.html">Медленные кадры CS2 и такт 64 Гц</a>: полная запись исследования с ограничениями.</li>
+<li><a href="kb/research/cs2-death-respawn-hitches.html">Рывки при смерти и возрождении</a>.</li>
+<li><a href="guide-1-percent-low.html">1% low и 0.1% low</a>.</li></ul><h3>Другие гайды</h3><ul><li><a href="guide-cs2-stutter.html">Фризы и микрофризы в CS2: откуда берутся и как найти свою причину</a></li><li><a href="guide-1-percent-low.html">1% low и 0.1% low: что это и почему средний FPS обманывает</a></li><li><a href="guide-dpc-latency.html">DPC и прерывания: как драйверы мешают игре и что с этим делать</a></li><li><a href="guide-cs2-death-stutter.html">Почему CS2 дёргается: разбор каждого кадра и каждого ожидания потока</a></li><li><a href="guide-thread-waits.html">Кто мешает потокам игры: как мы это ищем</a></li><li><a href="guide-fortnite-valorant.html">Fortnite и VALORANT в Toolbox 2.0.2: что проверено</a></li><li><b><a href="guide-cs2-64-tick.html">Скачки времени кадра в CS2 и такт 64 Гц: откуда самые медленные кадры</a></b></li><li><a href="guide-fullscreen-optimizations.html">Отключать ли оптимизацию во весь экран для CS2: что показывает PresentMon</a></li><li><a href="guide-nvidia-driver-cs2.html">Лучший драйвер NVIDIA для 1% low в CS2: как честно сравнить версии</a></li><li><a href="guide-vbs-hvci-gaming-cost.html">Целостность памяти (HVCI) и FPS: сколько стоит гипервизор в CS2</a></li></ul></div></div></section></main>
+<footer><div class="wrap"><span>DOMAIN OS 2.5.2 · © 2026 · ALL RIGHTS RESERVED</span><a href="scheduler.html">Domain OS Toolbox</a><a href="guides.html">Гайды</a><a href="kb/index.html">База знаний</a><a href="faq.html">Вопросы</a><a href="undo.html">Откат</a><a href="reviews.html">Отзывы</a><a href="changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../guide-cs2-64-tick.html" hreflang="en">English</a><span>Версия 2.5.2 с Toolbox 2.1.2 ставится через Domain OS Setup 1.0.0. Установка, обновление и откат прогоняются на Windows-раннере перед выпуском. Setup новый, ПК бывают разные: сообщайте, что ломается.</span><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и разработчик AerialOS, внёсший очень большой вклад в этот проект.</span><span class="stamp">Страница обновлена 17.12.2026. <a href="https://github.com/6kane1/DomainOS">Исходный код</a>, <a href="changelog.html">список изменений</a></span></div></footer>
+<script src="../site.js?v=252"></script>
+</body></html>
