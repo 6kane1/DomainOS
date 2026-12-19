@@ -4,7 +4,7 @@ title: What gets in the way of game threads
 section: guides
 order: 50
 summary: How a Windows Performance Recorder recording, a DomainSchedTest report and a check in MXA show who held the core while a game thread waited.
-sources: [https://6kane1.github.io/DomainOS/guide-thread-waits.html]
+sources: [https://domainos.dev/guide-thread-waits.html]
 ---
 ## The method
 

@@ -4,7 +4,7 @@ title: Measure it yourself
 section: guides
 order: 80
 summary: How to record a fair A/B comparison with WPR and DomainSchedTest, and how to read the result.
-sources: [https://6kane1.github.io/DomainOS/measure.html, DomainSchedTest/kit/README.txt, https://6kane1.github.io/DomainOS/guide-thread-waits.html]
+sources: [https://domainos.dev/measure.html, DomainSchedTest/kit/README.txt, https://domainos.dev/guide-thread-waits.html]
 ---
 ## Rules for a fair comparison
 

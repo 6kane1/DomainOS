@@ -4,7 +4,7 @@ title: Прерывания вручную
 section: guides
 order: 70
 summary: Как самому выбрать ядро для прерываний устройства в инструменте Toolbox «Прерывания», проверить результат и откатить его.
-sources: [toolbox/README.ru.md, "research notes MYSH-ot-USB-do-igry-2026-12-13.txt (not published)", "research notes ITOG-chto-dobavit-i-testirovat.md (not published)", "author's measurement notes (not published)", https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html]
+sources: [toolbox/README.ru.md, "research notes MYSH-ot-USB-do-igry-2026-12-13.txt (not published)", "research notes ITOG-chto-dobavit-i-testirovat.md (not published)", "author's measurement notes (not published)", https://domainos.dev/ru/guide-cs2-death-stutter.html]
 ---
 ## Правило
 

@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 GUILD = '1572225088340889802'
 CHANNEL = '1572635221029945365'
 REPO = '6kane1/DomainOS'
-SITE = 'https://6kane1.github.io/DomainOS/'
+SITE = 'https://domainos.dev/'
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOKEN = os.environ.get('DISCORD_TOKEN', '').strip()
 GH_TOKEN = os.environ.get('GH_TOKEN', '').strip()       # the workflow's token, read-only (actions: read)
@@ -146,7 +146,7 @@ def card(f):
     dot = OK if ok else WARN
     d.ellipse([816 * S, 372 * S, 836 * S, 392 * S], fill=dot)
     d.text((852 * S, 362 * S), ('online' if ok else 'not responding') + ' · ' + ('работает' if ok else 'не отвечает'), font=mid, fill=FG if ok else WARN)
-    d.text((816 * S, 414 * S), '6kane1.github.io/DomainOS', font=small, fill=DIM)
+    d.text((816 * S, 414 * S), 'domainos.dev', font=small, fill=DIM)
     b = f.get('bot')
     if b == 'now': bt, bc = 'bot · checking now · бот проверяет', OK
     elif b:

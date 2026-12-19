@@ -4,7 +4,7 @@ title: Panorama UI work in CS2 long frames
 section: research
 order: 40
 summary: What the CS2 main thread is doing during long frames, and whether drivers or thread waits explain them.
-sources: ["author's measurement notes (not published)", https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html]
+sources: ["author's measurement notes (not published)", https://domainos.dev/guide-cs2-death-stutter.html]
 ---
 ## Question
 

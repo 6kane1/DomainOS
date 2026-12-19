@@ -4,7 +4,7 @@ title: Visible CS2 hitches in deathmatch
 section: research
 order: 20
 summary: Where the visible hitches in CS2 deathmatch come from and whether Windows, the driver or the hardware can remove them.
-sources: ["author's measurement notes (not published)", https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html]
+sources: ["author's measurement notes (not published)", https://domainos.dev/guide-cs2-death-stutter.html]
 ---
 ## Question
 

@@ -4,7 +4,7 @@ title: Interrupts by hand
 section: guides
 order: 70
 summary: How to choose a core for a device's interrupts yourself with the Toolbox Interrupts tool, check the result and undo it.
-sources: [toolbox/README.md, "research notes MYSH-ot-USB-do-igry-2026-12-13.txt (not published)", "research notes ITOG-chto-dobavit-i-testirovat.md (not published)", "author's measurement notes (not published)", https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html]
+sources: [toolbox/README.md, "research notes MYSH-ot-USB-do-igry-2026-12-13.txt (not published)", "research notes ITOG-chto-dobavit-i-testirovat.md (not published)", "author's measurement notes (not published)", https://domainos.dev/guide-cs2-death-stutter.html]
 ---
 ## The rule
 

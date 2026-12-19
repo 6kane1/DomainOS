@@ -4,7 +4,7 @@ title: Fortnite и VALORANT в Toolbox 2.0.2
 section: guides
 order: 60
 summary: Как устроена маска ядер Toolbox для игр под Easy Anti-Cheat и Vanguard, что показали записи автора и что не измерено.
-sources: [https://6kane1.github.io/DomainOS/ru/guide-fortnite-valorant.html]
+sources: [https://domainos.dev/ru/guide-fortnite-valorant.html]
 ---
 ## Что это
 

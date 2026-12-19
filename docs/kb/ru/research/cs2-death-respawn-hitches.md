@@ -4,7 +4,7 @@ title: Видимые рывки CS2 в Deathmatch
 section: research
 order: 20
 summary: Откуда берутся видимые рывки в Deathmatch CS2 и могут ли их убрать Windows, драйвер или железо.
-sources: ["author's measurement notes (not published)", https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html]
+sources: ["author's measurement notes (not published)", https://domainos.dev/ru/guide-cs2-death-stutter.html]
 ---
 ## Вопрос
 

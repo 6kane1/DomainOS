@@ -4,7 +4,7 @@ title: Fortnite and VALORANT in Toolbox 2.0.2
 section: guides
 order: 60
 summary: How the Toolbox core mask for games under Easy Anti-Cheat and Vanguard works, what the author's recordings showed and what was not measured.
-sources: [https://6kane1.github.io/DomainOS/guide-fortnite-valorant.html]
+sources: [https://domainos.dev/guide-fortnite-valorant.html]
 ---
 ## What it is
 
