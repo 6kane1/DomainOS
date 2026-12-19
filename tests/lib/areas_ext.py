@@ -371,6 +371,7 @@ def area_J(R, ctx):
                 probs.append(f'line {line}: <{tag} {attr}="{u}"> -> {os.path.relpath(target, site)} does not exist')
         R.check(J, f'{relp}: every local href/src resolves to a file', probs)
     # Payment links and outside links (2026-12-01, threat T10 in THREATMODEL.md): the site is only a pointer to where money
+    # 19.12.2026: the site moved to its own domain domainos.dev (the github.io address redirects there).
     # goes, so every payment link must be EXACTLY one of ours, and outside links may only go to known places. A changed
     # or added payment link, or a link to an unknown host (for example a different download), fails the build.
     PAYMENT = {'https://buy.stripe.com/14A6oAdlL42H3zUcXBeZ201', 'https://buy.stripe.com/eVq6oAftTfLp2vQg9NeZ203',
@@ -378,7 +379,7 @@ def area_J(R, ctx):
                'https://ko-fi.com/domainos'}
     pay_rx = re.compile(r'(stripe\.com|ko-fi\.com|paypal|boosty|patreon|donationalerts|yoomoney|qiwi|buymeacoffee|liberapay|opencollective)', re.I)
     ALLOWED = [  # host, path must start with one of these (empty = any path on that host)
-        ('6kane1.github.io', ('/DomainOS',)), ('github.com', ('/6kane1/DomainOS',)), ('discord.gg', ('/wBGsV7WEpm',)),
+        ('domainos.dev', ('',)), ('6kane1.github.io', ('/DomainOS',)), ('github.com', ('/6kane1/DomainOS',)), ('discord.gg', ('/wBGsV7WEpm',)),
         ('discord.com', ('/users/528659324193734659',)), ('ameliorated.io', ('',)), ('rufus.ie', ('',)),
         ('www.microsoft.com', ('/software-download', '/ru-ru/software-download')), ('learn.microsoft.com', ('',)),
         ('buy.stripe.com', ('',)), ('ko-fi.com', ('/domainos',)),
@@ -437,7 +438,7 @@ def area_J(R, ctx):
         def stable(f=f):
             d = json.load(open(f, encoding='utf-8'))
             probs = []
-            assert set(d) <= {'toolbox', 'playbook', 'tables'} and d, f'unexpected keys {list(d)}'
+            assert set(d) <= {'toolbox', 'playbook', 'tables', 'setup'} and d, f'unexpected keys {list(d)}'
             for k, v in d.items():
                 if k == 'tables':
                     continue
