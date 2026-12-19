@@ -4,7 +4,7 @@
 <title>Размещение прерываний и маска игры в CS2 | Domain OS База знаний</title>
 <meta name="description" content="Что происходит с ожиданиями потоков CS2 и с кадрами, когда прерывания видеокарты переходят на ядра игры, с маской и без неё.">
 <meta name="theme-color" content="#08080A">
-<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/research/cs2-interrupt-layout.html">
+<link rel="canonical" href="https://domainos.dev/ru/kb/research/cs2-interrupt-layout.html">
 <link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -43,7 +43,7 @@
 <ul><li>Прерывания видеокарты на ядрах игры подняли ожидания игры примерно в 30 раз. Маска, которая уводит игру с этих ядер, возвращает большую часть назад.</li><li>Лучшие ожидания дали одно ядро прерываний для видеокарты и USB и маска без ровно этого логического процессора. Если убрать из маски больше CPU, 15 с лишним потоков игры с одинаковым приоритетом начинают ждать друг друга.</li><li>Кадры за ожиданиями не пошли. Вечернее падение до 728 / 441 / 281 дали MSAA 2x и шум матча: та же раскладка без MSAA дала 825 / 523 / 350, вровень с предыдущим днём в пределах разброса.</li><li>На этом ПК раскладка остаётся: видеокарта и USB на CPU 14, маска игры без 14.</li></ul>
 <h2 id="ограничения">Ограничения</h2>
 <ul><li>Один ПК с одним L3. В одном сравнении смешаны записи WPR и живые замеры SchedTest, а для варианта без маски не было замера исходной раскладки в тот же день, поэтому сравнение кадров нечистое; сравнение ожиданий корректно.</li><li>Третью раскладку (видеокарта на 14, USB 10, звук 2, сеть 12) владелец ПК оценил как худшую, но её файлы не разбирались.</li><li>Прерывания назначает только сам пользователь, см. <a href="../guides/interrupts-by-hand.html">Прерывания вручную</a>.</li></ul>
-<details class="kb-src"><summary>Источники</summary><ul><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)</code></li><li><code>https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html</code></li></ul></details>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)</code></li><li><code>https://domainos.dev/ru/guide-cs2-death-stutter.html</code></li></ul></details>
 <nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-panorama-hitches.html"><small>Назад</small>Работа интерфейса Panorama в долгих кадрах CS2</a><a class="n" href="mouse-path-dwm.html"><small>Дальше</small>Путь мыши от USB до CS2</a></nav>
 </article></main>
 <footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/research/cs2-interrupt-layout.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>

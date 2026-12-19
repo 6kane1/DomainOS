@@ -4,7 +4,7 @@
 <title>Measure it yourself | Domain OS Knowledge base</title>
 <meta name="description" content="How to record a fair A/B comparison with WPR and DomainSchedTest, and how to read the result.">
 <meta name="theme-color" content="#08080A">
-<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/guides/measure-yourself.html">
+<link rel="canonical" href="https://domainos.dev/kb/guides/measure-yourself.html">
 <link rel="icon" href="../../img/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -56,7 +56,7 @@ Start-Sleep 10; wpr -start .\DomainOS-Smoothness.wprp -filemode; Start-Sleep 60;
 <ul><li>Means and ranges of average FPS, 1% low and 0.1% low per variant. Overlapping ranges mean no proven difference.</li><li>Thread waits: p99.9 of the game's waits and waits over 20 us per second. Short waits with stutters still present point to the GPU or the game, not Windows.</li><li>Frames are measured at the game's present calls, not at the display; lows by present are a little more pessimistic than what the screen shows.</li></ul>
 <h2 id="privacy">Privacy</h2>
 <p>Do not post the <code>.etl</code> file: it shows the names of your programs. Only the results folder is needed for a report.</p>
-<details class="kb-src"><summary>Sources</summary><ul><li><code>https://6kane1.github.io/DomainOS/measure.html</code></li><li><code>DomainSchedTest/kit/README.txt</code></li><li><code>https://6kane1.github.io/DomainOS/guide-thread-waits.html</code></li></ul></details>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>https://domainos.dev/measure.html</code></li><li><code>DomainSchedTest/kit/README.txt</code></li><li><code>https://domainos.dev/guide-thread-waits.html</code></li></ul></details>
 <nav class="kb-pn" aria-label="prev next"><a class="p" href="interrupts-by-hand.html"><small>Previous</small>Interrupts by hand</a><span></span></nav>
 </article></main>
 <footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/guides/measure-yourself.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>

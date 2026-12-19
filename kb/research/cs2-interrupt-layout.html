@@ -4,7 +4,7 @@
 <title>Interrupt layouts and the game mask in CS2 | Domain OS Knowledge base</title>
 <meta name="description" content="What happens to CS2 thread waits and frames when the GPU interrupts move onto cores the game uses, with and without a game mask.">
 <meta name="theme-color" content="#08080A">
-<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/research/cs2-interrupt-layout.html">
+<link rel="canonical" href="https://domainos.dev/kb/research/cs2-interrupt-layout.html">
 <link rel="icon" href="../../img/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -43,7 +43,7 @@
 <ul><li>Putting the GPU interrupts on cores the game uses raised the game's waits about 30 times. A mask that keeps the game off those cores brings most of it back.</li><li>The best waits came from one interrupt core for GPU and USB and a mask without exactly that logical CPU. Removing more CPUs from the mask makes the game's 15+ equal-priority threads wait for each other.</li><li>Frames did not follow the waits. The evening drop to 728 / 441 / 281 was 2x MSAA plus match noise: the same layout without MSAA gave 825 / 523 / 350, equal to the day before within the spread.</li><li>The layout on this PC stays: GPU and USB on CPU 14, game mask without 14.</li></ul>
 <h2 id="limits">Limits</h2>
 <ul><li>One PC with one L3. Recordings with WPR and live SchedTest were mixed in one comparison, and there was no same-day baseline for the no-mask run, so the frame numbers are not a clean comparison; the wait numbers are.</li><li>A third layout (GPU on 14, USB 10, audio 2, network 12) was judged worse by the PC owner, but its files were not analysed.</li><li>Interrupt placement is done by the user only, see <a href="../guides/interrupts-by-hand.html">Interrupts by hand</a>.</li></ul>
-<details class="kb-src"><summary>Sources</summary><ul><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)</code></li><li><code>https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html</code></li></ul></details>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>author&#x27;s measurement notes (not published)</code></li><li><code>research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)</code></li><li><code>https://domainos.dev/guide-cs2-death-stutter.html</code></li></ul></details>
 <nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-panorama-hitches.html"><small>Previous</small>Panorama UI work in CS2 long frames</a><a class="n" href="mouse-path-dwm.html"><small>Next</small>The mouse path from USB to CS2</a></nav>
 </article></main>
 <footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/research/cs2-interrupt-layout.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>

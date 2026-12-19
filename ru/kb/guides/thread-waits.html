@@ -4,7 +4,7 @@
 <title>Кто мешает потокам игры | Domain OS База знаний</title>
 <meta name="description" content="Как запись Windows Performance Recorder, отчёт DomainSchedTest и проверка в MXA показывают, кто занимал ядро, пока поток игры ждал.">
 <meta name="theme-color" content="#08080A">
-<link rel="canonical" href="https://6kane1.github.io/DomainOS/ru/kb/guides/thread-waits.html">
+<link rel="canonical" href="https://domainos.dev/ru/kb/guides/thread-waits.html">
 <link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../../../img/favicon.svg">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -43,7 +43,7 @@
 <h2 id="что-этим-уже-нашли">Что этим уже нашли</h2>
 <ul><li>Драйвер видеокарты на одном логическом процессоре в CS2, см. <a href="cs2-death-stutter.html">Почему CS2 дёргается</a>.</li><li>Что осталось после маски: сетевой драйвер tcpip.sys на разных ядрах примерно раз в полсекунды, USB на ядре 12 около 1000 раз в секунду (опрос мыши), потоки самой игры. Закрытие программы для маршрутизации сетевого трафика ожидания от сети не убрало.</li><li>В Fortnite и VALORANT игра сама ставит главному потоку приоритет 16, выше, чем умеет Toolbox, поэтому менять приоритеты там бессмысленно.</li><li>Рывки, которые совпали с ожиданиями, отчёт отмечает. В этих замерах таких почти не было.</li></ul>
 <p>DomainSchedTest выдаёт владелец проекта на сессиях настройки. Команды и правила честного сравнения в статье <a href="measure-yourself.html">Как мерить самому</a>.</p>
-<details class="kb-src"><summary>Источники</summary><ul><li><code>https://6kane1.github.io/DomainOS/ru/guide-thread-waits.html</code></li></ul></details>
+<details class="kb-src"><summary>Источники</summary><ul><li><code>https://domainos.dev/ru/guide-thread-waits.html</code></li></ul></details>
 <nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-death-stutter.html"><small>Назад</small>Почему CS2 дёргается, разбор по кадрам</a><a class="n" href="fortnite-valorant.html"><small>Дальше</small>Fortnite и VALORANT в Toolbox 2.0.2</a></nav>
 </article></main>
 <footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../../ru/scheduler.html">Domain OS Toolbox</a><a href="../../../ru/guides.html">Гайды</a><a href="../../../ru/faq.html">Вопросы</a><a href="../../../ru/undo.html">Откат</a><a href="../../../ru/changelog.html">Версии</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../../kb/guides/thread-waits.html">English</a><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS, внёсший очень большой вклад в проект.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Исходный код</a></span></div></footer>

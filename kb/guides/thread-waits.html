@@ -4,7 +4,7 @@
 <title>What gets in the way of game threads | Domain OS Knowledge base</title>
 <meta name="description" content="How a Windows Performance Recorder recording, a DomainSchedTest report and a check in MXA show who held the core while a game thread waited.">
 <meta name="theme-color" content="#08080A">
-<link rel="canonical" href="https://6kane1.github.io/DomainOS/kb/guides/thread-waits.html">
+<link rel="canonical" href="https://domainos.dev/kb/guides/thread-waits.html">
 <link rel="icon" href="../../img/favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="../../img/favicon.svg">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -43,7 +43,7 @@
 <h2 id="what-it-has-found-so-far">What it has found so far</h2>
 <ul><li>The graphics driver on one logical CPU in CS2, see <a href="cs2-death-stutter.html">Why CS2 stutters</a>.</li><li>What is left after the mask: the network driver tcpip.sys on various cores about every half second, USB on core 12 about 1000 times a second (mouse polling), and the game's own threads. Closing a network routing program did not remove the network waits.</li><li>In Fortnite and VALORANT the game itself gives the main thread priority 16, higher than Toolbox can set, so changing priorities there is pointless.</li><li>The report marks stutters that match a wait. In these measurements there were almost none.</li></ul>
 <p>DomainSchedTest is provided by the owner during tuning sessions. The commands and the rules of a fair comparison are in <a href="measure-yourself.html">Measure it yourself</a>.</p>
-<details class="kb-src"><summary>Sources</summary><ul><li><code>https://6kane1.github.io/DomainOS/guide-thread-waits.html</code></li></ul></details>
+<details class="kb-src"><summary>Sources</summary><ul><li><code>https://domainos.dev/guide-thread-waits.html</code></li></ul></details>
 <nav class="kb-pn" aria-label="prev next"><a class="p" href="cs2-death-stutter.html"><small>Previous</small>Why CS2 stutters, measured frame by frame</a><a class="n" href="fortnite-valorant.html"><small>Next</small>Fortnite and VALORANT in Toolbox 2.0.2</a></nav>
 </article></main>
 <footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="../../scheduler.html">Domain OS Toolbox</a><a href="../../guides.html">Guides</a><a href="../../faq.html">FAQ</a><a href="../../undo.html">Undo</a><a href="../../changelog.html">Versions</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../../ru/kb/guides/thread-waits.html">Русский</a><span>Team: 6kane1 (author and developer) and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS, who made a very large contribution to this project.</span><span class="stamp"><a href="https://github.com/6kane1/DomainOS">Source code</a></span></div></footer>
