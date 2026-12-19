@@ -4,7 +4,7 @@ title: DPC latency and interrupts
 section: guides
 order: 30
 summary: What DPCs and ISRs are, why driver work on the game's core causes stutters and how to see it.
-sources: [https://6kane1.github.io/DomainOS/guide-dpc-latency.html]
+sources: [https://domainos.dev/guide-dpc-latency.html]
 ---
 ## What a DPC and an ISR are
 

@@ -4,7 +4,7 @@ title: Работа интерфейса Panorama в долгих кадрах C
 section: research
 order: 40
 summary: Чем занят главный поток CS2 во время долгих кадров и объясняют ли их драйверы или ожидания потоков.
-sources: ["author's measurement notes (not published)", https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html]
+sources: ["author's measurement notes (not published)", https://domainos.dev/ru/guide-cs2-death-stutter.html]
 ---
 ## Вопрос
 

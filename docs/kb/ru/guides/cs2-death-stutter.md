@@ -4,7 +4,7 @@ title: Почему CS2 дёргается, разбор по кадрам
 section: guides
 order: 40
 summary: "Замеры автора на Ryzen 7 7800X3D с проверкой в MXA: драйвер видеокарты на одном ядре, маска без него, рывки при смерти и возрождении, ограничение FPS."
-sources: [https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html]
+sources: [https://domainos.dev/ru/guide-cs2-death-stutter.html]
 ---
 ## Кто и как мерил
 

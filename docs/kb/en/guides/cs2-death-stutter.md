@@ -4,7 +4,7 @@ title: Why CS2 stutters, measured frame by frame
 section: guides
 order: 40
 summary: "The author's measurements on a Ryzen 7 7800X3D, checked in MXA: the graphics driver on one core, a mask without it, stutters at death and respawn, an FPS cap."
-sources: [https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html]
+sources: [https://domainos.dev/guide-cs2-death-stutter.html]
 ---
 ## Who measured and how
 

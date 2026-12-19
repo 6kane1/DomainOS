@@ -4,7 +4,7 @@ title: Ограничение FPS в CS2
 section: research
 order: 100
 summary: Делает ли ограничение FPS в игре или в драйвере чуть ниже свободного FPS кадры CS2 ровнее на ПК, который упирается в видеокарту.
-sources: [https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html, "author's measurement notes (not published)"]
+sources: [https://domainos.dev/ru/guide-cs2-death-stutter.html, "author's measurement notes (not published)"]
 ---
 ## Вопрос
 
