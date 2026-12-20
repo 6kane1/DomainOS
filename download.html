@@ -220,7 +220,7 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .next span{font:400 13px/1.55 var(--sans);color:var(--t2)}
 
 /* ── pictures ── */
-.look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.look{display:grid;grid-template-columns:1fr;gap:28px}.sec:has(>.body>.look){grid-template-columns:1fr;gap:24px}.sec:has(>.body>.look)>.rail{max-width:62ch}
 .look figure{margin:0;min-width:0}
 .look figure.wide{grid-column:1/-1}
 .look.one{grid-template-columns:1fr}
