@@ -224,7 +224,7 @@ ol.steps p{margin-top:4px;font:400 13px/1.55 var(--sans);color:var(--t2);max-wid
 .look figure{margin:0;min-width:0}
 .look figure.wide{grid-column:1/-1}
 .look.one{grid-template-columns:1fr}
-.look.two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.look.two{grid-template-columns:1fr;gap:28px;align-items:start}
 .look img{display:block;width:100%;height:auto;border-radius:var(--r3);border:1px solid var(--line2);background:#08080A}
 .look figcaption{margin-top:8px;font:400 11px/1.7 var(--mono);letter-spacing:0;color:var(--t3);text-transform:none}
 
@@ -597,7 +597,7 @@ span.tl{display:block;border-radius:var(--r3)}
 .scn{position:relative}
 .scn .scn-clip{display:block;will-change:transform}
 .scn figcaption{will-change:transform}
-.scn-rail{position:absolute;right:-13px;top:0;width:1px;background:var(--line);pointer-events:none}
+.scn-rail{display:none}
 .scn-rail i{display:block;width:100%;height:100%;background:var(--acct);transform-origin:top;transform:scaleY(0)}
 @media (min-width:921px){.scn-sticky{position:sticky;top:calc(var(--top) + 56px);align-self:start}}
 @media (max-width:640px){.scn-rail{right:-9px}}
