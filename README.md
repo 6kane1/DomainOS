@@ -9,7 +9,7 @@
 <p align="center"><b>English</b> | <a href="README.ru.md">Русский</a></p>
 
 <p align="center">
-<a href="https://6kane1.github.io/DomainOS/">Website</a> ·
+<a href="https://domainos.dev/">Website</a> ·
 <a href="docs/kb/README.md">Knowledge base</a> ·
 <a href="CHANGELOG.md">Changelog</a> ·
 <a href="docs/ROADMAP.md">Roadmap</a> ·
@@ -93,7 +93,7 @@ Average FPS does not go up because of a playbook. Every item with its registry k
 - Questions and help: [Discord](https://discord.gg/wBGsV7WEpm). For a problem, press **Archive** in Setup's Check section and attach the zip it puts on the desktop (the check report and the Domain OS logs, with the user name, PC name and SID replaced).
 - Bugs, measurements and ideas: [Issues](https://github.com/6kane1/DomainOS/issues/new/choose) (forms ask for what is needed).
 - Security problems: privately, see [SECURITY.md](SECURITY.md).
-- Help with a setup and paid services: [Support page](https://6kane1.github.io/DomainOS/support.html) on the website.
+- Help with a setup and paid services: [Support page](https://domainos.dev/support.html) on the website.
 
 ## Repository
 
@@ -109,7 +109,7 @@ Average FPS does not go up because of a playbook. Every item with its registry k
 
 ## Details
 
-The full description of the version in this source: every change, Undo, Check and the build. History of changes, including how Domain OS was installed before Setup: [CHANGELOG.md](CHANGELOG.md). **Guides on the website:** [CS2 stutters](https://6kane1.github.io/DomainOS/guide-cs2-stutter.html) · [1% low and 0.1% low](https://6kane1.github.io/DomainOS/guide-1-percent-low.html) · [DPC latency](https://6kane1.github.io/DomainOS/guide-dpc-latency.html)
+The full description of the version in this source: every change, Undo, Check and the build. History of changes, including how Domain OS was installed before Setup: [CHANGELOG.md](CHANGELOG.md). **Guides on the website:** [CS2 stutters](https://domainos.dev/guide-cs2-stutter.html) · [1% low and 0.1% low](https://domainos.dev/guide-1-percent-low.html) · [DPC latency](https://domainos.dev/guide-dpc-latency.html)
 
 > 24H2 is not supported: its security updates have ended. "Hold Windows on 26H2" keeps the system on 26H2 (supported until October 2028) — a PC on 25H2 gets the 26H2 update first.
 

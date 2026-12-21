@@ -4,7 +4,7 @@ title: Размещение прерываний и маска игры в CS2
 section: research
 order: 50
 summary: Что происходит с ожиданиями потоков CS2 и с кадрами, когда прерывания видеокарты переходят на ядра игры, с маской и без неё.
-sources: ["author's measurement notes (not published)", "research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)", https://6kane1.github.io/DomainOS/ru/guide-cs2-death-stutter.html]
+sources: ["author's measurement notes (not published)", "research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)", https://domainos.dev/ru/guide-cs2-death-stutter.html]
 ---
 ## Вопрос
 

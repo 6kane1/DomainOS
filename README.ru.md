@@ -9,7 +9,7 @@
 <p align="center"><a href="README.md">English</a> | <b>Русский</b></p>
 
 <p align="center">
-<a href="https://6kane1.github.io/DomainOS/ru/">Сайт</a> ·
+<a href="https://domainos.dev/ru/">Сайт</a> ·
 <a href="docs/kb/README.ru.md">База знаний</a> ·
 <a href="CHANGELOG.ru.md">История изменений</a> ·
 <a href="docs/ROADMAP.ru.md">План</a> ·
@@ -93,7 +93,7 @@ Domain OS готовит **Windows 11 Pro 25H2 и 26H2** (сборки 26200, 26
 - Вопросы и помощь: [Discord](https://discord.gg/wBGsV7WEpm). При проблеме нажмите **«Архив»** в разделе «Проверка» в Setup и приложите zip, который он кладёт на рабочий стол (отчёт проверки и журналы Domain OS; имя пользователя, имя ПК и SID в нём заменены).
 - Ошибки, замеры и идеи: [Issues](https://github.com/6kane1/DomainOS/issues/new/choose) (формы спрашивают то, что нужно).
 - Проблемы безопасности: закрыто, см. [SECURITY.md](SECURITY.md).
-- Помощь с настройкой и платные услуги: [страница поддержки](https://6kane1.github.io/DomainOS/ru/support.html) на сайте.
+- Помощь с настройкой и платные услуги: [страница поддержки](https://domainos.dev/ru/support.html) на сайте.
 
 ## Репозиторий
 
@@ -109,7 +109,7 @@ Domain OS готовит **Windows 11 Pro 25H2 и 26H2** (сборки 26200, 26
 
 ## Подробно
 
-Полное описание версии из этих исходников: каждое изменение, откат, проверка и сборка. История изменений, в том числе как Domain OS ставилась до Setup: [CHANGELOG.ru.md](CHANGELOG.ru.md). **Гайды на сайте:** [фризы в CS2](https://6kane1.github.io/DomainOS/ru/guide-cs2-stutter.html) · [1% low и 0.1% low](https://6kane1.github.io/DomainOS/ru/guide-1-percent-low.html) · [DPC и прерывания](https://6kane1.github.io/DomainOS/ru/guide-dpc-latency.html)
+Полное описание версии из этих исходников: каждое изменение, откат, проверка и сборка. История изменений, в том числе как Domain OS ставилась до Setup: [CHANGELOG.ru.md](CHANGELOG.ru.md). **Гайды на сайте:** [фризы в CS2](https://domainos.dev/ru/guide-cs2-stutter.html) · [1% low и 0.1% low](https://domainos.dev/ru/guide-1-percent-low.html) · [DPC и прерывания](https://domainos.dev/ru/guide-dpc-latency.html)
 
 > 24H2 не поддерживается: у неё закончились обновления безопасности. «Держать Windows на 26H2» удерживает систему на 26H2 (поддержка до октября 2028) — ПК на 25H2 сначала получает обновление до 26H2.
 

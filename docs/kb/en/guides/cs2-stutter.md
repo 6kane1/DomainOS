@@ -4,7 +4,7 @@ title: CS2 stutters and microstutters
 section: guides
 order: 10
 summary: Why CS2 stutters at a high frame rate, which of the four sources is yours and what Windows can fix.
-sources: [https://6kane1.github.io/DomainOS/guide-cs2-stutter.html]
+sources: [https://domainos.dev/guide-cs2-stutter.html]
 ---
 ## Average FPS is not the problem
 

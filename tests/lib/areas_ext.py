@@ -151,6 +151,34 @@ def area_H(R, ctx):
             pass
     R.run(H, 'summaries_from: reads summary.txt from zip/txt, ignores other files, refuses oversized and broken archives', summaries)
 
+    def summaries_7z():
+        # 21.12.2026: py7zr 1.x has no read(); the bot turned every 7z into "could not be read" and no test saw it
+        import py7zr
+        sample = '\ufeffDomain SchedTest 1.6.0\nПодпись: x\n'.encode('utf-8')
+        def pack(files, **kw):
+            buf = io.BytesIO()
+            with py7zr.SevenZipFile(buf, 'w', **kw) as z:
+                for n, body in files: z.writestr(body, n)
+            return buf.getvalue()
+        def refused(data, what):
+            try:
+                bot.summaries_from('r.7z', data)
+            except bot.Refused:
+                return
+            raise AssertionError(what + ' was not refused')
+        here = set(os.listdir('.'))
+        got = bot.summaries_from('r.7z', pack([('run1/summary.txt', sample), ('run2/summary.txt', sample), ('run3/summary.txt', b'not a summary'), ('other.txt', sample)]))
+        assert len(got) == 2 and all(x.startswith('Domain SchedTest') and 'Подпись: x' in x for x in got), got
+        refused(pack([('summary.txt', b'Domain SchedTest' + b' ' * (bot.MAX_FILE + 10))]), 'a summary.txt over MAX_FILE')
+        refused(pack([('summary.txt', sample)], password='x'), 'an archive with a password')
+        refused(b'7z\xbc\xaf\x27\x1cgarbage', 'a broken 7z')
+        assert set(os.listdir('.')) == here, 'the bot wrote files of the archive to the disk'
+    try:
+        import py7zr  # noqa: F401
+        R.run(H, 'summaries_from: reads summary.txt from 7z in memory, refuses oversized, locked and broken archives', summaries_7z)
+    except ImportError:
+        R.add(H, 'summaries_from: 7z', SKIP, 'py7zr not installed')
+
     def parse_edge():
         assert bot.parse('') is None and bot.parse('random text') is None
         t = 'x' * 3_000_000 + '\nсредний FPS 1 1% low 1 0.1% low 1'
@@ -434,6 +462,7 @@ def area_J(R, ctx):
                 probs.append(f'line {line}: <{tag} {attr}="{u}"> -> {os.path.relpath(target, site)} does not exist')
         R.check(J, f'{relp}: every local href/src resolves to a file', probs)
     # Payment links and outside links (2026-12-01, threat T10 in THREATMODEL.md): the site is only a pointer to where money
+    # 19.12.2026: the site moved to its own domain domainos.dev (the github.io address redirects there).
     # goes, so every payment link must be EXACTLY one of ours, and outside links may only go to known places. A changed
     # or added payment link, or a link to an unknown host (for example a different download), fails the build.
     PAYMENT = {'https://buy.stripe.com/14A6oAdlL42H3zUcXBeZ201', 'https://buy.stripe.com/eVq6oAftTfLp2vQg9NeZ203',
@@ -441,7 +470,7 @@ def area_J(R, ctx):
                'https://ko-fi.com/domainos'}
     pay_rx = re.compile(r'(stripe\.com|ko-fi\.com|paypal|boosty|patreon|donationalerts|yoomoney|qiwi|buymeacoffee|liberapay|opencollective)', re.I)
     ALLOWED = [  # host, path must start with one of these (empty = any path on that host)
-        ('6kane1.github.io', ('/DomainOS',)), ('github.com', ('/6kane1/DomainOS',)), ('discord.gg', ('/wBGsV7WEpm',)),
+        ('domainos.dev', ('',)), ('6kane1.github.io', ('/DomainOS',)), ('github.com', ('/6kane1/DomainOS',)), ('discord.gg', ('/wBGsV7WEpm',)),
         ('discord.com', ('/users/528659324193734659',)), ('ameliorated.io', ('',)), ('rufus.ie', ('',)),
         ('www.microsoft.com', ('/software-download', '/ru-ru/software-download')), ('learn.microsoft.com', ('',)),
         ('buy.stripe.com', ('',)), ('ko-fi.com', ('/domainos',)),

@@ -4,7 +4,7 @@ title: DPC и прерывания
 section: guides
 order: 30
 summary: Что такое DPC и ISR, почему работа драйвера на ядре игры даёт рывки и как это увидеть.
-sources: [https://6kane1.github.io/DomainOS/ru/guide-dpc-latency.html]
+sources: [https://domainos.dev/ru/guide-dpc-latency.html]
 ---
 ## Что такое DPC и ISR
 

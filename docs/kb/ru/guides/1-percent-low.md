@@ -4,7 +4,7 @@ title: 1% low и 0.1% low
 section: guides
 order: 20
 summary: Что значат 1% low и 0.1% low, как их считают разные программы и как честно сравнить два варианта настройки.
-sources: [https://6kane1.github.io/DomainOS/ru/guide-1-percent-low.html]
+sources: [https://domainos.dev/ru/guide-1-percent-low.html]
 ---
 ## Почему средний FPS обманывает
 

@@ -4,7 +4,7 @@ title: Как мерить самому
 section: guides
 order: 80
 summary: Как записать честное сравнение A/B через WPR и DomainSchedTest и как читать результат.
-sources: [https://6kane1.github.io/DomainOS/ru/measure.html, DomainSchedTest/kit/README.txt, https://6kane1.github.io/DomainOS/ru/guide-thread-waits.html]
+sources: [https://domainos.dev/ru/measure.html, DomainSchedTest/kit/README.txt, https://domainos.dev/ru/guide-thread-waits.html]
 ---
 ## Правила честного сравнения
 

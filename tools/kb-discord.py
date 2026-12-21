@@ -25,7 +25,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KB_EN = os.path.join(ROOT, 'docs', 'kb', 'en')
-SITE = 'https://6kane1.github.io/DomainOS/kb/'
+SITE = 'https://domainos.dev/kb/'
 API = 'https://discord.com/api/v10'
 DEFAULT_SECTIONS = ['start', 'guides', 'research', 'toolbox']
 ORDER = ['start', 'guides', 'reference', 'toolbox', 'check', 'research', 'versions']

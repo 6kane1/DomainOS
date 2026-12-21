@@ -4,7 +4,7 @@ title: Кто мешает потокам игры
 section: guides
 order: 50
 summary: Как запись Windows Performance Recorder, отчёт DomainSchedTest и проверка в MXA показывают, кто занимал ядро, пока поток игры ждал.
-sources: [https://6kane1.github.io/DomainOS/ru/guide-thread-waits.html]
+sources: [https://domainos.dev/ru/guide-thread-waits.html]
 ---
 ## Метод
 

@@ -6,7 +6,7 @@ How Domain OS is put together, for a second maintainer or a reviewer. The threat
 ```
             ┌───────────── GitHub (6kane1/DomainOS) ──────────────┐
  source ──► │ main: playbook/, toolbox/, tests/, tools/, workflows │──► Releases: .apbx + Toolbox .exe (attested)
-            │ gh-pages: website + update/ (signed feeds)           │──► https://6kane1.github.io/DomainOS/
+            │ gh-pages: website + update/ (signed feeds)           │──► https://domainos.dev/
             └──────────────────────────────────────────────────────┘
                          │ AME Wizard installs the .apbx                ▲ Toolbox checks the signed feed daily
                          ▼                                              │

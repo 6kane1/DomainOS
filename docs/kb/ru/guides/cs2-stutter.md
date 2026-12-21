@@ -4,7 +4,7 @@ title: Фризы и микрофризы в CS2
 section: guides
 order: 10
 summary: Почему CS2 дёргается при высоком FPS, какой из четырёх источников ваш и что из этого исправляется в Windows.
-sources: [https://6kane1.github.io/DomainOS/ru/guide-cs2-stutter.html]
+sources: [https://domainos.dev/ru/guide-cs2-stutter.html]
 ---
 ## Дело не в среднем FPS
 

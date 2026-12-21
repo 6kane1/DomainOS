@@ -4,7 +4,7 @@ title: Interrupt layouts and the game mask in CS2
 section: research
 order: 50
 summary: What happens to CS2 thread waits and frames when the GPU interrupts move onto cores the game uses, with and without a game mask.
-sources: ["author's measurement notes (not published)", "research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)", https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html]
+sources: ["author's measurement notes (not published)", "research notes PLANIROVSHCHIK-status-2026-12-12.txt (not published)", https://domainos.dev/guide-cs2-death-stutter.html]
 ---
 ## Question
 
