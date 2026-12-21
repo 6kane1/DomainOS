@@ -32,7 +32,7 @@ SITE_BRANCH = os.environ.get('SITE_BRANCH', 'results-data')   # holds only resul
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, '..', 'discord-status', 'fonts')
 API = 'https://discord.com/api/v10'
-PINK = 0xF4B6CB
+PINK = 0xFFFFFF   # 09.12.2026: the accent bar is white (owner: Discord style of a technical service)
 DRY = '--dry' in sys.argv
 
 # limits for attachments (anyone can post them)
@@ -139,7 +139,28 @@ def clean(s, limit=None):
 
 T = lambda s: {'type': 10, 'content': s}
 SEP = {'type': 14, 'divider': True, 'spacing': 2}
-card = lambda comps: {'type': 17, 'accent_color': PINK, 'components': comps}
+_CYR = re.compile('[А-Яа-яЁё]')
+
+
+def en_only(text):
+    """09.12.2026 owner rule: Discord texts are English only, no flags. Drops every ' · '-separated part and every line
+    that has Russian in it, and the flag and decorative emoji; the FAQ keeps both languages for the website."""
+    out = []
+    for line in text.split('\n'):
+        if line.lstrip('-#> ').startswith('🇷🇺'): continue
+        parts = [x for x in line.split(' · ') if not _CYR.search(x)]
+        if not parts: continue
+        line = ' · '.join(parts)
+        for e in ('🇬🇧 ', '🇬🇧', '🤖 ', '🙋 ', '📄 ', '⌨️ '): line = line.replace(e, '')
+        out.append(line.rstrip())
+    return '\n'.join(out)
+
+
+def _en_comps(comps):
+    return [{**c, 'content': en_only(c['content'])} if isinstance(c, dict) and c.get('type') == 10 else c for c in comps]
+
+
+card = lambda comps: {'type': 17, 'accent_color': PINK, 'components': _en_comps(comps)}
 
 # ===================================================================================================================
 # results
@@ -580,14 +601,14 @@ def handle_result(t, me, store):
 
 FAQ = [
     (['что такое', 'что это', 'зачем', 'для чего', 'что делает', 'что даст', 'what is', 'what does', 'смысл', 'о сборке', 'что за сборк', 'что за плейбук'], '**What Domain OS is** · **Что такое Domain OS**',
-     '🇬🇧 A playbook (installer) that cleans up a fresh Windows 11 Pro for games in ~10 min: removes ads, bloat and telemetry, sets up power and Game Mode. Windows protection stays, everything can be undone. Plus **Toolbox** — an app that helps the game while you play. https://6kane1.github.io/DomainOS/\n'
-     '🇷🇺 Плейбук (установщик), который за ~10 минут приводит свежую Windows 11 Pro в порядок для игр: убирает рекламу, лишние программы и телеметрию, настраивает питание и игровой режим. Защита Windows остаётся, всё откатывается. Плюс **Toolbox** — программа, которая помогает игре, пока вы играете. https://6kane1.github.io/DomainOS/ru/'),
+     '🇬🇧 A playbook (installer) that cleans up a fresh Windows 11 Pro for games in ~10 min: removes ads, bloat and telemetry, sets up power and Game Mode. Windows protection stays, everything can be undone. Plus **Toolbox** — an app that helps the game while you play. https://domainos.dev/\n'
+     '🇷🇺 Плейбук (установщик), который за ~10 минут приводит свежую Windows 11 Pro в порядок для игр: убирает рекламу, лишние программы и телеметрию, настраивает питание и игровой режим. Защита Windows остаётся, всё откатывается. Плюс **Toolbox** — программа, которая помогает игре, пока вы играете. https://domainos.dev/ru/'),
     (['скача', 'качат', 'качну', 'загруз', 'где взять', 'где найти', 'ссылк', 'линк', 'link', 'download', 'apbx', 'откуда'], '**Where to download** · **Где скачать**',
      '🇬🇧 Everything is in <#1572231027588333700> and on the website: No-WU-Drivers.reg, AME Wizard, Domain-OS.apbx. Toolbox comes with the build.\n'
      '🇷🇺 Всё в <#1572231027588333700> и на сайте: No-WU-Drivers.reg, AME Wizard, Domain-OS.apbx. Toolbox ставится вместе со сборкой.'),
     (['установ', 'устанав', 'постав', 'накат', 'install', 'ame', 'визард', 'wizard', 'инструкц', 'гайд', 'guide', 'как начать', 'с чего начать'], '**How to install** · **Как установить**',
-     '🇬🇧 Step-by-step guide from a clean Windows: https://6kane1.github.io/DomainOS/install.html — short version in <#1572228626425057305>. AME Wizard needs the internet and, on a laptop, the charger plugged in.\n'
-     '🇷🇺 Пошаговая инструкция с чистой Windows: https://6kane1.github.io/DomainOS/ru/install.html — коротко в <#1572228626425057305>. AME Wizard нужен интернет, а на ноутбуке — зарядка.'),
+     '🇬🇧 Step-by-step guide from a clean Windows: https://domainos.dev/install.html — short version in <#1572228626425057305>. AME Wizard needs the internet and, on a laptop, the charger plugged in.\n'
+     '🇷🇺 Пошаговая инструкция с чистой Windows: https://domainos.dev/ru/install.html — коротко в <#1572228626425057305>. AME Wizard нужен интернет, а на ноутбуке — зарядка.'),
     (['25h2', '26h2', '24h2', 'винд', 'windows', 'win10', 'win 10', 'десятк', 'winver', 'какая версия', 'какая систем', 'редакц'], '**Which Windows** · **Какая Windows нужна**',
      '🇬🇧 Windows 11 **Pro**, version **25H2 or 26H2** (Win+R → `winver`). Windows 10 and 24H2 are not supported.\n'
      '🇷🇺 Windows 11 **Pro**, версия **25H2 или 26H2** (Win+R → `winver`). Windows 10 и 24H2 не поддерживаются.'),
@@ -595,14 +616,14 @@ FAQ = [
      '🇬🇧 Windows protection stays as it is: Defender, memory integrity, Secure Boot and TPM are not changed. Domain OS does not touch game files and injects nothing into games: it changes only Windows settings, and every change can be undone. Anti-cheat developers have not officially confirmed compatibility, so the decision is yours.\n'
      '🇷🇺 Защита Windows остаётся как есть: Defender, целостность памяти, Secure Boot и TPM не меняются. Domain OS не трогает файлы игр и ничего в них не внедряет: меняются только настройки Windows, и любое изменение можно откатить. Разработчики античитов официально совместимость не подтверждали, поэтому решение остаётся за вами.'),
     (['toolbox', 'тулбокс', 'тулбох', 'auto', 'авто', 'оптимизация устройств', 'optimize', 'как пользов', 'настро'], '**How to use Toolbox** · **Как пользоваться Toolbox**',
-     '🇬🇧 Open Toolbox → **Turn on Auto** → start the game. Once, with the game closed: **Optimize devices** → restart. Details in <#1572338781812559903>.\n'
-     '🇷🇺 Откройте Toolbox → **Включить Auto** → запустите игру. Один раз при закрытой игре: **Оптимизация устройств** → перезагрузка. Подробно в <#1572338781812559903>.'),
+     '🇬🇧 Open Toolbox and turn on **Game threads** (and, if you want, **System threads**: it asks for your consent first), then start the game. Both can also be switched from the window at the tray icon. Details in <#1572338781812559903>.\n'
+     '🇷🇺 Откройте Toolbox и включите **Потоки игры** (и, если хотите, **Потоки системы**: перед первым включением спросит согласие), затем запустите игру. Оба переключаются и из окна у значка в трее. Подробно в <#1572338781812559903>.'),
     (['не видит', 'не находит', 'не подхват', 'не реагир', 'не работает с игр', 'игру не', 'not found', 'не ловит', 'не цепляет'], '**Toolbox does not pick up the game** · **Toolbox не видит игру**',
-     '🇬🇧 Auto must be on and the game in front (not minimised). Some games are protected by their anti-cheat — then Toolbox leaves the game alone but still quiets background programs.\n'
-     '🇷🇺 Auto должен быть включён, игра — на переднем плане (не свёрнута). Некоторые игры защищены своим античитом — тогда Toolbox не трогает саму игру, но фоновые программы всё равно приглушает.'),
+     '🇬🇧 **Game threads** must be on and the game must be in the list: cs2.exe ships with a factory profile, any other game is added in **Game profile**. Security and anti-cheat processes are never touched.\n'
+     '🇷🇺 **Потоки игры** должны быть включены, а игра должна быть в списке: у cs2.exe заводской профиль, любую другую игру добавляют в **Профиле игры**. Процессы защиты и античитов программа не трогает.'),
     (['ноут', 'laptop', 'notebook', 'батаре', 'аккумул', 'battery'], '**Laptops** · **Ноутбуки**',
-     '🇬🇧 Laptop support is not confirmed yet — at your own risk. Keep the charger plugged in during the install.\n'
-     '🇷🇺 Поддержка ноутбуков пока не подтверждена — на свой риск. Во время установки держите ноутбук на зарядке.'),
+     '🇬🇧 Tested on two laptops: no power or performance problems. Keep the charger plugged in during the install.\n'
+     '🇷🇺 Проверено на двух ноутбуках: проблем с питанием и производительностью нет. Во время установки держите ноутбук на зарядке.'),
     (['обнов', 'апдейт', 'update', 'новая версия', 'new version', 'поверх', 'переустан'], '**Updates** · **Обновления**',
      '🇬🇧 Security updates keep coming; big feature updates are held on 26H2 (option). A new Domain OS version installs right over the old one in AME Wizard.\n'
      '🇷🇺 Обновления безопасности приходят как обычно; крупные обновления удерживаются на 26H2 (опция). Новая версия Domain OS ставится прямо поверх старой в AME Wizard.'),
@@ -610,8 +631,8 @@ FAQ = [
      '🇬🇧 Change them as usual: Settings → Personalization. Lock screen slideshow: Personalization → Lock screen → Slideshow → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.\n'
      '🇷🇺 Меняются как обычно: «Параметры → Персонализация». Слайд-шоу на экране блокировки: Персонализация → Экран блокировки → Слайд-шоу → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.'),
     (['schedtest', 'замер', 'бенчмарк', 'benchmark', 'results', 'график', 'сравни'], '**Benchmarks** · **Замеры**',
-     '🇬🇧 The benchmark tool and a beginner guide are in <#1572685486311342081>; post results in <#1572682487543365843> — the bot answers with a chart.\n'
-     '🇷🇺 Программа замеров и инструкция для новичков — в <#1572685486311342081>; результаты выкладывайте в <#1572682487543365843> — бот ответит графиком.'),
+     '🇬🇧 Benchmarks use DomainSchedTest, our benchmark tool; it is provided by the owner during tuning sessions. Post results in <#1572682487543365843> — the bot answers with a chart.\n'
+     '🇷🇺 Замеры делаются DomainSchedTest, нашей программой замеров; её выдаёт владелец проекта на сессиях настройки. Результаты выкладывайте в <#1572682487543365843> — бот ответит графиком.'),
     (['home', 'хоум', 'домашн', 'только pro', 'pro only', 'останов', 'halt', 'не ставится', 'не устанавлив', 'первом шаге'], '**The install stops at the first step** · **Установка остановилась на первом шаге**',
      '🇬🇧 Domain OS installs on **Windows 11 Pro** only. Check Settings → System → About. On Home: switch to Pro with a Pro key (Settings → System → Activation).\n'
      '🇷🇺 Domain OS ставится только на **Windows 11 Pro**. Проверьте «Параметры → Система → О системе». На Home — перейдите на Pro своим ключом («Параметры → Система → Активация»).'),
@@ -622,14 +643,14 @@ FAQ = [
      '🇬🇧 Graphics and chipset drivers only from the official NVIDIA / AMD / Intel sites, no driver packs. The driver page opens after the first restart.\n'
      '🇷🇺 Драйверы видеокарты и чипсета — только с официальных сайтов NVIDIA / AMD / Intel, без сборников. Страница драйверов открывается после первой перезагрузки.'),
     (['fps', 'фпс', 'лаг', 'тормоз', 'фриз', 'рывк', 'дерга', 'статтер', 'stutter', 'просед', 'просадк', 'микрофриз', 'плавн', 'кадр'], '**FPS / stutter** · **FPS / рывки**',
-     '🇬🇧 Toolbox: Auto on, then once "Optimize devices" with the game closed and restart. Steam: Settings → Interface → GPU acceleration in web views off. If the GPU is at 95–100%, average FPS will barely move — that is the card, not Windows.\n'
-     '🇷🇺 Toolbox: Auto вкл., затем один раз «Оптимизация устройств» при закрытой игре и перезагрузка. Steam: Настройки → Интерфейс → GPU-ускорение веб-окон выкл. Если видеокарта загружена на 95–100%, средний FPS почти не изменится — это предел карты, а не Windows.'),
+     '🇬🇧 Toolbox: turn on Game threads. Steam: Settings → Interface → GPU acceleration in web views off. If the GPU is at 95–100%, average FPS will barely move — that is the card, not Windows.\n'
+     '🇷🇺 Toolbox: включите «Потоки игры». Steam: Настройки → Интерфейс → GPU-ускорение веб-окон выкл. Если видеокарта загружена на 95–100%, средний FPS почти не изменится — это предел карты, а не Windows.'),
     (['faceit', 'фейсит', 'фейсет', 'vanguard', 'вангард', 'valorant', 'валорант', 'античит', 'anti-cheat', 'anticheat', 'eac', 'battleye'], '**Anti-cheat** · **Античит**',
      '🇬🇧 Domain OS keeps Defender, VBS/Memory Integrity, Secure Boot and TPM as Windows has them. If an anti-cheat refuses: check that TPM and Secure Boot are on in the BIOS and close third-party tools that load drivers.\n'
      '🇷🇺 Domain OS оставляет Defender, VBS/защиту памяти, Secure Boot и TPM как в Windows. Если античит не пускает: проверьте, что TPM и Secure Boot включены в BIOS, и закройте сторонние программы с драйверами.'),
     (['вылет', 'краш', 'crash', 'синий экран', 'бсод', 'bsod', 'не загруж', 'не грузит', 'черный экран', 'black screen', 'перезагруж', 'ребут', 'завис', 'freeze'], '**Crashes, blue screen, does not start** · **Вылеты, синий экран, не загружается**',
-     '🇬🇧 If Windows did not start after "Optimize devices" in Toolbox, the changes are undone by themselves at the next start. Otherwise: Start → Domain OS → **Undo Domain OS** (in Safe Mode: `DomainScheduler.exe --revert-devices`). Please attach `%ProgramData%\\Domain OS\\Logs\\install.log` and the blue-screen code if there was one.\n'
-     '🇷🇺 Если Windows не загрузилась после «Оптимизации устройств» в Toolbox, изменения откатятся сами при следующем запуске. Иначе: «Пуск» → Domain OS → **Undo Domain OS** (в безопасном режиме: `DomainScheduler.exe --revert-devices`). Приложите `%ProgramData%\\Domain OS\\Logs\\install.log` и код синего экрана, если он был.'),
+     '🇬🇧 Toolbox: Journal → Put everything back returns everything the optimizers changed in running programs. If Windows did not start after a change in Interrupts, the change is undone by itself at the next start. Windows: Start → Domain OS → **Undo Domain OS** (in Safe Mode: `DomainScheduler.exe --revert-devices`). Please attach `%ProgramData%\\Domain OS\\Logs\\install.log` and the blue-screen code if there was one.\n'
+     '🇷🇺 Toolbox: «Журнал» → «Вернуть всё как было» возвращает всё, что оптимизаторы изменили в запущенных программах. Если Windows не загрузилась после изменения в «Прерываниях», оно откатится само при следующем запуске. Windows: «Пуск» → Domain OS → **Undo Domain OS** (в безопасном режиме: `DomainScheduler.exe --revert-devices`). Приложите `%ProgramData%\\Domain OS\\Logs\\install.log` и код синего экрана, если он был.'),
 ]
 
 
@@ -672,8 +693,8 @@ def faq_reply(text):
     if not body:
         body = ('🇬🇧 Thanks! While you wait for a reply, please add: playbook and Toolbox versions, `winver`, CPU and GPU, what you did and what happened, and attach `%ProgramData%\\Domain OS\\Logs\\install.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.\n'
                 '🇷🇺 Спасибо! Пока ждёте ответа, добавьте: версии сборки и Toolbox, `winver`, процессор и видеокарту, что делали и что произошло, и приложите `%ProgramData%\\Domain OS\\Logs\\install.log` и `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.')
-    return [card([T('## 🤖 First answer · Первый ответ\n' + body[:3500]),
-                  T('-# 🇬🇧 An automatic answer from the FAQ — a person will look at your post too. · 🇷🇺 Автоматический ответ из частых вопросов — человек тоже посмотрит вашу тему.')])]
+    return [card([T('## Automatic answer\n' + en_only(body)[:3500]),
+                  T('-# From the FAQ. The owner will also look at your post.')])]
 
 
 OWNER = '528659324193734659'
@@ -682,6 +703,7 @@ OWNER_ROLE = '1572228603498864734'   # @Owner
 
 def say(tid, text, ref=None, ping_owner=False):
     """A plain message (so a mention really notifies), optionally a reply to a message."""
+    text = en_only(text)
     body = {'content': text[:1990], 'allowed_mentions': {'roles': [OWNER_ROLE] if ping_owner else [], 'parse': []}}
     if ref: body['message_reference'] = {'message_id': ref, 'fail_if_not_exists': False}
     if DRY: print('DRY say', tid, text[:200]); return None
@@ -701,19 +723,18 @@ def is_command(text):
 def handle_help(t):
     """A new help post: a FAQ answer when it is a basic question, otherwise the author is called."""
     starter = dc('GET', f'/channels/{t["id"]}/messages/{t["id"]}')
-    if is_command(starter.get('content') or ''):
-        return False                                   # the post starts with a command: only the command is answered
     text = (t.get('name') or '') + ' ' + (starter.get('content') or '')
     if faq_hits(text):
-        reply(t['id'], faq_reply(text) + [card([T(COMMANDS_HINT)])])
+        reply(t['id'], faq_reply(text))
     else:
-        say(t['id'], f'<@&{OWNER_ROLE}> 🙋 a new question needs a person · новый вопрос — нужен человек.\n'
-                     '🇬🇧 Thanks! The author will answer here. Meanwhile add: versions, `winver`, CPU/GPU and the two logs (`/logs`). · '
-                     '🇷🇺 Спасибо! Автор ответит здесь. Пока добавьте: версии, `winver`, процессор/видеокарту и два журнала (`/logs`).', ping_owner=True)
+        say(t['id'], f'<@&{OWNER_ROLE}> New question.\n'
+                     'The owner will answer here. Meanwhile add: playbook and Toolbox versions, `winver`, CPU and GPU, and attach '
+                     '`%ProgramData%\\Domain OS\\Logs\\install.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.', ping_owner=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# ! commands in help discussions
+# help discussions (09.12.2026: the text commands /human, /faq … were removed by the owner; answer_command and the
+# tables above are no longer called and stay only for the tests)
 CMD = {   # command → FAQ title (start), or a special action
     'about': 'What Domain OS is', 'download': 'Where to download', 'install': 'How to install', 'windows': 'Which Windows',
     'safe': 'Is it safe', 'toolbox': 'How to use Toolbox', 'nogame': 'Toolbox does not pick up', 'laptop': 'Laptops',
@@ -1078,7 +1099,6 @@ def pass_help(me):
         if t.get('owner_id') == me: continue
         try:
             # commands first: a reply to the starter command then counts as "answered", so no second "first answer"
-            done += commands_in(t, me)
             if not answered(t['id'], me) and handle_help(t) is not False: done += 1
         except Exception as e: print('help', t['id'], e)
     return done

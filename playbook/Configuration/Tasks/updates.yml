@@ -18,3 +18,8 @@ actions:
   # No Insider preview builds and no feature experiments (policies, since 2.2.6).
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds', value: 'AllowBuildPreview', data: '0', type: REG_DWORD, errorAction: Log}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds', value: 'EnableExperimentation', data: '0', type: REG_DWORD, errorAction: Log}
+
+  # Delivery Optimization: downloads only from Microsoft's servers (HTTP only, DODownloadMode = 0, since 2.5.7). The PC no
+  # longer shares pieces of updates and apps with other PCs and keeps no cache for that (no inbound port 7680). Windows
+  # Update, the Store, Xbox / Game Pass and Defender download as before, only directly.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization', value: 'DODownloadMode', data: '0', type: REG_DWORD, errorAction: Log}

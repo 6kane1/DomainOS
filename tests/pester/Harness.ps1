@@ -56,7 +56,31 @@ class DosRegKey {
     [object] GetValue([string]$n) { return $this.GetValue($n, $null, $null) }
     [void] SetValue([string]$n, $d, $k) { Set-DosRegValue $this.Path $n "$k" $d }
     [object] CreateSubKey([string]$sub) { $p = $this.Path + '\' + $sub; New-DosRegKey $p; return [DosRegKey]::new($p) }
+    [string[]] GetSubKeyNames() {
+        $pre = $this.Path.ToLower() + '\'; $out = @()
+        foreach ($k in @($global:DosReg.Keys | Where-Object { $_.StartsWith($pre) -and $_.Substring($pre.Length) -notmatch '\\' } | Sort-Object)) { $p = $global:DosReg[$k].path; $out += $p.Substring($p.LastIndexOf('\') + 1) }
+        return $out
+    }
+    [void] DeleteValue([string]$n, [bool]$throw) { $v = Get-DosRegValues $this.Path; if ($v.Contains($n)) { $v.Remove($n) } elseif ($throw) { throw 'no such value' } }
+    [void] DeleteSubKeyTree([string]$sub, [bool]$throw) {
+        $p = ($this.Path + '\' + $sub).ToLower()
+        foreach ($x in @($global:DosReg.Keys)) { if ($x -eq $p -or $x.StartsWith($p + '\')) { $global:DosReg.Remove($x) } }
+    }
     [void] Close() { }
+}
+# What the Get-Item stand-in returns for a registry key.
+class DosRegItem {
+    [string]$PSPath; [int]$ValueCount; [int]$SubKeyCount
+    DosRegItem([string]$p) {
+        $this.PSPath = $p
+        $this.ValueCount = (Get-DosRegValues $p).Count
+        $pre = (ConvertTo-DosRegPath $p).ToLower() + '\'
+        foreach ($k in $global:DosReg.Keys) { if ($k.StartsWith($pre, [StringComparison]::Ordinal)) { $this.SubKeyCount++ } }
+    }
+    [string[]] GetValueNames() { return @((Get-DosRegValues $this.PSPath).Keys) }
+    [object] GetValue([string]$n) { $v = (Get-DosRegValues $this.PSPath)[$n]; if ($v) { return $v.data }; return $null }
+    [object] GetValue([string]$n, $d, $o) { $v = (Get-DosRegValues $this.PSPath)[$n]; if ($v) { return $v.data }; return $d }
+    [object] GetValueKind([string]$n) { return [Microsoft.Win32.RegistryValueKind](Get-DosRegValues $this.PSPath)[$n].kind }
 }
 class DosRegRoot { [object] Hive([string]$h) { return [DosRegKey]::new($h) } }
 $global:DosRegRoot = [DosRegRoot]::new()
@@ -79,15 +103,28 @@ function global:Reset-DosWorld {
 }
 Reset-DosWorld
 
+$global:DosRegPathCache = New-Object 'System.Collections.Generic.Dictionary[string,string]'   # input path -> normalised path (a pure function; cached because it runs very often)
 function global:ConvertTo-DosRegPath([string]$p) {
+    $c = $null
+    if ($global:DosRegPathCache.TryGetValue($p, [ref]$c)) { return $c }
+    $in = $p
     $p = $p -replace '^Microsoft\.PowerShell\.Core\\Registry::', '' -replace '^Registry::', ''
     $p = $p -replace '^HKEY_LOCAL_MACHINE', 'HKLM' -replace '^HKEY_CURRENT_USER', 'HKCU' -replace '^(HKLM|HKCU):\\?', '$1\'
-    return $p.TrimEnd('\') -replace '/', '\'
+    $p = $p.TrimEnd('\') -replace '/', '\'
+    if ($global:DosRegPathCache.Count -lt 20000) { $global:DosRegPathCache[$in] = $p }
+    return $p
+}
+# The first non-empty path of -LiteralPath, then -Path (what the stand-ins below act on; a loop, not a pipeline: these
+# run thousands of times in the property tests).
+function global:Get-DosArgPath($First, $Second) {
+    foreach ($x in $First) { if ($x) { return $x } }
+    foreach ($x in $Second) { if ($x) { return $x } }
 }
 function global:Test-DosRegPath([string]$p) { return $p -match '^(Registry::|Microsoft\.PowerShell\.Core\\Registry::|HKLM:|HKCU:|HKEY_)' }
 function global:Test-DosRegKey([string]$p) { return $global:DosReg.ContainsKey((ConvertTo-DosRegPath $p).ToLower()) }
 function global:New-DosRegKey([string]$p) {
     $p = ConvertTo-DosRegPath $p
+    if ($global:DosReg.ContainsKey($p.ToLower())) { return }   # (fast path: the key and its parents are there)
     $parts = $p.Split('\')
     for ($i = 1; $i -le $parts.Count; $i++) {
         $k = ($parts[0..($i - 1)] -join '\')
@@ -104,16 +141,25 @@ function global:Set-DosRegValue([string]$p, [string]$name, [string]$kind, $data)
 function global:Get-DosRegValue([string]$p, [string]$name) { $v = (Get-DosRegValues $p)[$name]; if ($v) { return $v.data } }
 function global:Get-DosRegSnapshot { return ($global:DosReg.Values | Sort-Object path | ForEach-Object { $k = $_; "$($k.path)=" + (($k.values.Keys | ForEach-Object { "${_}:$($k.values[$_].kind)=$($k.values[$_].data -join ',')" }) -join '|') }) -join "`n" }
 
+# Join-Path 'HKLM:\...' needs the HKLM: drive, which PowerShell has only on Windows: on Linux a registry path is joined
+# as text (Undo-DomainOS.ps1 builds the Deprovisioned keys this way); anything else goes to the real cmdlet.
+if (-not $global:DosOnWindows) {
+    function global:Join-Path {
+        if ($args.Count -eq 2 -and $args[0] -is [string] -and $args[1] -is [string] -and (Test-DosRegPath $args[0])) { return ($args[0].TrimEnd('\') + '\' + $args[1]) }
+        Microsoft.PowerShell.Management\Join-Path @args
+    }
+}
+
 # ---- cmdlets that also take registry paths: registry -> fake, anything else -> the real cmdlet ------------------------
 function global:Test-Path {
     [CmdletBinding()] param([Parameter(Position = 0)][string[]]$Path, [string[]]$LiteralPath, [Microsoft.PowerShell.Commands.TestPathType]$PathType, [switch]$IsValid)
-    $p = @($LiteralPath) + @($Path) | Where-Object { $_ } | Select-Object -First 1
+    $p = Get-DosArgPath $LiteralPath $Path
     if ($p -and (Test-DosRegPath $p)) { return (Test-DosRegKey $p) }
     Microsoft.PowerShell.Management\Test-Path @PSBoundParameters
 }
 function global:Get-ItemProperty {
     [CmdletBinding()] param([Parameter(Position = 0)][string[]]$Path, [string[]]$LiteralPath, [Parameter(Position = 1)][string[]]$Name)
-    $p = @($LiteralPath) + @($Path) | Where-Object { $_ } | Select-Object -First 1
+    $p = Get-DosArgPath $LiteralPath $Path
     if (-not (Test-DosRegPath $p)) { return Microsoft.PowerShell.Management\Get-ItemProperty @PSBoundParameters }
     if (-not (Test-DosRegKey $p)) { Write-Error "Cannot find path '$p' because it does not exist." -Category ObjectNotFound; return }
     if ($global:DosRegDenied -contains (ConvertTo-DosRegPath $p).ToLower()) { Write-Error "Requested registry access is not allowed. ($p)" -Category PermissionDenied; return }
@@ -125,7 +171,7 @@ function global:Get-ItemProperty {
 }
 function global:Set-ItemProperty {
     [CmdletBinding()] param([Parameter(Position = 0)][string[]]$Path, [string[]]$LiteralPath, [Parameter(Position = 1)][string]$Name, [Parameter(Position = 2)]$Value, [string]$Type, [switch]$Force)
-    $p = @($LiteralPath) + @($Path) | Where-Object { $_ } | Select-Object -First 1
+    $p = Get-DosArgPath $LiteralPath $Path
     if (-not (Test-DosRegPath $p)) { return Microsoft.PowerShell.Management\Set-ItemProperty @PSBoundParameters }
     $global:DosCalls.Add("Set-ItemProperty $p $Name $Value")
     if (-not (Test-DosRegKey $p)) { Write-Error "Cannot find path '$p'" -Category ObjectNotFound; return }
@@ -133,25 +179,31 @@ function global:Set-ItemProperty {
 }
 function global:New-ItemProperty {
     [CmdletBinding()] param([Parameter(Position = 0)][string[]]$Path, [string[]]$LiteralPath, [Parameter(Position = 1)][string]$Name, $Value, [string]$PropertyType, [switch]$Force)
-    $p = @($LiteralPath) + @($Path) | Where-Object { $_ } | Select-Object -First 1
+    $p = Get-DosArgPath $LiteralPath $Path
     $global:DosCalls.Add("New-ItemProperty $p $Name $PropertyType $Value")
     try { Set-DosRegValue $p $Name $PropertyType $Value } catch { Write-Error $_.Exception.Message -Category PermissionDenied }
 }
 function global:Remove-ItemProperty {
     [CmdletBinding()] param([Parameter(Position = 0)][string[]]$Path, [string[]]$LiteralPath, [Parameter(Position = 1)][string[]]$Name, [switch]$Force)
-    $p = @($LiteralPath) + @($Path) | Where-Object { $_ } | Select-Object -First 1
+    $p = Get-DosArgPath $LiteralPath $Path
     $global:DosCalls.Add("Remove-ItemProperty $p $Name")
     $vals = Get-DosRegValues $p
     foreach ($n in $Name) { if ($vals.Contains($n)) { $vals.Remove($n) } else { Write-Error "Property $n does not exist" -Category InvalidArgument } }
 }
 function global:Get-Item {
     [CmdletBinding()] param([Parameter(Position = 0)][string[]]$Path, [string[]]$LiteralPath, [switch]$Force)
-    $p = @($LiteralPath) + @($Path) | Where-Object { $_ } | Select-Object -First 1
+    $p = Get-DosArgPath $LiteralPath $Path
     if (-not (Test-DosRegPath $p)) { return Microsoft.PowerShell.Management\Get-Item @PSBoundParameters }
     if (-not (Test-DosRegKey $p)) { Write-Error "Cannot find path '$p'" -Category ObjectNotFound; return }
-    $o = [pscustomobject]@{ PSPath = $p }
-    $o | Add-Member -MemberType ScriptMethod -Name GetValueNames -Value ([scriptblock]::Create("@((Get-DosRegValues '$($p.Replace("'", "''"))').Keys)"))
-    return $o
+    return [DosRegItem]::new($p)
+}
+# Get-ChildItem of a registry key: its direct subkeys (PSChildName); anything else goes to the real cmdlet.
+function global:Get-ChildItem {
+    $p = $null
+    for ($i = 0; $i -lt $args.Count; $i++) { if ($args[$i] -is [string] -and (Test-DosRegPath $args[$i])) { $p = $args[$i]; break } }
+    if (-not $p) { return (Microsoft.PowerShell.Management\Get-ChildItem @args) }
+    $pre = (ConvertTo-DosRegPath $p).ToLower() + '\'
+    foreach ($k in @($global:DosReg.Keys | Where-Object { $_.StartsWith($pre) -and $_.Substring($pre.Length) -notmatch '\\' } | Sort-Object)) { $full = $global:DosReg[$k].path; [pscustomobject]@{ PSChildName = $full.Substring($full.LastIndexOf('\') + 1); PSPath = "Registry::$full" } }
 }
 function global:New-Item {
     [CmdletBinding()] param([Parameter(Position = 0)][string[]]$Path, [string]$ItemType, [string]$Name, $Value, [switch]$Force)
@@ -161,7 +213,7 @@ function global:New-Item {
 function global:Remove-Item {
     [CmdletBinding()] param([Parameter(Position = 0)][string[]]$Path, [Parameter(ValueFromPipelineByPropertyName)][Alias('PSPath')][string[]]$LiteralPath, [switch]$Recurse, [switch]$Force, [string]$Filter)
     process {
-        $p = @($LiteralPath) + @($Path) | Where-Object { $_ } | Select-Object -First 1
+        $p = Get-DosArgPath $LiteralPath $Path
         if ($p -and (Test-DosRegPath $p)) {
             $global:DosCalls.Add("Remove-Item $p")
             $k = (ConvertTo-DosRegPath $p).ToLower()
@@ -176,6 +228,16 @@ function global:Remove-Item {
 # ---- scheduled tasks, services, apps, processes ------------------------------------------------------------------
 function global:Get-ScheduledTask {
     [CmdletBinding()] param([string]$TaskPath, [Parameter(Position = 0)][string]$TaskName)
+    if (-not $TaskPath -and -not $TaskName) {   # every task
+        foreach ($f in @($global:DosTasks.Keys)) { $n = $f.LastIndexOf('\'); [pscustomobject]@{ TaskPath = $f.Substring(0, $n + 1); TaskName = $f.Substring($n + 1); State = $global:DosTasks[$f].State; Actions = $global:DosTasks[$f].Actions; FullName = $f } }
+        return
+    }
+    if ($TaskPath -and -not $TaskName) {   # every task of a folder
+        $list = @($global:DosTasks.Keys | Where-Object { $_.StartsWith($TaskPath, [StringComparison]::OrdinalIgnoreCase) -and $_.Substring($TaskPath.Length) -notmatch '\\' })
+        if ($list.Count -eq 0) { Write-Error "No MSFT_ScheduledTask objects found with property 'TaskPath' equal to '$TaskPath'." -Category ObjectNotFound; return }
+        foreach ($f in $list) { [pscustomobject]@{ TaskPath = $TaskPath; TaskName = $f.Substring($TaskPath.Length); State = $global:DosTasks[$f].State; Actions = $global:DosTasks[$f].Actions; FullName = $f } }
+        return
+    }
     $full = if ($TaskPath) { $TaskPath + $TaskName } else { @($global:DosTasks.Keys | Where-Object { $_ -like "*\$TaskName" })[0] }
     if ($full -and $global:DosTasks.ContainsKey($full)) {
         $t = $global:DosTasks[$full]
@@ -193,11 +255,11 @@ function global:Enable-ScheduledTask { [CmdletBinding()] param([Parameter(ValueF
 function global:Disable-ScheduledTask { [CmdletBinding()] param([Parameter(ValueFromPipeline)]$InputObject) process { try { Set-DosTaskState $InputObject 'Disabled' } catch { Write-Error $_.Exception.Message } } }
 $global:DosActions = New-Object System.Collections.Generic.List[object]
 function global:New-ScheduledTaskAction { param([string]$Execute, [string]$Argument, [string]$WorkingDirectory) $a = [pscustomobject]@{ Execute = $Execute; Arguments = $Argument }; $global:DosActions.Add($a); $a }
-function global:New-ScheduledTaskTrigger { param([switch]$AtLogOn, [switch]$Once, $At) [pscustomobject]@{ AtLogOn = [bool]$AtLogOn; Delay = $null; EndBoundary = $null } }
+function global:New-ScheduledTaskTrigger { param([switch]$AtLogOn, [switch]$AtStartup, [switch]$Once, $At) [pscustomobject]@{ AtLogOn = [bool]$AtLogOn; AtStartup = [bool]$AtStartup; Delay = $null; EndBoundary = $null } }
 function global:New-ScheduledTaskPrincipal { param([string]$UserId, [string]$GroupId, [string]$LogonType, [string]$RunLevel) [pscustomobject]@{ UserId = $UserId; GroupId = $GroupId; LogonType = $LogonType; RunLevel = $RunLevel } }
 function global:New-ScheduledTaskSettingsSet { param([switch]$AllowStartIfOnBatteries, [switch]$DontStopIfGoingOnBatteries, $DeleteExpiredTaskAfter, $ExecutionTimeLimit) [pscustomobject]@{ ExecutionTimeLimit = $ExecutionTimeLimit } }
 function global:Register-ScheduledTask {
-    [CmdletBinding()] param([string]$TaskName, [string]$TaskPath = '\', $Action, $Trigger, $Principal, $Settings, [string]$Xml, [switch]$Force)
+    [CmdletBinding()] param([string]$TaskName, [string]$TaskPath = '\', $Action, $Trigger, $Principal, $Settings, [string]$Xml, [string]$Description, [switch]$Force)
     $acts = @($Action)
     if ($Xml) {
         $doc = [xml]$Xml       # throws on a malformed task XML
@@ -242,7 +304,7 @@ function Remove-DomainOSWriteAces($Item) { }
 $script:DomainOSAdminSids = $null
 # the account comes from the process token on Windows; here from the sandbox's variables
 function Get-DomainOSUser { return [pscustomobject]@{ Name = $env:USERNAME; Full = "$env:USERDOMAIN\$env:USERNAME"; Sid = 'S-1-5-21-1-2-3-1001' } }
-function Get-DomainOSUserFolder([string]$Which) { switch ($Which) { 'ApplicationData' { return $env:APPDATA } 'LocalApplicationData' { return $env:LOCALAPPDATA } default { throw "the folder $Which is not faked" } } }
+function Get-DomainOSUserFolder([string]$Which) { switch ($Which) { 'ApplicationData' { return $env:APPDATA } 'LocalApplicationData' { return $env:LOCALAPPDATA } 'Desktop' { return $env:DosUserDesktop } default { throw "the folder $Which is not faked" } } }
 function Get-DomainOSAdminSids { $s = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase); foreach ($x in @($DomainOSTrustedOwners) + @($global:DosAdminAccounts)) { if ($x) { [void]$s.Add($x) } }; return ,$s }
 '@
 $global:DosAdminAccounts = @('S-1-5-21-1-2-3-1001')   # the administrator account that installs
@@ -271,7 +333,8 @@ function global:New-DosSandbox {
         [IO.File]::WriteAllText($p, $t.Replace("[Environment]::GetFolderPath('CommonDesktopDirectory')", '$env:DosPublicDesktop'), (New-Object Text.UTF8Encoding($true)))
     }
     $env:DosPublicDesktop = Join-Path $root 'PublicDesktop'
-    New-Item -ItemType Directory -Force -Path $env:DosPublicDesktop | Out-Null
+    $env:DosUserDesktop = Join-Path $root 'Desktop'
+    New-Item -ItemType Directory -Force -Path $env:DosPublicDesktop, $env:DosUserDesktop | Out-Null
     $env:ProgramData = Join-Path $root 'ProgramData'
     $env:ProgramFiles = Join-Path $root 'ProgramFiles'
     $env:SystemRoot = if ($global:DosOnWindows) { $global:DosRealSystemRoot } else { Join-Path $root 'Windows' }
@@ -322,6 +385,7 @@ function global:New-Object {
 function global:Enable-DosSystemRunner {
     $global:DosOnStartTask = {
         param($name)
+        if ($name -ne 'Domain OS Undo (SYSTEM, one-shot)') { return }   # other tasks (the cleanup after Undo) are only recorded
         $t = $global:DosRegisteredTasks | Where-Object Name -eq $name | Select-Object -Last 1
         if (-not $t) { throw "task $name was not registered" }
         $arg = $t.Action.Arguments

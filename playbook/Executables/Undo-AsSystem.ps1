@@ -124,7 +124,11 @@ foreach ($i in $items) {
             try { Set-ItemProperty -LiteralPath $key -Name 'Start' -Value $start -Type DWord }
             catch { [DosRestoreReg]::SetDword("SYSTEM\CurrentControlSet\Services\$name", 'Start', $start) }
             if ([int](Get-ItemProperty -LiteralPath $key).Start -ne $start) { throw 'the start type did not change' }
-            if ($i.running) { try { Start-Service -Name $name } catch { } }   # it starts after the restart at the latest
+            if ($i.running) {
+                $type = @{ 2 = 'Automatic'; 3 = 'Manual' }[$start]     # see Undo-DomainOS.ps1: the service manager's own copy
+                if ($type) { try { Set-Service -Name $name -StartupType $type -ErrorAction Stop } catch { } }
+                try { Start-Service -Name $name } catch { }
+            }   # it starts after the restart at the latest
             Done 'S' $name $true ''
         } elseif ($kind -eq 'T') {
             if (-not $allowed["T|$name"]) { throw 'not a task Domain OS changes' }

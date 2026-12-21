@@ -14,6 +14,17 @@
     - Writing: state.json.tmp first, read back and checked, then it replaces state.json in one step.
     - A registry value that cannot be read is recorded as "unreadable", not as "did not exist": Undo skips it
       instead of deleting it.
+    - Since 2.5.10: a guarded legacy value ($DomainOSLegacyRegistry entry with a third element, the long DPC thresholds
+      of 2.5.4-2.5.5) that holds exactly the DWORD Domain OS wrote is Domain OS's own leftover, never the user's
+      original: it is recorded as "did not exist". A state.json / state.original.json that already records such a value
+      as original (an install after an Undo, with the values still there) is corrected the same way, after a copy of
+      the file is kept as <name>.bak. Otherwise Restore-Defaults.ps1 and Undo would put 50 / 2 back.
+    - Since 2.5.11: "deprovisioned" = the "do not provision again" marks of apps that were there before the first
+      install (Undo leaves them). upgrade.json next to the state: the options that are on from earlier installs (read
+      here, before Tasks\options.yml writes the new choice), so Restore-Defaults.ps1 can put back what an option that is
+      no longer ticked had changed; an install that stops half-way does not lose them.
+  history.log gets the line "started <version>" here; "applied <version>" is written by Install-DomainOS.ps1 -Part
+  Finish, after the final check.
 #>
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -32,7 +43,7 @@ function Write-Log([string]$text) {
 function Read-State([string]$path) {
     if (-not (Test-DomainOSFile $path)) { throw "$path was not written by Domain OS (see the log line above). It was left untouched. Check it, delete it if it is not yours, and run the playbook again." }
     $raw = [System.IO.File]::ReadAllText($path)
-    try { $s = $raw | ConvertFrom-Json } catch { $s = $null }
+    try { $s = Repair-DomainOSState ($raw | ConvertFrom-Json) } catch { $s = $null }
     if (-not $s -or -not ($s.PSObject.Properties.Name -contains 'registry') -or -not $s.saved) {
         throw "$path is there but cannot be read (damaged or cut short). It was left untouched so the original state is not lost. Restore it from state.original.json in the same folder, or delete it to save a new state, and run the playbook again."
     }
@@ -65,6 +76,58 @@ function Get-RegistryEntry([string]$path, [string]$name) {
     return $entry
 }
 
+# The guarded legacy entry (path, name, DWORD Domain OS wrote) when this recorded value is exactly that DWORD, else $null.
+function Get-OwnLeftover($entry) {
+    if (-not $entry -or $entry.exists -ne $true -or [string]$entry.kind -ne 'DWord') { return $null }
+    foreach ($g in $DomainOSLegacyRegistry) {
+        if (@($g).Count -lt 3 -or $g[0] -ne $entry.path -or $g[1] -ne $entry.name) { continue }
+        try { if ([int64]$entry.data -eq [int64]$g[2]) { return $g } } catch { }
+    }
+    return $null
+}
+
+# A saved state that records a guarded legacy value with Domain OS's own DWORD as the original: those entries become
+# "did not exist". The file is copied to <name>.bak first, then written through <name>.tmp (read back, checked) and
+# put in place in one step. A file that is not Domain OS's or cannot be read is left as it is (Read-State decides).
+function Repair-OwnLeftovers([string]$path) {
+    if (-not (Test-Path -LiteralPath $path) -or -not (Test-DomainOSFile $path)) { return }
+    try { $s = Repair-DomainOSState ([System.IO.File]::ReadAllText($path) | ConvertFrom-Json) } catch { return }
+    if (-not $s -or -not ($s.PSObject.Properties.Name -contains 'registry')) { return }
+    $fixed = @()
+    foreach ($r in @($s.registry)) {
+        $g = Get-OwnLeftover $r
+        if (-not $g) { continue }
+        $fixed += "$($r.path)\$($r.name) = $($r.data)"
+        $r.exists = $false; $r.kind = ''; $r.data = $null
+    }
+    if ($fixed.Count -eq 0) { return }
+    $leaf = Split-Path -Leaf $path
+    Copy-Item -LiteralPath $path -Destination "$path.bak" -Force
+    $t = "$path.tmp"
+    $s | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $t -Encoding UTF8
+    $back = Repair-DomainOSState (Get-Content -LiteralPath $t -Raw -Encoding UTF8 | ConvertFrom-Json)
+    if (@($back.registry).Count -ne @($s.registry).Count -or $back.saved -ne $s.saved) { Remove-Item -LiteralPath $t -Force; throw "the corrected $leaf read back from $leaf.tmp differs from what was written" }
+    [System.IO.File]::Replace($t, $path, [NullString]::Value)
+    foreach ($f in $fixed) { Write-Log "$leaf recorded $f as the original, but that is the value Domain OS 2.5.4-2.5.5 set (its leftover, not yours): now recorded as did not exist (copy before: $leaf.bak)" }
+}
+
+# Records which options earlier installs left switched on: the ones recorded in the registry now, plus those of an earlier
+# install that Restore-Defaults.ps1 has not put back yet. "machine" / "user" = the two runs of Restore-Defaults.ps1.
+function Save-EarlierOptions([bool]$HasState) {
+    $f = Join-Path $dir 'upgrade.json'
+    $u = Read-DomainOSUpgrade $dir
+    if (-not $HasState) { $u = New-DomainOSUpgrade }      # a first install: nothing of an earlier one
+    else {
+        $on = Get-DomainOSRecordedOptions
+        # No record on a PC with a saved state: installed by a version before 2.2.0. Every option counts then (what is put
+        # back must still hold Domain OS's own value).
+        if ($null -eq $on -and -not (Test-Path -LiteralPath $f)) { $on = @('*') }
+        $u.machine = @(@($u.machine) + @($on) | Where-Object { $_ } | Select-Object -Unique)
+        $u.user = @(@($u.user) + @($on) | Where-Object { $_ } | Select-Object -Unique)
+    }
+    Write-DomainOSUpgrade $dir $u
+}
+
 try {
     Protect-DomainOSData
     New-Item -ItemType Directory -Force -Path $dir, (Join-Path $DomainOSData 'Logs') | Out-Null
@@ -76,6 +139,10 @@ try {
 
     # A state that is already there is the ORIGINAL one (an earlier version was applied and not undone). It is kept;
     # only things this version touches and the earlier one did not are added, with the values they have now.
+    # 2.5.10: Domain OS's own long DPC values recorded as original by an earlier install are corrected first.
+    Repair-OwnLeftovers $file
+    Repair-OwnLeftovers $original
+
     $old = $null
     if (Test-Path -LiteralPath $file) {
         $old = Read-State $file
@@ -95,12 +162,32 @@ try {
         foreach ($t in $old.tasks) { $seen["T|$($t.path)"] = $true; $tasks += $t }
     }
     $before = $registry.Count + $services.Count + $tasks.Count
-    foreach ($i in Get-DomainOSPlaybookItems (Join-Path $here '..\Configuration\Tasks')) {
+    $allTasks = Get-DomainOSTaskTable
+    # Where an earlier version already set the policy, Windows may have switched these tasks off: what they were is not known.
+    $follow = @()
+    if (-not $seen['R|HKLM\SOFTWARE\Policies\Microsoft\FindMyDevice|AllowFindMyDevice']) {
+        $follow = @($DomainOSFollowTasks | ForEach-Object { [pscustomobject]@{ kind = 'T'; path = $_; name = '' } })
+    }
+    foreach ($i in @(Get-DomainOSPlaybookItems (Join-Path $here '..\Configuration\Tasks')) + $follow) {
         $key = "$($i.kind)|$($i.path)|$($i.name)"
         if ($i.kind -eq 'S') { $key = "S|$($i.name)" } elseif ($i.kind -eq 'T') { $key = "T|$($i.path)" }
         if ($seen[$key]) { continue }; $seen[$key] = $true
         switch ($i.kind) {
-            'R' { $registry += (Get-RegistryEntry $i.path $i.name) }
+            'R' {
+                $e = Get-RegistryEntry $i.path $i.name
+                # 2.5.11 writes through CurrentControlSet what 2.2.6-2.5.10 wrote under ControlSet001 (the same key when
+                # that set is the current one): the original is the one recorded for the old path, not our own value now.
+                $twin = if ($old -and $i.path -like 'HKLM\SYSTEM\CurrentControlSet\*') { $old.registry | Where-Object { $_.path -eq ($i.path -replace '\\CurrentControlSet\\', '\ControlSet001\') -and $_.name -eq $i.name } | Select-Object -First 1 }
+                if ($twin -and [int](Get-RegistryEntry 'HKLM\SYSTEM\Select' 'Current').data -eq 1) {
+                    $e = $twin | Select-Object *
+                    $e.path = $i.path
+                }
+                if (Get-OwnLeftover $e) {
+                    Write-Log "$($i.path)\$($i.name) = $($e.data) is the value Domain OS 2.5.4-2.5.5 set (its leftover, not yours): recorded as did not exist"
+                    $e.exists = $false; $e.kind = ''; $e.data = $null
+                }
+                $registry += $e
+            }
             'S' {
                 $svc = "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$($i.name)"
                 if (-not (Test-Path -LiteralPath $svc)) { continue }   # not on this Windows
@@ -111,9 +198,8 @@ try {
                 $services += [ordered]@{ name = $i.name; start = [int]$start; running = $running }
             }
             'T' {
-                $full = $i.path; $n = $full.LastIndexOf('\')
-                $task = Get-ScheduledTask -TaskPath ($full.Substring(0, $n + 1)) -TaskName ($full.Substring($n + 1)) -ErrorAction SilentlyContinue
-                if ($task) { $tasks += [ordered]@{ path = $full; enabled = ($task.State -ne 'Disabled') } }
+                $task = Get-DomainOSTask $allTasks $i.path
+                if ($task) { $tasks += [ordered]@{ path = $i.path; enabled = ($task.State -ne 'Disabled') } }
             }
         }
     }
@@ -132,7 +218,8 @@ try {
         $state = [ordered]@{
             saved     = (Get-Date).ToString('o')
             user      = (Get-DomainOSUser).Full
-            build     = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').CurrentBuild
+            # (for information only: a key that cannot be read must not stop the install here)
+            build     = [string](Get-RegistryEntry 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'CurrentBuild').data
             hibernate = [bool](Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -ErrorAction SilentlyContinue).HibernateEnabled
             oneDrive  = [bool](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue).OneDrive -or (Test-Path (Join-Path (Get-DomainOSUserFolder 'LocalApplicationData') 'Microsoft\OneDrive\OneDrive.exe'))
             apps      = $apps
@@ -142,20 +229,28 @@ try {
             tasks     = $tasks
         }
     }
-    # Classic right-click menu (interface.yml): whether the switch key existed before Domain OS first set it.
-    $state['classicMenu'] = if ($old -and $null -ne $old.classicMenu) { [bool]$old.classicMenu } else { Test-Path -LiteralPath 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' }
+    # Classic right-click menu (interface.yml): whether it was on (the InprocServer32 subkey) before Domain OS first set it.
+    $state['classicMenu'] = if ($old -and $null -ne $old.classicMenu) { [bool]$old.classicMenu } else { Test-Path -LiteralPath 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32' }
+    # An empty parent key does not switch the classic menu on, but it was there: Undo leaves it.
+    $state['classicMenuKey'] = if ($old) { [bool]($old.classicMenuKey -or $old.classicMenu) } else { Test-Path -LiteralPath 'HKCU:\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}' }
+
+    # The marks "do not provision this app again" that were there before Domain OS (the user removed those apps himself).
+    # Not known for a state an earlier version saved: the key is left out then.
+    if ($old) { if ($old.PSObject.Properties.Name -contains 'deprovisioned') { $state['deprovisioned'] = @($old.deprovisioned) } }
+    else { $state['deprovisioned'] = @(Get-ChildItem -LiteralPath "Registry::$($DomainOSDeprovisionedKey -replace '^HKLM', 'HKEY_LOCAL_MACHINE')" -ErrorAction SilentlyContinue | ForEach-Object { $_.PSChildName }) }
+    Save-EarlierOptions ([bool]$old)
 
     # Written to a temporary file, read back and compared, then put in place in one step. (File.Replace without a
     # backup file: PowerShell turns a plain $null into "" for a string argument, which .NET refuses, so [NullString].)
     $state | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $tmp -Encoding UTF8
-    $check = Get-Content -LiteralPath $tmp -Raw -Encoding UTF8 | ConvertFrom-Json
+    $check = Repair-DomainOSState (Get-Content -LiteralPath $tmp -Raw -Encoding UTF8 | ConvertFrom-Json)
     if (@($check.registry).Count -ne $registry.Count -or @($check.services).Count -ne $services.Count -or @($check.tasks).Count -ne $tasks.Count -or $check.saved -ne $state.saved) {
         throw 'the state read back from state.json.tmp differs from what was written'
     }
     if (Test-Path -LiteralPath $file) { [System.IO.File]::Replace($tmp, $file, [NullString]::Value) } else { Move-Item -LiteralPath $tmp -Destination $file -Force }
     if (-not (Test-Path -LiteralPath $original)) { Copy-Item -LiteralPath $file -Destination $original }
-    # The history of what was applied and undone on this PC (read by Toolbox for the playbook version).
-    Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  applied  {1}' -f (Get-Date), $version) -Encoding UTF8
+    # The history of what was applied and undone on this PC (Toolbox reads the "applied" line for the playbook version).
+    Add-Content -Path (Join-Path $DomainOSData 'history.log') -Value ('{0:yyyy-MM-dd HH:mm:ss}  started  {1}' -f (Get-Date), $version) -Encoding UTF8
 
     if ($old) { Write-Log ("The original state was kept; {0} items new in version {1} were added to it." -f ($registry.Count + $services.Count + $tasks.Count - $before), $version) }
     else { Write-Log ("Original state saved: {0} registry values, {1} services, {2} scheduled tasks." -f $registry.Count, $services.Count, $tasks.Count) }

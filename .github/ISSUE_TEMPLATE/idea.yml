@@ -1,0 +1,26 @@
+name: Idea
+description: A change or a tool you would like to see
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Domain OS keeps only changes with a measured, repeatable effect and nothing that weakens security or anti-cheat support. "Considered and left out" in the README lists what was already looked at.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should change, and where (playbook, Domain OS Setup and its Check, Update, Undo sections, Toolbox).
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The problem it solves. A measurement or a source (documentation, a trace) helps most.
+    validations: { required: true }
+  - type: textarea
+    id: undo
+    attributes:
+      label: How it is undone
+      description: Optional. What the original state is and how Undo would put it back.

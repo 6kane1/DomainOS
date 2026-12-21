@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 GUILD = '1572225088340889802'
 CHANNEL = '1572635221029945365'
 REPO = '6kane1/DomainOS'
-SITE = 'https://6kane1.github.io/DomainOS/'
+SITE = 'https://domainos.dev/'
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOKEN = os.environ.get('DISCORD_TOKEN', '').strip()
 GH_TOKEN = os.environ.get('GH_TOKEN', '').strip()       # the workflow's token, read-only (actions: read)
@@ -110,9 +110,12 @@ def card(f):
     # header: logo mark + caption
     lx, ly, ls = 56 * S, 48 * S, 34 * S
     mark = Image.new('RGBA', (ls, ls)); md = ImageDraw.Draw(mark)
-    md.polygon([(0, 0), (ls, 0), (0, ls)], fill=PINK + (255,)); md.polygon([(ls, 0), (ls, ls), (0, ls)], fill=SILVER + (255,))
-    mask = Image.new('L', (ls, ls), 0); ImageDraw.Draw(mask).polygon([(0, 0), (ls, 0), (ls, ls), (int(ls * .3), ls), (0, int(ls * .7))], fill=255)
-    im.paste(mark, (lx, ly), mask)
+    q = ls * .25; r = ls * .22; n = ls / 2           # the project mark: four squares on their corner, one filled
+    for k, (x, y) in enumerate([(n, n - q), (n + q, n), (n, n + q), (n - q, n)]):
+        md.polygon([(x, y - r), (x + r, y), (x, y + r), (x - r, y)], fill=FG + (255,))
+        if k:
+            v = r * .55; md.polygon([(x, y - v), (x + v, y), (x, y + v), (x - v, y)], fill=BG + (255,))
+    im.paste(mark, (lx, ly), mark)
     caps(lx + ls + 20 * S, ly + 4 * S, 'DOMAIN OS  ·  STATUS', SILVER, monoB)
     now = datetime.now(MSK)
     t = f'updated {now:%d.%m %H:%M} MSK · обновлено'
@@ -143,7 +146,7 @@ def card(f):
     dot = OK if ok else WARN
     d.ellipse([816 * S, 372 * S, 836 * S, 392 * S], fill=dot)
     d.text((852 * S, 362 * S), ('online' if ok else 'not responding') + ' · ' + ('работает' if ok else 'не отвечает'), font=mid, fill=FG if ok else WARN)
-    d.text((816 * S, 414 * S), '6kane1.github.io/DomainOS', font=small, fill=DIM)
+    d.text((816 * S, 414 * S), 'domainos.dev', font=small, fill=DIM)
     b = f.get('bot')
     if b == 'now': bt, bc = 'bot · checking now · бот проверяет', OK
     elif b:
@@ -165,7 +168,8 @@ def main():
         open('status-card.png', 'wb').write(png); print(f); return
     me = discord('GET', '/users/@me')['id']
     mine = [m for m in discord('GET', f'/channels/{CHANNEL}/messages?limit=20') if m['author']['id'] == me]
-    payload = {'flags': 1 << 15, 'attachments': [{'id': 0, 'filename': 'status.png'}], 'components': [
+    payload = {'flags': 1 << 15, 'attachments': [{'id': 0, 'filename': 'status.png'}, {'id': 1, 'filename': 'status-banner.webp'}], 'components': [
+        {'type': 12, 'items': [{'media': {'url': 'attachment://status-banner.webp'}}]},
         {'type': 12, 'items': [{'media': {'url': 'attachment://status.png'}, 'description': 'Domain OS status'}]},
         {'type': 17, 'accent_color': 0xF4B6CB, 'components': [
             {'type': 10, 'content': '🇬🇧 This card updates itself every hour: version, members, website status.\n🇷🇺 Карточка обновляется сама каждый час: версия, участники, состояние сайта.'},
@@ -173,12 +177,13 @@ def main():
                 {'type': 2, 'style': 5, 'label': 'Website · Сайт', 'url': SITE},
                 {'type': 2, 'style': 5, 'label': 'Install guide', 'url': SITE + 'install.html'},
                 {'type': 2, 'style': 5, 'label': 'Инструкция (RU)', 'url': SITE + 'ru/install.html'},
-                {'type': 2, 'style': 5, 'label': 'GitHub', 'url': f'https://github.com/{REPO}/releases/latest'}]}]}]}
+                {'type': 2, 'style': 5, 'label': 'Download', 'url': SITE + 'download.html'}]}]}]}
     b = uuid.uuid4().hex
     raw = b''.join([f'--{b}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n'.encode(),
                     json.dumps(payload).encode(), b'\r\n',
                     f'--{b}\r\nContent-Disposition: form-data; name="files[0]"; filename="status.png"\r\nContent-Type: image/png\r\n\r\n'.encode(),
-                    png, f'\r\n--{b}--\r\n'.encode()])
+                    png, f'\r\n--{b}\r\nContent-Disposition: form-data; name="files[1]"; filename="status-banner.webp"\r\nContent-Type: image/webp\r\n\r\n'.encode(),
+                    open(os.path.join(HERE, 'banner.webp'), 'rb').read(), f'\r\n--{b}--\r\n'.encode()])
     ct = f'multipart/form-data; boundary={b}'
     if mine:
         discord('PATCH', f'/channels/{CHANNEL}/messages/{mine[-1]["id"]}', raw=raw, ctype=ct); print('edited', mine[-1]['id'], f)

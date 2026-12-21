@@ -1,0 +1,48 @@
+name: Measurement
+description: Numbers for or against a change (frame times, DPC/ISR, waits, memory, start-up)
+title: "[Measurement] "
+labels: ["measurement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A measurement is useful when it can be repeated: same scene, same settings, the same number of runs for each variant, variants alternated. Averages alone say little; give p99 / 1% low / 0.1% low where you have them. Testers can also use the "Test report" form (DomainOS-Report.ps1).
+  - type: input
+    id: what
+    attributes:
+      label: What was compared
+      placeholder: "Win32PrioritySeparation 0x26 vs 0x18"
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Windows build, Domain OS and Toolbox versions
+      placeholder: "26300.10248, Domain OS 2.5.2, Toolbox 2.1.2"
+    validations: { required: true }
+  - type: input
+    id: hardware
+    attributes: { label: CPU, GPU and driver, placeholder: "Ryzen 7 7800X3D, RTX 5060, 581.xx" }
+    validations: { required: true }
+  - type: textarea
+    id: how
+    attributes:
+      label: How
+      description: Tool (PresentMon, DomainSchedTest, WPR/WPA, ...), game and scene, length of a run, runs per variant, the order of the variants.
+    validations: { required: true }
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Numbers
+      description: One row per run, or a table per variant. Units included.
+      render: text
+    validations: { required: true }
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: CSV, .etl (zipped) or the report zip. Large files can be linked.
+  - type: textarea
+    id: reading
+    attributes:
+      label: Your reading
+      description: What you think the numbers show, and what they do not.

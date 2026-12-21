@@ -31,17 +31,16 @@ actions:
   - !appx: {name: 'Microsoft.PCManager*', type: family, option: 'apps-basic'}                 # PC Manager ("cleaner", runs in the background)
   - !appx: {name: 'Microsoft.MicrosoftPCManager*', type: family, option: 'apps-basic'}
   - !appx: {name: 'Microsoft.M365Companions*', type: family, option: 'apps-basic'}            # Microsoft 365 companions (People/Files/Calendar, start with Windows)
+  # Quick Assist (remote help through a Microsoft account), since 2.5.7 removed always, whatever the options: scammers use
+  # it to take over PCs. For every account and for new accounts; Undo lists it, it comes back from the Microsoft Store.
+  - !appx: {name: 'MicrosoftCorporationII.QuickAssist*', type: family}
 
   # Removed apps stay removed after a feature update (for example 25H2 -> 26H2): Windows does not provision a package
   # again when its family is listed under Deprovisioned. Undo deletes these keys, so the Store can bring the apps back.
   # Spotify is no longer removed: people install it on purpose, and its advertising in Start is already gone (the Start
-  # pins are set by Set-StartPins.ps1). The return block earlier versions set is lifted. Since 2.2.7 the same for
-  # Tips, Cortana, Maps and Mobile devices (Cross Device), which are kept now.
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\SpotifyAB.SpotifyMusic_zpdnekdrzrea0', operation: delete, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Getstarted_8wekyb3d8bbwe', operation: delete, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.549981C3F5F10_8wekyb3d8bbwe', operation: delete, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsMaps_8wekyb3d8bbwe', operation: delete, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftWindows.CrossDevice_cw5n1h2txyewy', operation: delete, errorAction: Ignore}
+  # pins are set by Set-StartPins.ps1). Tips, Cortana, Maps and Mobile devices (Cross Device) are kept since 2.2.7. The
+  # return block earlier versions set for these five is lifted by Restore-Defaults.ps1, once and only where such a version
+  # was applied ($DomainOSKeptApps): a mark that was there before Domain OS is the user's own.
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\clipchamp.clipchamp_yxz26nhyzhsrt', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.BingNews_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.BingWeather_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
@@ -68,6 +67,7 @@ actions:
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.PCManager_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftPCManager_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.M365Companions_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe', operation: add, errorAction: Log}
 
   # Windows Update would bring Dev Home and the new Outlook back: these two keys are its to-do list for that (Cross
   # Device's entry stays since 2.2.7: the app is kept and updates through it). They are deleted, not saved: "Undo Domain OS" does not create them again (Windows writes them again with
@@ -108,10 +108,17 @@ actions:
     option: 'apps-onedrive'
     handleExitCodes: {'!0': Halt}
 
-  # ---- maximum (off by default): the user gives up the Store and the Xbox app -------------------------
+  # ---- maximum (off by default): also the Xbox app and Windows' own small apps. The Store stays (since 2.3.0). ----
   - !appx: {name: 'Microsoft.GamingApp*', type: family, option: 'apps-max'}                   # Xbox app (Game Pass)
   - !appx: {name: 'Microsoft.Windows.Photos*', type: family, option: 'apps-max'}
   - !appx: {name: 'Microsoft.WindowsCamera*', type: family, option: 'apps-max'}
   - !appx: {name: 'Microsoft.WindowsSoundRecorder*', type: family, option: 'apps-max'}
   - !appx: {name: 'Microsoft.WindowsAlarms*', type: family, option: 'apps-max'}
   - !appx: {name: 'Microsoft.MicrosoftStickyNotes*', type: family, option: 'apps-max'}
+  # Marked like the basic list (since 2.5.11), so a feature update does not bring them back.
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.GamingApp_8wekyb3d8bbwe', operation: add, option: 'apps-max', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.Photos_8wekyb3d8bbwe', operation: add, option: 'apps-max', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsCamera_8wekyb3d8bbwe', operation: add, option: 'apps-max', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe', operation: add, option: 'apps-max', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsAlarms_8wekyb3d8bbwe', operation: add, option: 'apps-max', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe', operation: add, option: 'apps-max', errorAction: Log}

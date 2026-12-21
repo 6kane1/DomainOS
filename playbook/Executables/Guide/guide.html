@@ -86,7 +86,7 @@ const T = {
   s_dev:["Check Device Manager","There should be no devices with a yellow mark.","Why: a device without a driver does not work and may keep the system from saving power or sleeping correctly."],
   s_hz:["Refresh rate of the monitor","Settings → System → Display → Advanced display: choose the highest refresh rate your monitor supports.","Why: Windows often starts at 60 Hz even on a 144 or 240 Hz monitor; the game then shows fewer frames than the monitor can."],
   s_ram:["Memory profile (XMP / EXPO)","Enter the BIOS (Del or F2 at start-up) and turn on the XMP or EXPO profile.","Why: without the profile the memory runs slower than it was sold as, which lowers the minimum FPS."],
-  s_app:["DomainScheduler","It is installed and starts with Windows in the tray. Open it, press Turn on and start your game.","Why: it places the game's threads and lowers background programs while you play, and puts everything back afterwards."],
+  s_app:["Domain OS Toolbox","It is installed and starts with Windows in the tray. Open it, switch on Game threads and start your game.","What it does: it sets the priorities of the game's own threads while you play and puts them back afterwards. It does not touch Windows or background programs."],
   now:"now",rated:"rated",hz:"Hz",mhz:"MHz",none:"none found",problems:n=>`${n} device(s) need a driver`,noproblems:"No problem devices",basic:"basic display adapter — the real driver is missing",
   offline:"This PC is offline"},
  ru:{t:"Завершите настройку компьютера",lead:"Domain OS не даёт Windows Update самостоятельно ставить драйверы, поэтому драйверы ниже нужно установить вам. Идите сверху вниз и отмечайте шаг, когда он сделан. Страница составлена для этого компьютера.",
@@ -104,7 +104,7 @@ const T = {
   s_dev:["Проверьте Диспетчер устройств","В нём не должно быть устройств с жёлтым значком.","Зачем: устройство без драйвера не работает и может мешать системе экономить энергию и корректно засыпать."],
   s_hz:["Частота обновления монитора","Параметры → Система → Дисплей → Расширенные параметры дисплея: выберите максимальную частоту, которую поддерживает монитор.","Зачем: Windows часто запускается на 60 Гц даже с монитором 144 или 240 Гц, и игра показывает меньше кадров, чем может монитор."],
   s_ram:["Профиль памяти (XMP / EXPO)","Зайдите в BIOS (Del или F2 при включении) и включите профиль XMP или EXPO.","Зачем: без профиля память работает медленнее, чем заявлено, а это снижает минимальный FPS."],
-  s_app:["DomainScheduler","Он установлен и запускается вместе с Windows в трее. Откройте его, нажмите Turn on и запустите игру.","Зачем: он расставляет потоки игры и понижает фоновые программы, пока вы играете, а потом всё возвращает."],
+  s_app:["Domain OS Toolbox","Он установлен и запускается вместе с Windows в трее. Откройте его, включите Game threads и запустите игру.","Что делает: выставляет приоритеты потоков самой игры, пока вы играете, а потом возвращает их. Windows и фоновые программы не трогает."],
   now:"сейчас",rated:"заявлено",hz:"Гц",mhz:"МГц",none:"не найдено",problems:n=>`Устройств без драйвера: ${n}`,noproblems:"Проблемных устройств нет",basic:"базовый видеоадаптер — настоящего драйвера нет",
   offline:"Этот ПК не в сети"}
 };

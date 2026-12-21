@@ -10,43 +10,297 @@
   playbook.conf: build.sh refuses to build otherwise. Newest first; English and Russian for every line.
 -->
 <style>
-:root{--bg:#09090b;--panel:rgba(255,255,255,.028);--line:rgba(255,255,255,.08);--strong:#f2f3f5;--text:#c9cbd1;--dim:#8a8d96;--faint:#5d606a;
- --accent:#f4b6cb;--accent-soft:rgba(244,182,203,.13);--accent-line:rgba(244,182,203,.30)}
+/* The look of the site (v6): near-black, hairlines, zinc greys, one rose accent. A local file: system fonts, no requests. */
+:root{--bg:#08080A;--panel:#101013;--line:rgba(255,255,255,.10);--t1:#F4F4F5;--t2:#A1A1AA;--t3:#8B8B94;--acc:#F4B6CB;--ink:#0B0B0C;color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#FBFBFC;--panel:#F3F3F5;--line:rgba(11,11,12,.14);--t1:#0B0B0C;--t2:#3F3F46;--t3:#5C5C66;--acc:#A12A5B;--ink:#FBFBFC;color-scheme:light}}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg)}
-body{min-height:100vh;color:var(--text);font:15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
- background:radial-gradient(900px 520px at 10% -8%,rgba(244,182,203,.14),transparent 62%),radial-gradient(800px 600px at 105% 110%,rgba(190,198,214,.10),transparent 60%),var(--bg);background-attachment:fixed}
-.wrap{max-width:780px;margin:0 auto;padding:44px 20px 80px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--strong);font-weight:600;letter-spacing:-.01em}
-.brand i{width:16px;height:16px;border-radius:5px;background:linear-gradient(135deg,var(--accent),#c9cdd8)}
+body{min-height:100vh;background:var(--bg);color:var(--t2);font:400 15px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px 72px}
+.brand{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--line);color:var(--t1);font-weight:500}
+.brand svg{width:18px;height:18px}
 .lang{margin-left:auto;display:flex;gap:4px}
-.lang button{font:inherit;font-size:13px;color:var(--dim);background:none;border:0;padding:5px 10px;border-radius:8px;cursor:pointer}
-.lang button.on{color:var(--strong);background:rgba(255,255,255,.07)}
-h1{font-size:30px;line-height:1.2;color:var(--strong);font-weight:600;letter-spacing:-.02em;margin:34px 0 8px}
-.lead{color:var(--dim)}
-.ver{margin-top:22px;padding:20px 22px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);opacity:0;transform:translateY(12px);animation:in .5s cubic-bezier(.2,.7,.2,1) forwards}
-.ver.cur{box-shadow:inset 0 0 0 1px var(--accent-line);background:linear-gradient(160deg,rgba(244,182,203,.07),rgba(255,255,255,.02) 60%)}
-@keyframes in{to{opacity:1;transform:none}}
-.ver h2{font-size:18px;color:var(--strong);font-weight:500;display:flex;align-items:baseline;gap:10px}
-.ver h2 small{font-size:13px;color:var(--dim);font-weight:400}
-.tag{font-size:12px;padding:2px 9px;border-radius:999px;color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
-.ver h3{margin-top:14px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
-.ver ul{margin:6px 0 0 18px}
-.ver li{margin-top:5px}.ver li::marker{color:var(--accent)}
-.foot{margin-top:34px;color:var(--faint);font-size:13px}
-@media (prefers-reduced-motion:reduce){.ver{animation:none;opacity:1;transform:none}}
+.lang button{font:inherit;font-size:13px;color:var(--t3);background:none;border:1px solid transparent;padding:4px 10px;border-radius:4px;cursor:pointer}
+.lang button.on{color:var(--t1);border-color:var(--line)}
+.lang button:focus-visible,a:focus-visible{outline:1px solid var(--acc);outline-offset:2px}
+h1{font-size:36px;line-height:1.1;color:var(--t1);font-weight:500;letter-spacing:-.02em;margin:48px 0 12px}
+.lead{max-width:62ch}
+.warn{margin-top:20px;padding:12px 16px;border:1px solid var(--line);border-left:2px solid var(--acc);border-radius:4px;background:var(--panel);color:var(--t1)}
+a{color:var(--acc)}
+.ver{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 32px;padding:32px 0;border-top:1px solid var(--line)}
+#list{margin-top:40px}
+.ver>*{grid-column:2}
+.ver h2{grid-column:1;grid-row:1/span 20;font-size:22px;line-height:1.2;color:var(--t1);font-weight:500;letter-spacing:-.02em}
+.ver h2 small{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--t3);font-weight:400;letter-spacing:0}
+.tag{display:inline-block;margin-left:6px;font-size:12px;line-height:1.5;letter-spacing:0;padding:1px 7px;border-radius:4px;color:var(--ink);background:var(--acc);vertical-align:3px}
+.ver h3{font-size:15px;font-weight:600;color:var(--t1)}
+.ver h3:not(:nth-of-type(1)){margin-top:18px}
+.ver ul{margin:4px 0 0 18px}
+.ver li{margin-top:6px}.ver li::marker{color:var(--t3)}
+.foot{padding-top:24px;border-top:1px solid var(--line);color:var(--t3);font-size:13px}
+@media (max-width:640px){.wrap{padding:0 16px 56px}.ver{grid-template-columns:1fr}.ver>*,.ver h2{grid-column:1;grid-row:auto}h1{font-size:28px;margin-top:32px}.ver h2{margin-bottom:8px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><i></i>Domain OS<div class="lang"><button data-l="en">English</button><button data-l="ru">Русский</button></div></div>
+  <div class="brand"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS<div class="lang"><button data-l="en">English</button><button data-l="ru">Русский</button></div></div>
   <h1 id="h1"></h1>
   <p class="lead" id="lead"></p>
+  <p class="warn" id="warn"></p>
   <div id="list"></div>
   <p class="foot" id="foot"></p>
 </div>
 <script>
 const NOTES = [
+  { v: "2.5.2", date: "2026-12-15",
+    groups: [
+      { en: "Domain OS Setup", ru: "Domain OS Setup", items: [
+        { en: "Domain OS is installed, checked, updated and undone with Domain OS Setup (DomainOS-Setup.exe, version 1.0.0). AME Wizard and the .apbx file are no longer needed, and Windows Security stays on during the install.",
+          ru: "Domain OS ставится, проверяется, обновляется и откатывается через Domain OS Setup (DomainOS-Setup.exe, версия 1.0.0). AME Wizard и файл .apbx больше не нужны, защита Windows остаётся включённой во время установки." },
+        { en: "Four sections: Setup, Check, Update and Undo. Start > Domain OS has Domain OS Setup and Toolbox; no loose scripts stay on the PC.",
+          ru: "Четыре раздела: Установка, Проверка, Обновление и Откат. В Пуске > Domain OS лежат Domain OS Setup и Toolbox; россыпи скриптов на ПК больше нет." },
+        { en: "After a Windows update changes the build, Setup opens at sign-in and offers to install Domain OS again.",
+          ru: "Если обновление Windows сменило сборку, Setup откроется при входе и предложит поставить Domain OS заново." },
+        { en: "Updates come from the signed list; with a tester key Setup also sees the test builds.",
+          ru: "Обновления приходят из подписанного списка; с ключом тестировщика Setup видит и тестовые сборки." },
+      ] },
+      { en: "Undo", ru: "Откат", items: [
+        { en: "The desktop keeps its picture after Undo. Version 2.5.1 set your earlier picture from a folder Undo then deleted, so the desktop could turn black.",
+          ru: "Рабочий стол сохраняет картинку после отката. Версия 2.5.1 ставила вашу прежнюю картинку из папки, которую откат потом удалял, и рабочий стол мог стать чёрным." },
+        { en: "Services that ran before Domain OS start again right after Undo, not only after the restart.",
+          ru: "Службы, которые работали до Domain OS, запускаются сразу после отката, а не только после перезагрузки." },
+      ] },
+      { en: "Toolbox 2.1.2", ru: "Toolbox 2.1.2", items: [
+        { en: "Dark shades with white accents; the rose accent is gone.",
+          ru: "Тёмные оттенки с белыми акцентами, розового больше нет." },
+        { en: "VALORANT and Fortnite start with the Above normal class by default; Windows sets it at start, Toolbox does not open these processes.",
+          ru: "VALORANT и Fortnite по умолчанию запускаются с классом «Выше среднего»; его ставит Windows при запуске, Toolbox эти процессы не открывает." },
+        { en: "Thread rules can be moved up and down with arrows.",
+          ru: "Правила потоков можно двигать вверх и вниз стрелками." },
+        { en: "Domain OS updates in Toolbox come as Domain OS Setup.",
+          ru: "Обновления Domain OS в Toolbox приходят как Domain OS Setup." },
+      ] },
+    ] },
+  { v: "2.5.1", date: "2026-12-14",
+    groups: [
+      { en: "Privacy", ru: "Приватность", items: [
+        { en: "Edge no longer sends browsing data to personalise advertising and news, does not collect what you type into other search engines and shows no offers or tips about Microsoft services. The changing new-tab background goes with them.",
+          ru: "Edge больше не отправляет данные просмотра для подбора рекламы и новостей, не собирает запросы из других поисковиков и не показывает предложения и советы о службах Microsoft. Вместе с ними пропадает меняющийся фон новой вкладки." },
+        { en: "Web sites no longer get the list of your languages from Windows. If a site opens in the wrong language: Settings, Privacy & security, \"Let websites show me locally relevant content by accessing my language list\".",
+          ru: "Сайты больше не получают от Windows список ваших языков. Если сайт открылся не на том языке: Параметры, Конфиденциальность и защита, разрешить веб-сайтам доступ к списку языков." },
+      ] },
+      { en: "Cleanup, always applied", ru: "Чистка, применяется всегда", items: [
+        { en: "Delivery Optimization downloads only from Microsoft; less advertising in Settings, Start and Explorer, the Home page of Settings is hidden; Edge without first-run window, shopping assistant, recommendations and sidebar; Find my device and the DiagTrack trace session off.",
+          ru: "Оптимизация доставки качает только с серверов Microsoft; меньше рекламы в Параметрах, Пуске и проводнике, главная страница Параметров скрыта; Edge без окна первого запуска, помощника покупок, рекомендаций и боковой панели; «Поиск устройства» и сессия трассировки DiagTrack выключены." },
+        { en: "Quick Assist is removed (scammers use it). Need it? Install it again from the Microsoft Store.",
+          ru: "Quick Assist удалён (им пользуются мошенники). Нужен? Поставьте его снова из Microsoft Store." },
+      ] },
+      { en: "Five new hardware options, all off by default", ru: "Пять новых опций оборудования, все по умолчанию выключены", items: [
+        { en: "No printer (Print to PDF stops too), no file sharing from this PC, no sensors / fingerprint / smart cards / location, no face sign-in, no Fax and Scan. Undo puts every one back.",
+          ru: "Без принтера (не работает и «Печать в PDF»), без общего доступа к этому ПК, без датчиков, отпечатка, смарт-карт и геолокации, без входа по лицу, без факса и сканирования (Fax and Scan). Откат возвращает каждую." },
+      ] },
+      { en: "Domain Net is removed", ru: "Domain Net убрана", items: [
+        { en: "Domain Net is no longer part of Domain OS. The update takes an installed one off with its driver: Discord and YouTube then work the way your provider delivers them.",
+          ru: "Domain Net больше не входит в Domain OS. Обновление снимает установленную вместе с её драйвером: Discord и YouTube дальше работают так, как их отдаёт провайдер." },
+      ] },
+      { en: "Updates and Undo", ru: "Обновление и откат", items: [
+        { en: "Undo removes everything Domain OS added, the app, tasks and folders too, and covers every version ever published. What could not be put back is named, and the saved state is kept so Undo can run again.",
+          ru: "Откат убирает всё, что добавил Domain OS, вместе с приложением, заданиями и папками, и покрывает все вышедшие версии. Что вернуть не удалось, он называет, а сохранённое состояние оставляет, чтобы откат можно было повторить." },
+        { en: "An option you no longer tick is put back on the update: search, printing and other services, the 26H2 pin, drivers, notifications, hibernation, power plan, wallpapers, taskbar pins. What you changed yourself stays.",
+          ru: "Снятая при обновлении галочка возвращает то, что меняла опция: поиск, печать и другие службы, закрепление на 26H2, драйверы, уведомления, гибернацию, план питания, обои, значки панели задач. Изменённое вами самими остаётся." },
+        { en: "Fixed: the lock screen kept a fixed picture after Undo; Windows Spotlight comes back.",
+          ru: "Исправлено: после отката на экране блокировки оставалась одна картинка; «Windows: интересное» возвращается." },
+      ] },
+      { en: "UAC", ru: "UAC", items: [
+        { en: "Without the option \"no UAC prompt\" there is no password or PIN question from Domain OS any more: your own stricter setting from before comes back, or else the Windows Yes / No.",
+          ru: "Без опции «без окна UAC» Domain OS больше не спрашивает пароль или PIN: возвращается ваша прежняя более строгая настройка, а если её не было, обычное «Да / Нет»." },
+      ] },
+      { en: "Check Domain OS", ru: "Check Domain OS", items: [
+        { en: "New section \"Third-party tweaks\": finds leftovers of other tools that slow games down or do nothing and names the command that puts each value back. It changes nothing itself.",
+          ru: "Новый раздел «Third-party tweaks»: находит остатки чужих твиков, которые мешают играм или ничего не дают, и называет команду возврата. Сам ничего не меняет." },
+        { en: "Your own choices (light theme, another power plan, an app you installed again) are INFO, not FAIL.",
+          ru: "Ваш собственный выбор (светлая тема, другой план питания, снова поставленное приложение) это INFO, а не FAIL." },
+        { en: "New section \"Hardware and stability\": WHEA errors with the processor number, graphics driver errors, PCIe link, Resizable BAR, memory speed, GPU scheduling. Blue screens are found even with error reporting off. Reads only.",
+          ru: "Новый раздел «Hardware and stability»: ошибки WHEA с номером процессора, ошибки видеодрайвера, линия PCIe, Resizable BAR, скорость памяти, планирование GPU. Синие экраны находятся и при выключенных отчётах об ошибках. Только чтение." },
+        { en: "Warns when the Weekly upkeep task is missing, about more harmful values left by other tools and about two network boosters at once.",
+          ru: "Предупреждает, если пропало задание Weekly upkeep, о новых вредных значениях от других программ и о двух сетевых ускорителях сразу." },
+      ] },
+      { en: "Install", ru: "Установка", items: [
+        { en: "The install no longer stops when Windows Search restarts itself. A re-install is shorter, and Visual C++ is not downloaded again when it is current.",
+          ru: "Установка больше не останавливается, когда поиск Windows перезапускает себя сам. Повторная установка короче, и Visual C++ не качается снова, если он свежий." },
+        { en: "Known and open: whether the new Windows Search of 26H2 obeys our \"no web results\" policy is not proven. Check shows both switches.",
+          ru: "Открытый вопрос: слушается ли новый поиск Windows 26H2 нашей политики «без веб-результатов», не доказано. Check показывает оба переключателя." },
+      ] },
+      { en: "Toolbox 2.1.1", ru: "Toolbox 2.1.1", items: [
+        { en: "NVIDIA undervolt mode with a check for driver resets: less power and heat. On the author's RTX 5060 it gave 10% less power and no extra frames in CS2. Try it on your own card and go back if anything flickers.",
+          ru: "Андервольт NVIDIA с проверкой на сбросы драйвера: меньше мощности и нагрева. На RTX 5060 автора дал минус 10% мощности и ни одного лишнего кадра в CS2. Проверяйте на своей карте и возвращайте назад, если что-то мерцает." },
+        { en: "All Toolbox settings can be saved to a file and loaded on another PC, with a preview and Undo import. Game threads is remembered after a restart.",
+          ru: "Все настройки Toolbox можно сохранить в файл и перенести на другой ПК, с предпросмотром и отменой. «Потоки игры» помнятся после перезагрузки." },
+        { en: "Less own work in a game: after the first two minutes it checks the game's threads every 10 s instead of every 2 s.",
+          ru: "Меньше своей работы во время игры: после первых двух минут потоки игры проверяются раз в 10 с, а не каждые 2 с." },
+      ] },
+    ] },
+  { v: "2.5.0", date: "2026-12-09",
+    groups: [
+      { en: "Windows", ru: "Windows", items: [
+        { en: "Checked on Windows 11 26H2 build 26300.10248 (the update of December 2026).",
+          ru: "Проверено на Windows 11 26H2 сборки 26300.10248 (обновление декабря 2026)." },
+        { en: "Fewer background interruptions: automatic maintenance, Fault Tolerant Heap, the Game Bar presence writer and four network trace sessions are off, and devices are no longer powered down while the PC is in use.",
+          ru: "Меньше фоновых прерываний: выключены автоматическое обслуживание, Fault Tolerant Heap, запись присутствия Game Bar и четыре сетевые трассировки, устройства больше не засыпают, пока ПК работает." },
+        { en: "Weekly upkeep task: with automatic maintenance off, drive retrim, cleanup of old update files and a Defender quick scan run once a week while the PC is idle (Sundays 03:00, or later if the PC was off).",
+          ru: "Еженедельное обслуживание: при выключенном автоматическом обслуживании раз в неделю, пока ПК простаивает, выполняются оптимизация дисков, очистка старых файлов обновлений и быстрая проверка Защитником (воскресенье 03:00 или позже, если ПК был выключен)." },
+        { en: "Cross Device Resume (continuing on the PC what you did on the phone) no longer starts by itself: Windows' own feature switch. A Windows update can remove that switch, so a small task writes it again at every start; nothing else.",
+          ru: "Продолжение с телефона (CrossDeviceResume) больше не запускается само: переключатель функции самой Windows. Обновление Windows может удалить этот переключатель, поэтому небольшая задача записывает его заново при каждом запуске; больше ничего." },
+        { en: "Processor time slices: Win32PrioritySeparation 0x26 (short, variable, the game in front gets three times the background slice) instead of 0x18.",
+          ru: "Кванты процессора: Win32PrioritySeparation 0x26 (короткие, переменные, игра на переднем плане получает втрое больше фона) вместо 0x18." },
+        { en: "The name Domain OS: winver shows Domain OS as the registered owner and organisation, and the Windows drive is named \"Domain OS\" in Explorer.",
+          ru: "Имя Domain OS: winver показывает Domain OS владельцем и организацией, а системный диск называется «Domain OS» в проводнике." },
+      ] },
+      { en: "Right-click menu", ru: "Меню правой кнопки", items: [
+        { en: "The full menu opens at once. Files: SHA-256 checksum (copied to the clipboard) and Unblock. Folders: Terminal here as administrator, Show or hide hidden files. Desktop: a Domain OS submenu (restart Explorer, close programs that do not respond, open Toolbox).",
+          ru: "Полное меню открывается сразу. У файлов: контрольная сумма SHA-256 (копируется в буфер) и «Разблокировать». У папок: «Терминал здесь от администратора», «Показать или скрыть скрытые файлы». На рабочем столе подменю Domain OS (перезапустить проводник, закрыть зависшие программы, открыть Toolbox)." },
+      ] },
+      { en: "Look", ru: "Вид", items: [
+        { en: "New wallpapers: 14 pictures in 4K, soft light and fine lines; Windows no longer re-encodes them at 85 % quality.",
+          ru: "Новые обои: 14 картинок в 4K, мягкий свет и тонкие линии; Windows больше не пережимает их до 85 % качества." },
+      ] },
+      { en: "Domain Net (new)", ru: "Domain Net (новое)", items: [
+        { en: "Discord, Discord voice and YouTube without the internet provider's slowdown. Start > Domain OS > Domain Net, then Pick and turn on: it finds a working way for your network by itself. Off until you turn it on.",
+          ru: "Discord, голос Discord и YouTube без замедления провайдером. Пуск > Domain OS > Domain Net, затем «Подобрать и включить»: программа сама находит рабочий способ для вашей сети. Выключена, пока вы её не включите." },
+      ] },
+      { en: "Toolbox 2.1.0", ru: "Toolbox 2.1.0", items: [
+        { en: "New tool NVIDIA driver: the driver's 3D settings like NVIDIA Profile Inspector, with a backup first, Restore backup and .nip import and export.",
+          ru: "Новый инструмент «Драйвер NVIDIA»: 3D-настройки драйвера как в NVIDIA Profile Inspector, с копией перед записью, «Восстановить копию», импортом и экспортом .nip." },
+        { en: "Background programs are never lowered: System threads is removed, Game threads changes only the game's own threads.",
+          ru: "Фоновые программы больше не понижаются: «Системные потоки» убраны, «Игровые потоки» меняют только потоки самой игры." },
+        { en: "Domain Dock is not part of the release. Where a test build had turned it on, it is taken off: the Windows taskbar and Start come back, the Windows keys after the restart.",
+          ru: "Domain Dock в выпуск не входит. Где тестовая сборка его включала, он снимается: панель задач и Пуск Windows возвращаются, клавиши Windows после перезагрузки." },
+      ] },
+      { en: "Check Domain OS and Undo", ru: "Check Domain OS и откат", items: [
+        { en: "Check knows the new tasks (they run as SYSTEM on purpose); Undo removes the new tasks and right-click entries and gives everything back as before.",
+          ru: "Проверка знает новые задачи (они нарочно работают от SYSTEM); откат удаляет новые задачи и пункты меню и возвращает всё как было." },
+      ] },
+    ] },
+  { v: "2.4.2", date: "2026-12-04",
+    groups: [
+      { en: "Toolbox 2.0.2", ru: "Toolbox 2.0.2", items: [
+        { en: "Two switches in Game profile, both off by default and only with your own consent: games under Easy Anti-Cheat and VALORANT can get the game mask. Neither Epic nor Riot approved this. Your account can be banned, with Vanguard also the PC.",
+          ru: "Два переключателя в «Профиле игры», оба по умолчанию выключены и включаются только с вашего согласия: игры под Easy Anti-Cheat и VALORANT могут получить маску игры. Epic и Riot это не одобрили. Аккаунт могут заблокировать, а Vanguard и сам ПК." },
+        { en: "The process class High is no longer offered: it was never applied.",
+          ru: "Класс процесса High больше не предлагается: он никогда не применялся." },
+      ] },
+      { en: "Windows", ru: "Windows", items: [
+        { en: "The Windows changes are the same as in 2.4.1.",
+          ru: "Изменения Windows те же, что в 2.4.1." },
+      ] },
+    ] },
+  { v: "2.4.1", date: "2026-12-03",
+    groups: [
+      { en: "Toolbox 2.0.1", ru: "Toolbox 2.0.1", items: [
+        { en: "Fixed: after you closed and restarted a game, Toolbox could miss the new one, so the mask, affinity, class and thread rules were not applied. Now it finds the restarted game by itself.",
+          ru: "Исправлено: после перезапуска игры Toolbox мог не заметить новую, и маска, аффинити, класс и правила потоков не применялись. Теперь он находит перезапущенную игру сам." },
+        { en: "Installed games are found by themselves and you choose which ones to handle (Game profile). A game under an anti-cheat is shown but cannot be chosen.",
+          ru: "Установленные игры находятся сами, вы выбираете нужные («Профиль игры»). Игра под античитом видна, но выбрать её нельзя." },
+        { en: "System threads has a second mode, Always while on, that works without a game, and a switch for every program. It is still off by default.",
+          ru: "У «Потоков системы» появился второй режим «Всегда, пока включено», он работает без игры, и переключатель у каждой программы. По умолчанию инструмент по-прежнему выключен." },
+      ] },
+      { en: "Windows", ru: "Windows", items: [
+        { en: "Fixed: Undo now puts the right-click menu back exactly as it was before the install.",
+          ru: "Исправлено: Undo теперь возвращает меню правой кнопки мыши точно таким, каким оно было до установки." },
+        { en: "The What's new page has a new look.",
+          ru: "Страница «Что нового» в новом виде." },
+      ] },
+    ] },
+  { v: "2.4.0", date: "2026-12-02",
+    groups: [
+      { en: "Toolbox 2.0.0", ru: "Toolbox 2.0.0", items: [
+        { en: "A new window: sections at the left, a list of tools in the middle, everything about the chosen tool at the right. Search (Ctrl+K), favourites and recent.",
+          ru: "Новое окно: слева разделы, в середине список инструментов, справа всё про выбранный инструмент. Поиск (Ctrl+K), избранное и недавние." },
+        { en: "Two optimizers with their own switches. Game threads sets the priorities of the game's threads by the rules of its profile. System threads lowers threads of Windows and background programs while you play; it is off by default and asks for your consent first.",
+          ru: "Два оптимизатора со своими выключателями. «Потоки игры» ставят потокам игры приоритеты по правилам её профиля. «Потоки системы» на время игры понижают потоки Windows и фоновых программ; по умолчанию выключены и сначала спрашивают согласие." },
+        { en: "Game profile and thread rules can be edited and reset to the factory ones; any game can be added.",
+          ru: "Профиль игры и правила потоков можно менять и сбрасывать к заводским; можно добавить любую игру." },
+        { en: "New tools: Game mask, Process affinity, Programs, Interrupts and Core reserve (all off by default), Cleanup, a new overclock window, Autostart, Profiles of the settings, the Action journal, and a small window at the tray icon.",
+          ru: "Новые инструменты: «Маска игры», «Аффинити процесса», «Программы», «Прерывания» и «Резерв ядер» (всё по умолчанию выключено), «Очистка», новое окно разгона, «Автозапуск», «Профили» настроек, «Журнал действий» и небольшое окно у значка в трее." },
+        { en: "On the author's PC (Ryzen 7 7800X3D, CS2, three runs of 30 seconds each) the new rules gave a steadier game than the mode of 1.17.x that kept moving the game's threads between cores: 12 hitches against 24, the longest frame 7.8 ms against 14 to 18 ms. One PC; yours will differ; no FPS gain is promised.",
+          ru: "На ПК автора (Ryzen 7 7800X3D, CS2, по три замера по 30 секунд) новые правила дали более ровную игру, чем режим 1.17.x, который постоянно перемещал потоки игры между ядрами: 12 рывков против 24, самый долгий кадр 7,8 мс против 14–18 мс. Это один ПК; на вашем будет иначе; прироста FPS мы не обещаем." },
+      ] },
+      { en: "Windows", ru: "Windows", items: [
+        { en: "The Windows changes are the same as in 2.3.11.",
+          ru: "Изменения Windows те же, что в 2.3.11." },
+      ] },
+    ] },
+  { v: "2.3.11", date: "2026-12-02",
+    groups: [
+      { en: "Wallpapers", ru: "Обои", items: [
+        { en: "The dot matrix wallpaper is replaced by two new ones with soft waves (Soft waves and Tide), both 4K. The set now has ten pictures. On an install over an earlier version the old picture leaves the slideshow folder.",
+          ru: "Обои с точечной матрицей заменены двумя новыми с мягкими волнами (Soft waves и Tide), оба в 4K. В наборе теперь десять картинок. При установке поверх прошлой версии старая картинка убирается из папки слайд-шоу." },
+        { en: "Everything else is the same as in 2.3.10: the Windows changes and Toolbox 1.17.4. If you do not want the new wallpapers, there is no need to install again.",
+          ru: "Всё остальное как в 2.3.10: изменения Windows и Toolbox 1.17.4. Если новые обои не нужны, ставить заново не обязательно." },
+      ] },
+    ] },
+  { v: "2.3.10", date: "2026-12-01",
+    groups: [
+      { en: "Toolbox 1.17.4", ru: "Toolbox 1.17.4", items: [
+        { en: "Fix for processors with two cache dies (dual-CCD X3D): with an interrupt core on the V-Cache die the game silently got every processor back. The V-Cache die now stays the game's set.",
+          ru: "Исправление для процессоров с двумя кристаллами кэша (X3D с двумя CCD): если ядро с прерываниями лежало на кристалле с V-Cache, игра молча получала обратно все процессоры. Теперь кристалл с V-Cache остаётся набором игры." },
+        { en: "\"Ideal cores for all game threads\" and the Black box are removed: neither showed a benefit in measurements. Top-5 for the game's leading threads is unchanged.",
+          ru: "«Идеальные ядра всем потокам игры» и «Чёрный ящик» удалены: пользы в замерах не было. Топ-5 для ведущих потоков игры не изменился." },
+        { en: "Every part of Auto has its own switch in Settings (game threads, Top-5 priorities, Top-5 preferred cores, the game's priority class, background). All on by default, as before.",
+          ru: "У каждой части Авто свой переключатель в настройках (потоки игры, приоритеты Топ-5, предпочтительные ядра Топ-5, класс приоритета игры, фон). Все включены по умолчанию, как раньше." },
+        { en: "Optimize devices has a new layout: only the graphics card, the mouse's USB controller and the wired network card are moved, one core each, away from the game's leading cores. Other devices are no longer pinned. Backup and \"Restore all devices\" work as before.",
+          ru: "У «Оптимизации устройств» новая раскладка: двигаются только видеокарта, USB-контроллер мыши и проводная сетевая карта, каждому одно ядро, в стороне от ведущих ядер игры. Остальные устройства больше не привязываются. Резервная копия и «Вернуть все устройства» работают как раньше." },
+        { en: "The Windows changes are the same as in 2.3.5. On Toolbox 1.17.x it updates itself to 1.17.4, no need to install the playbook again.",
+          ru: "Изменения Windows те же, что в 2.3.5. Toolbox 1.17.x сам обновится до 1.17.4, ставить плейбук заново не нужно." },
+      ] },
+    ] },
+  { v: "2.3.5", date: "2026-11-28",
+    groups: [
+      { en: "Install and Toolbox 1.17.3", ru: "Установка и Toolbox 1.17.3", items: [
+        { en: "After the install only this page opens. The driver guide no longer opens by itself; it stays in Start > Domain OS > \"First steps (drivers)\".",
+          ru: "После установки открывается только эта страница. Инструкция по драйверам сама больше не открывается, она осталась в Пуск > Domain OS > «First steps (drivers)»." },
+        { en: "Toolbox: a playbook update downloaded in Toolbox now lands in your Downloads folder, and Explorer opens there with the file selected (it opened Documents before, without the file).",
+          ru: "Toolbox: обновление плейбука, скачанное в Toolbox, теперь кладётся в папку «Загрузки», и Проводник открывается там с выделенным файлом (раньше открывались «Документы», файла там не было)." },
+        { en: "The Windows changes are the same as in 2.3.4.",
+          ru: "Изменения Windows те же, что в 2.3.4." },
+      ] },
+    ] },
+  { v: "2.3.4", date: "2026-11-27",
+    groups: [
+      { en: "Toolbox 1.17.2: a very important hotfix", ru: "Toolbox 1.17.2: очень важный хотфикс", items: [
+        { en: "CS2 under FACEIT is found and kept again: Toolbox 1.17.1 took the running game for ended a minute into a FACEIT match and then did not see it.",
+          ru: "CS2 под FACEIT снова находится и не теряется: Toolbox 1.17.1 через минуту матча FACEIT считал игру закрытой и потом её не видел." },
+        { en: "\"Ideal cores for all game threads\" is off by default: a laptop had flicker and shader-compile-like stutters with it.",
+          ru: "«Идеальные ядра всем потокам игры» по умолчанию выключены: на ноутбуке с ними было мерцание и рывки, как при компиляции шейдеров." },
+        { en: "Auto-tune is removed: it gave no real benefit.",
+          ru: "Auto-tune убран: пользы в замерах не было." },
+        { en: "The Windows changes are the same as in 2.3.3. On Toolbox 1.17.x it updates itself to 1.17.2, no need to install the playbook again.",
+          ru: "Изменения Windows те же, что в 2.3.3. Toolbox 1.17.x сам обновится до 1.17.2, ставить плейбук заново не нужно." },
+      ] },
+    ] },
+  { v: "2.3.3", date: "2026-11-27",
+    groups: [
+      { en: "Toolbox 1.17.1", ru: "Toolbox 1.17.1", items: [
+        { en: "Ideal cores for all game threads: Dynamic Top-5 now also looks after every other thread of the game, DLL threads included. Each gets a preferred core away from core 0, the Top-5 cores and the cores drivers keep busy, and moves only for a clear reason. Threads still migrate freely; the switch is on the Game threads page.",
+          ru: "Идеальные ядра всем потокам игры: Dynamic Top-5 теперь ведёт и все остальные потоки игры, включая потоки DLL. Каждый получает предпочтительное ядро не на ядре 0, не на ядрах Top-5 и не на ядрах, занятых драйверами, и переезжает только по явной причине. Потоки по-прежнему свободно мигрируют; переключатель на странице «Потоки игры»." },
+        { en: "The Windows changes are the same as in 2.3.2. Already on 2.3.2 with Toolbox 1.17.0? Toolbox updates itself to 1.17.1, no need to install the playbook again.",
+          ru: "Изменения Windows те же, что в 2.3.2. Уже стоит 2.3.2 с Toolbox 1.17.0? Toolbox сам обновится до 1.17.1, ставить плейбук заново не нужно." },
+      ] },
+    ] },
+  { v: "2.3.2", date: "2026-11-27",
+    groups: [
+      { en: "Toolbox 1.17.0", ru: "Toolbox 1.17.0", items: [
+        { en: "Toolbox is now a native program: the same logic, settings and texts as 1.16.2, rebuilt in Rust and C++ without .NET and WPF. The file is about 8 MB instead of about 71 MB, it starts faster and uses less memory while it waits in the tray.",
+          ru: "Toolbox теперь нативная программа: та же логика, настройки и тексты, что в 1.16.2, переписанные на Rust и C++ без .NET и WPF. Файл около 8 МБ вместо примерно 71 МБ, программа быстрее запускается и меньше занимает памяти, пока ждёт в трее." },
+        { en: "Your settings, the autostart task and the program folder stay the same. The previous Toolbox (1.16) does not update itself to 1.17.0: the new version comes only with this playbook.",
+          ru: "Ваши настройки, задача автозапуска и папка программы остаются прежними. Прежний Toolbox (1.16) сам до 1.17.0 не обновляется: новая версия приходит только с этим плейбуком." },
+        { en: "The burst guard never limits the graphics driver's own processes (NVIDIA and AMD containers, panels, overlays) or DomainSchedTest, so measurements stay exact.",
+          ru: "Защита от всплесков больше никогда не ограничивает собственные процессы драйвера видеокарты (контейнеры, панели и оверлеи NVIDIA и AMD) и DomainSchedTest, поэтому замеры остаются точными." }
+      ]},
+      { en: "Playbook", ru: "Плейбук", items: [
+        { en: "The Windows changes are the same as in 2.3.0. Install 2.3.2 over 2.x in AME Wizard (nothing to undo first): this is how Toolbox 1.17.0 gets onto your PC.",
+          ru: "Изменения Windows те же, что в 2.3.0. Поставьте 2.3.2 поверх 2.x в AME Wizard (отменять ничего не нужно): так на ваш ПК попадает Toolbox 1.17.0." }
+      ]}
+    ]},
   { v: "2.3.1", date: "2026-11-22",
     groups: [
       { en: "Toolbox 1.16.1", ru: "Toolbox 1.16.1", items: [
@@ -159,9 +413,9 @@ const NOTES = [
 ];
 const T = {
   en: { h1: v => "What's new in Domain OS " + v, lead: "Everything Domain OS changes is still documented and can be undone with Start → Domain OS → Undo Domain OS.",
-        cur: "installed", since: "since 2.2.0", foot: "Full list of changes: README on GitHub (github.com/6kane1/DomainOS). This page is a local file and sends nothing." },
+        cur: "installed", since: "since 2.2.0", warn: "Switched Windows Security off for the install? Switch it back on now: Domain OS keeps Defender. ", open: "Open Windows Security", foot: "Full list of changes: README on GitHub (github.com/6kane1/DomainOS). This page is a local file and sends nothing." },
   ru: { h1: v => "Что нового в Domain OS " + v, lead: "Всё, что меняет Domain OS, по-прежнему описано и отменяется через «Пуск → Domain OS → Undo Domain OS».",
-        cur: "установлено", since: "после 2.2.0", foot: "Полный список изменений — в README на GitHub (github.com/6kane1/DomainOS). Эта страница — локальный файл, она ничего никуда не отправляет." }
+        cur: "установлено", since: "после 2.2.0", warn: "Выключали «Безопасность Windows» для установки? Включите её обратно сейчас: Domain OS оставляет Defender. ", open: "Открыть «Безопасность Windows»", foot: "Полный список изменений — в README на GitHub (github.com/6kane1/DomainOS). Эта страница — локальный файл, она ничего никуда не отправляет." }
 };
 let lang = /^ru/i.test(navigator.language || "") ? "ru" : "en";
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -171,9 +425,10 @@ function draw() {
   document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
   document.getElementById("h1").textContent = t.h1(NOTES[0].v);
   document.getElementById("lead").textContent = t.lead;
+  document.getElementById("warn").innerHTML = esc(t.warn) + '<a href="windowsdefender://threatsettings">' + esc(t.open) + '</a>';
   document.getElementById("foot").textContent = t.foot;
   document.getElementById("list").innerHTML = NOTES.map((n, i) =>
-    '<section class="ver' + (i === 0 ? ' cur' : '') + '" style="animation-delay:' + (i * 80) + 'ms"><h2>' + esc(n.v) +
+    '<section class="ver' + (i === 0 ? ' cur' : '') + '"><h2>' + esc(n.v) +
     (i === 0 ? ' <span class="tag">' + t.cur + '</span>' : '') + ' <small>' + esc(n.date) + (i === 0 ? ' · ' + t.since : '') + '</small></h2>' +
     n.groups.map(g => '<h3>' + esc(g[lang]) + '</h3><ul>' + g.items.map(x => '<li>' + esc(x[lang]) + '</li>').join("") + '</ul>').join("") +
     '</section>').join("");

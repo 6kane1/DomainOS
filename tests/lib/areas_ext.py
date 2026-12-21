@@ -5,34 +5,32 @@ from datetime import datetime, timezone, timedelta
 
 from framework import PASS, FAIL, SKIP, INFO
 
-G, H, J, K, L = ('G Toolbox (dotnet test)', 'H Discord bot', 'J Website + update feeds', 'K DomainSchedTest', 'L Workflows + status card')
+G, H, J, K, L = ('G Toolbox (cargo test)', 'H Discord bot', 'J Website + update feeds', 'K DomainSchedTest', 'L Workflows + status card')
 
 
 # =================================================================================================================
 # G. Toolbox
 # =================================================================================================================
+# The native Toolbox (1.17.0+): cargo test of toolbox/core and toolbox/threadmap. 1.17.0 had 344 + 4 core tests and
+# 28 thread map tests on Linux; the floor below catches lost tests, raise it when tests are added. 1.17.2 removed
+# Auto-tune together with its tests (361 tests then).
+MIN_TOOLBOX_TESTS = 360
+
+
 def area_G(R, ctx, proc_result):
     if proc_result is None:
-        R.add(G, 'Toolbox test suite', SKIP, f'{ctx.toolbox} not found or dotnet missing')
+        R.add(G, 'Toolbox test suite', SKIP, f'{ctx.toolbox} has no core/Cargo.toml or cargo is missing')
         return
-    code, out, trx, dur = proc_result
-    m = re.search(r'(Passed|Failed)!\s+-\s+Failed:\s+(\d+),\s+Passed:\s+(\d+),\s+Skipped:\s+(\d+),\s+Total:\s+(\d+)', out)
-    if trx and os.path.exists(trx):
-        import xml.etree.ElementTree as ET
-        ns = {'t': 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
-        root = ET.parse(trx).getroot()
-        fails = []
-        for r in root.iter('{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}UnitTestResult'):
-            if r.get('outcome') not in ('Passed', 'NotExecuted'):
-                msg = r.find('.//t:Message', ns)
-                fails.append(f'{r.get("testName")}: {(msg.text if msg is not None else "")[:400]}')
-        total = sum(1 for _ in root.iter('{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}UnitTestResult'))
-        R.check(G, f'DomainScheduler.Tests: all {total} tests pass ({dur:.0f} s)', fails)
-        R.ok(G, 'the suite has at least 221 tests (none lost)', total >= 221, f'only {total} tests ran')
-    elif m:
-        R.ok(G, f'DomainScheduler.Tests ({m.group(5)} tests)', code == 0 and m.group(2) == '0', out[-2500:])
-    else:
-        R.add(G, 'DomainScheduler.Tests', FAIL, f'exit {code}, no test summary: {out[-2500:]}')
+    code, out, _, dur = proc_result
+    res = [tuple(map(int, m)) for m in re.findall(r'test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored', out)]
+    fails = re.findall(r'^test (\S+) \.\.\. FAILED$', out, re.M)
+    if not res:
+        R.add(G, 'cargo test (core + threadmap)', FAIL, f'exit {code}, no test summary: {out[-2500:]}')
+        return
+    passed, failed = sum(r[0] for r in res), sum(r[1] for r in res)
+    R.ok(G, f'cargo test: all {passed} tests pass, core + threadmap ({dur:.0f} s)', code == 0 and failed == 0 and not fails,
+         '\n'.join(fails[:30]) or out[-2500:])
+    R.ok(G, f'the suite has at least {MIN_TOOLBOX_TESTS} tests (none lost)', passed >= MIN_TOOLBOX_TESTS, f'only {passed} tests ran')
 
 
 # =================================================================================================================
@@ -265,8 +263,10 @@ def _node_check(js):
 
 def _public_key(ctx):
     src = open(ctx.updater_cs, encoding='utf-8').read()
-    m = re.search(r'public const string PublicKey\s*=\s*"([A-Za-z0-9+/=]+)"', src)
-    assert m, 'PublicKey not found in Updater.cs'
+    # native updater.rs (1.17.0+): pub const PUBLIC_KEY: &'static str = "..."; C# Updater.cs: public const string PublicKey = "..."
+    m = (re.search(r"pub const PUBLIC_KEY: &'static str =\s*\"([A-Za-z0-9+/=]+)\"", src)
+         or re.search(r'public const string PublicKey\s*=\s*"([A-Za-z0-9+/=]+)"', src))
+    assert m, f'the public update key was not found in {os.path.basename(ctx.updater_cs)}'
     return m.group(1)
 
 
@@ -291,7 +291,10 @@ def area_J(R, ctx):
     # The owner's hub is a password-encrypted page at a private path, not part of the public site: it is skipped and its
     # path is never printed in the (public) CI log.
     _hub = lambda f: '<title>Domain OS Пульт</title>' in open(f, encoding='utf-8', errors='ignore').read(4000)
-    pages = sorted(p for p in glob.glob(os.path.join(site, '**', '*.html'), recursive=True) if '/.git/' not in p and not _hub(p))
+    # Search engine ownership files (google<id>.html, yandex_<id>.html) hold one line the search engine reads, not a page.
+    _ownership = lambda f: re.match(r'(google[0-9a-f]+|yandex_[0-9a-f]+)\.html$', os.path.basename(f)) is not None
+    pages = sorted(p for p in glob.glob(os.path.join(site, '**', '*.html'), recursive=True)
+                   if '/.git/' not in p and not _hub(p) and not _ownership(p))
     R.ok(J, f'website has pages ({len(pages)})', len(pages) >= 4, 'fewer than 4 pages')
     for p in pages:
         relp = os.path.relpath(p, site)
@@ -367,6 +370,40 @@ def area_J(R, ctx):
             if not os.path.exists(target):
                 probs.append(f'line {line}: <{tag} {attr}="{u}"> -> {os.path.relpath(target, site)} does not exist')
         R.check(J, f'{relp}: every local href/src resolves to a file', probs)
+    # Payment links and outside links (2026-12-01, threat T10 in THREATMODEL.md): the site is only a pointer to where money
+    # 19.12.2026: the site moved to its own domain domainos.dev (the github.io address redirects there).
+    # goes, so every payment link must be EXACTLY one of ours, and outside links may only go to known places. A changed
+    # or added payment link, or a link to an unknown host (for example a different download), fails the build.
+    PAYMENT = {'https://buy.stripe.com/14A6oAdlL42H3zUcXBeZ201', 'https://buy.stripe.com/eVq6oAftTfLp2vQg9NeZ203',
+               'https://buy.stripe.com/7sY00cepPgPtdau0aPeZ202', 'https://buy.stripe.com/00weV681reHl9Yig9NeZ200',
+               'https://ko-fi.com/domainos'}
+    pay_rx = re.compile(r'(stripe\.com|ko-fi\.com|paypal|boosty|patreon|donationalerts|yoomoney|qiwi|buymeacoffee|liberapay|opencollective)', re.I)
+    ALLOWED = [  # host, path must start with one of these (empty = any path on that host)
+        ('domainos.dev', ('',)), ('6kane1.github.io', ('/DomainOS',)), ('github.com', ('/6kane1/DomainOS',)), ('discord.gg', ('/wBGsV7WEpm',)),
+        ('discord.com', ('/users/528659324193734659',)), ('ameliorated.io', ('',)), ('rufus.ie', ('',)),
+        ('www.microsoft.com', ('/software-download', '/ru-ru/software-download')), ('learn.microsoft.com', ('',)),
+        ('buy.stripe.com', ('',)), ('ko-fi.com', ('/domainos',)),
+    ]
+    bad_pay, bad_host = [], []
+    for p in pages:
+        relp = os.path.relpath(p, site)
+        pr = _Page()
+        try:
+            pr.feed(open(p, encoding='utf-8').read()); pr.close()
+        except Exception:
+            continue
+        for line, tag, attr, url in pr.urls:
+            u = url.strip()
+            m = re.match(r'^https?://([^/:?#]+)([^?#]*)', u, re.I)
+            if not m:
+                continue
+            host, path = m.group(1).lower(), m.group(2)
+            if pay_rx.search(host) and u.rstrip('/') not in PAYMENT:
+                bad_pay.append(f'{relp}:{line}: {u}')
+            if not any(host == h and any(path.startswith(pre) for pre in pres) for h, pres in ALLOWED):
+                bad_host.append(f'{relp}:{line}: {u}')
+    R.check(J, 'payment links are exactly the known Stripe / Ko-fi links (T10)', bad_pay)
+    R.check(J, 'outside links go only to known sites (T10)', bad_host)
     # update feeds
     upd = os.path.join(site, 'update')
     if not os.path.isdir(upd):
@@ -381,7 +418,8 @@ def area_J(R, ctx):
     except Exception as e:
         R.add(J, 'update feeds: public key / cryptography', FAIL, str(e))
         return
-    for name in ('stable.json', 'test.bin', 'test.json'):
+    # stable.json / test.bin: read by the C# Toolbox 1.16.x; stable-native.json / test-native.bin: the native Toolbox 1.17.0+
+    for name in ('stable.json', 'test.bin', 'test.json', 'stable-native.json', 'test-native.bin'):
         f = os.path.join(upd, name)
         if not os.path.exists(f):
             continue
@@ -390,22 +428,28 @@ def area_J(R, ctx):
             R.add(J, f'update/{name}: signed', FAIL, f'{name}.sig is missing: Toolbox refuses the feed')
             continue
         data = open(f, 'rb').read()
-        R.ok(J, f'update/{name}: signature verifies with the public key in Updater.cs (ECDSA P-256)', _verify(pub, data, open(sig).read()), 'INVALID signature: Toolbox refuses this feed')
+        R.ok(J, f'update/{name}: signature verifies with the public key of the Toolbox updater (ECDSA P-256)', _verify(pub, data, open(sig).read()), 'INVALID signature: Toolbox refuses this feed')
         R.ok(J, f'update/{name}: a changed byte breaks the signature (self-test)', not _verify(pub, data + b' ', open(sig).read()), 'the verification accepts modified data')
         R.ok(J, f'update/{name}: at most 1 MB (Updater limit)', len(data) <= 1_000_000, f'{len(data)} bytes')
-    f = os.path.join(upd, 'stable.json')
-    if os.path.exists(f):
-        def stable():
+    for feed_name in ('stable.json', 'stable-native.json'):
+        f = os.path.join(upd, feed_name)
+        if not os.path.exists(f):
+            continue
+        def stable(f=f):
             d = json.load(open(f, encoding='utf-8'))
             probs = []
-            assert set(d) <= {'toolbox', 'playbook'} and d, f'unexpected keys {list(d)}'
+            assert set(d) <= {'toolbox', 'playbook', 'tables', 'setup'} and d, f'unexpected keys {list(d)}'
             for k, v in d.items():
+                if k == 'tables':
+                    continue
                 if not re.fullmatch(r'\d+\.\d+\.\d+(-test\d+(\.\d+)?)?', str(v.get('version', ''))):
                     probs.append(f'{k}.version "{v.get("version")}" is not a version')
                 url = str(v.get('url', ''))
-                if not re.fullmatch(r'https://github\.com/6kane1/DomainOS/releases/download/[\w.\-]+/[\w.\-]+', url):
-                    probs.append(f'{k}.url "{url}" is not a GitHub release download of 6kane1/DomainOS')
-                if v.get('version') and v['version'] not in url:
+                # 09.12.2026: the playbook from a 6kane1/DomainOS release, the Toolbox update file from 6kane1/DomainScheduler
+                if not re.fullmatch(r'https://github\.com/6kane1/(DomainOS|DomainScheduler)/releases/download/[\w.\-]+/[\w.\-]+', url):
+                    probs.append(f'{k}.url "{url}" is not a GitHub release download of 6kane1/DomainOS or 6kane1/DomainScheduler')
+                # "0.0.0" = this feed offers no Toolbox (the C# feed since 05.12.2026: the 1.16.1 release was removed)
+                if v.get('version') and v['version'] != '0.0.0' and v['version'] not in url:
                     probs.append(f'{k}: the url does not name version {v["version"]}')
                 if not re.fullmatch(r'[0-9a-f]{64}', str(v.get('sha256', ''))):
                     probs.append(f'{k}.sha256 is not 64 lower-case hex characters')
@@ -419,7 +463,18 @@ def area_J(R, ctx):
                 if k == 'playbook' and not url.endswith('.apbx'):
                     probs.append('playbook url is not an .apbx')
             assert not probs, '\n'.join(probs)
-        R.run(J, 'update/stable.json: versions, https GitHub release URLs, sha256, sizes, notes', stable)
+        R.run(J, f'update/{feed_name}: versions, https GitHub release URLs, sha256, sizes, notes', stable)
+    # Owner's decision 2026-11-27: the C# Toolbox is never offered the native exe (it moves to it only through the
+    # playbook): stable.json keeps a C# Toolbox 1.16.x entry once the native feed exists.
+    cs, nat = os.path.join(upd, 'stable.json'), os.path.join(upd, 'stable-native.json')
+    if os.path.exists(cs) and os.path.exists(nat):
+        def separate():
+            a, b = json.load(open(cs, encoding='utf-8')), json.load(open(nat, encoding='utf-8'))
+            ta, tb = a.get('toolbox') or {}, b.get('toolbox') or {}
+            # 1.16.x, or "0.0.0" = no Toolbox offered at all (since 05.12.2026, the 1.16.1 release was removed)
+            assert str(ta.get('version', '')).startswith('1.16.') or ta.get('version') == '0.0.0', f'stable.json offers Toolbox {ta.get("version")} to C# clients (must stay 1.16.x or 0.0.0)'
+            assert ta.get('url') != tb.get('url') and ta.get('sha256') != tb.get('sha256'), 'stable.json and stable-native.json offer the same exe'
+        R.run(J, 'update/stable.json (C# clients) never offers the native Toolbox of stable-native.json', separate)
 
 
 # =================================================================================================================
