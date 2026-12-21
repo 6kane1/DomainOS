@@ -2602,7 +2602,8 @@ void List(const char* id, float y, int count, float rowH, Fn row, float bottom =
 {
 	ImVec2 a(g_L.c0.x, y), b(g_L.c1.x, bottom > 0 ? bottom : g_L.foot - S(8));
 	ImGui::SetCursorScreenPos(a);
-	ImGui::BeginChild(id, ImVec2(b.x - a.x, std::max(S(40), b.y - a.y)), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
+	// no higher than its rows: what stands under it (the tick of Undo) must stay clickable
+	ImGui::BeginChild(id, ImVec2(b.x - a.x, std::max(1.0f, std::min(b.y - a.y, count * rowH))), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
 	ImDrawList* keep = g_dl;
 	g_dl = ImGui::GetWindowDrawList();
 	ImVec2 o = ImGui::GetCursorScreenPos();
@@ -3271,7 +3272,7 @@ void PageInstall()
 	const float x = g_L.c0.x + S(24), w = g_L.c1.x - x - S(24);
 	HLine(x, x + w, y);
 	int next = -1;
-	for (int k = 0; k < (int)g_order.size() && next < 0; k++) if (g_orderStep[k] >= p.step && p.step > 0 && !end) next = g_order[k];
+	for (int k = 0; k < (int)g_order.size() && next < 0; k++) if (g_orderStep[k] >= p.step && p.step > 0 && !end && (done > 0 || g_orderStep[k] == p.step)) next = g_order[k];
 	if (next >= 0)
 	{
 		Text(ImVec2(x, y + S(12)), ui::Face::Ui, ui::Weight::Normal, 14, kT3, KindName(g_ch[next].kind));
