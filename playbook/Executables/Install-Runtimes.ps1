@@ -85,6 +85,14 @@ if (-not $online) {
 if (-not $SkipVC) {
     foreach ($arch in 'x64', 'x86') {
         Step "Visual C++ 2015-2022 $arch" {
+            # Not downloaded again on every install: the runtime records its version (14.44.35211 was current when this
+            # number was set; an older one, or none, is replaced by today's).
+            $rt = Get-ItemProperty "HKLM:\SOFTWARE\WOW6432Node\Microsoft\VisualStudio\14.0\VC\Runtimes\$arch" -ErrorAction SilentlyContinue
+            if ($rt -and $rt.Installed -eq 1) {
+                $have = $null
+                try { $have = [version]([string]$rt.Version).TrimStart('v') } catch { }
+                if ($have -and $have -ge [version]'14.44.35211.0') { return "already installed ($have)" }
+            }
             $file = Join-Path $work "vc_redist.$arch.exe"
             Get-File "https://aka.ms/vs/17/release/vc_redist.$arch.exe" $file
             if (-not (Test-MicrosoftSigned $file)) { throw 'the signature is not a valid Microsoft signature' }
@@ -97,7 +105,10 @@ if (-not $SkipVC) {
 
 if (-not $SkipDirectX) {
     Step 'DirectX June 2010 runtime' {
-        if (Test-Path (Join-Path $env:SystemRoot 'System32\d3dx9_43.dll')) { return 'already installed' }
+        # Game installers often bring only a few of these files: every part is looked for, 64-bit and 32-bit.
+        $need = foreach ($d in 'System32', 'SysWOW64') { foreach ($n in 'd3dx9_43.dll', 'd3dx11_43.dll', 'D3DCompiler_43.dll', 'XAudio2_7.dll', 'xinput1_3.dll') { Join-Path $env:SystemRoot "$d\$n" } }
+        $missing = @($need | Where-Object { -not (Test-Path -LiteralPath $_) })
+        if ($missing.Count -eq 0) { return 'already installed' }
         $file = Join-Path $work 'directx_Jun2010_redist.exe'
         Get-File 'https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe' $file
         if (-not (Test-MicrosoftSigned $file)) { throw 'the signature is not a valid Microsoft signature' }

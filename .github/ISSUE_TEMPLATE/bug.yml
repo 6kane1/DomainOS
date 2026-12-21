@@ -1,0 +1,51 @@
+name: Bug
+description: Something in Domain OS Setup (install, Check, Update, Undo), the playbook or Toolbox does not work as described
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems go privately, not here: see SECURITY.md.
+        Before you start: open Start > Domain OS > **Domain OS Setup**, Check section, and press **Check** (or **Full**). It saves the report on the desktop as `Domain OS check <date>.txt`. Then press **Archive**: it puts one zip on the desktop with that report and the Domain OS logs (`setup.log`, `install.log` and the others; user name, PC name and SID replaced). Attach the zip below. If Setup cannot open or the install stopped before the check, attach `%ProgramData%\Domain OS\Logs\setup.log` and `install.log`.
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build
+      description: "Settings > System > About, or `winver`: version and OS build"
+      placeholder: "26H2, 26300.10248"
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Domain OS Setup, Domain OS and Toolbox versions
+      description: "Setup shows its own version and the Domain OS version in its window; Toolbox shows its version in its window"
+      placeholder: "Setup 1.0.0, Domain OS 2.5.2, Toolbox 2.1.2"
+    validations: { required: true }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: ["Setup: install or Apply", "Setup: Check", "Setup: Update", "Setup: Undo", "Setup: silent mode (--silent)", Toolbox, After a Windows update, Other]
+    validations: { required: true }
+  - type: input
+    id: hardware
+    attributes: { label: CPU and GPU, placeholder: "Ryzen 7 7800X3D, RTX 5060" }
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The steps, the options you chose, a game if one ran.
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what you expected
+      description: The exact message or FAILED line if there is one.
+    validations: { required: true }
+  - type: textarea
+    id: archive
+    attributes:
+      label: Check report and setup.log
+      description: Drag the zip from **Archive** (Setup, Check section) here, or `Domain OS check <date>.txt` from the desktop plus `%ProgramData%\Domain OS\Logs\setup.log` (and install.log if the install or an update stopped). Without them most problems cannot be traced.
+    validations: { required: true }

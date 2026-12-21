@@ -9,18 +9,22 @@ SKIP_TESTS=0
 if [ "$1" = "--skip-tests" ]; then SKIP_TESTS=1; shift; fi
 VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' playbook/playbook.conf)
 # The Toolbox shipped with the playbook: a ready exe (default toolbox/DomainScheduler.exe, or a path), or
-# --toolbox-from-source to build it from toolbox/src (needs the .NET 8 SDK). The source in toolbox/ follows
-# development and can be newer than the released Toolbox, so releases are built from the pinned exe.
+# --toolbox-from-source to build it from toolbox/ with toolbox/build.sh (the native Toolbox, 1.17.0+: Rust with the
+# x86_64-pc-windows-gnullvm target and llvm-mingw, see toolbox/README.md). The source in toolbox/ follows development
+# and can be newer than the released Toolbox, so releases are built from the pinned, attested exe.
 if [ "$1" = "--toolbox-from-source" ]; then
-    command -v dotnet >/dev/null 2>&1 || { echo ".NET 8 SDK not found: cannot build Toolbox from source"; exit 1; }
+    [ -x toolbox/build.sh ] || { echo "toolbox/build.sh not found: cannot build Toolbox from source"; exit 1; }
     TBOUT=$(mktemp -d)
-    dotnet publish toolbox/src/DomainScheduler/DomainScheduler.csproj -c Release -r win-x64 --self-contained true \
-        -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o "$TBOUT" >/dev/null
+    OUT="$TBOUT/DomainScheduler.exe" OBJ="$TBOUT/obj" toolbox/build.sh >/dev/null
     EXE="$TBOUT/DomainScheduler.exe"
 else
     EXE=${1:-toolbox/DomainScheduler.exe}
 fi
 if [ -f "$EXE" ]; then cp "$EXE" playbook/Executables/DomainScheduler.exe; else echo "DomainScheduler.exe not found: the playbook is built without it"; fi
+# Domain Dock is put aside since 2.4.16 (owner 2026-12-09): not shipped; Install-DomainOS.ps1 only takes an old one off.
+# Domain Net (2.4.12-2.5.2) is postponed (owner 2026-12-10) and no longer shipped: a folder left by an earlier build is
+# removed so it cannot end up in the archive. Install-DomainOS.ps1 -Part Tools takes an installed Domain Net off.
+rm -rf playbook/Executables/DomainNet
 # Checks before packing: every task file must parse as YAML (AME Wizard stops on the first error), a checkbox
 # page holds at most 4 options and a page description is 50-85 characters; <Title> and the newest entry of
 # Guide/whats-new.html name the version in playbook.conf.
@@ -57,6 +61,7 @@ fi
 # The expected-state manifest for Check-DomainOS.ps1 (playbook/Executables/expected.json), generated from the task
 # files; it also fails the build when Tasks/options.yml and the options of playbook.conf differ.
 python3 tools/gen-expected.py || { echo "expected.json could not be generated: nothing was built"; exit 1; }
+python3 tools/gen-setup.py || { echo "setup-plan.json could not be generated: nothing was built"; exit 1; }
 # The whole test suite (tests/run-all.py: playbook, scripts in a sandbox, Undo, pages, Toolbox, bot, site): any
 # failure stops the build. After packing, the archive itself is checked (area I); a broken archive is deleted.
 if [ "$SKIP_TESTS" = 1 ]; then

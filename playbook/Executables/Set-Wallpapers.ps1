@@ -18,10 +18,19 @@
        Settings > Personalization > Lock screen > Slideshow > Browse > C:\Windows\Web\Wallpaper\Domain OS.
   Everything stays changeable in Settings as usual.
 
+  -Restore -KeepOther (an update without the option, Restore-Defaults.ps1): only while the desktop still shows a Domain OS
+  picture; a wallpaper the user picked since stays, and the lock screen with it.
+  2.5.8 (a test build) had a second, light set in C:\Windows\Web\Wallpaper\Domain OS Light and two theme files: both go on
+  an install and on -Restore.
+  Windows Spotlight on the desktop (background type 3, since 2.5.11): its switch is saved and put back too; if the desktop
+  still shows a fixed picture after the next sign-in, choose it in Settings > Personalization > Background.
+
   Exit code (install): 0 = done; 1 = a real failure, the install stops (software.yml, handleExitCodes): the data folder
   could not be prepared, the playbook has no pictures, the current desktop could not be read and saved (then nothing is
   changed), or the desktop or lock screen picture could not be set. A lock screen picture that cannot be copied for
   Undo is only logged (Undo then gives the lock screen back to Windows Spotlight or the earlier setting).
+  Lock screen on Undo (since 2.5.3): Windows Spotlight comes back unless the main saved state shows Spotlight was off
+  before Domain OS (then the saved picture is set again); see the -Restore part below.
   -Restore puts back what was saved (used by "Undo Domain OS"). Saved files are used only when Domain OS wrote
   them (owner SYSTEM / Administrators / TrustedInstaller); the saved slideshow settings are written value by value
   and only under HKCU\Control Panel\Personalization\Desktop Slideshow. Exit code 1 when something was not put back
@@ -29,7 +38,7 @@
   Log: %ProgramData%\Domain OS\Logs\install.log
 #>
 [CmdletBinding()]
-param([switch]$Restore)
+param([switch]$Restore, [switch]$KeepOther)
 
 $ErrorActionPreference = 'Continue'
 $here = $PSScriptRoot
@@ -40,7 +49,11 @@ $log = Join-Path $data 'Logs\install.log'
 $dir = Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS'
 $undo = Get-DomainOSUserDir 'Wallpaper'
 $stateFile = Join-Path $undo 'state.json'
-$themeFile = Join-Path (Get-DomainOSUserFolder 'LocalApplicationData') 'Microsoft\Windows\Themes\Domain OS.theme'
+$dirLight = Join-Path $env:SystemRoot 'Web\Wallpaper\Domain OS Light'     # 2.5.8 only
+$themesDir = Join-Path (Get-DomainOSUserFolder 'LocalApplicationData') 'Microsoft\Windows\Themes'
+$themeFile = Join-Path $themesDir 'Domain OS.theme'
+$spotKey = 'HKCU\Software\Microsoft\Windows\CurrentVersion\DesktopSpotlight\Settings'
+$wallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers'
 $cdm = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
 function Write-Log([string]$text) {
     try { Add-Content -Path $log -Value ('{0:yyyy-MM-dd HH:mm:ss}  [Wallpaper] {1}' -f (Get-Date), $text) -Encoding UTF8 } catch { }
@@ -138,6 +151,17 @@ function Set-LockImage([string]$path) {
     Wait-WinRt ([Windows.System.UserProfile.LockScreen]::SetImageFileAsync($file)) $null
 }
 
+# The light pictures and the two themes of 2.5.8. Not while the desktop still shows one of them.
+function Remove-LightLook {
+    foreach ($n in 'Domain OS Dark.theme', 'Domain OS Light.theme') { Remove-Item -LiteralPath (Join-Path $themesDir $n) -Force -ErrorAction SilentlyContinue }
+    if (-not (Test-Path -LiteralPath $dirLight)) { return }
+    if ((Get-Item -LiteralPath $dirLight -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { Write-Log "$dirLight is a link: left alone"; return }
+    $shown = ''; try { $shown = [string][DomainOS.Wallpaper]::GetWallpaper() } catch { }
+    if ($shown.StartsWith($dirLight + '\', [StringComparison]::OrdinalIgnoreCase)) { Write-Log "The light pictures are kept: the desktop still shows one of them ($dirLight)"; return }
+    Remove-Item -LiteralPath $dirLight -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Log "The light pictures of 2.5.8 removed ($dirLight)"
+}
+
 # ======================================== Undo ======================================================================
 if ($Restore) {
     if (-not (Test-Path $stateFile)) { Write-Log 'Nothing saved: the wallpapers are left as they are'; exit 0 }
@@ -145,7 +169,36 @@ if ($Restore) {
     $s = $null
     try { $s = Get-Content $stateFile -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop } catch { }
     if (-not $s) { Write-Log 'The saved wallpaper state cannot be read: nothing put back'; exit 1 }
+    if ($KeepOther) {
+        $shown = ''; try { $shown = [string][DomainOS.Wallpaper]::GetWallpaper() } catch { }
+        if ($shown -and -not ($shown.StartsWith($dir + '\', [StringComparison]::OrdinalIgnoreCase) -or $shown.StartsWith($dirLight + '\', [StringComparison]::OrdinalIgnoreCase))) {
+            Write-Log 'The desktop no longer shows a Domain OS picture: the desktop and the lock screen are left as they are'
+            exit 0
+        }
+    }
     $bad = 0
+    # What the desktop gets must not be the copy in our own folder: Undo deletes that folder at its end, and the desktop
+    # turned black at the next start (2.5.1). The file the desktop used before (the main saved state names it), when
+    # it is still there; else a copy among the account's own themes. (The saved copy itself is often Windows' re-encoded
+    # TranscodedWallpaper, so it is not compared with that file.)
+    function Get-LastingPicture([string]$copy) {
+        # The path recorded together with the copy (since 2.5.12); the main saved state has it only after versions up to 2.1.0.
+        $was = [Environment]::ExpandEnvironmentVariables([string]$s.source)
+        $main = Join-Path $data 'Undo\state.json'
+        if (-not $was -and (Test-DomainOSFile $main)) {
+            try {
+                $ms = Get-Content -LiteralPath $main -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+                $was = [Environment]::ExpandEnvironmentVariables([string]($ms.registry | Where-Object { $_.path -eq 'HKCU\Control Panel\Desktop' -and $_.name -eq 'Wallpaper' -and $_.exists } | Select-Object -First 1).data)
+            } catch { Write-Log "The main saved state could not be read for the wallpaper: $($_.Exception.Message)" }
+        }
+        if ($was -and -not $was.StartsWith($dir, [StringComparison]::OrdinalIgnoreCase) -and -not $was.StartsWith($data + '\', [StringComparison]::OrdinalIgnoreCase) -and $was -notlike '*\Themes\TranscodedWallpaper*' -and (Test-Path -LiteralPath $was -PathType Leaf)) {
+            return $was
+        }
+        New-Item -ItemType Directory -Force -Path $themesDir | Out-Null
+        $own = Join-Path $themesDir ('Wallpaper before Domain OS' + [IO.Path]::GetExtension($copy))
+        Copy-Item -LiteralPath $copy -Destination $own -Force -ErrorAction Stop
+        return $own
+    }
     # The picture: a copy in the saved folder, or one of Windows' own pictures.
     $picture = [string]$s.picture
     if ($picture) {
@@ -159,6 +212,7 @@ if ($Restore) {
         if ($s.backgroundType -eq 1) {
             [DomainOS.Wallpaper]::SetBackgroundColor([uint32]$s.color); [DomainOS.Wallpaper]::Enable($false)
         } elseif ($picture -and (Test-Path -LiteralPath $picture)) {
+            if ($picture.StartsWith($undo + '\', [StringComparison]::OrdinalIgnoreCase)) { $picture = Get-LastingPicture $picture }
             [DomainOS.Wallpaper]::SetWallpaper($picture); [DomainOS.Wallpaper]::SetPosition([int]$s.position)
         }
         if ($s.backgroundType -eq 2 -and (Test-DomainOSFile (Join-Path $undo 'slideshow.ini'))) {
@@ -170,19 +224,63 @@ if ($Restore) {
             }
             Write-Log 'Desktop: the earlier slideshow settings are put back (the slideshow starts again after the next sign-in)'
         }
+        $spot = Join-Path $undo 'DesktopSpotlight.reg'
+        if ($s.backgroundType -eq 3 -and (Test-Path -LiteralPath $spot)) {
+            try {
+                [void](Import-DomainOSRegFile $spot ($spotKey -replace '^HKCU', 'HKEY_CURRENT_USER'))
+                if (-not (Test-Path -LiteralPath $wallKey)) { New-Item -Path $wallKey -Force | Out-Null }
+                Set-ItemProperty -LiteralPath $wallKey -Name 'BackgroundType' -Value 3 -Type DWord -ErrorAction Stop
+                Write-Log 'Desktop: Windows Spotlight is switched on again (its pictures come after the next sign-in; if not: Settings > Personalization > Background > Windows Spotlight)'
+            } catch { $bad++; Write-Log "Windows Spotlight on the desktop not put back: $($_.Exception.Message)" }
+        }
         Write-Log 'Desktop: the earlier wallpaper is back'
     } catch { $bad++; Write-Log "Desktop wallpaper could not be put back: $($_.Exception.Message)" }
     Remove-Item -LiteralPath $themeFile -Force -ErrorAction SilentlyContinue
+    Remove-LightLook
+    # Lock screen (fixed in 2.5.3). What it showed before Domain OS is decided by the main saved state (Undo\state.json,
+    # written before the playbook's first change): apps.yml sets RotatingLockScreenEnabled = 0 BEFORE this script
+    # saves its own copy, so the copy in this script's state says "no Spotlight" on every PC; and lock.jpg is then
+    # only a still of the Spotlight picture of that day. Versions up to 2.5.2 set that still as a fixed picture and
+    # wrote 0 back, which left the lock screen on "Picture" for good.
+    #   - Spotlight was off before (the value was there and 0): the user had a picture or a slideshow, so the saved
+    #     picture is set again and the values are written as they were.
+    #   - otherwise (1, not there = the Windows default, or not known): Windows Spotlight comes back. The lock screen
+    #     first gets Windows' own default picture (C:\Windows\Web\Screen\img100.jpg, so no Domain OS picture stays while
+    #     Spotlight loads its first one), then the two values are written as they were before Domain OS (1, or removed
+    #     when they were not there); Spotlight takes over at the next sign-in or restart.
     try {
-        $lockCopy = Join-Path $undo 'lock.jpg'
-        if (Test-DomainOSFile $lockCopy) { Set-LockImage $lockCopy; Write-Log 'Lock screen: the earlier picture is back' }
-        # Only the two values this script changes, as numbers.
-        foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') {
-            if (-not ($s.cdm.PSObject.Properties.Name -contains $n)) { continue }
-            $v = $s.cdm.$n
-            if ($null -eq $v) { Remove-ItemProperty -Path $cdm -Name $n -ErrorAction SilentlyContinue }
-            else { Set-ItemProperty -Path $cdm -Name $n -Value ([int]$v) -Type DWord }
+        $orig = @{}
+        foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') { $orig[$n] = 'unknown' }
+        foreach ($f in 'state.json', 'state.original.json') {
+            $main = Join-Path $data "Undo\$f"
+            if (-not (Test-DomainOSFile $main)) { continue }
+            try {
+                $ms = Get-Content -LiteralPath $main -Raw -Encoding UTF8 | ConvertFrom-Json -ErrorAction Stop
+                foreach ($n in @($orig.Keys)) {
+                    $rec = @($ms.registry | Where-Object { $_.path -eq 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' -and $_.name -eq $n -and -not $_.unreadable })[0]
+                    if ($rec) { $orig[$n] = $(if ($rec.exists) { [int]$rec.data } else { $null }) }
+                }
+                break
+            } catch { Write-Log "The main saved state could not be read for the lock screen: $($_.Exception.Message)" }
         }
+        $spotlight = -not ($orig['RotatingLockScreenEnabled'] -is [int] -and $orig['RotatingLockScreenEnabled'] -eq 0)
+        $lockCopy = Join-Path $undo 'lock.jpg'
+        if (-not $spotlight -and (Test-DomainOSFile $lockCopy)) { Set-LockImage $lockCopy; Write-Log 'Lock screen: the earlier picture is back' }
+        if ($spotlight) {
+            $default = Join-Path $env:SystemRoot 'Web\Screen\img100.jpg'
+            if (Test-Path -LiteralPath $default) {
+                try { Set-LockImage $default } catch { Write-Log "Lock screen: Windows' default picture could not be set first ($($_.Exception.Message)); Spotlight replaces the picture anyway" }
+            }
+        }
+        # (New-Item only when the key is missing: -Force on an existing registry key would recreate it empty)
+        if (-not (Test-Path -LiteralPath $cdm)) { New-Item -Path $cdm -Force -ErrorAction SilentlyContinue | Out-Null }
+        foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') {
+            $v = $orig[$n]
+            if ($v -is [string]) { $v = $(if ($spotlight) { 1 } else { 0 }) }          # not known: Spotlight on, or as the picture mode needs
+            if ($null -eq $v) { Remove-ItemProperty -Path $cdm -Name $n -ErrorAction SilentlyContinue }
+            else { Set-ItemProperty -Path $cdm -Name $n -Value ([int]$v) -Type DWord -ErrorAction Stop }
+        }
+        if ($spotlight) { Write-Log 'Lock screen: Windows Spotlight is back (the Windows default; it shows its pictures after the next sign-in or restart)' }
     } catch { $bad++; Write-Log "Lock screen could not be put back: $($_.Exception.Message)" }
     if ($bad -gt 0) { Write-Log 'Something was not put back: the saved wallpaper state is kept for the next Undo'; exit 1 }
     Rename-Item -LiteralPath $stateFile -NewName ('state-restored-{0:yyyyMMdd-HHmmss}.json' -f (Get-Date)) -ErrorAction SilentlyContinue
@@ -197,13 +295,19 @@ if ($pics.Count -eq 0) { Write-Log 'FAILED: no pictures in the playbook (a broke
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 # The single picture of versions up to 2.1.0 would join the slideshow: it is replaced by the new set.
 Remove-Item -LiteralPath (Join-Path $dir 'DomainOS.png') -Force -ErrorAction SilentlyContinue
+# The dot matrix picture left the set in 2.3.11 (two soft wave pictures came instead): an earlier install's copy would stay in the slideshow.
+# Pictures of earlier sets (04-dot-matrix until 2.3.10, the ten of 2.3.11-2.4.4, the fourteen of 2.4.5-2.4.8) leave the folder, so the
+# slideshow shows only this set. 2.4.9 gave the set new file names: Windows kept showing its cached copies of the old ones.
+foreach ($old in @('01-signal.jpg', '02-contours.jpg', '03-aurora.jpg', '04-soft-waves.jpg', '05-horizon.jpg', '06-iso-grid.jpg', '07-frame-time.jpg', '08-chrome-flow.jpg', '09-nebula.jpg', '10-tide.jpg', '04-dot-matrix.jpg', '01-bloom.jpg', '02-lines.jpg', '03-dawn.jpg', '04-lines-left.jpg', '05-pair.jpg', '06-lines-twin.jpg', '07-core.jpg', '08-lines-dense.jpg', '09-violet.jpg', '10-lines-wave.jpg', '11-ice.jpg', '12-lines-vertical.jpg', '13-edge.jpg', '14-lines-rose.jpg')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $src $old))) { Remove-Item -LiteralPath (Join-Path $dir $old) -Force -ErrorAction SilentlyContinue }
+}
 foreach ($p in $pics) { Copy-Item -LiteralPath $p.FullName -Destination $dir -Force }
 Write-Log ("{0} pictures copied to {1}" -f $pics.Count, $dir)
 
 # 2. what is there now (first time only)
 if (-not (Test-Path $stateFile)) {
     try { New-DomainOSPrivateFolder $undo } catch { Write-Log "FAILED: the folder for the saved wallpaper could not be prepared ($($_.Exception.Message)): nothing changed"; exit 1 }
-    $state = [ordered]@{ saved = (Get-Date).ToString('o'); backgroundType = $null; picture = $null; position = 4; color = 0; cdm = [ordered]@{} }
+    $state = [ordered]@{ saved = (Get-Date).ToString('o'); backgroundType = $null; picture = $null; source = $null; position = 4; color = 0; cdm = [ordered]@{} }
     # The picture may live somewhere that changes (TranscodedWallpaper, a slideshow folder): a copy is kept.
     function Save-Picture([string]$path) {
         $ext = [IO.Path]::GetExtension($path); if (-not $ext) { $ext = '.jpg' }
@@ -216,7 +320,8 @@ if (-not (Test-Path $stateFile)) {
         $state.position = [DomainOS.Wallpaper]::GetPosition(); $state.color = [DomainOS.Wallpaper]::GetBackgroundColor()
         $current = [string][DomainOS.Wallpaper]::GetWallpaper()
         $desk = Get-ItemProperty 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue
-        $ourDir = $dir + '\'
+        # Set-Wallpapers of 2.5.8 used a second folder "Domain OS Light": both names start like this.
+        $ourDir = $dir
         if ($current.StartsWith($ourDir, [StringComparison]::OrdinalIgnoreCase) -or ([string]$desk.Wallpaper).StartsWith($ourDir, [StringComparison]::OrdinalIgnoreCase)) {
             # A Domain OS picture is shown already (set by 1.4.0-2.1.0): it is not the original. The main saved state
             # recorded HKCU\Control Panel\Desktop before that version's first change.
@@ -247,11 +352,16 @@ if (-not (Test-Path $stateFile)) {
             }
         } elseif ($current -and (Test-Path -LiteralPath $current)) {
             $state.picture = Save-Picture $current
+            $state.source = [string]$desk.Wallpaper   # the user's own file: Undo shows it again if it is still there
         }
     } catch { Write-Log "FAILED: the current desktop could not be read and saved for Undo ($($_.Exception.Message)): nothing changed"; exit 1 }
     $ini = Join-Path (Get-DomainOSUserFolder 'ApplicationData') 'Microsoft\Windows\Themes\slideshow.ini'
     if (Test-Path $ini) { Copy-Item $ini (Join-Path $undo 'slideshow.ini') -Force }
     & reg.exe export 'HKCU\Control Panel\Personalization\Desktop Slideshow' (Join-Path $undo 'DesktopSlideshow.reg') /y 2>&1 | Out-Null
+    if ($state.backgroundType -eq 3) {
+        & reg.exe export $spotKey (Join-Path $undo 'DesktopSpotlight.reg') /y 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Log 'Windows Spotlight on the desktop: its setting could not be saved; Undo sets the picture of today' }
+    }
     foreach ($n in 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled') {
         $v = (Get-ItemProperty -Path $cdm -Name $n -ErrorAction SilentlyContinue).$n
         $state.cdm[$n] = $v
@@ -306,10 +416,12 @@ MTSM=DABJDKT
     Write-Log 'Theme "Domain OS" saved (Settings > Personalization > Themes)'
 } catch { $bad++; Write-Log "FAILED: theme not saved: $($_.Exception.Message)" }
 
+Remove-LightLook
+
 # 4. lock screen: one picture (a file named lock*.* if there is one, otherwise the first)
 $lock = @($pics | Where-Object { $_.BaseName -like 'lock*' })[0]; if (-not $lock) { $lock = $pics[0] }
 try {
-    New-Item -Path $cdm -Force -ErrorAction SilentlyContinue | Out-Null
+    if (-not (Test-Path -LiteralPath $cdm)) { New-Item -Path $cdm -Force -ErrorAction SilentlyContinue | Out-Null }
     Set-ItemProperty -Path $cdm -Name 'RotatingLockScreenEnabled' -Value 0 -Type DWord
     Set-ItemProperty -Path $cdm -Name 'RotatingLockScreenOverlayEnabled' -Value 0 -Type DWord
     Set-LockImage (Join-Path $dir $lock.Name)

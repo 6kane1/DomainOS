@@ -11,7 +11,6 @@ actions:
   # its patch task on again, so the policy and the task are set too. The compatibility engine itself (shims for old
   # games) is NOT switched off.
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisablePCA', data: '1', type: REG_DWORD, errorAction: Log}
-  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\PcaPatchDbTask', operation: disable, errorAction: Ignore}
   # The telemetry service (DiagTrack) is stopped and disabled in privacy.yml.
   # Windows AI components host (Click to Do, AI actions; it ran on a PC without an NPU in a user report) and
   # the inventory collector behind the compatibility appraiser (its tasks and the policy are already off, the
@@ -20,8 +19,8 @@ actions:
   - !service: {name: 'InventorySvc', operation: change, startup: 4, errorAction: Ignore}
 
   # Distributed Link Tracking Client (TrkWks): keeps shortcuts working when a file moves between computers in a
-  # network. Left as Windows has it (Automatic) since 2.1.1. Versions 1.6.7–2.1.0 deleted it: on such PCs its saved
-  # registration is put back first, then it is set to Automatic again and started. Exit 1 when that fails.
+  # network. Left as Windows has it since 2.1.1. Versions 1.6.7–2.1.0 deleted it: on such PCs its saved registration is put
+  # back (it starts after the restart). A service that is there is not touched. Exit 1 when putting it back fails.
   - !run:
     exe: '%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe'
     args: '-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Set-TrkWks.ps1"'

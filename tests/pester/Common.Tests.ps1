@@ -301,3 +301,49 @@ Describe 'Register-DomainOSOpenAtLogon (open a page once per account)' {
     }
 }
 }
+
+Describe 'Hardware helpers of Check Domain OS (2.3.6)' {
+    It 'reads the rated speed from common DDR5 part numbers' {
+        Get-DomainOSRamRatedSpeed 'F5-6000J3038F16G' 34 | Should -Be 6000
+        Get-DomainOSRamRatedSpeed 'CMK32GX5M2B6000C36' 34 | Should -Be 6000
+        Get-DomainOSRamRatedSpeed 'KF560C36BBE-16' 34 | Should -Be 6000
+        Get-DomainOSRamRatedSpeed 'KF556C40BB-16' 34 | Should -Be 5600
+        Get-DomainOSRamRatedSpeed 'FF3D516G6000HC38A01' 34 | Should -Be 6000
+        Get-DomainOSRamRatedSpeed ' CMH32GX5M2B6400C32  ' 34 | Should -Be 6400
+    }
+    It 'reads the rated speed from common DDR4 part numbers' {
+        Get-DomainOSRamRatedSpeed 'F4-3200C16-8GVKB' 26 | Should -Be 3200
+        Get-DomainOSRamRatedSpeed 'CMK16GX4M2B3200C16' 26 | Should -Be 3200
+        Get-DomainOSRamRatedSpeed 'KF436C17BBK2/16' 26 | Should -Be 3600
+    }
+    It 'returns 0 when the part number says nothing, is empty or the type is unknown' {
+        Get-DomainOSRamRatedSpeed 'M425R1GB4BB0-CQKOL' 34 | Should -Be 0
+        Get-DomainOSRamRatedSpeed '' 34 | Should -Be 0
+        Get-DomainOSRamRatedSpeed $null 26 | Should -Be 0
+        Get-DomainOSRamRatedSpeed 'F5-6000J3038F16G' 24 | Should -Be 0
+        Get-DomainOSRamRatedSpeed 'F4-3200C16-8GVKB' 34 | Should -Be 0 -Because '3200 is not a DDR5 speed'
+    }
+    It 'names PCI Express link speeds' {
+        ConvertTo-DomainOSPcieGen 4 | Should -Be 'Gen4 (16 GT/s)'
+        ConvertTo-DomainOSPcieGen 1 | Should -Be 'Gen1 (2.5 GT/s)'
+        ConvertTo-DomainOSPcieGen 9 | Should -Be 'code 9'
+    }
+    It 'names WHEA event kinds' {
+        Get-DomainOSWheaKind 19 | Should -Be 'CPU (machine check)'
+        Get-DomainOSWheaKind 17 | Should -Be 'PCI Express link'
+        Get-DomainOSWheaKind 47 | Should -Be 'memory'
+        Get-DomainOSWheaKind 99 | Should -Be 'WHEA event 99'
+    }
+}
+
+Describe 'Get-DomainOSStopCodeName (2.3.8)' {
+    It 'names common stop codes from the event text' {
+        Get-DomainOSStopCodeName '0x0000001e' | Should -BeLike '(KMODE_EXCEPTION_NOT_HANDLED*'
+        Get-DomainOSStopCodeName '0x00000124' | Should -BeLike '(WHEA_UNCORRECTABLE_ERROR*'
+        Get-DomainOSStopCodeName '0x00000133' | Should -BeLike '(DPC_WATCHDOG_VIOLATION*'
+    }
+    It 'returns nothing for an unknown or broken code' {
+        Get-DomainOSStopCodeName '0x00001234' | Should -Be ''
+        Get-DomainOSStopCodeName 'zz' | Should -Be ''
+    }
+}

@@ -1,0 +1,104 @@
+# Domain OS Setup (setup/): the installer built from this branch and run for real on a disposable Windows Server runner:
+# silent install with its TrustedInstaller helper, Check-DomainOS, Setup again with fewer options (an update), Undo, and a
+# comparison with the snapshot taken before (tests/ci/RoundTrip.ps1 -Setup). Once with the default options, once with all.
+# Read-only token, no secrets, every action pinned to a full commit SHA. The exe is kept as a build artifact for tests; it
+# is NOT a release: no attestation, no release upload.
+
+name: Domain OS Setup
+
+on:
+  pull_request:
+    paths:
+      - 'setup/**'
+      - 'playbook/**'
+      - 'tools/gen-setup.py'
+      - 'tests/ci/RoundTrip.ps1'
+      - '.github/workflows/setup.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: setup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build DomainOS-Setup.exe (Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - uses: ./.github/actions/native-toolchain
+        with:
+          cross: "true"
+
+      - name: Python packages (pinned with hashes)
+        run: pip install --quiet --require-hashes --only-binary=":all:" -r tests/requirements-ci.txt
+
+      - name: Toolbox from source (it travels inside the playbook)
+        run: |
+          OUT="$GITHUB_WORKSPACE/playbook/Executables/DomainScheduler.exe" OBJ="$RUNNER_TEMP/obj" CARGO_TARGET_DIR="$RUNNER_TEMP/target" toolbox/build.sh --no-test
+          test -s playbook/Executables/DomainScheduler.exe
+
+      - name: Build Setup
+        run: |
+          setup/build.sh
+          git diff --exit-code -- playbook   # gen-setup.py: the committed setup-plan.json is the current one
+          cp setup/out/DomainOS-Setup.exe "$RUNNER_TEMP/DomainOS-Setup.exe"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: domainos-setup
+          path: ${{ runner.temp }}/DomainOS-Setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  install:
+    name: Real install + update + undo (${{ matrix.options }} options)
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        options: [defaults, all]
+    steps:
+      - name: No line-ending conversion
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: domainos-setup
+          path: ${{ runner.temp }}\setup
+
+      # Changes this runner's registry, services, tasks and apps; the runner is thrown away after the job.
+      - name: Setup, Check-DomainOS, Setup again, Undo, compare
+        shell: cmd
+        env:
+          OPTION_SET: ${{ matrix.options }}
+        run: powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File tests\ci\RoundTrip.ps1 -OptionSet %OPTION_SET% -Setup "%RUNNER_TEMP%\setup\DomainOS-Setup.exe" -Out "%RUNNER_TEMP%\roundtrip\roundtrip.md" -IKnowThisChangesThisPC
+
+      - name: Keep the Domain OS logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: setup-logs-${{ matrix.options }}
+          path: ${{ runner.temp }}\roundtrip
+          if-no-files-found: warn
+          retention-days: 14

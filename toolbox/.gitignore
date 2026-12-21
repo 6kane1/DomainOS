@@ -1,6 +1,6 @@
-bin/
+core/target*/
+out/
 obj/
-archive/
-*.user
-*.zip
-.vs/
+
+# Rust build cache of the threadmap crate (was committed by mistake before 1.17.1)
+threadmap/target/

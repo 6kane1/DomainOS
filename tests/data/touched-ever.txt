@@ -1,0 +1,334 @@
+# Everything any published version of the playbook ever changed in Windows or saved for Undo, test builds included
+# (1.4.0 to 2.5.11). APPEND-ONLY: never delete a line. tests/lib/areas_playbook.py (area C) fails when
+#   - a line is neither in the task files of this version nor on a list of DomainOS-Common.ps1 / Undo-DomainOS.ps1, because
+#     Undo after an update would then skip it and leave it behind (2.5.10 did that with 2.5.7, 2.5.8 and 2.2.x);
+#   - this version changes something that has no line here: add it.
+# R|registry path|value name   S|service   T|scheduled task   D|app mark (Deprovisioned)   F|file or folder in Undo\
+# Collected on 2026-12-13 from every commit of this repository, the .apbx files of the test builds that are not in it
+# (1.6.9-test, 1.6.9-test2, 2.1.2-test1.3, 2.3.6-2.3.9) and the legacy lists of 2.5.10 (1.4.0-1.6.5).
+D|7EE7776C.LinkedInforWindows_w1wdnht996qgy
+D|Disney.37853FC22B2CE_6rarf9sa4v8jt
+D|MSTeams_8wekyb3d8bbwe
+D|Microsoft.549981C3F5F10_8wekyb3d8bbwe
+D|Microsoft.BingNews_8wekyb3d8bbwe
+D|Microsoft.BingSearch_8wekyb3d8bbwe
+D|Microsoft.BingWeather_8wekyb3d8bbwe
+D|Microsoft.Copilot_8wekyb3d8bbwe
+D|Microsoft.GetHelp_8wekyb3d8bbwe
+D|Microsoft.Getstarted_8wekyb3d8bbwe
+D|Microsoft.M365Companions_8wekyb3d8bbwe
+D|Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe
+D|Microsoft.MicrosoftPCManager_8wekyb3d8bbwe
+D|Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe
+D|Microsoft.OutlookForWindows_8wekyb3d8bbwe
+D|Microsoft.PCManager_8wekyb3d8bbwe
+D|Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe
+D|Microsoft.Todos_8wekyb3d8bbwe
+D|Microsoft.Windows.AIHub_8wekyb3d8bbwe
+D|Microsoft.Windows.DevHome_8wekyb3d8bbwe
+D|Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe
+D|Microsoft.WindowsMaps_8wekyb3d8bbwe
+D|Microsoft.YourPhone_8wekyb3d8bbwe
+D|Microsoft.ZuneVideo_8wekyb3d8bbwe
+D|MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe
+D|MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe
+D|MicrosoftTeams_8wekyb3d8bbwe
+D|MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy
+D|MicrosoftWindows.CrossDevice_cw5n1h2txyewy
+D|SpotifyAB.SpotifyMusic_zpdnekdrzrea0
+D|clipchamp.clipchamp_yxz26nhyzhsrt
+D|microsoft.windowscommunicationsapps_8wekyb3d8bbwe
+F|DesktopSlideshow.reg
+F|StartPins
+F|Taskbar
+F|TrkWks.reg
+F|Wallpaper
+F|appearance.json
+F|capabilities.json
+F|contextmenu.flag
+F|devicepower.json
+F|drivelabel.json
+F|hypervisorlaunchtype.txt
+F|keep.flag
+F|power-plan-before.txt
+F|state.json
+F|upkeep.flag
+R|HKCU\Control Panel\Accessibility\Keyboard Response|Flags
+R|HKCU\Control Panel\Accessibility\StickyKeys|Flags
+R|HKCU\Control Panel\Accessibility\ToggleKeys|Flags
+R|HKCU\Control Panel\Desktop|AutoColorization
+R|HKCU\Control Panel\Desktop|JPEGImportQuality
+R|HKCU\Control Panel\Desktop|TileWallpaper
+R|HKCU\Control Panel\Desktop|Wallpaper
+R|HKCU\Control Panel\Desktop|WallpaperStyle
+R|HKCU\Control Panel\International\User Profile|HttpAcceptLanguageOptOut
+R|HKCU\Control Panel\Mouse|MouseSpeed
+R|HKCU\Control Panel\Mouse|MouseThreshold1
+R|HKCU\Control Panel\Mouse|MouseThreshold2
+R|HKCU\Software\Microsoft\GameBar|AllowAutoGameMode
+R|HKCU\Software\Microsoft\GameBar|AutoGameModeEnabled
+R|HKCU\Software\Microsoft\GameBar|GamePanelStartupTipIndex
+R|HKCU\Software\Microsoft\GameBar|ShowStartupPanel
+R|HKCU\Software\Microsoft\GameBar|UseNexusForGameBarEnabled
+R|HKCU\Software\Microsoft\InputPersonalization\TrainedDataStore|HarvestContacts
+R|HKCU\Software\Microsoft\InputPersonalization|RestrictImplicitInkCollection
+R|HKCU\Software\Microsoft\InputPersonalization|RestrictImplicitTextCollection
+R|HKCU\Software\Microsoft\Input\TIPC|Enabled
+R|HKCU\Software\Microsoft\Multimedia\Audio|UserDuckingPreference
+R|HKCU\Software\Microsoft\Siuf\Rules|NumberOfSIUFInPeriod
+R|HKCU\Software\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy|HasAccepted
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo|Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|ContentDeliveryAllowed
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|OemPreInstalledAppsEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|PreInstalledAppsEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|PreInstalledAppsEverEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|RotatingLockScreenEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|RotatingLockScreenOverlayEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SilentInstalledAppsEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SoftLandingEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-310093Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-310094Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338382Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338388Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338389Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-338393Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-353694Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-353696Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-88000325Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SubscribedContent-88000326Enabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager|SystemPaneSuggestionsEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration|IsOneDriveResumeAllowed
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\CrossDeviceResume\Configuration|IsResumeAllowed
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent|AccentColorMenu
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent|AccentPalette
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent|StartColorMenu
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings|TaskbarEndTask
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|HideFileExt
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|IsEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|LaunchTo
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShowSyncProviderNotifications
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|ShowTaskViewButton
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_AccountNotifications
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|Start_IrisRecommendations
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced|TaskbarMn
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR|AppCaptureEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR|AudioCaptureEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR|CursorCaptureEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR|HistoricalCaptureEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR|MicrophoneCaptureEnabledByDefault
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\GamingConfiguration|GamingHomeApp
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Privacy|TailoredExperiencesWithDiagnosticDataEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications|ToastEnabled
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Search|SearchboxTaskbarMode
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|AppsUseLightTheme
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|ColorPrevalence
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|EnableTransparency
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|SystemUsesLightTheme
+R|HKCU\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement|ScoobeSystemSettingEnabled
+R|HKCU\Software\Microsoft\Windows\DWM|AccentColor
+R|HKCU\Software\Microsoft\Windows\DWM|ColorPrevalence
+R|HKCU\Software\Microsoft\Windows\DWM|ColorizationColor
+R|HKCU\Software\Policies\Microsoft\Windows\Explorer|DisableSearchBoxSuggestions
+R|HKCU\Software\Policies\Microsoft\Windows\WindowsAI|DisableClickToDo
+R|HKCU\System\GameConfigStore|GameDVR_Enabled
+R|HKLM\SOFTWARE\Microsoft\FTH|Enabled
+R|HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\Maintenance|MaintenanceDisabled
+R|HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion|RegisteredOrganization
+R|HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion|RegisteredOwner
+R|HKLM\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter|ActivationType
+R|HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe|BlockedOobeUpdaters
+R|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Communications|ConfigureChatAutoInstall
+R|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching|SearchOrderConfig
+R|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer|AllowOnlineTips
+R|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer|SettingsPageVisibility
+R|HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System|ConsentPromptBehaviorAdmin
+R|HKLM\SOFTWARE\Policies\Microsoft\Dsh|AllowNewsAndInterests
+R|HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate|CreateDesktopShortcutDefault
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|BackgroundModeEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|DiagnosticData
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|Edge3PSerpTelemetryEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|EdgeShoppingAssistantEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|HideFirstRunExperience
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|HubsSidebarEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|PersonalizationReportingEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|ShowRecommendationsEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|SpotlightExperiencesAndRecommendationsEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Edge|StartupBoostEnabled
+R|HKLM\SOFTWARE\Policies\Microsoft\FindMyDevice|AllowFindMyDevice
+R|HKLM\SOFTWARE\Policies\Microsoft\InputPersonalization|AllowInputPersonalization
+R|HKLM\SOFTWARE\Policies\Microsoft\MRT|DontReportInfectionInformation
+R|HKLM\SOFTWARE\Policies\Microsoft\SQMClient\Windows|CEIPEnable
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat|AITEnable
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat|DisableInventory
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat|DisablePCA
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat|DisableUAR
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy|LetAppsRunInBackground
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowDeviceNameInTelemetry
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|AllowTelemetry
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|DisableOneSettingsDownloads
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|DisableTelemetryOptInChangeNotification
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|DisableTelemetryOptInSettingsUx
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|DoNotShowFeedbackNotifications
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|LimitDiagnosticLogCollection
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection|LimitDumpCollection
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization|DODownloadMode
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR|AllowGameDVR
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports|PreventHandwritingErrorReports
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds|AllowBuildPreview
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds|EnableExperimentation
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\System|PublishUserActivities
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\System|UploadUserActivities
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\TabletPC|PreventHandwritingDataSharing
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\TextInput|AllowLinguisticDataCollection
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting|Disabled
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search|EnableDynamicContentInWSB
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI|DisableAIDataAnalysis
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI|DisableClickToDo
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU|AUPowerManagement
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU|NoAutoRebootWithLoggedOnUsers
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|ExcludeWUDriversInQualityUpdate
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|ProductVersion
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|TargetReleaseVersion
+R|HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate|TargetReleaseVersionInfo
+R|HKLM\SYSTEM\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile|DisableNotifications
+R|HKLM\SYSTEM\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile|EnableFirewall
+R|HKLM\SYSTEM\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile|DisableNotifications
+R|HKLM\SYSTEM\ControlSet001\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile|EnableFirewall
+R|HKLM\SYSTEM\CurrentControlSet\Control\CrashControl|DisplayParameters
+R|HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943|EnabledState
+R|HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943|EnabledStateOptions
+R|HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943|Variant
+R|HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943|VariantPayload
+R|HKLM\SYSTEM\CurrentControlSet\Control\FeatureManagement\Overrides\8\1387020943|VariantPayloadKind
+R|HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers|HwSchMode
+R|HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl|Win32PrioritySeparation
+R|HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel|LongDpcQueueThreshold
+R|HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Kernel|LongDpcRuntimeThreshold
+R|HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\Diagtrack-Listener|Start
+R|HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\LwtNetLog|Start
+R|HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\NetCore|Start
+R|HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\RadioMgr|Start
+R|HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\SQMLogger|Start
+R|HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\WiFiSession|Start
+S|AcpiPmi
+S|BTAGService
+S|BcastDVRUserService
+S|Beep
+S|BthAvctpSvc
+S|CldFlt
+S|CloudBackupRestoreSvc
+S|CloudIdSvc
+S|DPS
+S|DSSvc
+S|DiagTrack
+S|DusmSvc
+S|Fax
+S|InventorySvc
+S|LanmanServer
+S|MapsBroker
+S|McpManagementService
+S|Ndu
+S|OneSyncSvc
+S|PRM
+S|PcaSvc
+S|PhoneSvc
+S|PrintDeviceConfigurationService
+S|PrintNotify
+S|PrintScanBrokerService
+S|PrintWorkflowUserSvc
+S|RemoteRegistry
+S|RetailDemo
+S|SCardSvr
+S|SEMgrSvc
+S|ScDeviceEnum
+S|SensorDataService
+S|SensorService
+S|SensrSvc
+S|ShellHWDetection
+S|Spooler
+S|SysMain
+S|TrkWks
+S|TroubleshootingSvc
+S|WMPNetworkSvc
+S|WSAIFabricSvc
+S|WSearch
+S|WalletService
+S|WbioSrvc
+S|WdiServiceHost
+S|WdiSystemHost
+S|Wecsvc
+S|WerSvc
+S|WpcMonSvc
+S|acpipagr
+S|acpitime
+S|bam
+S|bthserv
+S|dam
+S|diagnosticshub.standardcollector.service
+S|diagsvc
+S|dmwappushservice
+S|fhsvc
+S|intelpmt
+S|kdnic
+S|lfsvc
+S|pla
+S|stisvc
+S|svsvc
+S|usbprint
+S|wercplsupport
+S|wisvc
+T|\Microsoft\Windows\Application Experience\MareBackup
+T|\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser
+T|\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp
+T|\Microsoft\Windows\Application Experience\PcaPatchDbTask
+T|\Microsoft\Windows\Application Experience\StartupAppTask
+T|\Microsoft\Windows\Autochk\Proxy
+T|\Microsoft\Windows\ConsentUX\UnifiedConsent\UnifiedConsentSyncTask
+T|\Microsoft\Windows\Customer Experience Improvement Program\Consolidator
+T|\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip
+T|\Microsoft\Windows\Device Information\Device
+T|\Microsoft\Windows\Device Information\Device User
+T|\Microsoft\Windows\DeviceDirectoryClient\IntegrityCheck
+T|\Microsoft\Windows\DeviceDirectoryClient\RegisterDeviceAccountChange
+T|\Microsoft\Windows\DeviceDirectoryClient\RegisterDevicePolicyChange
+T|\Microsoft\Windows\DeviceDirectoryClient\RegisterDeviceProtectionStateChanged
+T|\Microsoft\Windows\DeviceDirectoryClient\RegisterDeviceSettingChange
+T|\Microsoft\Windows\DeviceDirectoryClient\RegisterUserDevice
+T|\Microsoft\Windows\Diagnosis\RecommendedTroubleshootingScanner
+T|\Microsoft\Windows\Diagnosis\Scheduled
+T|\Microsoft\Windows\Diagnosis\UnexpectedCodepath
+T|\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector
+T|\Microsoft\Windows\DiskFootprint\Diagnostics
+T|\Microsoft\Windows\Feedback\Siuf\DmClient
+T|\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload
+T|\Microsoft\Windows\Flighting\FeatureConfig\UsageDataFlushing
+T|\Microsoft\Windows\Flighting\FeatureConfig\UsageDataReceiver
+T|\Microsoft\Windows\Flighting\FeatureConfig\UsageDataReporting
+T|\Microsoft\Windows\Flighting\OneSettings\RefreshCache
+T|\Microsoft\Windows\Hotpatch\Monitoring
+T|\Microsoft\Windows\Maintenance\WinSAT
+T|\Microsoft\Windows\Maps\MapsToastTask
+T|\Microsoft\Windows\Maps\MapsUpdateTask
+T|\Microsoft\Windows\NetTrace\GatherNetworkInfo
+T|\Microsoft\Windows\PI\Sqm-Tasks
+T|\Microsoft\Windows\Power Efficiency Diagnostics\AnalyzeSystem
+T|\Microsoft\Windows\Shell\FamilySafetyMonitor
+T|\Microsoft\Windows\Shell\FamilySafetyRefreshTask
+T|\Microsoft\Windows\Sustainability\PowerGridForecastTask
+T|\Microsoft\Windows\Sustainability\SustainabilityTelemetry
+T|\Microsoft\Windows\UsageAndQualityInsights\UsageAndQualityInsights-MaintenanceTask
+T|\Microsoft\Windows\Windows Error Reporting\QueueReporting
+T|\Microsoft\Windows\Work Folders\Work Folders Logon Synchronization
+T|\Microsoft\Windows\Work Folders\Work Folders Maintenance Work
+# 2.5.11
+D|Microsoft.GamingApp_8wekyb3d8bbwe
+D|Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe
+D|Microsoft.Windows.Photos_8wekyb3d8bbwe
+D|Microsoft.WindowsAlarms_8wekyb3d8bbwe
+D|Microsoft.WindowsCamera_8wekyb3d8bbwe
+D|Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe
+F|upgrade.json
+R|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile|DisableNotifications
+R|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile|EnableFirewall
+R|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile|DisableNotifications
+R|HKLM\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile|EnableFirewall

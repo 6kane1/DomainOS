@@ -1,0 +1,597 @@
+[
+ {
+  "src": "\"End task\" in the taskbar's right-click menu (Settings > System > For developers): a frozen game is closed in two clicks.",
+  "en": "\"End task\" in the taskbar's right-click menu (Settings > System > For developers): a frozen game is closed in two clicks.",
+  "ru": "«Завершить задачу» в контекстном меню панели задач (Параметры > Система > Для разработчиков): зависшая игра закрывается в два щелчка."
+ },
+ {
+  "src": "\"Find my device\" off (policy Experience/AllowFindMyDevice, since 2.5.7): no location reports of this PC to the Microsoft account. Of no use on a desktop.",
+  "en": "\"Find my device\" is off (policy Experience/AllowFindMyDevice, since 2.5.7): the PC does not report its location to the Microsoft account. Of no use on a desktop.",
+  "ru": "«Поиск устройства» выключен (политика Experience/AllowFindMyDevice, с 2.5.7): ПК не сообщает своё местоположение в учётную запись Microsoft. На настольном ПК бесполезен."
+ },
+ {
+  "src": "\"Microsoft 365\" advertising hub",
+  "en": "The \"Microsoft 365\" advertising hub.",
+  "ru": "Рекламный центр «Microsoft 365»."
+ },
+ {
+  "src": "2.4.16 (owner's PC: CrossDeviceResume.exe still ran with the values above): the shell (sihost) starts the process whatever these preferences say. Windows' own feature switch for it (the one ViVeTool sets for feature 56517033) keeps it from starting; Undo deletes the values (Windows' default comes back). Applies after a restart.",
+  "en": "Since 2.4.16: the shell starts CrossDeviceResume.exe whatever the preferences above say (seen on the author's PC). Windows' own feature switch for it (feature 56517033) keeps it from starting. Undo deletes these values and Windows' default comes back. Applies after a restart.",
+  "ru": "С 2.4.16: оболочка запускает CrossDeviceResume.exe независимо от настроек выше (замечено на ПК автора). Собственный переключатель функции Windows (функция 56517033) не даёт ему запускаться. Откат удаляет эти значения, и возвращается значение Windows по умолчанию. Действует после перезагрузки."
+ },
+ {
+  "src": "2.4.17: a cumulative update (26300.10248) removed these 5 values on the owner's PC. A task writes the same 5 values again at every start (nothing else); Undo deletes the task.",
+  "en": "Since 2.4.17: a cumulative update (26300.10248) removed these five values on the author's PC. A task (\\Domain OS\\Keep after updates, as SYSTEM) writes the same five values again at every start and does nothing else; Undo deletes the task.",
+  "ru": "С 2.4.17: накопительное обновление (26300.10248) удалило эти пять значений на ПК автора. Задача (\\Domain OS\\Keep after updates, от SYSTEM) пишет те же пять значений при каждом запуске и больше ничего не делает; откат удаляет задачу."
+ },
+ {
+  "src": "A blue screen shows its stop code and parameters: helps to find the driver that crashed when you ask for help.",
+  "en": "A blue screen shows its stop code and parameters: it helps to find the driver that crashed when you ask for help.",
+  "ru": "Синий экран показывает код остановки и параметры: это помогает найти упавший драйвер, когда вы просите помощи."
+ },
+ {
+  "src": "AI Hub (25H2/26H2 Copilot+ feature showcase)",
+  "en": "AI Hub (the 25H2/26H2 showcase of Copilot+ features).",
+  "ru": "AI Hub (витрина функций Copilot+ в 25H2/26H2)."
+ },
+ {
+  "src": "Activity history is not collected and not uploaded.",
+  "en": "Activity history is not collected and not uploaded.",
+  "ru": "Журнал действий не собирается и не отправляется."
+ },
+ {
+  "src": "Administrator prompts: the account stays an administrator and UAC stays on, but a program that asks for administrator rights gets them without the \"Do you want to allow this app to make changes?\" window (Settings → UAC slider \"Never notify\" for administrators). Store apps, Xbox and anti-cheats keep working. Any program you start that asks for rights now gets them silently. Option, OFF by default since 2.1.9 (a silent elevation is a real security cost); Undo restores the prompt.",
+  "en": "Administrator prompts: the account stays an administrator and UAC stays on, but a program that asks for administrator rights gets them without the \"Do you want to allow this app to make changes?\" window (the UAC slider at \"Never notify\" for administrators). Store apps, Xbox and anti-cheats keep working. Any program you start that asks for rights now gets them silently. An option, off by default since 2.1.9 (a silent elevation is a real security cost); Undo restores the prompt.",
+  "ru": "Запросы администратора: учётная запись остаётся администратором и UAC остаётся включённым, но программа, которая просит права администратора, получает их без окна «Разрешить этому приложению вносить изменения?» (ползунок UAC в положении «Никогда не уведомлять» для администраторов). Приложения Store, Xbox и античиты работают. Любая запущенная вами программа, которая просит права, теперь получает их молча. Опция, с 2.1.9 выключена по умолчанию (молчаливое повышение прав это реальная цена в безопасности); откат возвращает запрос."
+ },
+ {
+  "src": "Advertising ID and \"tailored experiences\" built from diagnostic data.",
+  "en": "Advertising ID and \"tailored experiences\" built from diagnostic data are off.",
+  "ru": "Рекламный идентификатор и «персонализированные возможности» на основе диагностических данных выключены."
+ },
+ {
+  "src": "Captures and Game Bar off (the author's decision, 1.6.8); Game Mode stays on",
+  "en": "Captures and Game Bar off (since 1.6.8); Game Mode stays on.",
+  "ru": "Запись и Game Bar выключены (с 1.6.8); игровой режим остаётся включённым."
+ },
+ {
+  "src": "Captures: background recording of the last minutes (Game DVR), recording by hand, recorded sound, cursor and microphone. The policy switches recording and broadcasting off for every account.",
+  "en": "Captures off: background recording of the last minutes (Game DVR), recording by hand, recorded sound, cursor and microphone. The policy switches recording and broadcasting off for every account.",
+  "ru": "Запись выключена: фоновая запись последних минут (Game DVR), запись вручную, запись звука, курсора и микрофона. Политика выключает запись и трансляции для всех учётных записей."
+ },
+ {
+  "src": "Click to Do (AI actions on what is on the screen; it reads the screen in the background) stays off.",
+  "en": "Click to Do (AI actions on what is on the screen; it reads the screen in the background) stays off.",
+  "ru": "Click to Do (действия ИИ с тем, что на экране; читает экран в фоне) остаётся выключенным."
+ },
+ {
+  "src": "Communications: Windows lowers all other sound by 80% when Discord, TeamSpeak or a call opens a voice stream (Sound > More sound settings > Communications). Set to \"Do nothing\": the game keeps its volume.",
+  "en": "Communications: Windows lowers all other sound by 80% when Discord, TeamSpeak or a call opens a voice stream (Sound > More sound settings > Communications). Set to \"Do nothing\": the game keeps its volume.",
+  "ru": "Связь: Windows приглушает все остальные звуки на 80%, когда Discord, TeamSpeak или звонок открывают голосовой поток (Звук > Другие параметры звука > Связь). Задано «Действие не требуется»: игра сохраняет громкость."
+ },
+ {
+  "src": "Copilot app",
+  "en": "The Copilot app.",
+  "ru": "Приложение Copilot."
+ },
+ {
+  "src": "Cross Device Resume off (continuing on the PC what was started on a phone), since 2.2.6.",
+  "en": "Cross Device Resume off (continuing on the PC what was started on a phone), since 2.2.6.",
+  "ru": "Cross Device Resume выключен (продолжение на ПК того, что начато на телефоне), с 2.2.6."
+ },
+ {
+  "src": "Customer Experience Improvement Program, Steps Recorder, Windows Error Reporting and the Malicious Software Removal Tool's infection reports (policies; the error-reporting service is also switched off in services-extended).",
+  "en": "Policies for the Customer Experience Improvement Program, Steps Recorder, Windows Error Reporting and the infection reports of the Malicious Software Removal Tool. The error-reporting service itself is switched off separately (services area).",
+  "ru": "Политики для программы улучшения качества ПО (CEIP), средства записи действий, отчётов об ошибках Windows и отчётов о заражениях от средства удаления вредоносных программ (MRT). Сама служба отчётов об ошибках выключается отдельно (раздел служб)."
+ },
+ {
+  "src": "Dark theme for Windows and for apps (Settings → Personalization → Colors). Option, on by default.",
+  "en": "Dark theme for Windows and for apps (Settings > Personalization > Colors). An option, on by default.",
+  "ru": "Тёмная тема для Windows и приложений (Параметры > Персонализация > Цвета). Опция, включена по умолчанию."
+ },
+ {
+  "src": "Delivery Optimization: downloads only from Microsoft's servers (HTTP only, DODownloadMode = 0, since 2.5.7). The PC no longer shares pieces of updates and apps with other PCs and keeps no cache for that (no inbound port 7680). Windows Update, the Store, Xbox / Game Pass and Defender download as before, only directly.",
+  "en": "Delivery Optimization downloads only from Microsoft's servers (HTTP only, DODownloadMode = 0, since 2.5.7). The PC no longer shares pieces of updates and apps with other PCs and keeps no cache for that (no inbound port 7680). Windows Update, the Store, Xbox / Game Pass and Defender download as before, only directly.",
+  "ru": "Оптимизация доставки скачивает только с серверов Microsoft (только HTTP, DODownloadMode = 0, с 2.5.7). ПК больше не раздаёт части обновлений и приложений другим ПК и не держит для этого кэш (нет входящего порта 7680). Центр обновления, Store, Xbox / Game Pass и Defender скачивают как раньше, только напрямую."
+ },
+ {
+  "src": "Devices stay powered while the PC is in use: \"Allow the computer to turn off this device to save power\" off for every device that offers it (network card, USB hubs, input). Saved first; Undo switches exactly those back on.",
+  "en": "Devices stay powered while the PC is in use: \"Allow the computer to turn off this device to save power\" is off for every device that offers it (network card, USB hubs, input). Saved first; Undo switches exactly those back on.",
+  "ru": "Устройства не обесточиваются, пока ПК работает: «Разрешить отключение этого устройства для экономии энергии» выключено у каждого устройства, где оно есть (сетевая карта, USB-концентраторы, устройства ввода). Сначала сохраняется; откат включает обратно именно эти."
+ },
+ {
+  "src": "Diagnostic data: level 0 (since 2.2.6).",
+  "en": "Diagnostic data is set to level 0, the lowest the policy allows (since 2.2.6).",
+  "ru": "Диагностические данные переведены на уровень 0, самый низкий, который допускает политика (с 2.2.6)."
+ },
+ {
+  "src": "Distributed Link Tracking Client (TrkWks): keeps shortcuts working when a file moves between computers in a network. Left as Windows has it since 2.1.1. Versions 1.6.7–2.1.0 deleted it: on such PCs its saved registration is put back (it starts after the restart). A service that is there is not touched. Exit 1 when putting it back fails.",
+  "en": "Distributed Link Tracking Client (TrkWks) keeps shortcuts working when a file moves between computers in a network. Left as Windows has it since 2.1.1. Versions 1.6.7 to 2.1.0 deleted it: on such PCs its saved registration is put back (it starts after the restart). A service that is there is not touched. The install stops if putting it back fails.",
+  "ru": "Клиент отслеживания изменившихся связей (TrkWks) сохраняет работу ярлыков, когда файл переезжает между компьютерами сети. С 2.1.1 остаётся таким, как в Windows. Версии с 1.6.7 по 2.1.0 удаляли его: на таких ПК сохранённая регистрация возвращается (служба стартует после перезагрузки). Существующая служба не трогается. Если вернуть не удалось, установка останавливается."
+ },
+ {
+  "src": "Documented policies \"Turn off Application Telemetry\" and \"Turn off Inventory Collector\". The compatibility engine itself (DisableEngine) is left on: old games need its fixes.",
+  "en": "The documented policies \"Turn off Application Telemetry\" and \"Turn off Inventory Collector\". The compatibility engine itself is left on: old games need its fixes.",
+  "ru": "Документированные политики «Отключить телеметрию приложений» и «Отключить сборщик инвентаризации». Сам механизм совместимости остаётся включённым: старым играм нужны его исправления."
+ },
+ {
+  "src": "Drivers are not delivered by Windows Update: the user installs the makers' own (see the driver guide).",
+  "en": "Drivers are not delivered by Windows Update: you install the makers' own (see the driver guide: Domain OS Setup, Check section, Drivers guide).",
+  "ru": "Драйверы не приходят через Центр обновления: вы ставите драйверы производителей (см. инструкцию по драйверам: Domain OS Setup, раздел «Проверка», кнопка «Драйверы»)."
+ },
+ {
+  "src": "Edge stays installed, but it no longer keeps processes running when its window is closed.",
+  "en": "Edge stays installed, but it no longer keeps processes running when its window is closed.",
+  "ru": "Edge остаётся установленным, но больше не держит процессы запущенными после закрытия окна."
+ },
+ {
+  "src": "Edge stays; its extras go (since 2.5.7, documented Edge policies): no first-run window, no shopping assistant, no recommendations and feature pop-ups, no sidebar (with Copilot). Edge's updater no longer puts the desktop shortcut back after an update.",
+  "en": "Edge stays; its extras go (since 2.5.7, documented Edge policies): no first-run window, no shopping assistant, no recommendations and feature pop-ups, no sidebar (with Copilot). Edge's updater no longer puts the desktop shortcut back after an update.",
+  "ru": "Edge остаётся, его лишние функции убираются (с 2.5.7, документированные политики Edge): без окна первого запуска, без помощника покупок, без рекомендаций и всплывающих подсказок о функциях, без боковой панели (с Copilot). Программа обновления Edge больше не возвращает ярлык на рабочий стол после обновления."
+ },
+ {
+  "src": "Every !run below starts one of our scripts: exit code 0 = done or nothing to do, anything else stops the install (handleExitCodes), except Install-Runtimes (explained there). The reason is in %ProgramData%\\Domain OS\\Logs.",
+  "en": "Each Domain OS script ends with exit code 0 when it did its work or had nothing to do; any other code stops the install, and the reason is written to %ProgramData%\\Domain OS\\Logs. The runtimes step is the one exception (below).",
+  "ru": "Каждый скрипт Domain OS завершается с кодом 0, если сделал работу или делать было нечего; любой другой код останавливает установку, а причина пишется в %ProgramData%\\Domain OS\\Logs. Единственное исключение это шаг с библиотеками (ниже)."
+ },
+ {
+  "src": "Exit 1 (install stops) only when OneDrive's own uninstaller is there but cannot be started.",
+  "en": "OneDrive is removed with its own uninstaller; your files stay. The install stops only when that uninstaller is there but cannot be started.",
+  "ru": "OneDrive удаляется его собственным деинсталлятором; ваши файлы остаются. Установка останавливается, только если деинсталлятор есть, но не запускается."
+ },
+ {
+  "src": "Explorer opens on \"This PC\".",
+  "en": "Explorer opens on \"This PC\".",
+  "ru": "Проводник открывается на «Этот компьютер»."
+ },
+ {
+  "src": "Extra right-click entries (since 2.4.15, owner): files get \"SHA-256 checksum\" and \"Unblock\"; folders \"Terminal here as administrator\" and \"Show or hide hidden files\"; the desktop a \"Domain OS\" submenu (restart Explorer, close programs that do not respond, open Toolbox). Per user (HKCU\\Software\\Classes), keys named DomainOS.* only, no console window. Undo removes every key it added (Set-ContextMenu.ps1 -Restore).",
+  "en": "Extra right-click entries (since 2.4.15): files get \"SHA-256 checksum\" and \"Unblock\"; folders get \"Terminal here as administrator\" and \"Show or hide hidden files\"; the desktop gets a \"Domain OS\" submenu (restart Explorer, close programs that do not respond, open Toolbox). Per user (HKCU\\Software\\Classes), keys named DomainOS.* only, no console window. Undo removes every key it added (Set-ContextMenu.ps1 -Restore).",
+  "ru": "Дополнительные пункты контекстного меню (с 2.4.15): у файлов «Контрольная сумма SHA-256» и «Разблокировать»; у папок «Терминал здесь от администратора» и «Показать или скрыть скрытые файлы»; на рабочем столе подменю «Domain OS» (перезапуск проводника, закрытие не отвечающих программ, открытие Toolbox). Для пользователя (HKCU\\Software\\Classes), только ключи с именами DomainOS.*, без окна консоли. Откат удаляет все добавленные ключи (Set-ContextMenu.ps1 -Restore)."
+ },
+ {
+  "src": "Fault Tolerant Heap off: after repeated crashes Windows silently gives a program a slower \"safe\" heap (Microsoft docs). The shims already given are cleared by the step below. Not a security feature.",
+  "en": "Fault Tolerant Heap off: after repeated crashes Windows silently gives a program a slower \"safe\" heap (Microsoft docs). The heap shims already given are cleared by the next step. Not a security feature.",
+  "ru": "Отказоустойчивая куча (Fault Tolerant Heap) выключена: после повторных сбоев Windows молча даёт программе более медленную «безопасную» кучу (документация Microsoft). Уже выданные исправления кучи сбрасываются следующим шагом. Это не функция безопасности."
+ },
+ {
+  "src": "Feedback prompts.",
+  "en": "No feedback prompts.",
+  "ru": "Без запросов отзывов."
+ },
+ {
+  "src": "File indexing: Start menu search still finds programs and settings, file search becomes slow. Disabled first, then stopped (since 2.5.6): on a 26300.10251 install WSearch was started again between the stop and the disable. The start type in the registry counts from the next start of Windows, so a trigger can start it once more until the restart; Check only warns about that.",
+  "en": "File indexing off: Start menu search still finds programs and settings, file search becomes slow. The service is disabled first, then stopped (since 2.5.6: on a 26300.10251 install WSearch was started again between the stop and the disable). The start type counts from the next start of Windows, so a trigger can start it once more until the restart; Check only warns about that.",
+  "ru": "Индексация файлов выключена: поиск в Пуске по-прежнему находит программы и параметры, поиск файлов становится медленным. Служба сначала отключается, затем останавливается (с 2.5.6: на установке 26300.10251 WSearch запускалась снова между остановкой и отключением). Тип запуска действует со следующего запуска Windows, поэтому до перезагрузки триггер может запустить её ещё раз; проверка об этом только предупреждает."
+ },
+ {
+  "src": "File name extensions are shown (you see that \"game.exe\" is a program and \"photo.jpg.exe\" is not a photo).",
+  "en": "File name extensions are shown (you see that \"game.exe\" is a program and \"photo.jpg.exe\" is not a photo).",
+  "ru": "Расширения имён файлов показываются (видно, что «game.exe» это программа, а «photo.jpg.exe» не фотография)."
+ },
+ {
+  "src": "Films & TV",
+  "en": "Films & TV.",
+  "ru": "«Кино и ТВ»."
+ },
+ {
+  "src": "Game Bar: no opening by Win+G or the controller's Xbox button, no start-up tips panel. The app stays installed (Xbox sign-in, Gaming Services and anti-cheats do not depend on the overlay), so it can be switched on again in Settings > Gaming > Game Bar.",
+  "en": "Game Bar does not open on Win+G or the controller's Xbox button, and its start-up tips panel is off. The app stays installed (Xbox sign-in, Gaming Services and anti-cheats do not depend on the overlay), so it can be switched on again in Settings > Gaming > Game Bar.",
+  "ru": "Game Bar не открывается по Win+G и кнопке Xbox на геймпаде, панель советов при запуске выключена. Приложение остаётся установленным (вход в Xbox, Gaming Services и античиты от оверлея не зависят), его можно снова включить в Параметры > Игры > Game Bar."
+ },
+ {
+  "src": "Game Mode is left on, as Windows ships it: AMD's 3D V-Cache driver on Ryzen X3D with two CCDs uses it to keep games on the V-Cache CCD, and it keeps Windows Update from installing drivers or asking to restart during a game. Versions 1.5.x switched it off; Restore-Defaults.ps1 puts it back. Written explicitly, so it is on even if the user or another tool switched it off before (Windows' own default is also on). Undo puts the previous values back.",
+  "en": "Game Mode stays on, as Windows ships it: AMD's 3D V-Cache driver on Ryzen X3D processors with two CCDs uses it to keep games on the V-Cache CCD, and it keeps Windows Update from installing drivers or asking to restart during a game. It is written explicitly, so it is on even if you or another tool switched it off before (Windows' own default is also on). Versions 1.5.x switched it off; an install puts it back. Undo puts the previous values back.",
+  "ru": "Игровой режим остаётся включённым, как в Windows: драйвер AMD 3D V-Cache на Ryzen X3D с двумя CCD использует его, чтобы держать игры на CCD с V-Cache, а ещё он не даёт Центру обновления ставить драйверы и просить перезагрузку во время игры. Значение пишется явно, чтобы режим был включён, даже если вы или другая программа выключили его раньше (по умолчанию в Windows он тоже включён). Версии 1.5.x выключали его; установка возвращает. Откат возвращает прежние значения."
+ },
+ {
+  "src": "Hardware-accelerated GPU scheduling (Settings > Display > Graphics): the graphics card schedules its own work, which takes some CPU work and latency off frame submission. Needs a WDDM 2.7+ driver and a GPU that supports it (NVIDIA GTX 10 and newer, AMD RX 5000 and newer, Intel Arc); on others Windows ignores the value. Takes effect after a restart (dxgkrnl reads it once at boot). Undo puts the previous value back. 0 or missing = Windows' default, 1 = off, 2 = on; a driver that reports HAGS only as experimental stays off even with 2.",
+  "en": "Hardware-accelerated GPU scheduling (Settings > Display > Graphics): the graphics card schedules its own work, which takes some CPU work and latency off frame submission. Needs a WDDM 2.7+ driver and a GPU that supports it (NVIDIA GTX 10 and newer, AMD RX 5000 and newer, Intel Arc); on others Windows ignores the value. Takes effect after a restart (the graphics kernel reads it once at boot). 0 or missing = Windows' default, 1 = off, 2 = on; a driver that reports it only as experimental stays off even with 2. Undo puts the previous value back.",
+  "ru": "Аппаратное ускорение планирования GPU (Параметры > Дисплей > Графика): видеокарта сама планирует свою работу, что снимает часть работы процессора и задержки при отправке кадров. Нужны драйвер WDDM 2.7+ и поддерживающая видеокарта (NVIDIA GTX 10 и новее, AMD RX 5000 и новее, Intel Arc); на остальных Windows значение игнорирует. Действует после перезагрузки (графическое ядро читает его один раз при загрузке). 0 или нет значения = по умолчанию Windows, 1 = выключено, 2 = включено; драйвер, который заявляет функцию только как экспериментальную, оставляет её выключенной и при 2. Откат возвращает прежнее значение."
+ },
+ {
+  "src": "Hibernation and Fast Startup: the hibernation file (gigabytes) is removed and every start is a full, clean one. Not one of our scripts: powercfg's exit codes are not documented, so it keeps errorAction Log. Its result is checked by Check-DomainOS.ps1 at the end (HibernateEnabled = 0), which stops the install if it did not work.",
+  "en": "Hibernation and Fast Startup off: the hibernation file (gigabytes) is removed and every start is a full, clean one. powercfg's exit codes are not documented, so its result is read by the check at the end (HibernateEnabled = 0), which stops the install if it did not work.",
+  "ru": "Гибернация и быстрый запуск выключены: файл гибернации (гигабайты) удаляется, каждое включение становится полной чистой загрузкой. Коды выхода powercfg не документированы, поэтому результат читает проверка в конце (HibernateEnabled = 0) и останавливает установку, если не сработало."
+ },
+ {
+  "src": "Marked like the basic list (since 2.5.11), so a feature update does not bring them back.",
+  "en": "Marked like the basic list (since 2.5.11), so a feature update does not bring them back.",
+  "ru": "Помечаются так же, как базовый список (с 2.5.11), чтобы обновление компонентов не вернуло их."
+ },
+ {
+  "src": "Microsoft 365 companions (People/Files/Calendar, start with Windows)",
+  "en": "Microsoft 365 companions (People, Files, Calendar; start with Windows).",
+  "ru": "Компаньоны Microsoft 365 (Люди, Файлы, Календарь; запускаются вместе с Windows)."
+ },
+ {
+  "src": "Microsoft Edge: no optional diagnostic data (Edge policy DiagnosticData = 0, required only).",
+  "en": "Microsoft Edge sends no optional diagnostic data (Edge policy DiagnosticData = 0, required data only).",
+  "ru": "Microsoft Edge не отправляет необязательные диагностические данные (политика Edge DiagnosticData = 0, только обязательные)."
+ },
+ {
+  "src": "Microsoft docs). Each one is an ordinary setting: saved with the others, Undo puts it back. None changes security. Automatic maintenance off: Windows no longer starts its batch of idle tasks (disk optimisation, cleanup, compatibility appraisal) while the PC waits, for example in a game menu. Deleted files are still trimmed at once by NTFS on SSDs; \"Optimize drives\" and Disk Cleanup can be run by hand.",
+  "en": "Each of these is an ordinary setting: saved with the others, Undo puts it back. None changes security. Automatic maintenance off: Windows no longer starts its batch of idle tasks (disk optimisation, cleanup, compatibility appraisal) while the PC waits, for example in a game menu. Deleted files are still trimmed at once by NTFS on SSDs; \"Optimize drives\" and Disk Cleanup can be run by hand.",
+  "ru": "Каждая из этих настроек обычная: сохраняется вместе с остальными, откат её возвращает. Ни одна не меняет безопасность. Автоматическое обслуживание выключено: Windows больше не запускает пачку задач простоя (оптимизация дисков, очистка, оценка совместимости), пока ПК ждёт, например в меню игры. Удалённые файлы на SSD по-прежнему сразу освобождаются NTFS (TRIM); «Оптимизацию дисков» и «Очистку диска» можно запустить вручную."
+ },
+ {
+  "src": "More scheduled data collection.",
+  "en": "More scheduled data collection.",
+  "ru": "Ещё сбор данных по расписанию."
+ },
+ {
+  "src": "Network trace sessions that Windows keeps writing to files all the time (diagnostics only). The event logs, Defender's and the kernel's own sessions are not touched.",
+  "en": "Network trace sessions that Windows keeps writing to files all the time (diagnostics only) are not started at boot. The event logs, Defender's and the kernel's own sessions are not touched.",
+  "ru": "Сетевые сессии трассировки, которые Windows постоянно пишет в файлы (только для диагностики), не запускаются при загрузке. Журналы событий, сессии Defender и самого ядра не затрагиваются."
+ },
+ {
+  "src": "No Insider preview builds and no feature experiments (policies, since 2.2.6).",
+  "en": "No Insider preview builds and no feature experiments (policies, since 2.2.6).",
+  "ru": "Без предварительных сборок Insider и без экспериментов с функциями (политики, с 2.2.6)."
+ },
+ {
+  "src": "No face sign-in (cap-no-face): the Windows Hello face component (capabilities Hello.Face.*) is removed with Remove-WindowsCapability. Only meaningful on a PC WITHOUT an infrared (Hello) camera. Set-Capabilities.ps1 saves which capabilities it removed; Undo installs them again (that needs Windows Update; if it cannot, Settings > System > Optional features > Add brings them back). A component that is not there is nothing to do; an error is logged and never stops the install (exit codes other than 0 -> Log). Check-DomainOS warns while the component is still there.",
+  "en": "No face sign-in (cap-no-face): the Windows Hello face component (capabilities Hello.Face.*) is removed with Remove-WindowsCapability. Only meaningful on a PC without an infrared (Hello) camera. Set-Capabilities.ps1 saves which components it removed; Undo installs them again (that needs Windows Update; otherwise Settings > System > Optional features > Add brings them back). A component that is not there is nothing to do; an error is logged and never stops the install. Check warns while the component is still there.",
+  "ru": "Без входа по лицу (cap-no-face): компонент распознавания лица Windows Hello (компоненты Hello.Face.*) удаляется командой Remove-WindowsCapability. Имеет смысл только на ПК без инфракрасной (Hello) камеры. Set-Capabilities.ps1 запоминает, какие компоненты удалил; откат ставит их снова (для этого нужен Центр обновления; иначе их возвращает Параметры > Система > Дополнительные компоненты > Добавить). Отсутствующий компонент означает, что делать нечего; ошибка пишется в журнал и никогда не останавливает установку. Пока компонент на месте, проверка предупреждает."
+ },
+ {
+  "src": "No fax and scan (cap-no-fax): the Fax service is disabled first, then the \"Windows Fax and Scan\" component (capability Print.Fax.Scan, which also carries the Fax service) is removed the same way as above. Stops working: faxing and the Windows Fax and Scan app; some scanners scan only through it.",
+  "en": "No fax and scan (cap-no-fax): the Fax service is disabled first, then the \"Windows Fax and Scan\" component (capability Print.Fax.Scan, which also carries the Fax service) is removed the same way as the face component. Stops working: faxing and the Windows Fax and Scan app; some scanners scan only through it.",
+  "ru": "Без факса и сканирования (cap-no-fax): сначала отключается служба «Факс», затем тем же способом, что и компонент лица, удаляется компонент «Факсы и сканирование Windows» (Print.Fax.Scan, в нём же и служба «Факс»). Перестают работать: отправка факсов и приложение «Факсы и сканирование»; некоторые сканеры сканируют только через него."
+ },
+ {
+  "src": "No file sharing from this PC (svc-no-sharing): the Server service. Stops working: folders and printers this PC shares with other computers (inbound SMB, port 445 closes), some backup and remote-management tools. Opening the shares of OTHER computers (LanmanWorkstation) is not touched and keeps working.",
+  "en": "No file sharing from this PC (svc-no-sharing): the Server service. Stops working: folders and printers this PC shares with other computers (inbound SMB, port 445 closes), some backup and remote-management tools. Opening the shares of other computers (LanmanWorkstation) is not touched and keeps working.",
+  "ru": "Без общего доступа к этому ПК (svc-no-sharing): служба «Сервер». Перестают работать: папки и принтеры, которые этот ПК открывает другим компьютерам (входящий SMB, порт 445 закрывается), некоторые программы резервного копирования и удалённого управления. Открытие общих папок других компьютеров (LanmanWorkstation) не затрагивается и работает."
+ },
+ {
+  "src": "No printer (svc-no-printer). Stops working: every printer, \"Microsoft Print to PDF\", the XPS writer, the print dialog; a few programs wait for the spooler on \"Print\". Versions 1.5.x had the same tick (it was put back in 1.5.9).",
+  "en": "No printer (svc-no-printer). Stops working: every printer, \"Microsoft Print to PDF\", the XPS writer, the print dialog; a few programs wait for the spooler when you press Print.",
+  "ru": "Без принтера (svc-no-printer). Перестают работать: все принтеры, «Microsoft Print to PDF», XPS-принтер, диалог печати; некоторые программы ждут диспетчер печати при нажатии «Печать»."
+ },
+ {
+  "src": "No sensors, fingerprint, smart cards, location (svc-no-sensors). All start only on demand and are idle on a desktop without such hardware. Stops working: fingerprint readers and Windows Hello fingerprint (WbioSrvc, the biometric service: face sign-in needs it too), smart cards and their readers (SCardSvr, ScDeviceEnum), location: automatic time zone by location, Maps, \"Find my device\" (lfsvc, MapsBroker), laptop auto-rotation and automatic brightness (SensorService, SensrSvc, SensorDataService), payments in the Wallet (WalletService), and the per-user capture service (BcastDVRUserService; Game DVR and Game Bar recording are already off in gaming.yml).",
+  "en": "No sensors, fingerprint, smart cards, location (svc-no-sensors). All of these start only on demand and are idle on a desktop without such hardware. Stops working: fingerprint readers and Windows Hello fingerprint (WbioSrvc, the biometric service; face sign-in needs it too), smart cards and their readers (SCardSvr, ScDeviceEnum), location: automatic time zone by location, Maps, \"Find my device\" (lfsvc, MapsBroker), laptop auto-rotation and automatic brightness (SensorService, SensrSvc, SensorDataService), payments in the Wallet (WalletService), and the per-user capture service (BcastDVRUserService; Game DVR and Game Bar recording are already off).",
+  "ru": "Без датчиков, отпечатка, смарт-карт и геолокации (svc-no-sensors). Все эти службы запускаются только по требованию и простаивают на настольном ПК без такого оборудования. Перестают работать: сканеры отпечатков и вход Windows Hello по отпечатку (WbioSrvc, служба биометрии; входу по лицу она тоже нужна), смарт-карты и их считыватели (SCardSvr, ScDeviceEnum), геолокация: автоматический часовой пояс по местоположению, «Карты», «Поиск устройства» (lfsvc, MapsBroker), автоповорот и автояркость ноутбука (SensorService, SensrSvc, SensorDataService), платежи в «Кошельке» (WalletService) и пользовательская служба записи (BcastDVRUserService; Game DVR и запись Game Bar уже выключены)."
+ },
+ {
+  "src": "Notifications off (Settings → System → Notifications, the main switch): no pop-ups and no sounds over a game. Defender keeps protecting; its state stays visible in Windows Security. Turn the switch back on in Settings at any time.",
+  "en": "Notifications off (Settings > System > Notifications, the main switch): no pop-ups and no sounds over a game. Defender keeps protecting; its state stays visible in Windows Security. Turn the switch back on in Settings at any time.",
+  "ru": "Уведомления выключены (Параметры > Система > Уведомления, главный переключатель): без всплывающих окон и звуков поверх игры. Defender продолжает защищать, его состояние видно в «Безопасности Windows». Переключатель можно включить в Параметрах в любой момент."
+ },
+ {
+  "src": "Offline maps: map data updates for the removed Maps app.",
+  "en": "Offline maps: map data updates for the removed Maps app.",
+  "ru": "Офлайн-карты: обновление картографических данных для удалённого приложения «Карты»."
+ },
+ {
+  "src": "OneDrive",
+  "en": "OneDrive.",
+  "ru": "OneDrive."
+ },
+ {
+  "src": "PC Manager (\"cleaner\", runs in the background)",
+  "en": "PC Manager (a \"cleaner\" that runs in the background).",
+  "ru": "PC Manager («чистильщик», работает в фоне)."
+ },
+ {
+  "src": "Parental controls: the Family app is removed.",
+  "en": "Parental controls: the Family app is removed, so its tasks have nothing to do.",
+  "ru": "Родительский контроль: приложение Family удалено, его задачам нечего делать."
+ },
+ {
+  "src": "Phone Link (starts with Windows)",
+  "en": "Phone Link (starts with Windows).",
+  "ru": "«Связь с телефоном» (запускается вместе с Windows)."
+ },
+ {
+  "src": "Pointer acceleration off (\"Enhance pointer precision\"): the cursor moves the same distance for the same hand movement.",
+  "en": "Pointer acceleration off (\"Enhance pointer precision\"): the cursor moves the same distance for the same hand movement.",
+  "ru": "Ускорение указателя выключено («Повышенная точность установки указателя»): курсор проходит одинаковое расстояние при одинаковом движении руки."
+ },
+ {
+  "src": "Processor time slices (Win32PrioritySeparation = 0x26 = 38, since 2.4.16 on the owner's decision of 2026-12-09): variable quanta from each thread's QoS level (24H2+, checked in the 26300.10248 kernel): the game in front keeps a 31 ms quantum and a lasting +2 boost, background threads get shorter quanta. 1.6.7-2.4.15 shipped 0x18 (fixed 31 ms quanta, no foreground boost); the A/B test of 2026-11-19 (one PC, CS2 on an empty map) found no measurable difference between the two. Undo restores the previous value.",
+  "en": "Processor time slices: Win32PrioritySeparation = 0x26 = 38 (since 2.4.16). Quanta are variable and come from each thread's QoS level (24H2 and newer, checked in the 26300.10248 kernel): the game in front keeps a 31 ms quantum and a lasting +2 priority boost, background threads get shorter quanta. Versions 1.6.7 to 2.4.15 shipped 0x18 (fixed 31 ms quanta, no foreground boost); the A/B test of 2026-11-19 (one PC, CS2 on an empty map) found no measurable difference between the two. Undo restores the previous value.",
+  "ru": "Кванты процессорного времени: Win32PrioritySeparation = 0x26 = 38 (с 2.4.16). Кванты переменные и зависят от уровня QoS каждого потока (24H2 и новее, проверено в ядре 26300.10248): игра на переднем плане сохраняет квант 31 мс и постоянное повышение приоритета на +2, фоновые потоки получают кванты короче. Версии с 1.6.7 по 2.4.15 ставили 0x18 (фиксированные кванты 31 мс, без повышения для переднего плана); A/B-тест от 2026-11-19 (один ПК, CS2 на пустой карте) не нашёл измеримой разницы между ними. Откат возвращает прежнее значение."
+ },
+ {
+  "src": "Program Compatibility Assistant fully off: when the service starts once (for example after an update) it switches its patch task on again, so the policy and the task are set too. The compatibility engine itself (shims for old games) is NOT switched off.",
+  "en": "Program Compatibility Assistant fully off: when the service starts once (for example after an update) it switches its patch task on again, so the policy is set too. The compatibility engine itself (fixes for old games) is not switched off.",
+  "ru": "Помощник по совместимости программ выключен полностью: если служба запустится хоть раз (например, после обновления), она снова включает свою задачу, поэтому задаётся и политика. Сам механизм совместимости (исправления для старых игр) не выключается."
+ },
+ {
+  "src": "Quick Assist (remote help through a Microsoft account), since 2.5.7 removed always, whatever the options: scammers use it to take over PCs. For every account and for new accounts; Undo lists it, it comes back from the Microsoft Store.",
+  "en": "Quick Assist (remote help through a Microsoft account) is removed always since 2.5.7, whatever the options: scammers use it to take over PCs. For every account and for new accounts; Undo lists it and it comes back from the Microsoft Store.",
+  "ru": "Быстрая помощь (удалённая помощь через учётную запись Microsoft) с 2.5.7 удаляется всегда, при любых опциях: ей пользуются мошенники, чтобы захватить ПК. Для всех учётных записей и для новых; откат показывает её в списке, вернуть можно из Microsoft Store."
+ },
+ {
+  "src": "Recall (snapshots of the screen) stays off.",
+  "en": "Recall (snapshots of the screen) stays off.",
+  "ru": "Recall (снимки экрана) остаётся выключенным."
+ },
+ {
+  "src": "Removed apps stay removed after a feature update (for example 25H2 -> 26H2): Windows does not provision a package again when its family is listed under Deprovisioned. Undo deletes these keys, so the Store can bring the apps back. Spotify is no longer removed: people install it on purpose, and its advertising in Start is already gone (the Start pins are set by Set-StartPins.ps1). Tips, Cortana, Maps and Mobile devices (Cross Device) are kept since 2.2.7. The return block earlier versions set for these five is lifted by Restore-Defaults.ps1, once and only where such a version was applied ($DomainOSKeptApps): a mark that was there before Domain OS is the user's own.",
+  "en": "Removed apps stay removed after a feature update (for example 25H2 to 26H2): Windows does not provision a package again when its family is listed under Deprovisioned. Undo deletes these keys, so the Store can bring the apps back. Spotify is not removed (people install it on purpose; its advertising in Start is gone with the clean Start pins). Tips, Cortana, Maps and Mobile devices (Cross Device) are kept since 2.2.7; a mark that was there before Domain OS is left as the user's own.",
+  "ru": "Удалённые приложения остаются удалёнными после обновления компонентов (например, 25H2 на 26H2): Windows не подготавливает пакет снова, если его семейство записано в Deprovisioned. Откат удаляет эти ключи, и Store снова может поставить приложения. Spotify не удаляется (его ставят специально; его реклама в Пуске уходит вместе с чистыми закреплениями). «Советы», Cortana, «Карты» и «Мобильные устройства» (Cross Device) оставлены с 2.2.7; метка, которая была до Domain OS, считается вашей и не трогается."
+ },
+ {
+  "src": "Right-click menu: the full menu opens at once (7-Zip, \"Open with\", \"Send to\" and the rest), without \"Show more options\" first. Same as Windows 10. Undo removes the switch and brings back the Windows 11 menu. Takes effect after the restart at the end of the install.",
+  "en": "Right-click menu: the full menu opens at once (7-Zip, \"Open with\", \"Send to\" and the rest), without \"Show more options\" first, as in Windows 10. Undo removes the switch and brings back the Windows 11 menu. Takes effect after the restart at the end of the install.",
+  "ru": "Контекстное меню: полное меню открывается сразу (7-Zip, «Открыть с помощью», «Отправить» и остальное), без «Показать дополнительные параметры», как в Windows 10. Откат удаляет переключатель и возвращает меню Windows 11. Действует после перезагрузки в конце установки."
+ },
+ {
+  "src": "Same collector binary (CompatTelRunner.exe) started by a second task.",
+  "en": "The same collector program (CompatTelRunner.exe), started by a second task.",
+  "ru": "Та же программа сбора (CompatTelRunner.exe), которую запускает вторая задача."
+ },
+ {
+  "src": "Scheduled data collection. The compatibility appraiser is known for long disk and CPU bursts.",
+  "en": "Scheduled data collection. The compatibility appraiser is known for long bursts of disk and CPU load.",
+  "ru": "Сбор данных по расписанию. Оценщик совместимости (Compatibility Appraiser) известен долгими всплесками нагрузки на диск и процессор."
+ },
+ {
+  "src": "Seen starting at sign-in and in idle time in a Domain Analyzer report: device census, usage-data reporting, sustainability telemetry, startup-app scan, troubleshooting scans, disk-footprint and power-efficiency diagnostics, WinSAT, error-report upload. Kept on purpose: defragmentation/TRIM, registry backup, restore points, SysMain, time sync, Defender, Store. Stops working: Windows' automatic troubleshooting suggestions and the WinSAT score.",
+  "en": "These tasks were seen starting at sign-in and in idle time in a Domain Analyzer report: device census, usage-data reporting, sustainability telemetry, startup-app scan, troubleshooting scans, disk-footprint and power-efficiency diagnostics, WinSAT, error-report upload. Kept on purpose: defragmentation and TRIM, registry backup, restore points, SysMain, time sync, Defender, Store. Stops working: Windows' automatic troubleshooting suggestions and the WinSAT score.",
+  "ru": "Эти задачи были замечены при входе и во время простоя в отчёте Domain Analyzer: перепись устройства, отчёты об использовании, телеметрия «устойчивого развития», проверка автозагрузки, проверки устранения неполадок, диагностика занятого места на диске и энергоэффективности, WinSAT, отправка отчётов об ошибках. Специально оставлены: дефрагментация и TRIM, резервная копия реестра, точки восстановления, SysMain, синхронизация времени, Defender, Store. Перестают работать: автоматические советы Windows по устранению неполадок и оценка WinSAT."
+ },
+ {
+  "src": "Since 2.5.11 (documented Edge policies): no browsing data sent to personalise advertising and news, no collection of what is typed into other search engines, no offers and tips about Microsoft services (the changing new-tab background with its captions goes too).",
+  "en": "Since 2.5.11 (documented Edge policies): no browsing data is sent to personalise advertising and news, what is typed into other search engines is not collected, no offers and tips about Microsoft services (the changing new-tab background with its captions goes too).",
+  "ru": "С 2.5.11 (документированные политики Edge): данные о просмотре не отправляются для персонализации рекламы и новостей, то, что вводится в другие поисковики, не собирается, нет предложений и советов о сервисах Microsoft (меняющийся фон новой вкладки с подписями тоже убирается)."
+ },
+ {
+  "src": "Since 2.5.11: web sites do not get the list of the user's languages from Windows (Microsoft Learn, Manage connections from Windows operating system components, 18.1; the switch \"Let websites show me locally relevant content\" of Settings). A site may then open in another language. the user may turn it back on.",
+  "en": "Since 2.5.11, web sites do not get the list of your languages from Windows (Microsoft Learn, \"Manage connections from Windows operating system components\", 18.1; in Settings this is the switch \"Let websites show me locally relevant content\"). A site may then open in another language. You can turn the switch back on; Check then only warns.",
+  "ru": "С 2.5.11 сайты не получают от Windows список ваших языков (Microsoft Learn, «Управление подключениями компонентов Windows», п. 18.1; в Параметрах это переключатель «Разрешить веб-сайтам показывать местный контент»). Сайт тогда может открыться на другом языке. Переключатель можно включить обратно; проверка тогда только предупреждает."
+ },
+ {
+  "src": "Since 2.5.7: no \"search highlights\" (picture of the day, events) in Start search (policy Search/AllowSearchHighlights), no online tips and advertising cards in Settings (policy Settings/AllowOnlineTips).",
+  "en": "Since 2.5.7: no \"search highlights\" (picture of the day, events) in Start search (policy Search/AllowSearchHighlights), no online tips and advertising cards in Settings (policy Settings/AllowOnlineTips).",
+  "ru": "С 2.5.7: нет «основных моментов поиска» (картинка дня, события) в поиске Пуска (политика Search/AllowSearchHighlights), нет онлайн-советов и рекламных карточек в Параметрах (политика Settings/AllowOnlineTips)."
+ },
+ {
+  "src": "Since 2.5.7: no account notifications in Start (Microsoft 365, OneDrive and backup reminders) and no OneDrive / Microsoft 365 advertising in Explorer (the switches in Settings > Personalization > Start and Explorer's Options). Per user: AME Wizard writes them into every account and the default profile, like the other HKCU values here. Windows rewrites some Explorer\\Advanced values after sign-in on some builds: warn, do not stop.",
+  "en": "Since 2.5.7: no account notifications in Start (Microsoft 365, OneDrive and backup reminders) and no OneDrive / Microsoft 365 advertising in Explorer (the switches in Settings > Personalization > Start and in Explorer's options). Written for every account and the default profile. Some builds rewrite these Explorer values after sign-in, so Check only warns about them.",
+  "ru": "С 2.5.7: нет уведомлений учётной записи в Пуске (напоминания Microsoft 365, OneDrive и резервного копирования) и нет рекламы OneDrive / Microsoft 365 в проводнике (переключатели в Параметры > Персонализация > Пуск и в параметрах проводника). Пишется для каждой учётной записи и профиля по умолчанию. Некоторые сборки переписывают эти значения проводника после входа, поэтому проверка только предупреждает."
+ },
+ {
+  "src": "Since 2.5.7: the Home page of Settings (Game Pass, Microsoft 365 and OneDrive cards) is hidden; Settings opens on System. Policy \"Settings Page Visibility\" (one value for the whole list; Domain OS sets no other page).",
+  "en": "Since 2.5.7 the Home page of Settings (Game Pass, Microsoft 365 and OneDrive cards) is hidden; Settings opens on System. Policy \"Settings Page Visibility\" (one value for the whole list; Domain OS hides no other page).",
+  "ru": "С 2.5.7 главная страница Параметров (карточки Game Pass, Microsoft 365 и OneDrive) скрыта; Параметры открываются на разделе «Система». Политика «Видимость страниц параметров» (одно значение на весь список; Domain OS не скрывает другие страницы)."
+ },
+ {
+  "src": "Start menu pins rebuilt from installed programs (the tiles of removed apps disappear). First install only.",
+  "en": "Start menu pins are rebuilt from installed programs (the tiles of removed apps disappear). First install only.",
+  "ru": "Закрепления в меню Пуск собираются заново из установленных программ (плитки удалённых приложений исчезают). Только при первой установке."
+ },
+ {
+  "src": "Start menu search asks only the PC, not Bing.",
+  "en": "Start menu search asks only the PC, not Bing.",
+  "ru": "Поиск в меню Пуск ищет только на ПК, без Bing."
+ },
+ {
+  "src": "Stay on one release: Windows Update offers only updates for it. One line per supported build; the wizard applies the line whose build matches the PC (26200 = 25H2, 26300 = 26H2). Both are held on 26H2: 25H2 loses security updates in October 2027, 26H2 in October 2028, and 25H2 -> 26H2 is a small enablement update with one restart. Microsoft documents these policies for Pro and higher; on Home Windows may not honour them.",
+  "en": "Stay on one release: Windows Update offers only updates for it. There is one line per supported build and the one that matches the PC is applied (26200 = 25H2, 26300 = 26H2). Both are held on 26H2: 25H2 loses security updates in October 2027, 26H2 in October 2028, and 25H2 to 26H2 is a small enablement update with one restart. Microsoft documents these policies for Pro and higher.",
+  "ru": "Остаться на одной версии: Центр обновления предлагает только обновления для неё. Строка задана для каждой поддерживаемой сборки, применяется та, что совпадает с ПК (26200 = 25H2, 26300 = 26H2). Обе удерживаются на 26H2: 25H2 теряет обновления безопасности в октябре 2027, 26H2 в октябре 2028, а переход 25H2 на 26H2 это небольшое обновление-активатор с одной перезагрузкой. Microsoft документирует эти политики для Pro и выше."
+ },
+ {
+  "src": "Sticky / Filter / Toggle Keys shortcuts (five presses of Shift, holding Shift) no longer throw a window over the game.",
+  "en": "The Sticky, Filter and Toggle Keys shortcuts (five presses of Shift, holding Shift) no longer throw a window over the game.",
+  "ru": "Сочетания залипания, фильтрации и озвучивания клавиш (пять нажатий Shift, удержание Shift) больше не выбрасывают окно поверх игры."
+ },
+ {
+  "src": "Store apps do not run in the background (their live tiles, sync and notifications stop).",
+  "en": "Store apps do not run in the background (their live tiles, sync and notifications stop).",
+  "ru": "Приложения Store не работают в фоне (их живые плитки, синхронизация и уведомления останавливаются)."
+ },
+ {
+  "src": "Suggestions and advertising: Start, Settings, lock screen, notifications.",
+  "en": "Suggestions and advertising in Start, Settings, on the lock screen and in notifications are off.",
+  "ru": "Подсказки и реклама в Пуске, Параметрах, на экране блокировки и в уведомлениях выключены."
+ },
+ {
+  "src": "SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build or another tweak switched it off, it is set back to automatic here.",
+  "en": "SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build or another tweak switched it off, it is set back to automatic here.",
+  "ru": "SysMain остаётся включённой в любом случае: на ней держатся сжатие памяти и предварительная выборка. Если её выключила ранняя тестовая сборка или другой твик, здесь она снова ставится на автоматический запуск."
+ },
+ {
+  "src": "Taskbar. With \"Clean taskbar\" (on by default) only the Start button stays: no search, Task view or Chat button, and every pinned program is unpinned (Set-Taskbar.ps1 in software.yml). Without it, search becomes an icon.",
+  "en": "Taskbar. With \"Clean taskbar\" (on by default) only the Start button stays: no search, Task view or Chat button, and every pinned program is unpinned (Set-Taskbar.ps1). Without that option search becomes an icon.",
+  "ru": "Панель задач. С опцией «Чистая панель задач» (включена по умолчанию) остаётся только кнопка Пуск: нет поиска, представления задач и кнопки чата, все закреплённые программы откреплены (Set-Taskbar.ps1). Без этой опции поиск становится значком."
+ },
+ {
+  "src": "Teams (starts with Windows)",
+  "en": "Teams (starts with Windows).",
+  "ru": "Teams (запускается вместе с Windows)."
+ },
+ {
+  "src": "The \"Domain OS\" power plan: a copy of Balanced with USB selective suspend and PCIe ASPM off, display and disk never turned off (the display setting is a convenience, not a performance setting; OLED owners may want a timeout).",
+  "en": "The \"Domain OS\" power plan: a copy of Balanced with USB selective suspend and PCIe ASPM off, display and disk never turned off (the display setting is a convenience, not a performance setting; OLED owners may want a timeout). Processor settings stay as in Balanced. The plan active before is remembered; Undo makes it active again and deletes this one.",
+  "ru": "План питания «Domain OS»: копия «Сбалансированного» с выключенными выборочной приостановкой USB и PCIe ASPM, дисплей и диск никогда не отключаются (настройка дисплея это удобство, а не производительность; владельцам OLED стоит задать тайм-аут). Настройки процессора как в «Сбалансированном». Прежний активный план запоминается; откат делает его снова активным и удаляет этот."
+ },
+ {
+  "src": "\"What's new\" and the driver guide are opened from Domain OS Setup (since 2.5.2 nothing is installed as loose files). The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): the user can change both in Settings at any time; the earlier look is saved and \"Undo Domain OS\" puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow. Windows re-encodes every JPEG wallpaper at 85 % quality by default, which shows as blocks and bands on dark gradients. 100 keeps the picture as it is (since 2.4.4). An ordinary setting: saved with the others, Undo puts it back.",
+  "en": "\"What's new\" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.2 nothing is installed as loose files. The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): you can change both in Settings at any time; the earlier look is saved and Undo puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow. Windows re-encodes every JPEG wallpaper at 85% quality by default, which shows as blocks and bands on dark gradients; JPEGImportQuality = 100 keeps the picture as it is (since 2.4.4).",
+  "ru": "«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); с 2.5.2 ничего не ставится отдельными файлами. Обои Domain OS: слайд-шоу на рабочем столе и одна картинка на экране блокировки, для учётной записи, из-под которой идёт установка. Обычные настройки (политики не задаются): обе можно поменять в Параметрах когда угодно; прежний вид сохраняется, и откат его возвращает. Слайд-шоу на экране блокировки: Параметры > Персонализация > Экран блокировки > Слайд-шоу. По умолчанию Windows пережимает каждую JPEG-картинку обоев с качеством 85%, отчего на тёмных градиентах видны блоки и полосы; JPEGImportQuality = 100 оставляет картинку как есть (с 2.4.4)."
+ },
+ {
+  "src": "The Game Bar presence writer is started with every game even with Game Bar off; it is not needed by Game Mode.",
+  "en": "The Game Bar presence writer is started with every game even with Game Bar off; Game Mode does not need it.",
+  "ru": "Модуль присутствия Game Bar запускается с каждой игрой даже при выключенном Game Bar; игровому режиму он не нужен."
+ },
+ {
+  "src": "The name \"Domain OS\" (since 2.4.3): winver (\"This product is licensed under ... to:\") shows Domain OS as the registered owner and organisation, and the Windows drive is named \"Domain OS\" in Explorer. Cosmetic only. The registry values are saved with every other value and Undo puts them back; the drive label is saved and put back by Set-DriveLabel.ps1.",
+  "en": "The name \"Domain OS\" (since 2.4.3): winver (\"This product is licensed under ... to:\") shows Domain OS as the registered owner and organisation, and the Windows drive is named \"Domain OS\" in Explorer. Cosmetic only. The registry values are saved with every other value and Undo puts them back; the drive label is saved and put back by Set-DriveLabel.ps1.",
+  "ru": "Имя «Domain OS» (с 2.4.3): winver («Этот продукт лицензирован ... для:») показывает Domain OS как зарегистрированного владельца и организацию, а диск Windows в проводнике называется «Domain OS». Только внешний вид. Значения реестра сохраняются вместе со всеми остальными, откат их возвращает; метку диска сохраняет и возвращает Set-DriveLabel.ps1."
+ },
+ {
+  "src": "The one exception to \"stop on an error\": downloads from the vendors can fail for reasons outside the PC (a server or the connection), each part is independent, and the step can be run again any time (Domain OS Setup, Apply). Failures are written to runtimes.log and shown as warnings by \"Check Domain OS\".",
+  "en": "The one exception to \"stop on an error\": downloads from the vendors can fail for reasons outside the PC (a server or the connection), each part is independent, and the step can be run again any time (Domain OS Setup: `DomainOS-Setup.exe --silent` installs again with the options of this PC, or the next update). Failures are written to runtimes.log and shown as warnings by the check.",
+  "ru": "Единственное исключение из правила «остановка при ошибке»: загрузка с сайтов производителей может не пройти по причинам вне ПК (сервер или соединение), части независимы, а шаг можно повторить когда угодно (Domain OS Setup: `DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК, или следующее обновление). Сбои пишутся в runtimes.log и показываются проверкой как предупреждения."
+ },
+ {
+  "src": "The rest of the documented \"Data Collection and Preview Builds\" policies that work on Home and Pro: no feedback prompts, no device name in diagnostic data, no extra diagnostic logs or crash dumps collected for upload, no OneSettings download of diagnostic configuration, no notification when the level changes.",
+  "en": "The other documented \"Data Collection and Preview Builds\" policies that work on Home and Pro: no feedback prompts, no device name in diagnostic data, no extra diagnostic logs or crash dumps collected for upload, no download of diagnostic configuration (OneSettings), no notification when the level changes.",
+  "ru": "Остальные документированные политики раздела «Сбор данных и предварительные сборки», работающие в Home и Pro: без запросов отзывов, без имени устройства в диагностических данных, без сбора дополнительных журналов и аварийных дампов для отправки, без загрузки диагностической конфигурации (OneSettings), без уведомления о смене уровня."
+ },
+ {
+  "src": "The telemetry service (DiagTrack) is stopped and disabled in privacy.yml. Windows AI components host (Click to Do, AI actions; it ran on a PC without an NPU in a user report) and the inventory collector behind the compatibility appraiser (its tasks and the policy are already off, the service still ran). Stops working: AI actions in Click to Do / Photos.",
+  "en": "The Windows AI components host (Click to Do, AI actions; it was seen running on a PC without an NPU) and the inventory collector behind the compatibility appraiser (its tasks and policy are already off, the service still ran). Stops working: AI actions in Click to Do and Photos. The telemetry service DiagTrack is handled in the privacy area.",
+  "ru": "Хост компонентов ИИ Windows (Click to Do, действия ИИ; замечен работающим на ПК без NPU) и сборщик инвентаризации, стоящий за оценщиком совместимости (его задачи и политика уже выключены, а служба всё равно работала). Перестают работать: действия ИИ в Click to Do и «Фотографиях». Служба телеметрии DiagTrack описана в разделе конфиденциальности."
+ },
+ {
+  "src": "The telemetry service and its push helper: background work and uploads with no use for the owner of the PC. Disabled first, then stopped (since 2.5.6). AME Wizard writes the start type into the registry; the service manager reads it at the next start of Windows, so a trigger can still start the service until the restart (Check then warns).",
+  "en": "The telemetry service (DiagTrack) and its push helper (dmwappushservice) do background work and uploads that are of no use to the owner of the PC. Each is disabled first and then stopped (since 2.5.6). The new start type counts from the next start of Windows, so until the restart a trigger can still start the service; Check then warns instead of failing.",
+  "ru": "Служба телеметрии (DiagTrack) и её помощник для push-сообщений (dmwappushservice) выполняют фоновую работу и отправку данных, бесполезные для владельца ПК. Каждая сначала отключается, затем останавливается (с 2.5.6). Новый тип запуска действует со следующего запуска Windows, поэтому до перезагрузки триггер ещё может запустить службу; проверка тогда предупреждает, а не сообщает о сбое."
+ },
+ {
+  "src": "The telemetry service's own trace session (autologger Diagtrack-Listener) is not started at boot any more: DiagTrack is disabled above, so the session only collects for nothing (since 2.5.7; README rule: only the sessions of services we switch off ourselves). Some autologger keys refuse writes even to SYSTEM: AME writes with TrustedInstaller rights, and a refusal is only logged. the final check warns instead of stopping the install.",
+  "en": "The trace session of the telemetry service (autologger Diagtrack-Listener) is no longer started at boot: DiagTrack itself is disabled, so the session would collect for nothing (since 2.5.7). Only the trace sessions of services Domain OS switches off itself are touched. Some builds refuse writes to autologger keys even with the highest rights; the refusal is logged and Check warns instead of stopping the install.",
+  "ru": "Сессия трассировки службы телеметрии (autologger Diagtrack-Listener) больше не запускается при загрузке: сама DiagTrack отключена, и сессия собирала бы впустую (с 2.5.7). Затрагиваются только сессии тех служб, которые Domain OS выключает сам. Некоторые сборки не дают писать в ключи autologger даже с наивысшими правами; отказ пишется в журнал, а проверка предупреждает, не останавливая установку."
+ },
+ {
+  "src": "Typing, inking and speech: no learning from what you type and write, no online speech recognition, no handwriting samples or error reports sent.",
+  "en": "Typing, inking and speech: Windows does not learn from what you type and write, online speech recognition is off, no handwriting samples or error reports are sent.",
+  "ru": "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются."
+ },
+ {
+  "src": "Unpins every program from the taskbar (as the signed-in user; the original pins are kept for Undo). Runs last: the taskbar blinks once while Explorer of this session restarts (Windows starts it again as the user).",
+  "en": "Unpins every program from the taskbar (as the signed-in user; the original pins are kept for Undo). Runs last: the taskbar blinks once while Explorer of this session restarts.",
+  "ru": "Открепляет все программы от панели задач (от имени вошедшего пользователя; исходные закрепления сохраняются для отката). Выполняется последним: панель задач один раз мигает, пока перезапускается проводник этого сеанса."
+ },
+ {
+  "src": "Versions 1.5.7–1.6.0 set hypervisorlaunchtype off when virtualization was off in the BIOS. If virtualization is switched on later, memory integrity / VBS would then silently not start, so the step is gone: the previous value is put back here (the script does nothing when it never changed this PC).",
+  "en": "Versions 1.5.7 to 1.6.0 set hypervisorlaunchtype off when virtualization was off in the BIOS. If virtualization is switched on later, memory integrity / VBS would then silently not start, so that step is gone: the previous value is put back here (the script does nothing on a PC it never changed).",
+  "ru": "Версии с 1.5.7 по 1.6.0 ставили hypervisorlaunchtype off, если виртуализация была выключена в BIOS. Если потом включить виртуализацию, целостность памяти / VBS молча не запустились бы, поэтому этот шаг убран: здесь возвращается прежнее значение (на ПК, который скрипт никогда не менял, он ничего не делает)."
+ },
+ {
+  "src": "What is left of the removed apps (entries without an icon named \"ms-resource:...\", or Teams/Outlook/Copilot registered again for the signed-in account) is removed, and checked once more at the next sign-in.",
+  "en": "What is left of the removed apps (Start entries without an icon named \"ms-resource:...\", or Teams, Outlook or Copilot registered again for the signed-in account) is removed, and checked once more at the next sign-in.",
+  "ru": "Остатки удалённых приложений (пункты Пуска без значка с именем «ms-resource:...» или Teams, Outlook, Copilot, снова зарегистрированные для вошедшей учётной записи) удаляются и проверяются ещё раз при следующем входе."
+ },
+ {
+  "src": "What ran inside maintenance and must not be lost (drive retrim, component cleanup, a Defender quick scan) runs once a week while the PC is idle, from Domain OS's own task (since 2.4.8). Undo deletes it.",
+  "en": "What ran inside automatic maintenance and must not be lost (drive retrim, component cleanup, a Defender quick scan) runs once a week while the PC is idle, from Domain OS's own task \\Domain OS\\Weekly upkeep (since 2.4.8). Undo deletes it.",
+  "ru": "То, что выполнялось в автоматическом обслуживании и терять нельзя (повторный TRIM дисков, очистка хранилища компонентов, быстрая проверка Defender), выполняется раз в неделю во время простоя ПК собственной задачей Domain OS \\Domain OS\\Weekly upkeep (с 2.4.8). Откат её удаляет."
+ },
+ {
+  "src": "Widgets",
+  "en": "Widgets.",
+  "ru": "Виджеты."
+ },
+ {
+  "src": "Widgets board (news feed process). On some 26H2 builds this key is locked even for TrustedInstaller: then it is logged and the install goes on. Check-DomainOS.ps1 reports a difference here as a warning, not as a failure, for that reason.",
+  "en": "Widgets board (the news feed process) off. On some 26H2 builds this key is locked even for the highest rights: the refusal is logged, the install goes on and Check reports a difference only as a warning.",
+  "ru": "Панель виджетов (процесс ленты новостей) выключена. На некоторых сборках 26H2 этот ключ заблокирован даже для наивысших прав: отказ пишется в журнал, установка продолжается, а проверка сообщает о расхождении только предупреждением."
+ },
+ {
+  "src": "Windows Error Reporting, the program compatibility assistant. Stops working: crash reports and \"this program may not have installed correctly\" prompts.",
+  "en": "Windows Error Reporting and the Program Compatibility Assistant. Stops working: crash reports and \"this program may not have installed correctly\" prompts.",
+  "ru": "Отчёты об ошибках Windows и помощник по совместимости программ. Перестают работать: отчёты о сбоях и окна «эта программа, возможно, установлена неправильно»."
+ },
+ {
+  "src": "Windows Firewall stays on for the private (Standard) and public profiles; only its notifications are off (2.2.6). (Until 2.5.10 written under ControlSet001, which is not the set in use on every PC.)",
+  "en": "Windows Firewall stays on for the private (Standard) and public profiles; only its notifications are off (since 2.2.6). Up to 2.5.10 the values were written under ControlSet001, which is not the control set in use on every PC.",
+  "ru": "Брандмауэр Windows остаётся включённым для частного (Standard) и общего профилей; выключены только его уведомления (с 2.2.6). До 2.5.10 значения писались в ControlSet001, а это не на каждом ПК используемый набор."
+ },
+ {
+  "src": "Windows Update would bring Dev Home and the new Outlook back: these two keys are its to-do list for that (Cross Device's entry stays since 2.2.7: the app is kept and updates through it). They are deleted, not saved: \"Undo Domain OS\" does not create them again (Windows writes them again with the next feature update).",
+  "en": "Windows Update would bring Dev Home and the new Outlook back: these two keys are its to-do list for that (the Cross Device entry stays since 2.2.7: the app is kept and updates through it). They are deleted, not saved: Undo does not create them again (Windows writes them again with the next feature update).",
+  "ru": "Центр обновления вернул бы Dev Home и новый Outlook: эти два ключа и есть его список дел для этого (запись Cross Device с 2.2.7 остаётся: приложение оставлено и обновляется через неё). Ключи удаляются без сохранения: откат не создаёт их снова (Windows запишет их сама со следующим обновлением компонентов)."
+ },
+ {
+  "src": "Windows installs \"suggested\" apps silently for every user: switched off. Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2 in 2.1.9: written, gone 30 s later): marks them, so the final check warns instead of stopping.",
+  "en": "Windows installs \"suggested\" apps silently for every user: switched off. Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2: written, gone 30 s later), so Check warns about them instead of stopping the install.",
+  "ru": "Windows молча ставит «предлагаемые» приложения каждому пользователю: это выключено. Windows сама переписывает ContentDeliveryManager вскоре после входа и может сбросить эти значения (замечено на 26H2: записано, через 30 с пропало), поэтому проверка о них предупреждает, а не останавливает установку."
+ },
+ {
+  "src": "Xbox app (Game Pass)",
+  "en": "The Xbox app (Game Pass).",
+  "ru": "Приложение Xbox (Game Pass)."
+ },
+ {
+  "src": "Xbox mode (Settings > Gaming > Xbox mode, the full-screen Xbox home on 25H2 and later) off: the switch only empties the home app of the account (checked on the author's PC: \"Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App\" -> \"\"). The Xbox app itself stays. Undo puts the previous value back.",
+  "en": "Xbox mode (Settings > Gaming > Xbox mode, the full-screen Xbox home on 25H2 and later) off: the switch only empties the account's home app (checked on the author's PC: \"Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App\" becomes \"\"). The Xbox app itself stays. Undo puts the previous value back.",
+  "ru": "Режим Xbox (Параметры > Игры > Режим Xbox, полноэкранная оболочка Xbox в 25H2 и новее) выключен: переключатель лишь очищает домашнее приложение учётной записи (проверено на ПК автора: «Microsoft.GamingApp_8wekyb3d8bbwe!Microsoft.Xbox.App» становится пустой строкой). Само приложение Xbox остаётся. Откат возвращает прежнее значение."
+ },
+ {
+  "src": "basic list: nothing here is needed by games, drivers or anti-cheats",
+  "en": "Basic list: nothing here is needed by games, drivers or anti-cheats.",
+  "ru": "Базовый список: ничего из этого не нужно играм, драйверам и античитам."
+ },
+ {
+  "src": "basic set (option svc-basic, on by default)",
+  "en": "Basic set (option svc-basic, on by default).",
+  "ru": "Базовый набор (опция svc-basic, включена по умолчанию)."
+ },
+ {
+  "src": "error reporting and telemetry services",
+  "en": "Error reporting and telemetry services.",
+  "ru": "Службы отчётов об ошибках и телеметрии."
+ },
+ {
+  "src": "fewer background interruptions (since 2.4.6; sources: valleyofdoom/PC-Tuning, djdallmann/GamingPCSetup,",
+  "en": "Fewer background interruptions (since 2.4.6; based on Microsoft documentation and public research).",
+  "ru": "Меньше фоновых прерываний (с 2.4.6; по документации Microsoft и открытым исследованиям)."
+ },
+ {
+  "src": "hardware this PC does not have (since 2.5.7; each an option, OFF by default)",
+  "en": "Hardware this PC does not have (since 2.5.7; each an option, off by default).",
+  "ru": "Оборудование, которого нет на этом ПК (с 2.5.7; каждое пунктом опции, выключено по умолчанию)."
+ },
+ {
+  "src": "maximum (off by default): also the Xbox app and Windows' own small apps. The Store stays (since 2.3.0).",
+  "en": "Maximum (off by default): also the Xbox app and Windows' own small apps. The Store stays (since 2.3.0).",
+  "ru": "Максимум (выключено по умолчанию): ещё приложение Xbox и мелкие приложения Windows. Store остаётся (с 2.3.0)."
+ },
+ {
+  "src": "new Outlook",
+  "en": "The new Outlook.",
+  "ru": "Новый Outlook."
+ },
+ {
+  "src": "news feed",
+  "en": "News feed.",
+  "ru": "Лента новостей."
+ },
+ {
+  "src": "old Mail and Calendar",
+  "en": "The old Mail and Calendar.",
+  "ru": "Старые «Почта» и «Календарь»."
+ },
+ {
+  "src": "per-user template",
+  "en": "A per-user service template: Windows creates one copy of it per signed-in account (Name_xxxxx), so the template's start type is what is set; a copy that already runs ends with the restart. Some builds refuse to change a template's start type even with the highest rights; Check then warns instead of stopping the install.",
+  "ru": "Шаблон службы для каждого пользователя: Windows создаёт по копии на каждую вошедшую учётную запись (Имя_xxxxx), поэтому задаётся тип запуска шаблона; уже работающая копия завершается при перезагрузке. Некоторые сборки не дают изменить тип запуска шаблона даже с наивысшими правами; проверка тогда предупреждает, не останавливая установку."
+ },
+ {
+  "src": "scheduled telemetry jobs",
+  "en": "Scheduled telemetry jobs.",
+  "ru": "Задачи телеметрии по расписанию."
+ },
+ {
+  "src": "sponsored stub",
+  "en": "A sponsored stub (a placeholder that installs the advertised app).",
+  "ru": "Спонсорская заглушка (ярлык-заготовка, который ставит рекламируемое приложение)."
+ },
+ {
+  "src": "the user's choice (off by default): each takes a real function away",
+  "en": "The user's choice (off by default): each takes a real function away.",
+  "ru": "Выбор пользователя (выключено по умолчанию): каждая опция отнимает реальную функцию."
+ },
+ {
+  "src": "video editor (advertised)",
+  "en": "Video editor (advertised).",
+  "ru": "Видеоредактор (рекламируется)."
+ },
+ {
+  "src": "weather",
+  "en": "Weather.",
+  "ru": "Погода."
+ },
+ {
+  "src": "web results in Start",
+  "en": "Web results in Start.",
+  "ru": "Результаты из интернета в Пуске."
+ }
+]

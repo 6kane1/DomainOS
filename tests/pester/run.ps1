@@ -4,6 +4,14 @@ $ErrorActionPreference = 'Stop'
 $vendor = Join-Path $PSScriptRoot '..\.vendor\Pester'
 $mod = Get-ChildItem -LiteralPath $vendor -Filter Pester.psd1 -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($mod) { Import-Module $mod.FullName -Force } else { Import-Module Pester -MinimumVersion 5.0 -Force }
+# The property tests (UndoRoundTrip.Tests.ps1) run their cases in background jobs: started here, before Pester, so
+# they work while the other test files run; the test file collects them (alone, it starts them itself).
+$prop = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'UndoRoundTrip.Tests.ps1'))
+$here = [IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\', '/')
+if (@($Path | Where-Object { $f = [IO.Path]::GetFullPath((Resolve-Path -LiteralPath $_).Path).TrimEnd('\', '/'); $f -eq $here -or $f -eq $prop }).Count -gt 0) {
+    . (Join-Path $PSScriptRoot 'UndoRoundTrip.Engine.ps1')
+    $global:DosPropRun = Start-DosPropRun (Get-DosPropSettings)
+}
 $c = New-PesterConfiguration
 $c.Run.Path = $Path
 $c.Run.PassThru = $true

@@ -504,8 +504,8 @@ def check_forbidden(actions, conf):
                 pass
             if val == 'win32priorityseparation':
                 prio.append(a)
-                if num != 0x18 or _low(a.get('type')) != 'reg_dword' or _low(a.get('operation', 'add')) == 'delete':
-                    p.append(f'{w}: Win32PrioritySeparation must be REG_DWORD 24 (0x18), is {a.get("type")} {a.get("data")}')
+                if num != 0x26 or _low(a.get('type')) != 'reg_dword' or _low(a.get('operation', 'add')) == 'delete':
+                    p.append(f'{w}: Win32PrioritySeparation must be REG_DWORD 38 (0x26, owner 2026-12-09), is {a.get("type")} {a.get("data")}')
             if val in ('autogamemodeenabled', 'allowautogamemode'):
                 game_mode[val] = a
                 if num != 1 or _low(a.get('operation', 'add')) == 'delete':
@@ -514,8 +514,11 @@ def check_forbidden(actions, conf):
                 silent = (val == 'consentpromptbehavioradmin' and num == 0) or (val == 'promptonsecuredesktop' and num == 0)
                 if silent and str(a.get('option')) != uac_opt:
                     p.append(f'{w}: {a.get("value")} = {num} (no UAC prompt) only behind option "{uac_opt}", has option {a.get("option")!r}')
-                if val == 'consentpromptbehavioradmin' and num not in (0, 5):
-                    p.append(f'{w}: ConsentPromptBehaviorAdmin = {num}: only 0 (option) or 5 (Windows default) are expected')
+                # Only 0, behind the option. Without the tick nothing is written: a 5 (or 1 for the secure desktop) for
+                # everybody would weaken a stricter setting of the user or a company (owner's review 2026-12-13).
+                # Restore-Defaults.ps1 (Restore-UacPrompt) replaces the values earlier versions wrote.
+                if not silent:
+                    p.append(f'{w}: {a.get("value")} = {num}: only ConsentPromptBehaviorAdmin 0 behind "{uac_opt}" may be written by a task file')
             if val == 'enablelua':
                 p.append(f'{w}: EnableLUA must never be written')
         if t == '!service':
@@ -549,7 +552,7 @@ def check_forbidden(actions, conf):
         if t == '!systemPackage':
             p.append(f'{w}: !systemPackage removes Windows components (not revertible)')
     if not prio:
-        p.append('no action sets Win32PrioritySeparation = 24 (the owner requires 0x18)')
+        p.append('no action sets Win32PrioritySeparation = 38 (the owner requires 0x26 since 2026-12-09)')
     for v in ('autogamemodeenabled', 'allowautogamemode'):
         if v not in game_mode:
             p.append(f'Game Mode: no action writes {v} = 1 (it must be switched on explicitly)')

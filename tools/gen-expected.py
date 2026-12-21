@@ -20,7 +20,10 @@ DWORD / QWORD data are written as decimal strings (Windows PowerShell 5.1's Conv
 doubles), binary data as upper-case hex, multi-strings as lists.
 
 A comment containing "[check: warn]" on the action's line or in the comment block right above it makes Check report a
-difference as WARN instead of FAIL (for a value Windows is known to refuse on some builds).
+difference as WARN instead of FAIL (for a value Windows is known to refuse on some builds). "[check: user]" marks an
+ordinary setting the user may change himself: FAIL right after the install, INFO in Check Domain OS later. Per-user values
+that are not policies (HKCU without \\Policies\\: the switches of Settings and Control Panel) and the "do not provision
+again" marks of removed apps get that mark by themselves.
 
 Build checks (exit code 1, nothing written): a task file that does not parse, an unknown hive or registry type, an
 option used in a task file that playbook.conf does not offer, and Tasks/options.yml not recording exactly the options
@@ -88,16 +91,23 @@ def actions_of(rel):
 
 
 def check_marker(lines, line):
-    """'warn' when the action line or the comment block right above it holds [check: warn]."""
+    """'warn' / 'user' when the action line or the comment block right above it holds [check: warn] / [check: user]."""
     i = line - 1
-    if 0 <= i < len(lines) and '[check: warn]' in lines[i]:
-        return 'warn'
+    block = [lines[i]] if 0 <= i < len(lines) else []
     i -= 1
     while i >= 0 and lines[i].strip().startswith('#'):
-        if '[check: warn]' in lines[i]:
-            return 'warn'
+        block.append(lines[i])
         i -= 1
+    for mark in ('warn', 'user'):
+        if any(f'[check: {mark}]' in x for x in block):
+            return mark
     return 'fail'
+
+
+def own_choice(hive, sub):
+    """A per-user value that is no policy, or the mark of a removed app: the user's to change."""
+    s = sub.lower()
+    return (hive == 'HKCU' and '\\policies\\' not in '\\' + s + '\\') or '\\appxalluserstore\\deprovisioned\\' in s
 
 
 HIVES = {'HKLM': 'HKLM', 'HKEY_LOCAL_MACHINE': 'HKLM', 'HKCU': 'HKCU', 'HKEY_CURRENT_USER': 'HKCU'}
@@ -224,6 +234,8 @@ def main():
                     continue
                 if not hive:
                     continue
+                if base['check'] == 'fail' and own_choice(hive, sub):
+                    base['check'] = 'user'
                 base.update(hive=hive, path=hive + '\\' + sub, sub=sub, value=str(f.get('value') or ''),
                             type=rtype, operation=op, data=normalise(where, rtype, f.get('data')) if op == 'add' else None)
             elif kind == 'registryKey':
@@ -234,6 +246,8 @@ def main():
                 if op not in ('add', 'delete'):
                     err(f'{where}: operation {op} is not handled')
                     continue
+                if base['check'] == 'fail' and own_choice(hive, sub):
+                    base['check'] = 'user'
                 base.update(hive=hive, path=hive + '\\' + sub, sub=sub, operation=op)
             elif kind == 'service':
                 op = (f.get('operation') or 'change').lower()
@@ -266,6 +280,14 @@ def main():
         'taskFiles': hashes,
         'items': items,
     }
+    # Nothing but the time stamp would change: the file is left alone (a build after the commit would dirty the tree).
+    try:
+        with open(OUT, encoding='ascii') as f:
+            before = json.load(f)
+        if {**before, 'generated': ''} == {**manifest, 'generated': ''}:
+            manifest['generated'] = before['generated']
+    except (OSError, ValueError):
+        pass
     with open(OUT, 'w', encoding='ascii', newline='\r\n') as f:
         json.dump(manifest, f, indent=1, ensure_ascii=True)
         f.write('\n')

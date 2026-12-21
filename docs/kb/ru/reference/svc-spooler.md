@@ -1,0 +1,43 @@
+---
+id: "svc-spooler"
+title: "Служба Spooler"
+section: "reference"
+area: "services"
+order: 100
+summary: "Без принтера (svc-no-printer)."
+sources: ["playbook/Configuration/Tasks/services.yml:49", "playbook/Configuration/Tasks/services.yml:50", "playbook/Executables/expected.json"]
+generated: true
+---
+
+## Что меняется
+
+Служба Windows `Spooler` (ключ `HKLM\SYSTEM\CurrentControlSet\Services\Spooler`, значение `Start`).
+
+## Значение
+
+| Значение | Опция | Сборки Windows | Где задано |
+|---|---|---|---|
+| тип запуска 4 (отключена) | `svc-no-printer` | все | [services.yml:49](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L49) |
+| остановить | `svc-no-printer` | все | [services.yml:50](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L50) |
+
+## Зачем
+
+Без принтера (svc-no-printer). Перестают работать: все принтеры, «Microsoft Print to PDF», XPS-принтер, диалог печати; некоторые программы ждут диспетчер печати при нажатии «Печать».
+
+Раздел файла: Оборудование, которого нет на этом ПК (с 2.5.7; каждое пунктом опции, выключено по умолчанию).
+
+## Опция
+
+Опция `svc-no-printer` «Без принтера» в Domain OS Setup (выключена по умолчанию). Выключает диспетчер печати, PrintNotify и PrintWorkflowUserSvc. Не работает ни один принтер, ни «Microsoft Print to PDF»; некоторые программы ждут диспетчер печати при нажатии «Печать».
+
+## Как проверяется
+
+Проверка (раздел «Проверка» в Domain OS Setup и последний шаг установки) читает тип запуска (и работает ли служба, если плейбук её останавливает). Расхождение = FAIL; сразу после установки оно останавливает установку. Если службы или задачи нет в этой сборке Windows, результат SKIP. Служба, которая уже отключена, но ещё работает (её запустил триггер во время установки), = WARN: она остановится после перезагрузки.
+
+## Как вернуть
+
+Откат (раздел «Откат» в Domain OS Setup) возвращает значение, которое было до первой установки: состояние сохраняется перед первым изменением. Только эту опцию: снимите её в Domain OS Setup (раздел «Установка») и нажмите «Применить»; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).
+
+## Источник
+
+Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 49. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

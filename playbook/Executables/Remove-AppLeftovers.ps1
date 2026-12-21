@@ -44,18 +44,26 @@ $basic = @(
     'Clipchamp.Clipchamp', 'Microsoft.BingNews', 'Microsoft.BingWeather', 'Microsoft.BingSearch',
     'Microsoft.MicrosoftSolitaireCollection', 'MSTeams', 'MicrosoftTeams', 'Microsoft.Copilot',
     'Microsoft.OutlookForWindows', 'Microsoft.Windows.DevHome', 'Microsoft.WindowsFeedbackHub', 'Microsoft.GetHelp',
-    'Microsoft.Getstarted', 'Microsoft.MicrosoftOfficeHub', 'Microsoft.PowerAutomateDesktop', 'Microsoft.Todos',
-    'Microsoft.ZuneVideo', 'Microsoft.549981C3F5F10', 'Microsoft.WindowsMaps', 'microsoft.windowscommunicationsapps',
-    'MicrosoftCorporationII.MicrosoftFamily', 'Microsoft.YourPhone', 'MicrosoftWindows.CrossDevice',
+    'Microsoft.MicrosoftOfficeHub', 'Microsoft.PowerAutomateDesktop', 'Microsoft.Todos',
+    'Microsoft.ZuneVideo', 'microsoft.windowscommunicationsapps',
+    'MicrosoftCorporationII.MicrosoftFamily', 'Microsoft.YourPhone',
     'MicrosoftWindows.Client.WebExperience', 'Disney.37853FC22B2CE', '7EE7776C.LinkedInforWindows',
     'Microsoft.Windows.AIHub', 'Microsoft.PCManager', 'Microsoft.MicrosoftPCManager', 'Microsoft.M365Companions'
 )
 $maxList = @(
-    'Microsoft.WindowsStore', 'Microsoft.GamingApp', 'Microsoft.Windows.Photos', 'Microsoft.WindowsCamera',
+    'Microsoft.GamingApp', 'Microsoft.Windows.Photos', 'Microsoft.WindowsCamera',
     'Microsoft.WindowsSoundRecorder', 'Microsoft.WindowsAlarms', 'Microsoft.MicrosoftStickyNotes'
 )
 $names = if ($Max) { $maxList } else { $basic }
 $removed = 0; $failed = 0
+# The lists are read once, not once per app (the provisioned list opens a DISM session every time). After a removal for the
+# signed-in account the list for every account is read again; a failed removal always asks Windows again.
+$mine = @(Get-AppxPackage -ErrorAction SilentlyContinue)
+$everyone = @(); $provisioned = @()
+if (-not $UserOnly) {
+    $everyone = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue)
+    $provisioned = @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue)
+}
 # A failed removal counts only when the package is still there afterwards and is not one Windows refuses to remove.
 function Test-StillThere([string]$fullName, [switch]$All) {
     $p = if ($All) { Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | Where-Object { $_.PackageFullName -eq $fullName } } else { Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object { $_.PackageFullName -eq $fullName } }
@@ -66,7 +74,8 @@ function Test-StillThere([string]$fullName, [switch]$All) {
 foreach ($n in $names) {
     $pattern = "$n*"
     # 1. the signed-in account
-    foreach ($p in @(Get-AppxPackage -Name $pattern -ErrorAction SilentlyContinue)) {
+    $hits = @($mine | Where-Object { $_.Name -like $pattern })
+    foreach ($p in $hits) {
         try { Remove-AppxPackage -Package $p.PackageFullName -ErrorAction Stop; $removed++; Write-Log "removed for $((Get-DomainOSUser).Name)`: $($p.PackageFullName)" }
         catch {
             if (Test-StillThere $p.PackageFullName) { $failed++; Write-Log "FAILED to remove for $((Get-DomainOSUser).Name)`: $($p.PackageFullName) ($($_.Exception.Message))" }
@@ -75,7 +84,8 @@ foreach ($n in $names) {
     }
     if ($UserOnly) { continue }
     # 2. every account, staged copies included
-    foreach ($p in @(Get-AppxPackage -AllUsers -Name $pattern -ErrorAction SilentlyContinue)) {
+    if ($hits.Count -gt 0) { $everyone = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue) }
+    foreach ($p in @($everyone | Where-Object { $_.Name -like $pattern })) {
         try { Remove-AppxPackage -Package $p.PackageFullName -AllUsers -ErrorAction Stop; $removed++; Write-Log "removed for all accounts: $($p.PackageFullName)" }
         catch {
             if (Test-StillThere $p.PackageFullName -All) { $failed++; Write-Log "FAILED to remove for all accounts: $($p.PackageFullName) ($($_.Exception.Message))" }
@@ -83,7 +93,7 @@ foreach ($n in $names) {
         }
     }
     # 3. new accounts
-    foreach ($p in @(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like $pattern })) {
+    foreach ($p in @($provisioned | Where-Object { $_.DisplayName -like $pattern })) {
         try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -AllUsers -ErrorAction Stop | Out-Null; $removed++; Write-Log "removed for new accounts: $($p.PackageName)" }
         catch {
             if (@(Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.PackageName -eq $p.PackageName }).Count -gt 0) { $failed++; Write-Log "FAILED to remove for new accounts: $($p.PackageName) ($($_.Exception.Message))" }
@@ -106,21 +116,8 @@ if (Test-Path -LiteralPath $startPkg) {
 Get-Process -Name 'StartMenuExperienceHost' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Write-Log ("Leftovers of removed apps ({0}{1}): {2} removed" -f ($(if ($Max) { 'maximum list' } else { 'basic list' })), ($(if ($UserOnly) { ', at sign-in' } else { '' })), $removed)
 
-# Once more at the next sign-in of this account (first sign-ins after the install can register apps again).
-if (-not $UserOnly) {
-    try {
-        $tools = Join-Path $env:ProgramFiles 'Domain OS\Tools'
-        New-Item -ItemType Directory -Force -Path $tools | Out-Null
-        $target = Join-Path $tools 'Remove-AppLeftovers.ps1'
-        if ($PSCommandPath -and ($PSCommandPath -ne $target)) { Copy-Item -Path $PSCommandPath -Destination $target -Force }
-        $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-        $cmd = "`"$ps`" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$target`" -UserOnly" + $(if ($Max) { ' -Max' } else { '' })
-        $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
-        New-Item -Path $key -Force | Out-Null
-        Set-ItemProperty -Path $key -Name ('DomainOS-AppLeftovers' + $(if ($Max) { '-Max' } else { '' })) -Value $cmd
-        Write-Log 'Check again at the next sign-in: scheduled'
-    } catch { $failed++; Write-Log "FAILED: check at the next sign-in not scheduled: $($_.Exception.Message)" }
-}
+# Once more at the next sign-in of this account (first sign-ins after the install can register apps again): since
+# 2.5.12 Domain OS Setup runs this script with -UserOnly after the install restart, so no copy is kept on the PC.
 # The run at sign-in (-UserOnly) has no one reading its exit code: it always ends with 0.
 if ($failed -gt 0 -and -not $UserOnly) { Write-Log "FAILED: $failed app(s) could not be removed (see above)"; exit 1 }
 exit 0
