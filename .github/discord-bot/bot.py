@@ -601,14 +601,14 @@ def handle_result(t, me, store):
 
 FAQ = [
     (['что такое', 'что это', 'зачем', 'для чего', 'что делает', 'что даст', 'what is', 'what does', 'смысл', 'о сборке', 'что за сборк', 'что за плейбук'], '**What Domain OS is** · **Что такое Domain OS**',
-     '🇬🇧 A playbook (installer) that cleans up a fresh Windows 11 Pro for games in ~10 min: removes ads, bloat and telemetry, sets up power and Game Mode. Windows protection stays, everything can be undone. Plus **Toolbox** — an app that helps the game while you play. https://domainos.dev/\n'
-     '🇷🇺 Плейбук (установщик), который за ~10 минут приводит свежую Windows 11 Pro в порядок для игр: убирает рекламу, лишние программы и телеметрию, настраивает питание и игровой режим. Защита Windows остаётся, всё откатывается. Плюс **Toolbox** — программа, которая помогает игре, пока вы играете. https://domainos.dev/ru/'),
+     '🇬🇧 A set of Windows 11 Pro settings for games, installed by one program, **Domain OS Setup**, in ~10 min: removes ads, bloat and telemetry, sets up power and Game Mode. Windows protection stays, everything can be undone. Plus **Toolbox** — an app that helps the game while you play. https://domainos.dev/\n'
+     '🇷🇺 Набор настроек Windows 11 Pro для игр. Ставится одной программой, **Domain OS Setup**, примерно за 10 минут: убирает рекламу, лишние программы и телеметрию, настраивает питание и игровой режим. Защита Windows остаётся, всё откатывается. Плюс **Toolbox** — программа, которая помогает игре, пока вы играете. https://domainos.dev/ru/'),
     (['скача', 'качат', 'качну', 'загруз', 'где взять', 'где найти', 'ссылк', 'линк', 'link', 'download', 'apbx', 'откуда'], '**Where to download** · **Где скачать**',
-     '🇬🇧 Everything is in <#1572231027588333700> and on the website: No-WU-Drivers.reg, AME Wizard, Domain-OS.apbx. Toolbox comes with the build.\n'
-     '🇷🇺 Всё в <#1572231027588333700> и на сайте: No-WU-Drivers.reg, AME Wizard, Domain-OS.apbx. Toolbox ставится вместе со сборкой.'),
+     '🇬🇧 One file, `DomainOS-Setup.exe`: <#1572231027588333700> or https://domainos.dev/download.html. Toolbox is installed with it.\n'
+     '🇷🇺 Один файл, `DomainOS-Setup.exe`: <#1572231027588333700> или https://domainos.dev/ru/download.html. Toolbox ставится вместе с ним.'),
     (['установ', 'устанав', 'постав', 'накат', 'install', 'ame', 'визард', 'wizard', 'инструкц', 'гайд', 'guide', 'как начать', 'с чего начать'], '**How to install** · **Как установить**',
-     '🇬🇧 Step-by-step guide from a clean Windows: https://domainos.dev/install.html — short version in <#1572228626425057305>. AME Wizard needs the internet and, on a laptop, the charger plugged in.\n'
-     '🇷🇺 Пошаговая инструкция с чистой Windows: https://domainos.dev/ru/install.html — коротко в <#1572228626425057305>. AME Wizard нужен интернет, а на ноутбуке — зарядка.'),
+     '🇬🇧 Step-by-step guide from a clean Windows: https://domainos.dev/install.html — short version in <#1572228626425057305>. Setup checks the PC before any change; it needs the internet and, on a laptop, the charger plugged in.\n'
+     '🇷🇺 Пошаговая инструкция с чистой Windows: https://domainos.dev/ru/install.html — коротко в <#1572228626425057305>. Setup проверяет ПК до любых изменений; ему нужен интернет, а на ноутбуке — зарядка.'),
     (['25h2', '26h2', '24h2', 'винд', 'windows', 'win10', 'win 10', 'десятк', 'winver', 'какая версия', 'какая систем', 'редакц'], '**Which Windows** · **Какая Windows нужна**',
      '🇬🇧 Windows 11 **Pro**, version **25H2 or 26H2** (Win+R → `winver`). Windows 10 and 24H2 are not supported.\n'
      '🇷🇺 Windows 11 **Pro**, версия **25H2 или 26H2** (Win+R → `winver`). Windows 10 и 24H2 не поддерживаются.'),
@@ -625,8 +625,8 @@ FAQ = [
      '🇬🇧 Tested on two laptops: no power or performance problems. Keep the charger plugged in during the install.\n'
      '🇷🇺 Проверено на двух ноутбуках: проблем с питанием и производительностью нет. Во время установки держите ноутбук на зарядке.'),
     (['обнов', 'апдейт', 'update', 'новая версия', 'new version', 'поверх', 'переустан'], '**Updates** · **Обновления**',
-     '🇬🇧 Security updates keep coming; big feature updates are held on 26H2 (option). A new Domain OS version installs right over the old one in AME Wizard.\n'
-     '🇷🇺 Обновления безопасности приходят как обычно; крупные обновления удерживаются на 26H2 (опция). Новая версия Domain OS ставится прямо поверх старой в AME Wizard.'),
+     '🇬🇧 Security updates keep coming; big feature updates are held on 26H2 (option). A new Domain OS version: Start → Domain OS → **Domain OS Setup** → **Update**. It installs over the old one with your options, no undo first.\n'
+     '🇷🇺 Обновления безопасности приходят как обычно; крупные обновления удерживаются на 26H2 (опция). Новая версия Domain OS: «Пуск» → Domain OS → **Domain OS Setup** → «Обновление». Ставится поверх старой с вашими опциями, откат не нужен.'),
     (['обои', 'обоев', 'wallpaper', 'фон', 'экран блокир', 'lock screen', 'слайд', 'картинк', 'заставк'], '**Wallpapers** · **Обои**',
      '🇬🇧 Change them as usual: Settings → Personalization. Lock screen slideshow: Personalization → Lock screen → Slideshow → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.\n'
      '🇷🇺 Меняются как обычно: «Параметры → Персонализация». Слайд-шоу на экране блокировки: Персонализация → Экран блокировки → Слайд-шоу → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.'),
@@ -637,8 +637,8 @@ FAQ = [
      '🇬🇧 Domain OS installs on **Windows 11 Pro** only. Check Settings → System → About. On Home: switch to Pro with a Pro key (Settings → System → Activation).\n'
      '🇷🇺 Domain OS ставится только на **Windows 11 Pro**. Проверьте «Параметры → Система → О системе». На Home — перейдите на Pro своим ключом («Параметры → Система → Активация»).'),
     (['откат', 'вернуть', 'верни', 'undo', 'restore', 'удалить сборк', 'снести', 'снест', 'убрать сборк', 'как было'], '**How to undo** · **Как откатить**',
-     '🇬🇧 Start → Domain OS → **Undo Domain OS**, then restart. Toolbox changes: "Undo everything" in Toolbox.\n'
-     '🇷🇺 «Пуск» → Domain OS → **Undo Domain OS** и перезагрузка. Изменения Toolbox: «Вернуть всё как было» в Toolbox.'),
+     '🇬🇧 Start → Domain OS → **Domain OS Setup** → **Undo**, then restart. Steps: https://domainos.dev/undo.html. Toolbox changes: "Undo everything" in Toolbox.\n'
+     '🇷🇺 «Пуск» → Domain OS → **Domain OS Setup** → «Откат» и перезагрузка. По шагам: https://domainos.dev/ru/undo.html. Изменения Toolbox: «Вернуть всё как было» в Toolbox.'),
     (['драйв', 'дрова', 'дров', 'driver', 'видюх', 'видеокарт', 'nvidia', 'нвидиа', 'радеон', 'чипсет'], '**Drivers** · **Драйверы**',
      '🇬🇧 Graphics and chipset drivers only from the official NVIDIA / AMD / Intel sites, no driver packs. The driver page opens after the first restart.\n'
      '🇷🇺 Драйверы видеокарты и чипсета — только с официальных сайтов NVIDIA / AMD / Intel, без сборников. Страница драйверов открывается после первой перезагрузки.'),
@@ -649,8 +649,8 @@ FAQ = [
      '🇬🇧 Domain OS keeps Defender, VBS/Memory Integrity, Secure Boot and TPM as Windows has them. If an anti-cheat refuses: check that TPM and Secure Boot are on in the BIOS and close third-party tools that load drivers.\n'
      '🇷🇺 Domain OS оставляет Defender, VBS/защиту памяти, Secure Boot и TPM как в Windows. Если античит не пускает: проверьте, что TPM и Secure Boot включены в BIOS, и закройте сторонние программы с драйверами.'),
     (['вылет', 'краш', 'crash', 'синий экран', 'бсод', 'bsod', 'не загруж', 'не грузит', 'черный экран', 'black screen', 'перезагруж', 'ребут', 'завис', 'freeze'], '**Crashes, blue screen, does not start** · **Вылеты, синий экран, не загружается**',
-     '🇬🇧 Toolbox: Journal → Put everything back returns everything the optimizers changed in running programs. If Windows did not start after a change in Interrupts, the change is undone by itself at the next start. Windows: Start → Domain OS → **Undo Domain OS** (in Safe Mode: `DomainScheduler.exe --revert-devices`). Please attach `%ProgramData%\\Domain OS\\Logs\\install.log` and the blue-screen code if there was one.\n'
-     '🇷🇺 Toolbox: «Журнал» → «Вернуть всё как было» возвращает всё, что оптимизаторы изменили в запущенных программах. Если Windows не загрузилась после изменения в «Прерываниях», оно откатится само при следующем запуске. Windows: «Пуск» → Domain OS → **Undo Domain OS** (в безопасном режиме: `DomainScheduler.exe --revert-devices`). Приложите `%ProgramData%\\Domain OS\\Logs\\install.log` и код синего экрана, если он был.'),
+     '🇬🇧 Toolbox: Journal → Put everything back returns everything the optimizers changed in running programs. If Windows did not start after a change in Interrupts, the change is undone by itself at the next start. Windows: Start → Domain OS → **Domain OS Setup** → **Undo** (in Safe Mode: `DomainScheduler.exe --revert-devices`). Please attach the zip from Setup → Check → **Archive** (or `%ProgramData%\\Domain OS\\Logs\\setup.log`) and the blue-screen code if there was one.\n'
+     '🇷🇺 Toolbox: «Журнал» → «Вернуть всё как было» возвращает всё, что оптимизаторы изменили в запущенных программах. Если Windows не загрузилась после изменения в «Прерываниях», оно откатится само при следующем запуске. Windows: «Пуск» → Domain OS → **Domain OS Setup** → «Откат» (в безопасном режиме: `DomainScheduler.exe --revert-devices`). Приложите архив из Setup → «Проверка» → «Архив» (или `%ProgramData%\\Domain OS\\Logs\\setup.log`) и код синего экрана, если он был.'),
 ]
 
 
@@ -691,8 +691,8 @@ def faq_reply(text):
     hits = [(None, h, a) for sc, _, h, a in ranked if sc > 0]
     body = '\n\n'.join(f'### {h}\n{a}' for _, h, a in hits[:4])
     if not body:
-        body = ('🇬🇧 Thanks! While you wait for a reply, please add: playbook and Toolbox versions, `winver`, CPU and GPU, what you did and what happened, and attach `%ProgramData%\\Domain OS\\Logs\\install.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.\n'
-                '🇷🇺 Спасибо! Пока ждёте ответа, добавьте: версии сборки и Toolbox, `winver`, процессор и видеокарту, что делали и что произошло, и приложите `%ProgramData%\\Domain OS\\Logs\\install.log` и `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.')
+        body = ('🇬🇧 Thanks! While you wait for a reply, please add: Domain OS and Toolbox versions, `winver`, CPU and GPU, what you did and what happened, and attach `%ProgramData%\\Domain OS\\Logs\\setup.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.\n'
+                '🇷🇺 Спасибо! Пока ждёте ответа, добавьте: версии сборки и Toolbox, `winver`, процессор и видеокарту, что делали и что произошло, и приложите `%ProgramData%\\Domain OS\\Logs\\setup.log` и `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.')
     return [card([T('## Automatic answer\n' + en_only(body)[:3500]),
                   T('-# From the FAQ. The owner will also look at your post.')])]
 
@@ -728,8 +728,8 @@ def handle_help(t):
         reply(t['id'], faq_reply(text))
     else:
         say(t['id'], f'<@&{OWNER_ROLE}> New question.\n'
-                     'The owner will answer here. Meanwhile add: playbook and Toolbox versions, `winver`, CPU and GPU, and attach '
-                     '`%ProgramData%\\Domain OS\\Logs\\install.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.', ping_owner=True)
+                     'The owner will answer here. Meanwhile add: Domain OS and Toolbox versions, `winver`, CPU and GPU, and attach '
+                     '`%ProgramData%\\Domain OS\\Logs\\setup.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.', ping_owner=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -779,8 +779,8 @@ HELP_TEXT = (HUMAN_BLOCK + '\n## ⌨️ All commands · Все команды\n'
              '/ask …     /вопрос …    the bot looks for an answer · бот ищет ответ\n'
              '```')
 LOGS = ('### 📄 Logs to attach · Какие файлы приложить\n'
-        '🇬🇧 `%ProgramData%\\Domain OS\\Logs\\install.log` (the install) and `%LOCALAPPDATA%\\DomainScheduler\\log.txt` (Toolbox). Paste the path into Win+R, the folder opens.\n'
-        '🇷🇺 `%ProgramData%\\Domain OS\\Logs\\install.log` (установка) и `%LOCALAPPDATA%\\DomainScheduler\\log.txt` (Toolbox). Вставьте путь в Win+R — откроется папка.')
+        '🇬🇧 `%ProgramData%\\Domain OS\\Logs\\setup.log` (the install) and `%LOCALAPPDATA%\\DomainScheduler\\log.txt` (Toolbox). Paste the path into Win+R, the folder opens.\n'
+        '🇷🇺 `%ProgramData%\\Domain OS\\Logs\\setup.log` (установка) и `%LOCALAPPDATA%\\DomainScheduler\\log.txt` (Toolbox). Вставьте путь в Win+R — откроется папка.')
 
 
 def faq_hits(text):
