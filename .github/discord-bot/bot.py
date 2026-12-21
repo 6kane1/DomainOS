@@ -214,7 +214,7 @@ def summaries_from(name, data, budget=None):
                         if not _looks_like_summary(head): continue
                         keep(head + f.read(MAX_FILE + 1 - len(head)))
         elif low.endswith('.7z'):
-            import py7zr
+            import py7zr, py7zr.io
             with py7zr.SevenZipFile(io.BytesIO(data), 'r') as z:
                 if z.needs_password(): raise Refused('the archive has a password')
                 infos = z.list()
@@ -223,8 +223,11 @@ def summaries_from(name, data, budget=None):
                 cand = [i for i in infos if not i.is_directory and i.filename.lower().endswith('summary.txt')]
                 take([i.uncompressed for i in cand])
                 if cand:
-                    for n, bio in (z.read([i.filename for i in cand]) or {}).items():
-                        keep(bio.read(MAX_FILE + 1))
+                    # py7zr 1.x: into memory only (the factory), never to the disk; a file stops growing at the limit
+                    mem = py7zr.io.BytesIOFactory(MAX_FILE + 1)
+                    z.extract(targets=[i.filename for i in cand], factory=mem)
+                    for bio in mem.products.values():
+                        bio.seek(0); keep(bio.read(MAX_FILE + 1))
         elif low.endswith('.txt'):
             if len(data) > MAX_TXT: raise Refused(f'the txt file is larger than {MAX_TXT // 1_000_000} MB')
             if _looks_like_summary(data[:256]):
