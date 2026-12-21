@@ -22,7 +22,7 @@ python3 "$ROOT/tools/gen-expected.py" >/dev/null
 python3 "$ROOT/tools/gen-setup.py" >/dev/null
 python3 tools-pack.py "$ROOT" "$OBJ/payload.bin"
 TB=$ROOT/toolbox/app
-CXX="x86_64-w64-mingw32-clang++ -std=c++20 -O2 -Wall -Wno-unused-parameter -municode -DUNICODE -D_UNICODE -DNOMINMAX -D_WIN32_WINNT=0x0A00 -DIMGUI_DEFINE_MATH_OPERATORS -DDOS_SETUP_VERSION=\"$SVER\" -DDOS_PAYLOAD_CHANNEL=\"$CHANNEL\" -I$TB/src -I$TB/third_party/imgui -I$TB/third_party/imgui/backends"
+CXX="x86_64-w64-mingw32-clang++ -std=c++20 -O2 -Wall -Wno-unused-parameter -municode -DUNICODE -D_UNICODE -DNOMINMAX -D_WIN32_WINNT=0x0A00 -DIMGUI_DEFINE_MATH_OPERATORS -DDOS_SETUP_VERSION=\"$SVER\" -DDOS_PAYLOAD_CHANNEL=\"$CHANNEL\" -I$TB/src -I$TB/third_party/imgui -I$TB/third_party/imgui/backends ${DOS_CXXFLAGS:-}"
 SRCS="$TB/third_party/imgui/imgui.cpp $TB/third_party/imgui/imgui_draw.cpp $TB/third_party/imgui/imgui_tables.cpp $TB/third_party/imgui/imgui_widgets.cpp
 $TB/third_party/imgui/backends/imgui_impl_dx11.cpp $TB/third_party/imgui/backends/imgui_impl_win32.cpp $TB/src/theme.cpp $TB/src/chrome.cpp src/setup.cpp"
 OBJS=()

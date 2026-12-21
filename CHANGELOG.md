@@ -6,6 +6,12 @@ What the [README](README.md) describes is the current behaviour. This file keeps
 
 ## Domain OS Setup
 
+### 2.0.1 (21.12.2026, test)
+- **New window.** Up to 2.0.0 the options stood in one table of 22 rows with codes, a sidebar and a details column. Now they are seven questions on cards that fly out of a strip where each bar is one change of Windows; the round "i" opens what an option changes (registry value, service, task, app) and how to put it back. A summary comes before the install.
+- **The mark of Domain OS is the progress.** Its 273 cells fill in the order the changes are applied; the check marks mismatches red; Undo takes it apart. With "Animation effects" off in Windows everything stands still. The window redraws only when something moves; 2.0.0 redrew about 30 times a second always.
+- The sections of an installed PC (Options, Check, Update, Undo) are tabs in the title bar. No text is smaller than 13.
+- What Setup changes in Windows is the same as in 2.0.0.
+
 ### 2.0.0 (17.12.2026, not released yet)
 - **Domain OS comes as packages.** Setup 1.0.0 carried only the Domain OS of its build: a new Domain OS meant a new `DomainOS-Setup.exe`, which the Update section downloaded and started with `--update`. Setup 2.0.0 reads the `"domainos"` entry of the signed lists and downloads only the package (`domainos-<version>.pkg`), checked by size and SHA-256; Setup itself updates rarely, by `"setup_version"`.
 - **Channels.** 1.0.0 offered the newest of the stable and the test list with the tester key (**Test on / Test off**). 2.0.0 has an explicit **Stable / Test** choice, records the channel of each install (`HKLM\SOFTWARE\Domain OS\Setup`, `Channel`) and offers the newest stable version when moving from test back to stable, also with a lower number; 1.0.0 stopped with "A newer version is installed".

@@ -3,7 +3,7 @@ id: "toolbox-1-12-0"
 title: "Toolbox 1.12.0"
 section: "versions"
 area: "toolbox"
-order: 190
+order: 210
 summary: "В Toolbox 1.6-1.11 были необязательные переключатели «тестового режима», менявшие защиту на скорость: выключение защиты памяти / VBS / гипервизора, обходов Spectre и Meltdown, стандартной защиты от эксплойтов, политик..."
 sources: ["CHANGELOG.ru.md"]
 generated: true

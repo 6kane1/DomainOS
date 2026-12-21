@@ -3,7 +3,7 @@ id: "index"
 title: "Версии"
 section: "versions"
 order: 0
-summary: "История изменений плейбука и Toolbox по версиям."
+summary: "История изменений плейбука, Setup и Toolbox по версиям."
 sources: ["CHANGELOG.ru.md"]
 generated: true
 ---
@@ -12,6 +12,8 @@ generated: true
 
 | Версия | Часть | Кратко |
 |---|---|---|
+| [2.0.1](kb:versions/setup-2-0-1) | Setup | Новое окно. |
+| [2.0.0](kb:versions/setup-2-0-0) | Setup | Domain OS приходит пакетами. |
 | [2.5.2](kb:versions/playbook-2-5-2) | Плейбук | Domain OS Setup — единственный способ установить, проверить, обновить и откатить Domain OS. |
 | [2.5.1](kb:versions/playbook-2-5-1) | Плейбук | Quick Assist удаляется всегда, при любых опциях; откат перечисляет его для Store. |
 | [2.4.17](kb:versions/playbook-2-4-17) | Плейбук | Keep after updates: задача (\Domain OS\Keep after updates, от SYSTEM, при каждом запуске) заново записывает 5 значений Cross Device Resume после того, как обновления Windows удаляют переключатель. |

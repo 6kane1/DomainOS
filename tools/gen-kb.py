@@ -942,7 +942,7 @@ def build_versions(written):
             m3 = re.match(r'^### (.+)$', line)
             if m2:
                 t = m2.group(1).strip().lower()
-                part = 'toolbox' if 'toolbox' in t else 'playbook'
+                part = 'toolbox' if 'toolbox' in t else 'setup' if 'setup' in t else 'playbook'
                 cur = None
                 continue
             if m3 and part:
@@ -960,14 +960,14 @@ def build_versions(written):
             # relative links of the changelog point into the repository
             body = re.sub(r'\]\((?!https?:|#|kb:)([^)]+)\)', lambda m: '](' + REPO_URL + m.group(1) + ')', body)
             first = re.sub(r'\*\*|`', '', body.split('\n')[0].lstrip('- ').strip())
-            part_t = ('Плейбук' if e['part'] == 'playbook' else 'Toolbox') if ru else e['part'].capitalize()
+            part_t = {'playbook': 'Плейбук' if ru else 'Playbook', 'toolbox': 'Toolbox', 'setup': 'Setup'}[e['part']]
             title = f'{part_t} {ver}' + (f' ({date})' if date else '')
             meta = {'id': vid, 'title': title, 'section': 'versions', 'area': e['part'], 'order': n * 10,
                     'summary': first_sentence(first), 'sources': [fn], 'generated': True}
             write(os.path.join(KB, lang, 'versions', vid + '.md'), front(meta) + '\n' + body + '\n', written)
             rows.append(f'| [{ver}](kb:versions/{vid}) | {part_t} | {md_escape_cell(first_sentence(first))} |')
         meta = {'id': 'index', 'title': 'Версии' if ru else 'Versions', 'section': 'versions', 'order': 0,
-                'summary': ('История изменений плейбука и Toolbox по версиям.' if ru else 'History of changes of the playbook and Toolbox, by version.'),
+                'summary': ('История изменений плейбука, Setup и Toolbox по версиям.' if ru else 'History of changes of the playbook, Setup and Toolbox, by version.'),
                 'sources': [fn], 'generated': True}
         intro = ('Здесь то, что делали прошлые версии и когда это изменилось. Текущее поведение описано в справочнике изменений.' if ru
                  else 'What earlier versions did and when it changed. The current behaviour is in the reference of changes.')

@@ -10,14 +10,14 @@ D="$WINEPREFIX/drive_c/ProgramData/Domain OS"; mkdir -p "$D/Undo" "$WINEPREFIX/d
 echo "2026-12-14 23:05:11  applied  2.5.12" > "$D/history.log"
 cp "$FEEDS/stable.json.signed" "$WINEPREFIX/drive_c/lab/stable.signed"; cp "$FEEDS/test.bin.signed" "$WINEPREFIX/drive_c/lab/test.signed"
 ARGS="--lang $LANGX --feed-file C:\\lab\\stable.signed --test-feed-file C:\\lab\\test.signed"
-run() { "$WS" -k > /dev/null 2>&1; sleep 1; ("$W" "$EXE" $ARGS > "$OUT/stdout.txt" 2>&1 &); sleep 12; click ${TX3:-1010} 167; sleep 3; }
+run() { "$WS" -k > /dev/null 2>&1; sleep 1; ("$W" "$EXE" $ARGS > "$OUT/stdout.txt" 2>&1 &); sleep 12; click ${TX3:-755} 163; sleep 3; }
 "$W" reg delete 'HKCU\Software\DomainScheduler' /v TesterKey /f > /dev/null 2>&1
 "$W" reg delete 'HKCU\Software\DomainScheduler' /v TestBuilds /f > /dev/null 2>&1
 run; shot u1-nokey
 "$W" reg add 'HKCU\Software\DomainScheduler' /v TesterKey /d "$(cat "$FEEDS/labkey.txt")" /f > /dev/null 2>&1
 run; shot u2-key
-click ${UX:-1190} 274; sleep 8; shot u3-test-download
-click ${OX:-1400} ${OY:-854}; sleep 3; shot u4-test-off
+click ${UX:-1530} 895; sleep 8; shot u3-test-download
+click ${OX:-1330} ${OY:-612}; sleep 3; shot u4-test-off
 "$WS" -k > /dev/null 2>&1
 "$W" reg delete 'HKCU\Software\DomainScheduler' /f > /dev/null 2>&1
 rm -rf "$D" "$WINEPREFIX/drive_c/lab"

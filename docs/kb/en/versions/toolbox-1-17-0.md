@@ -3,7 +3,7 @@ id: "toolbox-1-17-0"
 title: "Toolbox 1.17.0"
 section: "versions"
 area: "toolbox"
-order: 170
+order: 190
 summary: "Toolbox is a native program: a Rust core and a C++20 window with Dear ImGui and DirectX 11 in one static exe."
 sources: ["CHANGELOG.md"]
 generated: true

@@ -3,7 +3,7 @@ id: "playbook-1-6-0"
 title: "Playbook 1.6.0"
 section: "versions"
 area: "playbook"
-order: 150
+order: 170
 summary: "1.5.0-1.6.0 switched off more services (diagnostics, sync, small drivers, printing, Bluetooth, the basic services, the restart policy); installing 1.6.0 or later puts all of those back to what they were before the fir..."
 sources: ["CHANGELOG.md"]
 generated: true
