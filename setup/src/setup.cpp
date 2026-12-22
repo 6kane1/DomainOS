@@ -3017,7 +3017,8 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 		const ImVec2 a(x + pad, ly), b(x + w - pad, ly + lineH[i]);
 		bool hov = false;
 		if (live && !os.pkg && Hit(Fmt("s%d", (int)i).c_str(), a, b, &hov)) GoCard((int)i);
-		if (hov) g_dl->AddRectFilled(ImVec2(a.x - S(8), a.y), ImVec2(b.x + S(8), b.y), IM_COL32(29, 29, 34, 255), S(4));
+		// between the two lines, never over them (owner 22.12.2026: the shade ran over the separators)
+		if (hov) g_dl->AddRectFilled(ImVec2(a.x - S(8), a.y + S(2)), ImVec2(b.x + S(8), b.y - S(1)), IM_COL32(24, 24, 28, 255), S(3));
 		HLine(a.x, b.x, a.y);
 		Text(ImVec2(a.x, a.y + S(8)), ui::Face::Ui, ui::Weight::Normal, 15, kT3, lines[i].first);
 		Text(ImVec2(a.x + S(170), a.y + S(8)), ui::Face::Ui, ui::Weight::Normal, 15, C("Strong"), lines[i].second, w - pad * 2 - S(170));
