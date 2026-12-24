@@ -3,9 +3,9 @@ id: "dos-administrator-rights"
 title: "Проверка запущена без прав администратора"
 section: "check"
 area: "domain-os"
-order: 1070
+order: 1110
 summary: "Большая часть проверки читает то, что обычной учётной записи недоступно: ключи HKLM, настройки служб, права папки данных, задачи планировщика, журналы событий."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1297"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1459"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1297. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1459. Страница создана скриптом `tools/gen-kb.py`.

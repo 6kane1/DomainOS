@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 220
 summary: "Права записи (запись, дозапись, создание, удаление, смена прав, смена владельца) на %ProgramData%\\Domain OS должны быть только у SYSTEM, Administrators и TrustedInstaller."
-sources: ["playbook/Executables/Check-DomainOS.ps1:524"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:525"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 524. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 525. Страница создана скриптом `tools/gen-kb.py`.

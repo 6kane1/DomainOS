@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 230
 summary: "Проверка обходит все файлы и папки внутри %ProgramData%\\Domain OS."
-sources: ["playbook/Executables/Check-DomainOS.ps1:533"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:534"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 533. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 534. Страница создана скриптом `tools/gen-kb.py`.

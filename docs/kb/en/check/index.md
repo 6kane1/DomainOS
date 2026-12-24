@@ -115,9 +115,13 @@ The check (the Check section of Domain OS Setup) only reads and changes nothing.
 | Hardware and stability | [Graphics card on fewer PCIe lanes](kb:check/hardware-pcie-link-name) | WARN |
 | Hardware and stability | [PCIe link cannot be read](kb:check/hardware-pcie-link-of-the-graphics-card) | WARN |
 | Hardware and stability | [Resizable BAR is off (NVIDIA)](kb:check/hardware-resizable-bar-nvidia) | WARN |
+| Hardware and stability | [Memory in single channel](kb:check/hardware-memory-channels) | WARN |
 | Hardware and stability | [Memory runs below its rated speed](kb:check/hardware-memory-speed) | WARN |
 | Hardware and stability | [Memory information cannot be read](kb:check/hardware-memory) | WARN |
 | Hardware and stability | [Hardware GPU scheduling supported but off](kb:check/hardware-hardware-accelerated-gpu-scheduling-name) | WARN |
+| Hardware and stability | [Monitor on the built-in graphics](kb:check/hardware-monitor-connection) | WARN |
+| Hardware and stability | [Laptop in a power saving mode](kb:check/hardware-laptop-power-mode) | WARN |
+| Hardware and stability | [Processor slowed down by firmware](kb:check/hardware-processor-slowdowns-by-firmware-7-days) | WARN |
 | Domain OS | [Check runs without administrator rights](kb:check/dos-administrator-rights) | FAIL |
 | Domain OS | [expected.json is from another playbook version](kb:check/dos-expected-json-belongs-to-this-playbook) | FAIL |
 | Domain OS | [Task file changed after expected.json was generated](kb:check/dos-expected-json-matches-name) | FAIL |

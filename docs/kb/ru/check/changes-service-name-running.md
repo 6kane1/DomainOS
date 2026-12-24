@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 60
 summary: "Плейбук останавливает или запускает эту службу, а её текущее состояние другое."
-sources: ["playbook/Executables/Check-DomainOS.ps1:395", "playbook/Executables/Check-DomainOS.ps1:396"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:396", "playbook/Executables/Check-DomainOS.ps1:397"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ WARN (disabled, stops after the restart): перезагрузите ПК. FAIL:
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 395, 396. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 396, 397. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 330
 summary: "Проверка читает задачи папки \\Domain OS\\ через Get-ScheduledTask."
-sources: ["playbook/Executables/Check-DomainOS.ps1:623"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:624"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 623. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 624. Страница создана скриптом `tools/gen-kb.py`.

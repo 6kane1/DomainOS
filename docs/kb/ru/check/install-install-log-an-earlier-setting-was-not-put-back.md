@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 460
 summary: "Строка NOT PUT BACK в части install.log о последней установке: обновление должно было вернуть настройку (опция больше не отмечена или настройка прежней версии) и не смогло."
-sources: ["playbook/Executables/Check-DomainOS.ps1:728"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:729"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 728. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 729. Страница создана скриптом `tools/gen-kb.py`.

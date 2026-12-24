@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 700
 summary: "Файл подкачки не управляется системой, и его либо нет, либо его фиксированный максимум меньше 4 ГБ."
-sources: ["playbook/Executables/Check-DomainOS.ps1:881", "playbook/Executables/Check-DomainOS.ps1:882"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:882", "playbook/Executables/Check-DomainOS.ps1:883"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 881, 882. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 882, 883. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 70
 summary: "Плейбук удаляет, отключает или включает эту задачу планировщика, а она не в этом состоянии: осталась (ожидалось удаление), не Disabled (ожидалось отключение) или Disabled (ожидалось включение)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:407", "playbook/Executables/Check-DomainOS.ps1:411", "playbook/Executables/Check-DomainOS.ps1:416"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:408", "playbook/Executables/Check-DomainOS.ps1:412", "playbook/Executables/Check-DomainOS.ps1:417"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 407, 411, 416. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 408, 412, 417. Страница создана скриптом `tools/gen-kb.py`.

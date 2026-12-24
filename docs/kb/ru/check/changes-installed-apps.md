@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 80
 summary: "Чтобы проверить приложения, которые удаляет плейбук, проверка читает Get-AppxPackage -AllUsers."
-sources: ["playbook/Executables/Check-DomainOS.ps1:424"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:425"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 424. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 425. Страница создана скриптом `tools/gen-kb.py`.

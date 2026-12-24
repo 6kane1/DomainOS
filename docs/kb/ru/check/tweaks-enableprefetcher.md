@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 670
 summary: "EnablePrefetcher в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters не равен 3."
-sources: ["playbook/Executables/Check-DomainOS.ps1:871"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:872"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ EnablePrefetcher в HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 871. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 872. Страница создана скриптом `tools/gen-kb.py`.

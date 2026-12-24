@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 780
 summary: "Часть полной проверки: её выполняет кнопка **«Полная»** в разделе «Проверка» Domain OS Setup (быстрая проверка пропускает DISM и sfc)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:939", "playbook/Executables/Check-DomainOS.ps1:943", "playbook/Executables/Check-DomainOS.ps1:944"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:943", "playbook/Executables/Check-DomainOS.ps1:947", "playbook/Executables/Check-DomainOS.ps1:948"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ WARN: запустите полную проверку ещё раз. FAIL Repai
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 939, 943, 944. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 943, 947, 948. Страница создана скриптом `tools/gen-kb.py`.

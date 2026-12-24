@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 710
 summary: "Найден работающий очиститель памяти (Intelligent standby list cleaner / ISLC, memreduct) или задача планировщика, которая запускает EmptyStandbyList, ISLC или memreduct."
-sources: ["playbook/Executables/Check-DomainOS.ps1:887"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:888"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 887. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 888. Страница создана скриптом `tools/gen-kb.py`.
