@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 100
 summary: "Приложение, которое удаляет плейбук, снова найдено."
-sources: ["playbook/Executables/Check-DomainOS.ps1:443", "playbook/Executables/Check-DomainOS.ps1:444", "playbook/Executables/Check-DomainOS.ps1:445", "playbook/Executables/Check-DomainOS.ps1:446"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:444", "playbook/Executables/Check-DomainOS.ps1:445", "playbook/Executables/Check-DomainOS.ps1:446", "playbook/Executables/Check-DomainOS.ps1:447"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ WARN (для новых учётных записей): Windows поставит
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 443, 444, 445, 446. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 444, 445, 446, 447. Страница создана скриптом `tools/gen-kb.py`.

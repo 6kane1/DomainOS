@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 370
 summary: "Domain Net (версии 2.4.12-2.5.2) больше не входит в Domain OS; установка или обновление начиная с 2.5.3 его удаляет."
-sources: ["playbook/Executables/Check-DomainOS.ps1:676"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:677"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Domain Net (версии 2.4.12-2.5.2) больше не входит в Domain 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 676. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 677. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "undo-domain-os"
 order: 290
 summary: "Откат возвращает только значения реестра, службы и задачи из своего списка разрешённого (undo-allowlist.txt, собирается из файлов задач)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:590"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:591"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 590. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 591. Страница создана скриптом `tools/gen-kb.py`.

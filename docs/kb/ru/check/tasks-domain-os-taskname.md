@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 340
 summary: "У каждой задачи в \\Domain OS\\ фиксированный вид."
-sources: ["playbook/Executables/Check-DomainOS.ps1:636", "playbook/Executables/Check-DomainOS.ps1:650"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:637", "playbook/Executables/Check-DomainOS.ps1:651"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 636, 650. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 637, 651. Страница создана скриптом `tools/gen-kb.py`.

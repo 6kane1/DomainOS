@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1020
 summary: "Список видеоустройств или их PCI-свойства не прочитались (ошибка в поле found), поэтому линия PCIe видеокарты не проверена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1168"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1233"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1168. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1233. Страница создана скриптом `tools/gen-kb.py`.

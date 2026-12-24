@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 800
 summary: "Диспетчер устройств сообщает для названного устройства код 28: драйвер для него не установлен."
-sources: ["playbook/Executables/Check-DomainOS.ps1:980"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:984"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 980. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 984. Страница создана скриптом `tools/gen-kb.py`.

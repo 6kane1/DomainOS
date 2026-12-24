@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 640
 summary: "Проверка читает значения активной схемы питания при работе от сети (AC) через powercfg /qh."
-sources: ["playbook/Executables/Check-DomainOS.ps1:860"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:861"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 860. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 861. Страница создана скриптом `tools/gen-kb.py`.
