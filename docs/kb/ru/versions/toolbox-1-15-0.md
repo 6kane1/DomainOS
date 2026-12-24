@@ -3,7 +3,7 @@ id: "toolbox-1-15-0"
 title: "Toolbox 1.15.0"
 section: "versions"
 area: "toolbox"
-order: 200
+order: 210
 summary: "Toolbox собирается на машинах GitHub workflow-ом .github/workflows/toolbox-build.yml, и каждый exe получает подписанное подтверждение происхождения сборки."
 sources: ["CHANGELOG.ru.md"]
 generated: true

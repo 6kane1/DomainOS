@@ -3,7 +3,7 @@ id: "playbook-2-5-2"
 title: "Playbook 2.5.2 (15.12.2026)"
 section: "versions"
 area: "playbook"
-order: 30
+order: 40
 summary: "Domain OS Setup is the only way to install, check, update and undo."
 sources: ["CHANGELOG.md"]
 generated: true

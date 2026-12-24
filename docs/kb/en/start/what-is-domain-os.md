@@ -8,7 +8,7 @@ sources: [README.md, playbook/playbook.conf, setup/src/setup.cpp]
 ---
 ## In one paragraph
 
-Domain OS prepares **Windows 11 Pro, 25H2 and 26H2 (builds 26200 and 26300)**, for games. It is a short list of changes to an installed Windows: settings, services, scheduled tasks and preinstalled apps. Each change names the registry key, service or setting it touches and the reason for it; the full list is the [reference of changes](kb:reference/index). It is installed, checked, updated and undone with one program, **Domain OS Setup** (`DomainOS-Setup.exe`, Setup 2.0.1); the current version is Domain OS 2.5.2 with Toolbox 2.1.2. After the install, Start > Domain OS holds **Domain OS Setup** and **Domain OS Toolbox**.
+Domain OS prepares **Windows 11 Pro, 25H2 and 26H2 (builds 26200 and 26300)**, for games. It is a short list of changes to an installed Windows: settings, services, scheduled tasks and preinstalled apps. Each change names the registry key, service or setting it touches and the reason for it; the full list is the [reference of changes](kb:reference/index). It is installed, checked, updated and undone with one program, **Domain OS Setup** (`DomainOS-Setup.exe`, Setup 2.0.2); the current version is Domain OS 2.5.2 with Toolbox 2.1.2. After the install, Start > Domain OS holds **Domain OS Setup** and **Domain OS Toolbox**.
 
 ## What it does
 

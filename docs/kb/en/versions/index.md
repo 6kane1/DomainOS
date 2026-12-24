@@ -12,6 +12,7 @@ What earlier versions did and when it changed. The current behaviour is in the r
 
 | Version | Part | In short |
 |---|---|---|
+| [2.0.2](kb:versions/setup-2-0-2) | Setup | First public version of the new Setup. |
 | [2.0.1](kb:versions/setup-2-0-1) | Setup | New window. |
 | [2.0.0](kb:versions/setup-2-0-0) | Setup | Domain OS comes as packages. |
 | [2.5.2](kb:versions/playbook-2-5-2) | Playbook | Domain OS Setup is the only way to install, check, update and undo. |

@@ -1,9 +1,9 @@
 ---
 id: "setup-2-0-0"
-title: "Setup 2.0.0 (17.12.2026, ещё не выпущен)"
+title: "Setup 2.0.0 (17.12.2026, тест)"
 section: "versions"
 area: "setup"
-order: 20
+order: 30
 summary: "Domain OS приходит пакетами."
 sources: ["CHANGELOG.ru.md"]
 generated: true

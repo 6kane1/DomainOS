@@ -1,9 +1,9 @@
 ---
 id: "setup-2-0-0"
-title: "Setup 2.0.0 (17.12.2026, not released yet)"
+title: "Setup 2.0.0 (17.12.2026, test)"
 section: "versions"
 area: "setup"
-order: 20
+order: 30
 summary: "Domain OS comes as packages."
 sources: ["CHANGELOG.md"]
 generated: true

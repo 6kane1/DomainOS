@@ -1,7 +1,7 @@
 # setup/ - Domain OS Setup
 
 Domain OS Setup is the one way to install, check, update and undo Domain OS. One exe, `DomainOS-Setup.exe` (the file
-name carries no number), with the playbook inside. Setup has its own version, `setup/VERSION` (now 2.0.1, the final
+name carries no number), with the playbook inside. Setup has its own version, `setup/VERSION` (now 2.0.2, the final
 program, updated rarely); the Domain OS version inside is `<Version>` in `playbook/playbook.conf`. The window shows
 Setup's version at the top and `Domain OS <version> (<channel>)` at the bottom. User-facing description:
 the [README](../README.md#domain-os-setup).

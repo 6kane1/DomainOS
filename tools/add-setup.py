@@ -4,10 +4,10 @@ Puts Domain OS Setup into an update list, next to "toolbox", "domainos" and "pla
 "setup" entry only for its own (rare) update, by "setup_version"; Toolbox 2.1.2 and Setup 1.x read its "version" as the
 Domain OS update and start this Setup, which then loads the newest Domain OS package of the channel.
 
-  add-setup.py <exe> <Domain OS version> --stable --site <gh-pages checkout> [--upload] [--notes-en T] [--notes-ru T]
+  add-setup.py <exe> <Domain OS version> --stable --site <gh-pages checkout> [--tag <release tag>] [--upload] [--notes-en T] [--notes-ru T]
   add-setup.py <exe> <Domain OS version> --test <release tag in DomainOS-test> --site <gh-pages checkout> [--notes-en T] [--notes-ru T]
 
---stable: the exe is a file of the public release v<version> of 6kane1/DomainOS (--upload puts it there with gh);
+--stable: the exe is a file of the public release v<version> (or --tag, e.g. setup-v2.0.2) of 6kane1/DomainOS;
           update/stable-native.json gets "setup" {version, url, sha256, size, notes_*} and is signed again.
 --test:   the exe is sealed with the tester key (setup-<version>.bin) and uploaded to that pre-release of the PRIVATE
           6kane1/DomainOS-test; update/test-native.bin gets a sealed "setup" entry (GitHub API url + the read-only
@@ -55,12 +55,13 @@ def main():
     ru = arg('--notes-ru', f'Domain OS {version}: список изменений на сайте.')
     if '--stable' in sys.argv:
         name = 'DomainOS-Setup.exe'
+        tag = arg('--tag', f'v{version}')   # a Setup released on its own: --tag setup-v2.0.2
         if os.path.basename(exe) != name: sys.exit(f'the file must be named {name}')
         if '--upload' in sys.argv:
-            subprocess.run(['gh', 'release', 'upload', f'v{version}', exe, '-R', '6kane1/DomainOS', '--clobber'], check=True)
+            subprocess.run(['gh', 'release', 'upload', tag, exe, '-R', '6kane1/DomainOS', '--clobber'], check=True)
         path = os.path.join(site, 'update', 'stable-native.json')
         feed = json.load(open(path, encoding='utf-8'))
-        feed['setup'] = {'version': entry_version(feed, version, sver), 'setup_version': sver, 'url': f'https://github.com/6kane1/DomainOS/releases/download/v{version}/{name}',
+        feed['setup'] = {'version': entry_version(feed, version, sver), 'setup_version': sver, 'url': f'https://github.com/6kane1/DomainOS/releases/download/{tag}/{name}',
                          'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data), 'notes_en': en, 'notes_ru': ru}
         json.dump(feed, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         subprocess.run([ptb.SIGN, path], check=True)

@@ -19,7 +19,7 @@
 
 # Domain OS
 
-Domain OS prepares **Windows 11 Pro 25H2 and 26H2** (builds 26200, 26300) for games. It is installed, checked, updated and undone with one program, **Domain OS Setup** (`DomainOS-Setup.exe`, Setup 2.0.1). The current version is **Domain OS 2.5.2** with **Toolbox 2.1.2**. Setup is updated rarely; new Domain OS versions come to it as signed packages. On Home and other editions Setup's PC check says no, before any change.
+Domain OS prepares **Windows 11 Pro 25H2 and 26H2** (builds 26200, 26300) for games. It is installed, checked, updated and undone with one program, **Domain OS Setup** (`DomainOS-Setup.exe`, Setup 2.0.2). The current version is **Domain OS 2.5.2** with **Toolbox 2.1.2**. Setup is updated rarely; new Domain OS versions come to it as signed packages. On Home and other editions Setup's PC check says no, before any change.
 
 <table>
 <tr>
@@ -118,7 +118,7 @@ The full description of the version in this source: every change, Undo, Check an
 > **Before you start**
 > - **It can be undone without reinstalling Windows** (see [Undo](#undo)). Removed apps are not reinstalled automatically: Undo lists them for you to install from the Microsoft Store (the Store itself comes back automatically if it was removed). Still, try it in a virtual machine first.
 > - **Average FPS does not go up** because of a playbook. What you get is fewer background processes, no advertising, no forced restarts and a system that is set up the same way every time.
-> - Domain OS is young. Version 2.5.2 ships Toolbox 2.1.2 and is installed with Domain OS Setup 2.0.1. The playbook was checked on 26H2 build 26300.10248 and measured on one gaming PC; Setup passes the automatic checks and the install, update and undo run on a Windows runner, but it is new: real PCs differ, report what breaks.
+> - Domain OS is young. Version 2.5.2 ships Toolbox 2.1.2 and is installed with Domain OS Setup 2.0.2. The playbook was checked on 26H2 build 26300.10248 and measured on one gaming PC; Setup passes the automatic checks and the install, update and undo run on a Windows runner, but it is new: real PCs differ, report what breaks.
 
 ### What stays untouched — on purpose
 
@@ -319,7 +319,7 @@ If you can show a measured, repeatable improvement for something on this list, o
 Later, Start > Domain OS > **Domain OS Setup** changes the options, checks, updates and undoes Domain OS.
 
 ### Domain OS Setup
-One exe, `DomainOS-Setup.exe`, with the playbook inside. It is the only way to install, check, update and undo Domain OS. Setup has its own version (2.0.1, shown at the bottom of the window next to the Domain OS version and its channel, e.g. `Domain OS 2.5.2 (stable), Setup 2.0.1`); the file name carries no number. Setup 2 is meant to stay: it changes rarely, Domain OS changes come as packages (below). Before any change it copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe` (writable by administrators only); Start > Domain OS holds two shortcuts, **Domain OS Setup** and **Domain OS Toolbox**. On a PC without Domain OS the window goes through the steps PC check, Options, Install and Done; on a PC with Domain OS it has the tabs Options, Check, Update and Undo. The window follows the Windows display language: Russian or English.
+One exe, `DomainOS-Setup.exe`, with the playbook inside. It is the only way to install, check, update and undo Domain OS. Setup has its own version (2.0.2, shown at the bottom of the window next to the Domain OS version and its channel, e.g. `Domain OS 2.5.2 (stable), Setup 2.0.2`); the file name carries no number. Setup 2 is meant to stay: it changes rarely, Domain OS changes come as packages (below). Before any change it copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe` (writable by administrators only); Start > Domain OS holds two shortcuts, **Domain OS Setup** and **Domain OS Toolbox**. On a PC without Domain OS the window goes through the steps PC check, Options, Install and Done; on a PC with Domain OS it has the tabs Options, Check, Update and Undo. The window follows the Windows display language: Russian or English.
 
 - **Options:** the PC check (Windows 11 Pro 25H2 / 26H2, administrator, no restart pending, disk space, internet, power, an earlier Domain OS), then the options, one question per card, a summary and **Install**. The strip above the cards has one bar per change of Windows; the round **i** of an option lists its changes and how to put them back. On a PC with Domain OS the summary shows the current options: press a line to change them and press **Apply**, or **Revert** to go back to what is applied. While the install runs the PC does not go to sleep and Windows asks before a restart. After the install restart Setup opens once by itself, runs the app clean-up for this account and the quick check.
 - **Check:** shows the last result. **Check** runs the quick check, **Full** adds DISM and sfc, **Archive** puts one zip for the help channel on the desktop with the user name, PC name and SID replaced. Buttons **Drivers guide** and **What's new**. See [Checking](#checking).

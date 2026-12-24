@@ -12,6 +12,7 @@ generated: true
 
 | Версия | Часть | Кратко |
 |---|---|---|
+| [2.0.2](kb:versions/setup-2-0-2) | Setup | Первая публичная версия нового Setup. |
 | [2.0.1](kb:versions/setup-2-0-1) | Setup | Новое окно. |
 | [2.0.0](kb:versions/setup-2-0-0) | Setup | Domain OS приходит пакетами. |
 | [2.5.2](kb:versions/playbook-2-5-2) | Плейбук | Domain OS Setup — единственный способ установить, проверить, обновить и откатить Domain OS. |

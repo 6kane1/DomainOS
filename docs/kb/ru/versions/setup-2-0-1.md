@@ -3,7 +3,7 @@ id: "setup-2-0-1"
 title: "Setup 2.0.1 (21.12.2026, тест)"
 section: "versions"
 area: "setup"
-order: 10
+order: 20
 summary: "Новое окно."
 sources: ["CHANGELOG.ru.md"]
 generated: true
