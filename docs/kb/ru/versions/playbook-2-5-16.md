@@ -1,6 +1,6 @@
 ---
 id: "playbook-2-5-16"
-title: "Плейбук 2.5.16 (24.12.2026, тест)"
+title: "Изменения Windows (24.12.2026, тест)"
 section: "versions"
 area: "playbook"
 order: 40

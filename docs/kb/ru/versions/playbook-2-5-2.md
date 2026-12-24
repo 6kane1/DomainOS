@@ -1,6 +1,6 @@
 ---
 id: "playbook-2-5-2"
-title: "Плейбук 2.5.2 (15.12.2026)"
+title: "Изменения Windows (15.12.2026)"
 section: "versions"
 area: "playbook"
 order: 50
