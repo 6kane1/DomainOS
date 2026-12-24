@@ -1,4 +1,4 @@
-MEUCIQDpdlrirgt9SsEA15I5KZB/eFhQSGA99e8ynuLV2DBdZwIgfwKS3kklqMdhQQPpfCPdiGquldZDXQmOM4S//HZ1gOU=
+MEQCIDyUd9oqY1ILBqrqxZDd7FWQjCvU8d4FQ4OyokGSjrm4AiAqeBbLK5peWtUIfjYMpJXQwfGhE1EB9aKyvqSNv4BwQw==
 {
  "toolbox": {
   "version": "2.1.2",
@@ -10,11 +10,11 @@ MEUCIQDpdlrirgt9SsEA15I5KZB/eFhQSGA99e8ynuLV2DBdZwIgfwKS3kklqMdhQQPpfCPdiGquldZD
  },
  "setup": {
   "version": "2.5.2",
-  "setup_version": "1.0.0",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/v2.5.2/DomainOS-Setup.exe",
-  "sha256": "3689f3e3d960dc59d8bb0c0970db6700f9d163452d3c5d2d6c83cd7273fee8d8",
-  "size": 35400192,
-  "notes_en": "Domain OS 2.5.2 with Toolbox 2.1.2, installed by Domain OS Setup 1.0.0. See the changelog on the site.",
-  "notes_ru": "Domain OS 2.5.2 с Toolbox 2.1.2, ставится через Domain OS Setup 1.0.0. Список изменений на сайте."
+  "setup_version": "2.0.2",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/setup-v2.0.2/DomainOS-Setup.exe",
+  "sha256": "09cd6aecb4a338ccaa8f985e491d7928dd4e2545ba74bee905072866d407836c",
+  "size": 35507200,
+  "notes_en": "Domain OS 2.5.2 with Toolbox 2.1.2, installed by Domain OS Setup 2.0.2. See the changelog on the site.",
+  "notes_ru": "Domain OS 2.5.2 с Toolbox 2.1.2, ставится через Domain OS Setup 2.0.2. Список изменений на сайте."
  }
 }

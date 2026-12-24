@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-qCCLrfojqXl+rpXVR5lbNfo0D+sS9PpG2dcntG6u/k8=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-NZqEjcb192Qx5+AHFnIbFExqz7HtwdUH0sHWlHF53Jk=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-P2p1qD2Z4YJyxlxTGfSyV2wSzF+qZsNXknNg9Mlu9T0=' 'sha256-qCCLrfojqXl+rpXVR5lbNfo0D+sS9PpG2dcntG6u/k8=' 'sha256-OjiqazxJFYLWpZtQxhAPhh1lfh8UZ+3oyMeNAYh4GvE=' 'sha256-rkH/Rp3OqoYn1gF9w2QHWCAObNJnPk2temlI50tnVZM=' 'sha256-GqnWgDwlf/LErcexx84NblfqN+PQ7+8LD40SyoloB50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Скачать Domain OS</title>
 <meta name="description" content="Скачать Domain OS Setup для Windows 11 Pro: один файл, контрольная сумма, аттестация, что нужно для установки.">
@@ -712,12 +712,12 @@ footer nav{flex-wrap:wrap}
   <div class="rail"><h2>Domain OS Setup</h2><p>Нужно: интернет, ноутбуку кабель питания. Защита Windows остаётся включённой.</p></div>
   <div class="body">
   <div class="file">
-    <div class="file-top"><strong>DomainOS-Setup.exe</strong><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.5.2/DomainOS-Setup.exe">Скачать Domain OS Setup, 33,8 МБ</a></div>
+    <div class="file-top"><strong>DomainOS-Setup.exe</strong><a class="btn primary" href="https://github.com/6kane1/DomainOS/releases/download/v2.5.2/DomainOS-Setup.exe">Скачать Domain OS Setup, 33,9 МБ</a></div>
     <dl>
       <dt>Система</dt><dd>Windows 11 Pro, 25H2 и 26H2</dd>
       <dt>Внутри</dt><dd>Domain OS 2.5.2, Toolbox 2.1.2, Setup 1.0.0</dd>
       <dt>Нужно</dt><dd>Интернет, ноутбуку кабель питания</dd>
-      <dt>SHA-256</dt><dd><span class="hash" id="hash">3689f3e3d960dc59d8bb0c0970db6700f9d163452d3c5d2d6c83cd7273fee8d8</span><button class="copy" type="button" id="copy">Копировать</button></dd>
+      <dt>SHA-256</dt><dd><span class="hash" id="hash">09cd6aecb4a338ccaa8f985e491d7928dd4e2545ba74bee905072866d407836c</span><button class="copy" type="button" id="copy">Копировать</button></dd>
       <dt>Проверка</dt><dd><span class="hash">Get-FileHash .\DomainOS-Setup.exe</span></dd>
       <dt>Аттестация</dt><dd><span class="hash">gh attestation verify DomainOS-Setup.exe -R 6kane1/DomainOS</span></dd>
     </dl>
@@ -732,7 +732,7 @@ footer nav{flex-wrap:wrap}
 <footer><div class="wrap">
   <p>Domain OS 2.5.2 с Toolbox 2.1.2, ставится через Domain OS Setup 1.0.0. Установка, обновление и откат прогоняются на Windows-раннере перед выпуском; Setup новый, ПК бывают разные: сообщайте, что ломается. Команда: 6kane1, автор и разработчик, и Zero Unflesh, совладелец Domain OS.</p>
   <nav aria-label="Ссылки"><a href="scheduler.html">Domain OS Toolbox</a><a href="guides.html">Гайды</a><a href="kb/index.html">База знаний</a><a href="faq.html">Вопросы</a><a href="undo.html">Откат</a><a href="reviews.html">Отзывы</a><a href="changelog.html">Версии</a><a href="license.html" data-license-link>Лицензия</a><a href="https://discord.gg/wBGsV7WEpm">Discord</a><a href="../download.html">English</a></nav>
-<span class="stamp">Страница обновлена 17.12.2026. <a href="https://github.com/6kane1/DomainOS">Исходный код</a>, <a href="changelog.html">список изменений</a></span></div></footer>
+<span class="stamp">Страница обновлена 24.12.2026. <a href="https://github.com/6kane1/DomainOS">Исходный код</a>, <a href="changelog.html">список изменений</a></span></div></footer>
 
 <script>
 // the theme switch. The browser keeps a snapshot of the old theme (a picture, cheap to draw) and shows the new theme
@@ -851,9 +851,9 @@ const menu=document.querySelector('details.menu'); menu.querySelectorAll('a').fo
     document.addEventListener('visibilitychange',function(){ if(seen&&!raf&&!document.hidden) raf=requestAnimationFrame(step); });
   })();
   // 3. (removed 10.12.2026 by the owner: no magnetic download buttons)
-  // 4. tilt + spotlight: the Toolbox screenshots and the service cards turn to the mouse, a soft light follows it (mouse only)
+  // 4. tilt + spotlight: the service cards turn to the mouse, a soft light follows it (mouse only)
   (function(){ var hosts=$$('#services .cards .card');
-    $$('#toolbox .look figure img').forEach(function(img){ var s=document.createElement('span'); s.className='tl'; img.parentNode.insertBefore(s,img); s.appendChild(img); hosts.push(s); });
+    // 24.12.2026 owner: pictures do not move or light up under the mouse any more; only the service cards do
     hosts.forEach(function(h){ h.classList.add('tl'); }); if(!FINE||RM) return;
     hosts.forEach(function(h){ var big=h.tagName==='SPAN', ax=big?5:9, ay=big?6:10;
       h.addEventListener('pointermove',function(e){ if(e.pointerType&&e.pointerType!=='mouse') return; var r=h.getBoundingClientRect(), px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
