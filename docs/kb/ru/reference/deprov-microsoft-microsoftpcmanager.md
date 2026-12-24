@@ -5,7 +5,7 @@ section: "reference"
 area: "apps"
 order: 520
 summary: "Удалённые приложения остаются удалёнными после обновления компонентов (например, 25H2 на 26H2): Windows не подготавливает пакет снова, если его семейство записано в Deprovisioned."
-sources: ["playbook/Configuration/Tasks/apps.yml:68", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:69", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| ключ создаётся | `apps-basic` | все | [apps.yml:68](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L68) |
+| ключ создаётся | `apps-basic` | все | [apps.yml:69](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L69) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ Undo удаляет эту метку, после чего Store снова мо
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 68. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 69. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

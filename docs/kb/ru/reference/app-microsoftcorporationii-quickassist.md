@@ -3,9 +3,9 @@ id: "app-microsoftcorporationii-quickassist"
 title: "Приложение MicrosoftCorporationII.QuickAssist"
 section: "reference"
 area: "apps"
-order: 270
+order: 240
 summary: "Быстрая помощь (удалённая помощь через учётную запись Microsoft) с 2.5.7 удаляется всегда, при любых опциях: ей пользуются мошенники, чтобы захватить ПК."
-sources: ["playbook/Configuration/Tasks/apps.yml:36", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:33", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | всегда | все | [apps.yml:36](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L36) |
+| удалить для всех учётных записей и для новых | всегда | все | [apps.yml:33](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L33) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 36. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 33. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

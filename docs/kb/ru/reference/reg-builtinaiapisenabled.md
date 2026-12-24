@@ -1,17 +1,17 @@
 ---
-id: "reg-aitenable"
-title: "AITEnable (AppCompat)"
+id: "reg-builtinaiapisenabled"
+title: "BuiltInAIAPIsEnabled (Edge)"
 section: "reference"
 area: "privacy"
-order: 350
-summary: "Документированные политики «Отключить телеметрию приложений» и «Отключить сборщик инвентаризации»."
+order: 400
+summary: "ИИ в Edge (с 2.5.16): нет Copilot на новой вкладке, локальная модель ИИ не скачивается, сайты не получают доступ к встроенному ИИ, нет ИИ-поиска в истории и ИИ-тем."
 sources: ["playbook/Configuration/Tasks/privacy.yml:71", "playbook/Executables/expected.json"]
 generated: true
 ---
 
 ## Что меняется
 
-Значение реестра `AITEnable` в ключе `HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat`.
+Значение реестра `BuiltInAIAPIsEnabled` в ключе `HKLM\SOFTWARE\Policies\Microsoft\Edge`.
 
 ## Значение
 
@@ -21,7 +21,7 @@ generated: true
 
 ## Зачем
 
-Документированные политики «Отключить телеметрию приложений» и «Отключить сборщик инвентаризации». Сам механизм совместимости остаётся включённым: старым играм нужны его исправления.
+ИИ в Edge (с 2.5.16): нет Copilot на новой вкладке, локальная модель ИИ не скачивается, сайты не получают доступ к встроенному ИИ, нет ИИ-поиска в истории и ИИ-тем. Боковая панель с Copilot уже выключена (HubsSidebarEnabled).
 
 ## Опция
 

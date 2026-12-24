@@ -3,7 +3,7 @@ id: "playbook-2-5-1"
 title: "Playbook 2.5.1 (14.12.2026)"
 section: "versions"
 area: "playbook"
-order: 50
+order: 60
 summary: "Quick Assist is removed always, whatever the options; Undo lists it for the Store."
 sources: ["CHANGELOG.md"]
 generated: true

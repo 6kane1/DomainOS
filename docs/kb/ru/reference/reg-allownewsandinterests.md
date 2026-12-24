@@ -3,9 +3,9 @@ id: "reg-allownewsandinterests"
 title: "AllowNewsAndInterests (Dsh)"
 section: "reference"
 area: "privacy"
-order: 620
+order: 910
 summary: "Панель виджетов (процесс ленты новостей) выключена."
-sources: ["playbook/Configuration/Tasks/privacy.yml:124", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:168", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:124](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L124) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:168](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L168) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 124. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 168. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

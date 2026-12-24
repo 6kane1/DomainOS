@@ -3,9 +3,9 @@ id: "reg-restrictimplicitinkcollection"
 title: "RestrictImplicitInkCollection (InputPersonalization)"
 section: "reference"
 area: "privacy"
-order: 180
-summary: "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются."
-sources: ["playbook/Configuration/Tasks/privacy.yml:39", "playbook/Executables/expected.json"]
+order: 170
+summary: "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено."
+sources: ["playbook/Configuration/Tasks/privacy.yml:37", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,11 +17,11 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:39](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L39) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:37](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L37) |
 
 ## Зачем
 
-Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются.
+Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено.
 
 ## Опция
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 39. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 37. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

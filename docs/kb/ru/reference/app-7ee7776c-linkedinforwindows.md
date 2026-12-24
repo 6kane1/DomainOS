@@ -3,9 +3,9 @@ id: "app-7ee7776c-linkedinforwindows"
 title: "Приложение 7EE7776C.LinkedInforWindows"
 section: "reference"
 area: "apps"
-order: 220
+order: 200
 summary: "Спонсорская заглушка (ярлык-заготовка, который ставит рекламируемое приложение)."
-sources: ["playbook/Configuration/Tasks/apps.yml:29", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:27", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:29](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L29) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:27](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L27) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 29. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 27. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

@@ -3,9 +3,9 @@ id: "task-microsoft-compatibility-appraiser-exp"
 title: "Задача Microsoft Compatibility Appraiser Exp"
 section: "reference"
 area: "privacy"
-order: 330
+order: 450
 summary: "Сбор данных по расписанию."
-sources: ["playbook/Configuration/Tasks/privacy.yml:66", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:81", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| отключить | всегда | все | [privacy.yml:66](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L66) |
+| отключить | всегда | все | [privacy.yml:81](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L81) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 66. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 81. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

@@ -10,9 +10,19 @@
   "ru": "«Поиск устройства» выключен (политика Experience/AllowFindMyDevice, с 2.5.7): ПК не сообщает своё местоположение в учётную запись Microsoft. На настольном ПК бесполезен."
  },
  {
-  "src": "\"Microsoft 365\" advertising hub",
-  "en": "The \"Microsoft 365\" advertising hub.",
-  "ru": "Рекламный центр «Microsoft 365»."
+  "src": "\"Microsoft 365 Copilot\" (the former Office hub)",
+  "en": "\"Microsoft 365 Copilot\" (the former Office hub)",
+  "ru": "«Microsoft 365 Copilot» (бывший центр Office)."
+ },
+ {
+  "src": "\"What's new\" and the driver guide are opened from Domain OS Setup (since 2.5.2 nothing is installed as loose files). The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): the user can change both in Settings at any time; the earlier look is saved and \"Undo Domain OS\" puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow. Windows re-encodes every JPEG wallpaper at 85 % quality by default, which shows as blocks and bands on dark gradients. 100 keeps the picture as it is (since 2.4.4). An ordinary setting: saved with the others, Undo puts it back.",
+  "en": "\"What's new\" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.2 nothing is installed as loose files. The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): you can change both in Settings at any time; the earlier look is saved and Undo puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow. Windows re-encodes every JPEG wallpaper at 85% quality by default, which shows as blocks and bands on dark gradients; JPEGImportQuality = 100 keeps the picture as it is (since 2.4.4).",
+  "ru": "«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); с 2.5.2 ничего не ставится отдельными файлами. Обои Domain OS: слайд-шоу на рабочем столе и одна картинка на экране блокировки, для учётной записи, из-под которой идёт установка. Обычные настройки (политики не задаются): обе можно поменять в Параметрах когда угодно; прежний вид сохраняется, и откат его возвращает. Слайд-шоу на экране блокировки: Параметры > Персонализация > Экран блокировки > Слайд-шоу. По умолчанию Windows пережимает каждую JPEG-картинку обоев с качеством 85%, отчего на тёмных градиентах видны блоки и полосы; JPEGImportQuality = 100 оставляет картинку как есть (с 2.4.4)."
+ },
+ {
+  "src": "(Windows rewrites some Explorer\\Advanced values after sign-in)",
+  "en": "Windows rewrites some Explorer\\Advanced values after sign-in on some builds.",
+  "ru": "Windows на некоторых сборках переписывает часть значений Explorer\\Advanced после входа."
  },
  {
   "src": "2.4.16 (owner's PC: CrossDeviceResume.exe still ran with the values above): the shell (sihost) starts the process whatever these preferences say. Windows' own feature switch for it (the one ViVeTool sets for feature 56517033) keeps it from starting; Undo deletes the values (Windows' default comes back). Applies after a restart.",
@@ -35,6 +45,16 @@
   "ru": "AI Hub (витрина функций Copilot+ в 25H2/26H2)."
  },
  {
+  "src": "AI and Copilot out completely (since 2.5.16, owner 24.12.2026). The apps go in apps.yml, the AI service is off in services-extended.yml. Here the documented policies that work on Pro: Recall as a component (Windows removes its files; it exists only on Copilot+ PCs), the AI models of Windows for every app, the AI buttons of Paint and Notepad, the old Copilot panel and its taskbar button.",
+  "en": "AI and Copilot out completely (since 2.5.16). The apps are removed and the AI service is off too. Here the documented policies that work on Pro: Recall as a component (Windows removes its files; it exists only on Copilot+ PCs), the AI models of Windows for every app, the AI buttons of Paint and Notepad, the old Copilot panel and its taskbar button.",
+  "ru": "ИИ и Copilot убраны полностью (с 2.5.16). Приложения удаляются отдельно, служба ИИ тоже отключена. Здесь документированные политики, работающие на Pro: Recall как компонент (Windows удаляет его файлы; он есть только на ПК Copilot+), модели ИИ Windows для всех программ, кнопки ИИ в Paint и Блокноте, старая панель Copilot и её кнопка на панели задач."
+ },
+ {
+  "src": "AI in Edge (since 2.5.16): no Copilot entries on the new tab, no local AI model downloaded, no AI interface for web sites, no AI search in the history, no AI themes. Copilot's sidebar is already off (HubsSidebarEnabled above).",
+  "en": "AI in Edge (since 2.5.16): no Copilot entries on the new tab, no local AI model downloaded, no AI interface for web sites, no AI search in the history, no AI themes. Copilot's sidebar is already off (HubsSidebarEnabled above).",
+  "ru": "ИИ в Edge (с 2.5.16): нет Copilot на новой вкладке, локальная модель ИИ не скачивается, сайты не получают доступ к встроенному ИИ, нет ИИ-поиска в истории и ИИ-тем. Боковая панель с Copilot уже выключена (HubsSidebarEnabled)."
+ },
+ {
   "src": "Activity history is not collected and not uploaded.",
   "en": "Activity history is not collected and not uploaded.",
   "ru": "Журнал действий не собирается и не отправляется."
@@ -48,6 +68,11 @@
   "src": "Advertising ID and \"tailored experiences\" built from diagnostic data.",
   "en": "Advertising ID and \"tailored experiences\" built from diagnostic data are off.",
   "ru": "Рекламный идентификатор и «персонализированные возможности» на основе диагностических данных выключены."
+ },
+ {
+  "src": "Advertising delivered by Windows (suggested apps, tips, offers in Start, Settings and on the lock screen): switched off always since 2.5.16; before that only together with the option that removes the apps. Three values no part of current Windows reads (SilentInstalledAppsEnabled, PreInstalledAppsEverEnabled, OemPreInstalledAppsEnabled) are gone. Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2 in 2.1.9: written, gone 30 s later): marks them, so the final check warns instead of stopping.",
+  "en": "Advertising delivered by Windows (suggested apps, tips, offers in Start, Settings and on the lock screen): switched off always since 2.5.16; before that only together with the option that removes the apps. Three values no part of current Windows reads (SilentInstalledAppsEnabled, PreInstalledAppsEverEnabled, OemPreInstalledAppsEnabled) are gone. Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2 in 2.1.9: written, gone 30 s later), so the final check warns instead of stopping.",
+  "ru": "Реклама, которую доставляет Windows (предлагаемые приложения, советы, предложения в Пуске, Параметрах и на экране блокировки): отключена всегда с 2.5.16, раньше только вместе с опцией удаления приложений. Три значения, которые современная Windows не читает (SilentInstalledAppsEnabled, PreInstalledAppsEverEnabled, OemPreInstalledAppsEnabled), убраны. Windows сама переписывает ContentDeliveryManager вскоре после входа и может сбросить эти значения (замечено на 26H2: записано, через 30 с пропало), поэтому проверка о них предупреждает, а не останавливает установку."
  },
  {
   "src": "Captures and Game Bar off (the author's decision, 1.6.8); Game Mode stays on",
@@ -68,6 +93,11 @@
   "src": "Communications: Windows lowers all other sound by 80% when Discord, TeamSpeak or a call opens a voice stream (Sound > More sound settings > Communications). Set to \"Do nothing\": the game keeps its volume.",
   "en": "Communications: Windows lowers all other sound by 80% when Discord, TeamSpeak or a call opens a voice stream (Sound > More sound settings > Communications). Set to \"Do nothing\": the game keeps its volume.",
   "ru": "Связь: Windows приглушает все остальные звуки на 80%, когда Discord, TeamSpeak или звонок открывают голосовой поток (Звук > Другие параметры звука > Связь). Задано «Действие не требуется»: игра сохраняет громкость."
+ },
+ {
+  "src": "Copilot and the AI showcase, since 2.5.16 removed always, whatever the options (owner 24.12.2026). Undo lists them.",
+  "en": "Copilot and the AI showcase are removed always, whatever the options (since 2.5.16). Undo lists them.",
+  "ru": "Copilot и витрина ИИ удаляются всегда, при любых опциях (с 2.5.16). Откат перечисляет их."
  },
  {
   "src": "Copilot app",
@@ -108,11 +138,6 @@
   "src": "Distributed Link Tracking Client (TrkWks): keeps shortcuts working when a file moves between computers in a network. Left as Windows has it since 2.1.1. Versions 1.6.7–2.1.0 deleted it: on such PCs its saved registration is put back (it starts after the restart). A service that is there is not touched. Exit 1 when putting it back fails.",
   "en": "Distributed Link Tracking Client (TrkWks) keeps shortcuts working when a file moves between computers in a network. Left as Windows has it since 2.1.1. Versions 1.6.7 to 2.1.0 deleted it: on such PCs its saved registration is put back (it starts after the restart). A service that is there is not touched. The install stops if putting it back fails.",
   "ru": "Клиент отслеживания изменившихся связей (TrkWks) сохраняет работу ярлыков, когда файл переезжает между компьютерами сети. С 2.1.1 остаётся таким, как в Windows. Версии с 1.6.7 по 2.1.0 удаляли его: на таких ПК сохранённая регистрация возвращается (служба стартует после перезагрузки). Существующая служба не трогается. Если вернуть не удалось, установка останавливается."
- },
- {
-  "src": "Documented policies \"Turn off Application Telemetry\" and \"Turn off Inventory Collector\". The compatibility engine itself (DisableEngine) is left on: old games need its fixes.",
-  "en": "The documented policies \"Turn off Application Telemetry\" and \"Turn off Inventory Collector\". The compatibility engine itself is left on: old games need its fixes.",
-  "ru": "Документированные политики «Отключить телеметрию приложений» и «Отключить сборщик инвентаризации». Сам механизм совместимости остаётся включённым: старым играм нужны его исправления."
  },
  {
   "src": "Drivers are not delivered by Windows Update: the user installs the makers' own (see the driver guide).",
@@ -345,6 +370,21 @@
   "ru": "С 2.5.11 сайты не получают от Windows список ваших языков (Microsoft Learn, «Управление подключениями компонентов Windows», п. 18.1; в Параметрах это переключатель «Разрешить веб-сайтам показывать местный контент»). Сайт тогда может открыться на другом языке. Переключатель можно включить обратно; проверка тогда только предупреждает."
  },
  {
+  "src": "Since 2.5.16 (documented Edge policies): no news feed and ready-made site tiles on the new tab, no Microsoft Rewards, no prompts to make Edge the default browser or PDF viewer, no Acrobat, Insider and feedback buttons.",
+  "en": "Since 2.5.16 (documented Edge policies): no news feed and ready-made site tiles on the new tab, no Microsoft Rewards, no prompts to make Edge the default browser or PDF viewer, no Acrobat, Insider and feedback buttons.",
+  "ru": "С 2.5.16 (документированные политики Edge): нет ленты новостей и готовых плиток сайтов на новой вкладке, нет Microsoft Rewards, нет просьб сделать Edge основным браузером или просмотрщиком PDF, нет кнопок Acrobat, Insider и отзывов."
+ },
+ {
+  "src": "Since 2.5.16: no \"Recommended\" section in Start (web sites, new apps; recent files go with it) and Start does not record which programs are started (its \"most used\" list goes with it).",
+  "en": "Since 2.5.16: no \"Recommended\" section in Start (web sites, new apps; recent files go with it) and Start does not record which programs are started (its \"most used\" list goes with it).",
+  "ru": "С 2.5.16: в Пуске нет раздела «Рекомендуем» (сайты, новые приложения; вместе с ним пропадают недавние файлы), и Пуск не запоминает, какие программы вы запускали (вместе с этим пропадает список часто используемых)."
+ },
+ {
+  "src": "Since 2.5.16: the account reminders by policy (Notifications/DisableAccountNotifications), no \"Suggested\" notifications and no offers to switch off the notifications of other programs.",
+  "en": "Since 2.5.16: the account reminders by policy (Notifications/DisableAccountNotifications), no \"Suggested\" notifications and no offers to switch off the notifications of other programs.",
+  "ru": "С 2.5.16: напоминания об учётной записи отключены политикой (Notifications/DisableAccountNotifications), нет уведомлений «Рекомендуемое» и предложений отключить уведомления других программ."
+ },
+ {
   "src": "Since 2.5.7: no \"search highlights\" (picture of the day, events) in Start search (policy Search/AllowSearchHighlights), no online tips and advertising cards in Settings (policy Settings/AllowOnlineTips).",
   "en": "Since 2.5.7: no \"search highlights\" (picture of the day, events) in Start search (policy Search/AllowSearchHighlights), no online tips and advertising cards in Settings (policy Settings/AllowOnlineTips).",
   "ru": "С 2.5.7: нет «основных моментов поиска» (картинка дня, события) в поиске Пуска (политика Search/AllowSearchHighlights), нет онлайн-советов и рекламных карточек в Параметрах (политика Settings/AllowOnlineTips)."
@@ -410,11 +450,6 @@
   "ru": "План питания «Domain OS»: копия «Сбалансированного» с выключенными выборочной приостановкой USB и PCIe ASPM, дисплей и диск никогда не отключаются (настройка дисплея это удобство, а не производительность; владельцам OLED стоит задать тайм-аут). Настройки процессора как в «Сбалансированном». Прежний активный план запоминается; откат делает его снова активным и удаляет этот."
  },
  {
-  "src": "\"What's new\" and the driver guide are opened from Domain OS Setup (since 2.5.2 nothing is installed as loose files). The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): the user can change both in Settings at any time; the earlier look is saved and \"Undo Domain OS\" puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow. Windows re-encodes every JPEG wallpaper at 85 % quality by default, which shows as blocks and bands on dark gradients. 100 keeps the picture as it is (since 2.4.4). An ordinary setting: saved with the others, Undo puts it back.",
-  "en": "\"What's new\" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.2 nothing is installed as loose files. The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): you can change both in Settings at any time; the earlier look is saved and Undo puts it back. Lock screen slideshow: Settings > Personalization > Lock screen > Slideshow. Windows re-encodes every JPEG wallpaper at 85% quality by default, which shows as blocks and bands on dark gradients; JPEGImportQuality = 100 keeps the picture as it is (since 2.4.4).",
-  "ru": "«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); с 2.5.2 ничего не ставится отдельными файлами. Обои Domain OS: слайд-шоу на рабочем столе и одна картинка на экране блокировки, для учётной записи, из-под которой идёт установка. Обычные настройки (политики не задаются): обе можно поменять в Параметрах когда угодно; прежний вид сохраняется, и откат его возвращает. Слайд-шоу на экране блокировки: Параметры > Персонализация > Экран блокировки > Слайд-шоу. По умолчанию Windows пережимает каждую JPEG-картинку обоев с качеством 85%, отчего на тёмных градиентах видны блоки и полосы; JPEGImportQuality = 100 оставляет картинку как есть (с 2.4.4)."
- },
- {
   "src": "The Game Bar presence writer is started with every game even with Game Bar off; it is not needed by Game Mode.",
   "en": "The Game Bar presence writer is started with every game even with Game Bar off; Game Mode does not need it.",
   "ru": "Модуль присутствия Game Bar запускается с каждой игрой даже при выключенном Game Bar; игровому режиму он не нужен."
@@ -430,9 +465,14 @@
   "ru": "Единственное исключение из правила «остановка при ошибке»: загрузка с сайтов производителей может не пройти по причинам вне ПК (сервер или соединение), части независимы, а шаг можно повторить когда угодно (Domain OS Setup: `DomainOS-Setup.exe --silent` ставит заново с опциями этого ПК, или следующее обновление). Сбои пишутся в runtimes.log и показываются проверкой как предупреждения."
  },
  {
-  "src": "The rest of the documented \"Data Collection and Preview Builds\" policies that work on Home and Pro: no feedback prompts, no device name in diagnostic data, no extra diagnostic logs or crash dumps collected for upload, no OneSettings download of diagnostic configuration, no notification when the level changes.",
-  "en": "The other documented \"Data Collection and Preview Builds\" policies that work on Home and Pro: no feedback prompts, no device name in diagnostic data, no extra diagnostic logs or crash dumps collected for upload, no download of diagnostic configuration (OneSettings), no notification when the level changes.",
-  "ru": "Остальные документированные политики раздела «Сбор данных и предварительные сборки», работающие в Home и Pro: без запросов отзывов, без имени устройства в диагностических данных, без сбора дополнительных журналов и аварийных дампов для отправки, без загрузки диагностической конфигурации (OneSettings), без уведомления о смене уровня."
+  "src": "The rest of the documented \"Data Collection and Preview Builds\" policies that work on Home and Pro: no feedback prompts, no extra diagnostic logs or crash dumps collected for upload, no OneSettings download of diagnostic configuration, no notification when the level changes.",
+  "en": "The rest of the documented \"Data Collection and Preview Builds\" policies that work on Home and Pro: no feedback prompts, no extra diagnostic logs or crash dumps collected for upload, no OneSettings download of diagnostic configuration, no notification when the level changes.",
+  "ru": "Остальные документированные политики раздела «Сбор данных и предварительные сборки», работающие в Home и Pro: без запросов отзывов, без сбора дополнительных журналов и аварийных дампов для отправки, без загрузки диагностической конфигурации (OneSettings), без уведомления о смене уровня."
+ },
+ {
+  "src": "The same by policy (since 2.5.16; both work on Pro), and no suggestions of other publishers.",
+  "en": "The same by policy (since 2.5.16; both work on Pro), and no suggestions of other publishers.",
+  "ru": "То же политикой (с 2.5.16, работает на Pro), и без предложений сторонних издателей."
  },
  {
   "src": "The telemetry service (DiagTrack) is stopped and disabled in privacy.yml. Windows AI components host (Click to Do, AI actions; it ran on a PC without an NPU in a user report) and the inventory collector behind the compatibility appraiser (its tasks and the policy are already off, the service still ran). Stops working: AI actions in Click to Do / Photos.",
@@ -450,9 +490,14 @@
   "ru": "Сессия трассировки службы телеметрии (autologger Diagtrack-Listener) больше не запускается при загрузке: сама DiagTrack отключена, и сессия собирала бы впустую (с 2.5.7). Затрагиваются только сессии тех служб, которые Domain OS выключает сам. Некоторые сборки не дают писать в ключи autologger даже с наивысшими правами; отказ пишется в журнал, а проверка предупреждает, не останавливая установку."
  },
  {
-  "src": "Typing, inking and speech: no learning from what you type and write, no online speech recognition, no handwriting samples or error reports sent.",
-  "en": "Typing, inking and speech: Windows does not learn from what you type and write, online speech recognition is off, no handwriting samples or error reports are sent.",
-  "ru": "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются."
+  "src": "The whole activity feed (policy Privacy/EnableActivityFeed, since 2.5.16).",
+  "en": "The whole activity feed (policy Privacy/EnableActivityFeed, since 2.5.16).",
+  "ru": "Журнал действий целиком (политика Privacy/EnableActivityFeed, с 2.5.16)."
+ },
+ {
+  "src": "Typing, inking and speech: no learning from what you type and write, no online speech recognition.",
+  "en": "Typing, inking and speech: no learning from what you type and write, no online speech recognition.",
+  "ru": "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено."
  },
  {
   "src": "Unpins every program from the taskbar (as the signed-in user; the original pins are kept for Undo). Runs last: the taskbar blinks once while Explorer of this session restarts (Windows starts it again as the user).",
@@ -485,6 +530,11 @@
   "ru": "Панель виджетов (процесс ленты новостей) выключена. На некоторых сборках 26H2 этот ключ заблокирован даже для наивысших прав: отказ пишется в журнал, установка продолжается, а проверка сообщает о расхождении только предупреждением."
  },
  {
+  "src": "Widgets on the lock screen have their own policy (since 2.5.16). the same key, see above.",
+  "en": "Widgets on the lock screen have their own policy (since 2.5.16).",
+  "ru": "У виджетов на экране блокировки своя политика (с 2.5.16)."
+ },
+ {
   "src": "Windows Error Reporting, the program compatibility assistant. Stops working: crash reports and \"this program may not have installed correctly\" prompts.",
   "en": "Windows Error Reporting and the Program Compatibility Assistant. Stops working: crash reports and \"this program may not have installed correctly\" prompts.",
   "ru": "Отчёты об ошибках Windows и помощник по совместимости программ. Перестают работать: отчёты о сбоях и окна «эта программа, возможно, установлена неправильно»."
@@ -498,11 +548,6 @@
   "src": "Windows Update would bring Dev Home and the new Outlook back: these two keys are its to-do list for that (Cross Device's entry stays since 2.2.7: the app is kept and updates through it). They are deleted, not saved: \"Undo Domain OS\" does not create them again (Windows writes them again with the next feature update).",
   "en": "Windows Update would bring Dev Home and the new Outlook back: these two keys are its to-do list for that (the Cross Device entry stays since 2.2.7: the app is kept and updates through it). They are deleted, not saved: Undo does not create them again (Windows writes them again with the next feature update).",
   "ru": "Центр обновления вернул бы Dev Home и новый Outlook: эти два ключа и есть его список дел для этого (запись Cross Device с 2.2.7 остаётся: приложение оставлено и обновляется через неё). Ключи удаляются без сохранения: откат не создаёт их снова (Windows запишет их сама со следующим обновлением компонентов)."
- },
- {
-  "src": "Windows installs \"suggested\" apps silently for every user: switched off. Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2 in 2.1.9: written, gone 30 s later): marks them, so the final check warns instead of stopping.",
-  "en": "Windows installs \"suggested\" apps silently for every user: switched off. Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2: written, gone 30 s later), so Check warns about them instead of stopping the install.",
-  "ru": "Windows молча ставит «предлагаемые» приложения каждому пользователю: это выключено. Windows сама переписывает ContentDeliveryManager вскоре после входа и может сбросить эти значения (замечено на 26H2: записано, через 30 с пропало), поэтому проверка о них предупреждает, а не останавливает установку."
  },
  {
   "src": "Xbox app (Game Pass)",
@@ -573,6 +618,11 @@
   "src": "sponsored stub",
   "en": "A sponsored stub (a placeholder that installs the advertised app).",
   "ru": "Спонсорская заглушка (ярлык-заготовка, который ставит рекламируемое приложение)."
+ },
+ {
+  "src": "the user may turn it on in Settings > System > Notifications",
+  "en": "You can turn it on again in Settings > System > Notifications.",
+  "ru": "Можно включить обратно: Параметры > Система > Уведомления."
  },
  {
   "src": "the user's choice (off by default): each takes a real function away",

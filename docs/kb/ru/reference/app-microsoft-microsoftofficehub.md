@@ -3,9 +3,9 @@ id: "app-microsoft-microsoftofficehub"
 title: "Приложение Microsoft.MicrosoftOfficeHub"
 section: "reference"
 area: "apps"
-order: 130
-summary: "Рекламный центр «Microsoft 365»."
-sources: ["playbook/Configuration/Tasks/apps.yml:18", "playbook/Executables/expected.json"]
+order: 260
+summary: "«Microsoft 365 Copilot» (бывший центр Office)."
+sources: ["playbook/Configuration/Tasks/apps.yml:36", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,17 +17,19 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:18](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L18) |
+| удалить для всех учётных записей и для новых | всегда | все | [apps.yml:36](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L36) |
 
 ## Зачем
 
-Базовый список: ничего из этого не нужно играм, драйверам и античитам.
+Copilot и витрина ИИ удаляются всегда, при любых опциях (с 2.5.16). Откат перечисляет их.
 
-Рекламный центр «Microsoft 365».
+«Microsoft 365 Copilot» (бывший центр Office).
+
+Раздел файла: Базовый список: ничего из этого не нужно играм, драйверам и античитам.
 
 ## Опция
 
-Опция `apps-basic` «Убрать предустановленные приложения» в Domain OS Setup (включена по умолчанию). Убирает рекламные и редко нужные приложения у всех пользователей и из образа для новых. Store, Xbox, Edge, Калькулятор и Блокнот остаются.
+Всегда: не опция, применяется при любом выборе.
 
 ## Как проверяется
 
@@ -35,8 +37,8 @@ generated: true
 
 ## Как вернуть
 
-Откат (раздел «Откат» в Domain OS Setup) не ставит удалённые приложения сам: он показывает их список, а вы ставите нужные из Microsoft Store (сам Store возвращается автоматически). Только эту опцию: снимите её в Domain OS Setup (раздел «Установка») и нажмите «Применить»; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).
+Откат (раздел «Откат» в Domain OS Setup) не ставит удалённые приложения сам: он показывает их список, а вы ставите нужные из Microsoft Store (сам Store возвращается автоматически).
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 18. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 36. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

@@ -3,8 +3,8 @@ id: "reg-allowinputpersonalization"
 title: "AllowInputPersonalization (InputPersonalization)"
 section: "reference"
 area: "privacy"
-order: 130
-summary: "Typing, inking and speech: Windows does not learn from what you type and write, online speech recognition is off, no handwriting samples or error reports are sent."
+order: 140
+summary: "Typing, inking and speech: no learning from what you type and write, no online speech recognition."
 sources: ["playbook/Configuration/Tasks/privacy.yml:34", "playbook/Executables/expected.json"]
 generated: true
 ---
@@ -21,7 +21,7 @@ Registry value `AllowInputPersonalization` in `HKLM\SOFTWARE\Policies\Microsoft\
 
 ## Why
 
-Typing, inking and speech: Windows does not learn from what you type and write, online speech recognition is off, no handwriting samples or error reports are sent.
+Typing, inking and speech: no learning from what you type and write, no online speech recognition.
 
 ## Option
 

@@ -3,9 +3,9 @@ id: "reg-disablesearchboxsuggestions"
 title: "DisableSearchBoxSuggestions (Explorer)"
 section: "reference"
 area: "privacy"
-order: 560
+order: 820
 summary: "Поиск в меню Пуск ищет только на ПК, без Bing."
-sources: ["playbook/Configuration/Tasks/privacy.yml:106", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:143", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:106](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L106) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:143](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L143) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 106. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 143. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

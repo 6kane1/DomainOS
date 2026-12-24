@@ -5,7 +5,7 @@ section: "reference"
 area: "apps"
 order: 830
 summary: "Помечаются так же, как базовый список (с 2.5.11), чтобы обновление компонентов не вернуло их."
-sources: ["playbook/Configuration/Tasks/apps.yml:121", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:124", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| ключ создаётся | `apps-max` | все | [apps.yml:121](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L121) |
+| ключ создаётся | `apps-max` | все | [apps.yml:124](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L124) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ Undo удаляет эту метку, после чего Store снова мо
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 121. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 124. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

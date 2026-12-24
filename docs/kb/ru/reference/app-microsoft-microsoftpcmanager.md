@@ -3,9 +3,9 @@ id: "app-microsoft-microsoftpcmanager"
 title: "Приложение Microsoft.MicrosoftPCManager"
 section: "reference"
 area: "apps"
-order: 250
+order: 220
 summary: "Базовый список: ничего из этого не нужно играм, драйверам и античитам."
-sources: ["playbook/Configuration/Tasks/apps.yml:32", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:29", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:32](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L32) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:29](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L29) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 32. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 29. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

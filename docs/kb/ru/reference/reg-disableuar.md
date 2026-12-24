@@ -3,9 +3,9 @@ id: "reg-disableuar"
 title: "DisableUAR (AppCompat)"
 section: "reference"
 area: "privacy"
-order: 100
+order: 110
 summary: "Политики для программы улучшения качества ПО (CEIP), средства записи действий, отчётов об ошибках Windows и отчётов о заражениях от средства удаления вредоносных программ (MRT)."
-sources: ["playbook/Configuration/Tasks/privacy.yml:29", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:30", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:29](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L29) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:30](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L30) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 29. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 30. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

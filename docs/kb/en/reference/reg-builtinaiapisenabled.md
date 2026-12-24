@@ -1,17 +1,17 @@
 ---
-id: "reg-aitenable"
-title: "AITEnable (AppCompat)"
+id: "reg-builtinaiapisenabled"
+title: "BuiltInAIAPIsEnabled (Edge)"
 section: "reference"
 area: "privacy"
-order: 350
-summary: "The documented policies \"Turn off Application Telemetry\" and \"Turn off Inventory Collector\"."
+order: 400
+summary: "AI in Edge (since 2.5.16): no Copilot entries on the new tab, no local AI model downloaded, no AI interface for web sites, no AI search in the history, no AI themes."
 sources: ["playbook/Configuration/Tasks/privacy.yml:71", "playbook/Executables/expected.json"]
 generated: true
 ---
 
 ## What
 
-Registry value `AITEnable` in `HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat`.
+Registry value `BuiltInAIAPIsEnabled` in `HKLM\SOFTWARE\Policies\Microsoft\Edge`.
 
 ## Value
 
@@ -21,7 +21,7 @@ Registry value `AITEnable` in `HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompa
 
 ## Why
 
-The documented policies "Turn off Application Telemetry" and "Turn off Inventory Collector". The compatibility engine itself is left on: old games need its fixes.
+AI in Edge (since 2.5.16): no Copilot entries on the new tab, no local AI model downloaded, no AI interface for web sites, no AI search in the history, no AI themes. Copilot's sidebar is already off (HubsSidebarEnabled above).
 
 ## Option
 
