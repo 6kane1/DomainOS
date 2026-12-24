@@ -7,20 +7,20 @@ What the [README](README.md) describes is the current behaviour. This file keeps
 ## Domain OS Setup
 
 ### 2.0.2 (24.12.2026)
-- **First public version of the new Setup.** It carries everything of the test versions 2.0.0 and 2.0.1 below: the new window, Domain OS packages and the Stable / Test channels. Setup 1.0.0 updates itself to it from its Update section.
+- **First public version of the new Setup.** It carries everything of the test versions below: the new window, Domain OS packages and the Stable / Test channels. An earlier Setup updates itself to it from its Update section.
 - The shade of a summary line under the mouse no longer runs over the lines between the options.
 
 ### 2.0.1 (21.12.2026, test)
-- **New window.** Up to 2.0.0 the options stood in one table of 22 rows with codes, a sidebar and a details column. Now they are seven questions on cards that fly out of a strip where each bar is one change of Windows; the round "i" opens what an option changes (registry value, service, task, app) and how to put it back. A summary comes before the install.
-- **The mark of Domain OS is the progress.** Its 273 cells fill in the order the changes are applied; the check marks mismatches red; Undo takes it apart. With "Animation effects" off in Windows everything stands still. The window redraws only when something moves; 2.0.0 redrew about 30 times a second always.
+- **New window.** Before, the options stood in one table of 22 rows with codes, a sidebar and a details column. Now they are seven questions on cards that fly out of a strip where each bar is one change of Windows; the round "i" opens what an option changes (registry value, service, task, app) and how to put it back. A summary comes before the install.
+- **The mark of Domain OS is the progress.** Its 273 cells fill in the order the changes are applied; the check marks mismatches red; Undo takes it apart. With "Animation effects" off in Windows everything stands still. The window redraws only when something moves; before, it redrew about 30 times a second always.
 - The sections of an installed PC (Options, Check, Update, Undo) are tabs in the title bar. No text is smaller than 13.
-- What Setup changes in Windows is the same as in 2.0.0.
+- What Setup changes in Windows is the same as before.
 
 ### 2.0.0 (17.12.2026, test)
-- **Domain OS comes as packages.** Setup 1.0.0 carried only the Domain OS of its build: a new Domain OS meant a new `DomainOS-Setup.exe`, which the Update section downloaded and started with `--update`. Setup 2.0.0 reads the `"domainos"` entry of the signed lists and downloads only the package (`domainos-<version>.pkg`), checked by size and SHA-256; Setup itself updates rarely, by `"setup_version"`.
-- **Channels.** 1.0.0 offered the newest of the stable and the test list with the tester key (**Test on / Test off**). 2.0.0 has an explicit **Stable / Test** choice, records the channel of each install (`HKLM\SOFTWARE\Domain OS\Setup`, `Channel`) and offers the newest stable version when moving from test back to stable, also with a lower number; 1.0.0 stopped with "A newer version is installed".
-- `--silent --channel stable|test` (exit code 4 when the list or the package does not load). Without it `--silent` installs the payload inside, as 1.0.0 did.
-- Check, Undo and Apply use the files of the installed version (the kept package); 1.0.0 used the payload inside the exe.
+- **Domain OS comes as packages.** The first Setup carried only the Domain OS of its build: a new Domain OS meant a new `DomainOS-Setup.exe`, which the Update section downloaded and started with `--update`. Setup now reads the `"domainos"` entry of the signed lists and downloads only the package (`domainos-<version>.pkg`), checked by size and SHA-256; Setup itself updates rarely, by `"setup_version"`.
+- **Channels.** The first Setup offered the newest of the stable and the test list with the tester key (**Test on / Test off**). Setup now has an explicit **Stable / Test** choice, records the channel of each install (`HKLM\SOFTWARE\Domain OS\Setup`, `Channel`) and offers the newest stable version when moving from test back to stable, also with a lower number; the first Setup stopped with "A newer version is installed".
+- `--silent --channel stable|test` (exit code 4 when the list or the package does not load). Without it `--silent` installs the payload inside, as before.
+- Check, Undo and Apply use the files of the installed version (the kept package); the first Setup used the payload inside the exe.
 
 ## Playbook
 
