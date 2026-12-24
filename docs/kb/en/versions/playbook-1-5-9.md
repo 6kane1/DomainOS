@@ -3,7 +3,7 @@ id: "playbook-1-5-9"
 title: "Playbook 1.5.9"
 section: "versions"
 area: "playbook"
-order: 160
+order: 190
 summary: "Up to 1.5.8 the playbook switched off diagnostic services, sync and background services and small system drivers; printing and Bluetooth could be switched off with optional ticks."
 sources: ["CHANGELOG.md"]
 generated: true

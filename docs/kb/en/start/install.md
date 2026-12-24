@@ -10,12 +10,12 @@ sources: [README.md, playbook/playbook.conf, setup/src/setup.cpp]
 
 1. Install a clean Windows 11 Pro, 25H2 or 26H2. **Before the first connection to the internet** run `extras/No-WU-Drivers.reg` from the repository: otherwise Windows Update installs its own drivers before Domain OS can forbid it. Then finish Windows Update and restart.
 2. Download `DomainOS-Setup.exe` (GitHub Releases). Check the file: `Get-FileHash .\DomainOS-Setup.exe` in PowerShell must match the SHA-256 in the release notes.
-3. Run it. It asks for administrator rights; Defender stays on. The window follows the Windows display language (Russian or English) and shows Setup 2.0.0 and the Domain OS version it installs (2.5.2).
+3. Run it. It asks for administrator rights; Defender stays on. The window follows the Windows display language (Russian or English) and shows Setup 2.0.2 and the Domain OS version it installs (2.5.2).
 4. Setup checks the PC: Windows 11 Pro 25H2 / 26H2, administrator, no restart pending, disk space, internet, power, an earlier Domain OS. The check changes nothing; a STOP line names what to fix.
-5. Choose the options and press **Install**. While it runs the PC does not go to sleep and Windows asks before a restart.
+5. Choose the options: one question per card, the round **i** shows what an option changes. The usual set is ticked, so you can go straight to the summary. Press **Install**. While it runs the PC does not go to sleep and Windows asks before a restart.
 6. Restart. Setup opens once by itself, runs the app clean-up for this account and the quick check. Drivers: the **Drivers guide** button in the Check section. See [First steps](kb:start/first-steps).
 
-Later, Start > Domain OS > **Domain OS Setup** changes the options, checks, updates and undoes Domain OS. Its four sections are Setup, Check, Update and Undo.
+Later, Start > Domain OS > **Domain OS Setup** changes the options, checks, updates and undoes Domain OS. Its four tabs are Options, Check, Update and Undo.
 
 ## Without the window
 

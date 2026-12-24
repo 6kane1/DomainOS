@@ -4,7 +4,7 @@ title: Frame caps in CS2
 section: research
 order: 100
 summary: Whether an in-game or driver frame cap just below the uncapped frame rate makes CS2 frames more even on a GPU-bound PC.
-sources: [https://6kane1.github.io/DomainOS/guide-cs2-death-stutter.html, "author's measurement notes (not published)"]
+sources: [https://domainos.dev/guide-cs2-death-stutter.html, "author's measurement notes (not published)"]
 ---
 ## Question
 

@@ -1,7 +1,7 @@
 # setup/ - Domain OS Setup
 
 Domain OS Setup is the one way to install, check, update and undo Domain OS. One exe, `DomainOS-Setup.exe` (the file
-name carries no number), with the playbook inside. Setup has its own version, `setup/VERSION` (now 2.0.0, the final
+name carries no number), with the playbook inside. Setup has its own version, `setup/VERSION` (now 2.0.2, the final
 program, updated rarely); the Domain OS version inside is `<Version>` in `playbook/playbook.conf`. The window shows
 Setup's version at the top and `Domain OS <version> (<channel>)` at the bottom. User-facing description:
 the [README](../README.md#domain-os-setup).
@@ -44,6 +44,7 @@ check says no, 3 a bad argument or a damaged file, 4 `--channel` could not read 
 | Path | What |
 |---|---|
 | `src/setup.cpp` | the program: PC check, options, install, check, update, undo, the silent modes |
+| `src/field.h` | the picture of the window: one particle per change of the plan, as a strip (options) or as the mark (install, check, undo) |
 | `res/` | icon, manifest (requires administrator), version resource (`setup.rc` embeds the payload) |
 | `tools-pack.py` | packs the `playbook/` folder into the payload the exe carries |
 | `build.sh` | the build, see below |

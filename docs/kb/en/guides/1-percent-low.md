@@ -4,7 +4,7 @@ title: 1% low and 0.1% low FPS
 section: guides
 order: 20
 summary: What 1% low and 0.1% low mean, how different tools compute them and how to compare two setups fairly.
-sources: [https://6kane1.github.io/DomainOS/guide-1-percent-low.html]
+sources: [https://domainos.dev/guide-1-percent-low.html]
 ---
 ## Why the average misleads
 
