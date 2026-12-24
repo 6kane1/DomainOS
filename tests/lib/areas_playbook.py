@@ -922,9 +922,6 @@ def _C_cleanup_257(R, ctx, allow, d):
                 probs.append(f'whats-new.html {pb.conf.version}: does not mention "{w}"')
     for rm in ('README.md', 'README.ru.md'):
         txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
-        # 2.5.12+: installed only with Domain OS Setup, so the READMEs name "Domain OS <version>" (no .apbx file name)
-        if f'Domain OS {pb.conf.version}' not in txt:
-            probs.append(f'{rm}: not on version {pb.conf.version} (expected "Domain OS {pb.conf.version}")')
         for o in CLEAN_OPTIONS:
             if o not in txt:
                 probs.append(f'{rm}: option {o} is not described')
@@ -1369,20 +1366,22 @@ def area_F(R, ctx):
     R.run(F, 'playbook.conf names the Toolbox version of the source', toolbox_version)
 
     def readme_versions():
-        # 2.3.2 (review point 6): the READMEs name the version of playbook.conf. Since 2.5.12 Domain OS is installed only
-        # with Domain OS Setup: the READMEs say "Domain OS N.N.N" and name no .apbx file (the AME Wizard way is history,
-        # kept in the changelogs).
+        # 24.12.2026 (owner): texts that stay (README, roadmap, start pages of the knowledge base) name "Domain OS Setup"
+        # without its version and without the playbook's. A new version is news, the changelogs keep the history.
         bad = []
-        for name in ('README.md', 'README.ru.md'):
+        for name in ('README.md', 'README.ru.md', 'docs/ROADMAP.md', 'docs/ROADMAP.ru.md',
+                     *(f'docs/kb/{l}/start/{p}.md' for l in ('en', 'ru') for p in ('install', 'what-is-domain-os', 'update', 'undo'))):
             f = os.path.join(ctx.pb.root, '..', name)
             if not os.path.exists(f): continue
             txt = open(f, encoding='utf-8').read()
             for v in set(re.findall(r'Domain-OS-(\S+?)\.apbx', txt)):
                 bad.append(f'{name}: names Domain-OS-{v}.apbx')
-            if f'Domain OS {ctx.pb.conf.version}' not in txt:
-                bad.append(f'{name}: does not name "Domain OS {ctx.pb.conf.version}"')
-        assert not bad, f'playbook.conf is {ctx.pb.conf.version}, but ' + ', '.join(bad)
-    R.run(F, 'the READMEs name the playbook version of playbook.conf', readme_versions)
+            for m in re.finditer(r'(?:Setup|Domain OS|Toolbox)\*{0,2} (\d+\.\d+\.\d+)|\| *(\d+\.\d+\.\d+) *\|', txt):
+                if m.group(0).startswith('Toolbox') and tuple(map(int, m.group(1).split('.'))) < (2, 1, 2):
+                    continue                        # a fact about an earlier Toolbox
+                bad.append(f'{name}: names a version, "{m.group(0)}"')
+        assert not bad, ', '.join(bad)
+    R.run(F, 'README, roadmap and start pages name Domain OS Setup without version numbers', readme_versions)
 
     def both(lang, act, expect_lang, word):
         d = _page(ctx, wn, lang, *act)

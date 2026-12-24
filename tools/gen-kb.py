@@ -928,6 +928,12 @@ def build_check(texts, written):
 # ------------------------------------------------------------------------------------------------------------- versions
 
 
+def setup_era(date):
+    """True for a version installed with Domain OS Setup (dated 15.12.2026 or later): listed by date, see build_versions."""
+    m = re.match(r'(\d\d)\.(\d\d)\.(\d{4})', date)
+    return bool(m) and (m.group(3), m.group(2), m.group(1)) >= ('2026', '12', '15')
+
+
 def build_versions(written):
     counts = {}
     for lang, fn in (('en', 'CHANGELOG.md'), ('ru', 'CHANGELOG.ru.md')):
@@ -962,10 +968,16 @@ def build_versions(written):
             first = re.sub(r'\*\*|`', '', body.split('\n')[0].lstrip('- ').strip())
             part_t = {'playbook': 'Плейбук' if ru else 'Playbook', 'toolbox': 'Toolbox', 'setup': 'Setup'}[e['part']]
             title = f'{part_t} {ver}' + (f' ({date})' if date else '')
+            label = ver
+            if e['part'] in ('setup', 'playbook') and setup_era(date):
+                # 24.12.2026 (owner): Domain OS Setup is named without version numbers, its own or the playbook's; the
+                # entries are told apart by date. Numbers of new versions are news, not documentation.
+                part_t = 'Domain OS Setup' if e['part'] == 'setup' else ('Изменения Windows' if ru else 'Changes of Windows')
+                title, label = f'{part_t} ({date})', date.split(',')[0]
             meta = {'id': vid, 'title': title, 'section': 'versions', 'area': e['part'], 'order': n * 10,
                     'summary': first_sentence(first), 'sources': [fn], 'generated': True}
             write(os.path.join(KB, lang, 'versions', vid + '.md'), front(meta) + '\n' + body + '\n', written)
-            rows.append(f'| [{ver}](kb:versions/{vid}) | {part_t} | {md_escape_cell(first_sentence(first))} |')
+            rows.append(f'| [{label}](kb:versions/{vid}) | {part_t} | {md_escape_cell(first_sentence(first))} |')
         meta = {'id': 'index', 'title': 'Версии' if ru else 'Versions', 'section': 'versions', 'order': 0,
                 'summary': ('История изменений плейбука, Setup и Toolbox по версиям.' if ru else 'History of changes of the playbook, Setup and Toolbox, by version.'),
                 'sources': [fn], 'generated': True}
