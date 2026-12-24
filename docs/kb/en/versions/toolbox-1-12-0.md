@@ -3,7 +3,7 @@ id: "toolbox-1-12-0"
 title: "Toolbox 1.12.0"
 section: "versions"
 area: "toolbox"
-order: 190
+order: 220
 summary: "Toolbox 1.6-1.11 had optional \"test mode\" switches that traded protection for speed: memory integrity / VBS / hypervisor off, Spectre and Meltdown workarounds off, exploit-protection defaults off, Defender and SmartSc..."
 sources: ["CHANGELOG.md"]
 generated: true

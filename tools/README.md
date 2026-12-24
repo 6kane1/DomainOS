@@ -14,7 +14,8 @@ Scripts the build, the tests and the release use. None of them runs on a user's 
 | `make-sbom.ps1` | the same for the old C# Toolbox (1.16.x), kept for its releases |
 | `sign-feed.sh` | signs the update feeds (ECDSA P-256 over SHA-256); the key stays on the author's PC |
 | `publish-test-build.py`, `add-test-playbook.py` | put a Toolbox or playbook test build into the sealed test feed |
-| `add-setup.py` | puts `DomainOS-Setup.exe` into an update list: `--stable` (public release, `stable-native.json`) or `--test` (sealed with the tester key, private test repository); the entry carries the Domain OS version and `setup_version` |
+| `add-setup.py` | puts `DomainOS-Setup.exe` into an update list: `--stable` (public release, `stable-native.json`) or `--test` (sealed with the tester key, private test repository); the entry carries `setup_version` (Setup's own, read by Setup 2.0.0+) and `version` (the newest Domain OS that Setup gets: read by Toolbox 2.1.2 and Setup 1.x) |
+| `add-domainos.py` | puts a Domain OS package (`setup/out/domainos-<version>.pkg`) into an update list as `"domainos"`: `--stable [--upload]` (release `v<version>` of 6kane1/DomainOS) or `--test <tag>` (sealed with the tester key, DomainOS-test pre-release); moves `"setup".version` to it when that Setup is 2.0.0+; re-signs the list with `sign-feed.sh`; never prints the key or token |
 | `DomainOS-Report.ps1` | a tester's report: measurement, Toolbox log, last Check report and PC basics in one zip |
 
 `gen-expected.py`, `gen-setup.py` and `gen-kb.py` run from anywhere (`python3 tools/gen-expected.py`);

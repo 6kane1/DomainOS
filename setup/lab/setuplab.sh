@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Domain OS Setup under Wine on a virtual display (Xvfb :79), screenshots of each page. Uses the Toolbox lab's Wine,
-# Xvfb, xshot.py and labprobe.exe (~/threadPriority/ToolboxNative/lab). Wine has no PowerShell 5.1: the install part
-# stops (that shows the "stopped" page); the real install is tested on Windows.
+# Xvfb and labprobe.exe (~/threadPriority/ToolboxNative/lab). Wine has no PowerShell 5.1: the install part
+# cannot run; the real install is tested on Windows (.github/workflows/setup.yml).
 #   setup/lab/setuplab.sh <out dir> [ru|en] [installed]
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); LAB=$HOME/threadPriority/ToolboxNative/lab
@@ -33,14 +33,16 @@ import json;json.dump({'saved':'2026-12-14T23:01:07','registry':[{}]*128,'servic
   touch "$WINEPREFIX/drive_c/Program Files/Domain OS/Tools/Undo-DomainOS.ps1"
   "$WS" -k > /dev/null 2>&1; sleep 1
   ("$W" "$EXE" --lang $LANGX ${FEED:-} > "$OUT/setup-stdout.txt" 2>&1 &)
-  sleep 13; shot "i1-options-$LANGX"
-  # the tabs, in screen pixels: Setup, Check, Update, Undo
-  click ${TX2:-895} 167; sleep 3; shot "i2-check-$LANGX"
-  click ${TX3:-1010} 167; sleep 4; shot "i3-update-$LANGX"
-  click ${TX4:-1110} 167; sleep 2; shot "i4-undo-$LANGX"
-  click ${AX:-1301} ${AY:-486}; sleep 1; shot "i5-undo-ack-$LANGX"
-  # an update from a signed list file (FEED="--feed-file C:\\feed.signed", UX UY = the button Update)
-  if [ -n "${FEED:-}" ]; then click ${TX3:-1010} 167; sleep 1; click ${UX:-1190} 274; sleep ${UWAIT:-9}; shot "i6-update-run-$LANGX"; fi
+  sleep 13; shot "i1-check-$LANGX"
+  # the tabs, in screen pixels: Options, Check, Update, Undo (the Russian names are longer)
+  if [ "$LANGX" = ru ]; then T1=556 T3=755 T4=853; else T1=556 T3=715 T4=792; fi
+  click $T1 163; sleep 2; shot "i2-options-$LANGX"
+  click $T3 163; sleep 5; shot "i3-update-$LANGX"
+  click $T4 163; sleep 2; shot "i4-undo-$LANGX"
+  click 520 340; sleep 1; shot "i5-undo-details-$LANGX"
+  click 372 689; sleep 1; shot "i5-undo-tick-$LANGX"
+  # an update from a signed list file (FEED="--feed-file C:\\feed.signed"): the button Update, bottom right
+  if [ -n "${FEED:-}" ]; then click $T3 163; sleep 1; click 1530 895; sleep ${UWAIT:-9}; shot "i6-update-run-$LANGX"; fi
   "$WS" -k > /dev/null 2>&1; rm -rf "$D" "$WINEPREFIX/drive_c/Program Files/Domain OS"
   echo "lab done"; exit 0
 fi
@@ -49,14 +51,17 @@ fi
 sleep 12; shot "1-checks-$LANGX"
 "$W" "$LAB/labprobe.exe" windows 2>/dev/null | tr -d '\r' | grep -a "DomainOSSetup" > "$OUT/window.txt"
 echo "window: $(cat "$OUT/window.txt")"
-# Clicks in screen pixels of the 1920x1080 display (the window is 1280x800 at 320,166).
-NX=1205; NY=276
-click 900 224; click $NX $NY; sleep 2; shot "2-options-$LANGX"
-click 1235 796; click 700 572; sleep 1; shot "3-option-selected-$LANGX"
-click $NX $NY; sleep 25; shot "4-install-$LANGX"
-sleep 20; shot "5-install-later-$LANGX"
-"$WS" -k > /dev/null 2>&1; sleep 2
-("$W" "$EXE" --lang $LANGX --after > /dev/null 2>&1 &)
-sleep 15; shot "6-after-$LANGX"
+# Clicks in screen pixels of the 1920x1080 display (the window is 1280x800 at 320,140).
+click 520 400; shot "1b-check-details-$LANGX"
+click 1532 895; sleep 2; shot "2-card-$LANGX"
+for x in 672 690 800 1010 1060 1208; do click $((320+x)) 345; sleep 0.6; shot "3-strip-$x-$LANGX"; done
+click 1500 222; sleep 2; shot "4-summary-$LANGX"
 "$WS" -k > /dev/null 2>&1
+# The pages of a running install and after it: a build with DOS_CXXFLAGS=-DDOS_DEMO (never shipped) shows them with
+# made-up states: DEMO_EXE=<that exe>.
+if [ -n "${DEMO_EXE:-}" ]; then
+  for s in install:17 done:22 halted:18 afterbad:14 update:14 pkg:13 undo:14 undodone:14; do
+    export DOS_DEMO=${s%%:*}; ("$W" "$DEMO_EXE" --lang $LANGX > /dev/null 2>&1 &); sleep ${s##*:}; shot "d-$DOS_DEMO-$LANGX"; "$WS" -k > /dev/null 2>&1; sleep 0.5
+  done
+fi
 echo "lab done"
