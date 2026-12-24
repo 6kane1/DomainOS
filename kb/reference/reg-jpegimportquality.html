@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JPEGImportQuality (Desktop) | Domain OS Knowledge base</title>
-<meta name="description" content="&quot;What&#x27;s new&quot; and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.2 nothing is installed as loose files.">
+<meta name="description" content="&quot;What&#x27;s new&quot; and the driver guide are opened from Domain OS Setup (the Check section); nothing is installed as loose files.">
 <meta name="theme-color" content="#08080A">
 <link rel="canonical" href="https://domainos.dev/kb/reference/reg-jpegimportquality.html">
 <link rel="icon" href="../../img/favicon.ico" sizes="32x32">
@@ -30,14 +30,14 @@
 <article class="kb-main">
 <nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">Knowledge base</a> / <a href="index.html">Reference of changes</a> / <a href="interface.html">Interface</a> / <span aria-current="page">JPEGImportQuality (Desktop)</span></nav>
 <h1>JPEGImportQuality (Desktop)</h1>
-<p class="kb-sum">"What's new" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.2 nothing is installed as loose files.</p>
+<p class="kb-sum">"What's new" and the driver guide are opened from Domain OS Setup (the Check section); nothing is installed as loose files.</p>
 <nav class="kb-toc" aria-label="toc"><p class="kb-lbl">On this page</p><a href="#what">What</a><a href="#value">Value</a><a href="#why">Why</a><a href="#option">Option</a><a href="#how-check-verifies-it">How Check verifies it</a><a href="#how-it-is-undone">How it is undone</a><a href="#source">Source</a></nav>
 <h2 id="what">What</h2>
 <p>Registry value <code>JPEGImportQuality</code> in <code>HKCU\Control Panel\Desktop</code>.</p>
 <h2 id="value">Value</h2>
 <div class="kb-tbl"><table><thead><tr><th>Set to</th><th>Option</th><th>Windows builds</th><th>Where</th></tr></thead><tbody><tr><td><code>100</code> (REG_DWORD)</td><td><code>wallpaper</code></td><td>all</td><td><a href="https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/software.yml#L37" rel="noopener">software.yml:37</a></td></tr></tbody></table></div>
 <h2 id="why">Why</h2>
-<p>"What's new" and the driver guide are opened from Domain OS Setup (the Check section); since 2.5.2 nothing is installed as loose files. The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): you can change both in Settings at any time; the earlier look is saved and Undo puts it back. Lock screen slideshow: Settings &gt; Personalization &gt; Lock screen &gt; Slideshow. Windows re-encodes every JPEG wallpaper at 85% quality by default, which shows as blocks and bands on dark gradients; JPEGImportQuality = 100 keeps the picture as it is (since 2.4.4).</p>
+<p>"What's new" and the driver guide are opened from Domain OS Setup (the Check section); nothing is installed as loose files. The Domain OS wallpapers: a desktop slideshow and one picture on the lock screen, for the installing account. Ordinary settings (no policy is set): you can change both in Settings at any time; the earlier look is saved and Undo puts it back. Lock screen slideshow: Settings &gt; Personalization &gt; Lock screen &gt; Slideshow. Windows re-encodes every JPEG wallpaper at 85% quality by default, which shows as blocks and bands on dark gradients; JPEGImportQuality = 100 keeps the picture as it is (since 2.4.4).</p>
 <h2 id="option">Option</h2>
 <p>Option <code>wallpaper</code> "Domain OS wallpapers" in Domain OS Setup (on by default). A Domain OS wallpaper slideshow on the desktop and a lock screen picture. Your current wallpaper is saved for Undo.</p>
 <h2 id="how-check-verifies-it">How Check verifies it</h2>

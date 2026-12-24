@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Скрипт Set-Wallpapers.ps1 | Domain OS База знаний</title>
-<meta name="description" content="«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); с 2.5.2 ничего не ставится отдельными файлами.">
+<meta name="description" content="«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); ничего не ставится отдельными файлами.">
 <meta name="theme-color" content="#08080A">
 <link rel="canonical" href="https://domainos.dev/ru/kb/reference/run-set-wallpapers.html">
 <link rel="icon" href="../../../img/favicon.ico" sizes="32x32">
@@ -30,14 +30,14 @@
 <article class="kb-main">
 <nav class="kb-crumbs" aria-label="breadcrumbs"><a href="../index.html">База знаний</a> / <a href="index.html">Справочник изменений</a> / <a href="interface.html">Интерфейс</a> / <span aria-current="page">Скрипт Set-Wallpapers.ps1</span></nav>
 <h1>Скрипт Set-Wallpapers.ps1</h1>
-<p class="kb-sum">«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); с 2.5.2 ничего не ставится отдельными файлами.</p>
+<p class="kb-sum">«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); ничего не ставится отдельными файлами.</p>
 <nav class="kb-toc" aria-label="toc"><p class="kb-lbl">На странице</p><a href="#что-меняется">Что меняется</a><a href="#значение">Значение</a><a href="#зачем">Зачем</a><a href="#опция">Опция</a><a href="#как-проверяется">Как проверяется</a><a href="#как-вернуть">Как вернуть</a><a href="#источник">Источник</a></nav>
 <h2 id="что-меняется">Что меняется</h2>
 <p>Скрипт Domain OS <code>Set-Wallpapers.ps1</code> (<code>playbook/Executables/Set-Wallpapers.ps1</code>), аргументы: <code>нет</code>.</p>
 <h2 id="значение">Значение</h2>
 <div class="kb-tbl"><table><thead><tr><th>Значение</th><th>Опция</th><th>Сборки Windows</th><th>Где задано</th></tr></thead><tbody><tr><td>запускается при установке</td><td><code>wallpaper</code></td><td>все</td><td><a href="https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/software.yml#L39" rel="noopener">software.yml:39</a></td></tr></tbody></table></div>
 <h2 id="зачем">Зачем</h2>
-<p>«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); с 2.5.2 ничего не ставится отдельными файлами. Обои Domain OS: слайд-шоу на рабочем столе и одна картинка на экране блокировки, для учётной записи, из-под которой идёт установка. Обычные настройки (политики не задаются): обе можно поменять в Параметрах когда угодно; прежний вид сохраняется, и откат его возвращает. Слайд-шоу на экране блокировки: Параметры &gt; Персонализация &gt; Экран блокировки &gt; Слайд-шоу. По умолчанию Windows пережимает каждую JPEG-картинку обоев с качеством 85%, отчего на тёмных градиентах видны блоки и полосы; JPEGImportQuality = 100 оставляет картинку как есть (с 2.4.4).</p>
+<p>«Что нового» и инструкция по драйверам открываются из Domain OS Setup (раздел «Проверка»); ничего не ставится отдельными файлами. Обои Domain OS: слайд-шоу на рабочем столе и одна картинка на экране блокировки, для учётной записи, из-под которой идёт установка. Обычные настройки (политики не задаются): обе можно поменять в Параметрах когда угодно; прежний вид сохраняется, и откат его возвращает. Слайд-шоу на экране блокировки: Параметры &gt; Персонализация &gt; Экран блокировки &gt; Слайд-шоу. По умолчанию Windows пережимает каждую JPEG-картинку обоев с качеством 85%, отчего на тёмных градиентах видны блоки и полосы; JPEGImportQuality = 100 оставляет картинку как есть (с 2.4.4).</p>
 <h2 id="опция">Опция</h2>
 <p>Опция <code>wallpaper</code> «Обои Domain OS» в Domain OS Setup (включена по умолчанию). Слайд-шоу обоев Domain OS на рабочем столе и картинка на экране блокировки. Ваши текущие обои сохраняются для отката.</p>
 <h2 id="как-проверяется">Как проверяется</h2>
