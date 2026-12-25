@@ -2016,7 +2016,7 @@ void UpdateRunThread(UpdateInfo u)
 		CloseHandle(g_one);
 		g_one = nullptr;
 		HANDLE p = nullptr;
-		if (Run(file, L"--update", dir, false, &p) == 0) { CloseHandle(p); PostMessageW(g_hwnd, WM_UPDATE_STARTED, 0, 0); return; }
+		if (Run(file, g_ru ? L"--update --lang ru" : L"--update --lang en", dir, false, &p) == 0) { CloseHandle(p); PostMessageW(g_hwnd, WM_UPDATE_STARTED, 0, 0); return; }
 		err = "the new Setup did not start";
 		g_one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
 	}

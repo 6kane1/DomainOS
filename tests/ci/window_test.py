@@ -198,7 +198,9 @@ class Setup:
         if hwnd(): u32.PostMessageW(hwnd(), 0x10, 0, 0)
         if not self.gone(): self.kill()
 
-    def kill(self): subprocess.run(['taskkill', '/F', '/IM', 'DomainOS-Setup.exe'], capture_output=True); time.sleep(1)
+    def kill(self):   # both names: after its own update Setup still runs as DomainOS-Setup-new.exe
+        for n in ('DomainOS-Setup.exe', 'DomainOS-Setup-new.exe'): subprocess.run(['taskkill', '/F', '/IM', n], capture_output=True)
+        time.sleep(1)
 
 
 S = Setup()
@@ -309,7 +311,7 @@ def run():
     if S.on(S.read(), 'ask'): S.click('ask'); S.idle()
     S.text(NEXT, 20, 'the new Setup is offered'); shot('setup-offer'); S.must = None; old = S.p; S.click('go')
     S.wait(lambda s: s['setup'] == NEXT, 90, 'the new Setup starts by itself'); time.sleep(1); S.front(); S.wait(lambda s: not s['work'] and not s['busy'] and s['tab'] == 2, 60, 'the new Setup is in place'); shot('setup-new')
-    check(S.has(BASE) and S.has(STAB), 'Domain OS stays the same version'); check(installed() == BASE, 'nothing was installed again'); old.wait(20)
+    check(S.has(BASE) and S.has(STAB), 'Domain OS stays the same version, the language too', str(S.read()['texts'][:20])); check(installed() == BASE, 'nothing was installed again'); old.wait(20)
     S.kill(); feed('stable', 'test'); S.start(COPY); S.must = (BASE, STAB); check(S.read()['setup'] == NEXT, 'the copy in Program Files is the new Setup')
 
     step('7 the tester key', (BASE, STAB)); tab('update'); S.idle(); shot('up-to-date'); check(not S.has(NEXT) or S.read()['setup'] == NEXT, 'without a key no test version is offered')
