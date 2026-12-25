@@ -3,7 +3,7 @@ id: "setup-2-0-0"
 title: "Domain OS Setup (17.12.2026, test)"
 section: "versions"
 area: "setup"
-order: 30
+order: 40
 summary: "Domain OS comes as packages."
 sources: ["CHANGELOG.md"]
 generated: true

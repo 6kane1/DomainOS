@@ -1531,7 +1531,11 @@ const wchar_t* kStableFeed = L"stable-native.json";
 const wchar_t* kTestFeed = L"test-native.bin";
 // The tester key is Toolbox's own setting (HKCU\Software\DomainScheduler, TesterKey and TestBuilds): one key for both.
 const wchar_t* kToolboxSettings = L"Software\\DomainScheduler";
-const char* kTestRepoApi = "https://api.github.com/repos/6kane1/DomainOS-test/releases/assets/";
+#ifdef DOS_UITRACE
+const char *kTestRepoApi = "http://127.0.0.1:8765/api/", *kPublicFiles = "http://127.0.0.1:8765/files/";   // the window test's own server
+#else
+const char *kTestRepoApi = "https://api.github.com/repos/6kane1/DomainOS-test/releases/assets/", *kPublicFiles = "https://github.com/6kane1/";
+#endif
 std::wstring g_feedFile, g_testFeedFile;   // --feed-file / --test-feed-file <path>: the lists from files (tests); signature checked all the same
 
 struct UpdateInfo {
@@ -1678,6 +1682,12 @@ bool Unseal(const std::string& sealed, const std::vector<unsigned char>& key, st
 	return ok;
 }
 
+/// The window test's server on this PC; never true in the shipped program (only https there).
+#ifdef DOS_UITRACE
+bool LabAddress(const std::wstring& url) { return url.rfind(L"http://127.0.0.1:8765/", 0) == 0; }
+#else
+constexpr bool LabAddress(const std::wstring&) { return false; }
+#endif
 /// HTTPS GET; every piece goes to `sink` (false = stop). `headers`: extra request headers. With `location` set, a
 /// redirect is not followed: its address goes there (the token of a test download is sent to the GitHub API only).
 bool HttpGet(const std::wstring& url, const std::function<bool(const char*, DWORD)>& sink, std::string& err, const std::wstring& headers = L"", std::string* location = nullptr)
@@ -1685,11 +1695,11 @@ bool HttpGet(const std::wstring& url, const std::function<bool(const char*, DWOR
 	URL_COMPONENTS u{sizeof u};
 	wchar_t host[256], path[4096];
 	u.lpszHostName = host, u.dwHostNameLength = 256, u.lpszUrlPath = path, u.dwUrlPathLength = 4096;
-	if (!WinHttpCrackUrl(url.c_str(), 0, 0, &u) || u.nScheme != INTERNET_SCHEME_HTTPS) { err = "bad address"; return false; }
+	if (!WinHttpCrackUrl(url.c_str(), 0, 0, &u) || (u.nScheme != INTERNET_SCHEME_HTTPS && !LabAddress(url))) { err = "bad address"; return false; }
 	HINTERNET s = WinHttpOpen(L"DomainOS-Setup", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
 	if (s) WinHttpSetTimeouts(s, 10000, 10000, 15000, 30000);
 	HINTERNET c = s ? WinHttpConnect(s, host, u.nPort, 0) : nullptr;
-	HINTERNET q = c ? WinHttpOpenRequest(c, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE | WINHTTP_FLAG_REFRESH) : nullptr;
+	HINTERNET q = c ? WinHttpOpenRequest(c, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, (LabAddress(url) ? 0 : WINHTTP_FLAG_SECURE) | WINHTTP_FLAG_REFRESH) : nullptr;
 	if (q && location)
 	{
 		DWORD off = WINHTTP_DISABLE_REDIRECTS;
@@ -1741,6 +1751,9 @@ bool FetchSigned(const wchar_t* name, const std::wstring& file, std::string& dat
 	std::vector<unsigned char> sig = B64(body.substr(0, nl));
 	for (const char* k : kUpdateKeys)
 		if (VerifySig(k, sig, data)) return true;
+#ifdef DOS_UITRACE
+	if (VerifySig(DOS_LABKEY, sig, data)) return true;   // made for one run of the window test
+#endif
 	err = Tr("подпись списка обновлений не подошла", "the signature of the update list does not match");
 	data.clear();
 	return false;
@@ -1760,7 +1773,7 @@ bool ReadEntry(const json::Value& v, const char* name, bool test, UpdateInfo& u)
 	          u.sha256.find_first_not_of("0123456789abcdef") == std::string::npos && u.size > 0 && u.size <= (512.0 * 1048576);
 	bool tokenOk = u.token.size() > 10 && u.token.size() < 512 && std::all_of(u.token.begin(), u.token.end(), [](char c) { return isalnum((unsigned char)c) || c == '_'; });
 	if (test) ok = ok && u.sealed && tokenOk && u.url.rfind(kTestRepoApi, 0) == 0;
-	else ok = ok && !u.sealed && u.token.empty() && u.url.rfind("https://github.com/6kane1/", 0) == 0;
+	else ok = ok && !u.sealed && u.token.empty() && u.url.rfind(kPublicFiles, 0) == 0;
 	if (!ok) { u = UpdateInfo(); return false; }
 	for (const json::Value& b : e["builds"].Arr())
 		if (!b.Str().empty() && b.Str().find_first_not_of("0123456789") == std::string::npos) u.builds.push_back(b.Str());
@@ -1891,6 +1904,11 @@ Offer CurrentOffer()
 	std::lock_guard<std::mutex> l(g_mx);
 	return OfferLocked();
 }
+std::string LoadedChannel()
+{
+	std::lock_guard<std::mutex> l(g_mx);
+	return g_payloadChannel;
+}
 Lists CurrentLists()
 {
 	std::lock_guard<std::mutex> l(g_mx);
@@ -1952,7 +1970,7 @@ bool DownloadVerified(const UpdateInfo& u, std::string& out, std::string& err)
 		std::string loc;
 		if (!HttpGet(url, [](const char*, DWORD) { return false; }, err, L"Authorization: Bearer " + W(u.token) + L"\r\nAccept: application/octet-stream\r\nX-GitHub-Api-Version: 2022-11-28", &loc))
 			err = err == "HTTP 404" || err == "HTTP 401" || err == "HTTP 403" ? Tr("доступ тестировщиков к сборке изменился: возьмите новую сборку в канале тестировщиков", "the testers' access to this build changed: take the new build from the testers channel") : err;
-		else if (loc.rfind("https://", 0) != 0) err = "the test download did not point to an https address";
+		else if (loc.rfind("https://", 0) != 0 && !LabAddress(W(loc))) err = "the test download did not point to an https address";
 		else url = W(loc);
 	}
 	if (err.empty())
@@ -1998,7 +2016,7 @@ void UpdateRunThread(UpdateInfo u)
 		CloseHandle(g_one);
 		g_one = nullptr;
 		HANDLE p = nullptr;
-		if (Run(file, L"--update", dir, false, &p) == 0) { CloseHandle(p); PostMessageW(g_hwnd, WM_UPDATE_STARTED, 0, 0); return; }
+		if (Run(file, g_ru ? L"--update --lang ru" : L"--update --lang en", dir, false, &p) == 0) { CloseHandle(p); PostMessageW(g_hwnd, WM_UPDATE_STARTED, 0, 0); return; }
 		err = "the new Setup did not start";
 		g_one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
 	}
@@ -2347,8 +2365,24 @@ ImVec2 TextSize(ui::Face f, ui::Weight w, float em, const std::string& s, float 
 {
 	return F(f, w)->CalcTextSizeA(Px(f, em), FLT_MAX, wrap, s.c_str());
 }
+#ifdef DOS_UITRACE
+// The window test only (tests/ci/window_test.py; a build with DOS_CXXFLAGS=-DDOS_UITRACE, never shipped): every frame's
+// texts and controls go to the file %DOS_UITRACE%, so the test reads what the user reads and clicks with the real mouse.
+std::string g_trT, g_trH;
+void TraceText(ImVec2 p, const std::string& s) { g_trT += (g_trT.empty() ? "" : ",") + json::Quote(s); (void)p; }
+void TraceHit(const char* id, ImVec2 a, ImVec2 b)
+{
+	const bool off = (ImGui::GetCurrentContext()->CurrentItemFlags & ImGuiItemFlags_Disabled) != 0;
+	const ImRect c = ImGui::GetCurrentWindow()->ClipRect;
+	const bool seen = (a.y + b.y) / 2 >= c.Min.y && (a.y + b.y) / 2 <= c.Max.y;
+	g_trH += (g_trH.empty() ? "" : ",") + Fmt("{\"id\":\"%s\",\"x\":%.0f,\"y\":%.0f,\"on\":%s}", id, (a.x + b.x) / 2, (a.y + b.y) / 2, off || !seen ? "false" : "true");
+}
+#endif
 float Text(ImVec2 p, ui::Face f, ui::Weight w, float em, ImU32 col, const std::string& s, float wrap = 0)
 {
+#ifdef DOS_UITRACE
+	TraceText(p, s);
+#endif
 	g_dl->AddText(F(f, w), Px(f, em), p, col, s.c_str(), nullptr, wrap);
 	return TextSize(f, w, em, s, wrap).y;
 }
@@ -2367,6 +2401,9 @@ void HLine(float x0, float x1, float y, const char* key = "Line") { g_dl->AddLin
 
 bool Hit(const char* id, ImVec2 a, ImVec2 b, bool* hovered = nullptr)
 {
+#ifdef DOS_UITRACE
+	TraceHit(id, a, b);
+#endif
 	ImGui::SetCursorScreenPos(a);
 	bool c = ImGui::InvisibleButton(id, ImVec2(std::max(1.0f, b.x - a.x), std::max(1.0f, b.y - a.y)));
 	if (hovered) *hovered = ImGui::IsItemHovered();
@@ -2551,6 +2588,20 @@ void GoTab(Tab t)
 	if (t == Tab::Update && !CurrentLists().asked) StartUpdateCheck();
 	if (t == Tab::Undo) { g_undoAck = false; ReadUndoInfo(); }
 }
+/// "Domain OS 2.5.2 (stable)": what stands on this PC; "2.5.2 > 2.5.3 (test)" while another version is on its way.
+std::string VersionLine()
+{
+	const Lists L = CurrentLists();
+	const bool in = g_has && !g_installed.empty();
+	std::string to, ch;   // the version that is being loaded or installed
+	if (g_pkgRun) to = g_pkgTarget.version, ch = g_pkgTarget.channel;
+	else if (g_running || (g_tab == Tab::Setup && (g_page == Page::Install || g_page == Page::Halted || (g_autoInstall && g_page == Page::Checks)))) to = g_version, ch = LoadedChannel();
+	if (!to.empty() && in && to != g_installed) return Fmt("Domain OS %s > %s (%s)", g_installed.c_str(), to.c_str(), ChannelName(ch).c_str());
+	if (!to.empty()) return Fmt("Domain OS %s (%s)", to.c_str(), ChannelName(ch).c_str());
+	if (in) return Fmt("Domain OS %s (%s)", g_installed.c_str(), ChannelName(InstalledChannel(L)).c_str());
+	const Offer o = CurrentOffer();
+	return Fmt("Domain OS %s (%s)", o.version.c_str(), ChannelName(o.channel).c_str());
+}
 /// `left` is a sentence in the bottom bar; empty: the versions, for a report.
 void Frame(const Side&, const std::string&, const std::string&, const std::string& left = "", bool bar = true)
 {
@@ -2587,6 +2638,13 @@ void Frame(const Side&, const std::string&, const std::string&, const std::strin
 	bx -= S(44);
 	chrome::CapButton(g_hwnd, chrome::Cap::Minimize, ImVec2(bx, 0), "");
 	chrome::AddHit(ImRect(ImVec2(bx, 0), ImVec2(bx + S(44), top)));
+	{
+		// Always there, on every page: which Domain OS this is (owner 24.12.2026: an update to a test version ran from the
+		// download to the restart without naming it once; the Check tab, which opens after the restart, did not either).
+		const std::string v = VersionLine();
+		const float w = TextSize(ui::Face::Ui, ui::Weight::Normal, 14, v).x, vx = bx - S(16) - w;
+		if (vx > x) Text(ImVec2(vx, (top - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, kT2, v);
+	}
 	if (!bar) return;
 	HLine(0, g_L.W, g_L.foot);
 	// what Setup installs: the package of the channel when one is to be loaded, else the loaded payload
@@ -3269,6 +3327,7 @@ void PageInstall()
 	std::string meta = stage == "unpack" ? Tr("Распаковываем файлы.", "Unpacking the files.") : done == 0 ? Tr("Сначала сохраняем то, что есть сейчас.", "First we save what is there now.") : end || done == (int)g_order.size() ? Tr("Сверяем каждое изменение.", "Checking every change.")
 	                   : mins ? Fmt(Tr("Каждое изменение встаёт на своё место. Осталось около %d мин.", "Every change takes its place. About %d min left."), mins) : std::string(Tr("Каждое изменение встаёт на своё место.", "Every change takes its place."));
 	float bt;
+	meta = Fmt(Tr("Ставим Domain OS %s (%s). ", "Installing Domain OS %s (%s). "), g_version.c_str(), ChannelName(LoadedChannel()).c_str()) + meta;
 	float y = Header("", Fmt(Tr("%d из %d", "%d of %d"), done, (int)g_order.size()), meta, &bt);
 	const float x = g_L.c0.x + S(24), w = g_L.c1.x - x - S(24);
 	HLine(x, x + w, y);
@@ -3315,7 +3374,7 @@ void PageDone()
 	MarkState(0, true);
 	Frame(SetupSide(3), "", "");
 	float bt;
-	float y = Header("", Tr("Готово", "Done"), Fmt(Tr("%s за %d мин %d с, каждое сверено. Перезагрузите ПК, чтобы всё заработало.", "%s in %d min %d s, every one checked. Restart the PC to put it all to work."), Changes((int)g_order.size()).c_str(), secs / 60, secs % 60), &bt);
+	float y = Header("", Tr("Готово", "Done"), Fmt(Tr("Domain OS %s (%s) установлена. %s за %d мин %d с, каждое сверено. Перезагрузите ПК, чтобы всё заработало.", "Domain OS %s (%s) is installed. %s in %d min %d s, every one checked. Restart the PC to put it all to work."), g_version.c_str(), ChannelName(LoadedChannel()).c_str(), Changes((int)g_order.size()).c_str(), secs / 60, secs % 60), &bt);
 	float l, right = g_L.W - S(24);
 	if (Button("restart", right, bt, Tr("Перезагрузить", "Restart now"), true, true, &l)) Restart();
 	if (Button("later", l - S(10), bt, Tr("Позже", "Later"), false, true, &l)) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
@@ -3345,7 +3404,7 @@ void PageHalted()
 	MarkState(done, false);
 	bool edition = p.error.find("Test-Edition") != std::string::npos || p.status.find("edition") != std::string::npos;
 	float bt;
-	float y = Header(Tr("03 — установка", "03 — install"), edition ? Tr("Нужна Windows Pro", "Windows Pro is needed") : Tr("Остановлено", "Stopped"), Tr("Установка не закончена.", "The install did not finish."), &bt);
+	float y = Header(Tr("03 — установка", "03 — install"), edition ? Tr("Нужна Windows Pro", "Windows Pro is needed") : Tr("Остановлено", "Stopped"), Fmt(Tr("Установка Domain OS %s (%s) не закончена.", "The install of Domain OS %s (%s) did not finish."), g_version.c_str(), ChannelName(LoadedChannel()).c_str()), &bt);
 	float l, right = g_L.W - S(24);
 	if (Button("close", right, bt, Tr("Закрыть", "Close"), true, true, &l)) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
 	if (Button("log", l - S(10), bt, Tr("Открыть журнал", "Open the log"), false, true, &l)) OpenAsUser(SetupLog());
@@ -3416,6 +3475,7 @@ void PageAfter()
 	                                          : Fmt(Tr("идёт %d с · dism и sfc могут занять до 10 минут", "%d s · dism and sfc can take up to 10 minutes"), secs)
 	                           : rs.empty() ? std::string(Tr("Нажмите «Проверить», это около минуты.", "Press Check, it takes about a minute."))
 	                                        : Fmt(Tr("последняя проверка %s · проверено: %d", "last check %s · checked: %d"), g_checkWhen.c_str(), checked);
+	if (!g_installed.empty()) meta = Fmt("Domain OS %s (%s) · ", g_installed.c_str(), ChannelName(InstalledChannel(CurrentLists())).c_str()) + meta;
 	float y = Header("05 — check domain os", title, meta, &bt);
 	float l, right = g_L.W - S(24);
 	if (Button("run", right, bt, Tr("Проверить", "Check"), true, !running, &l)) StartAfter(true);
@@ -3592,11 +3652,12 @@ void PageUpdate()
 	{
 		const bool pkg = g_pkgRun;
 		const UpdateInfo& u = pkg ? g_pkgTarget : su;
+		const std::string name = pkg ? Fmt("Domain OS %s (%s)", u.version.c_str(), ChannelName(u.channel).c_str()) : "Domain OS Setup " + u.setupVer;
 		Frame(side, Tr("скачиваем", "downloading"), Tr("не выключайте пк", "keep the pc on"));
 		const double d = g_updDone;
 		const int st = g_updStage;
 		field::gathered = st ? 1 : (float)std::clamp(d, 0.0, 1.0);
-		float y = Header("", st ? "100%" : Fmt("%d%%", (int)(d * 100)), Fmt(Tr("%.0f из %.0f МБ · опции и точка отката прежние", "%.0f of %.0f MB · options and the saved state stay"), d * u.size / 1048576, u.size / 1048576), &bt, S(18));
+		float y = Header("", st ? "100%" : Fmt("%d%%", (int)(d * 100)), name + Fmt(Tr(" · %.0f из %.0f МБ · опции и точка отката прежние", " · %.0f of %.0f MB · options and the saved state stay"), d * u.size / 1048576, u.size / 1048576), &bt, S(18));
 		Bar(y, st ? 1 : d);
 		const char* t[3] = {Tr("Скачиваем", "Downloading"), Tr("Проверяем SHA-256", "Checking SHA-256"), pkg ? Tr("Ставим с вашими опциями", "Installing with your options") : Tr("Запускаем новую версию", "Starting the new version")};
 		std::vector<Item> v;
@@ -3970,8 +4031,28 @@ void Render()
 		n = 0, cost = 0, sec = e;
 	}
 #else
+#ifdef DOS_UITRACE
+	g_trT.clear(), g_trH.clear();
+#endif
 	Draw();
 	ImGui::Render();
+#ifdef DOS_UITRACE
+	{
+		static std::string last;
+		static unsigned n = 0;
+		const std::string now = Fmt("\"tab\":%d,\"page\":%d,\"busy\":%s,\"work\":%s,\"still\":%s,\"setup\":\"%s\",", (int)g_tab, (int)g_page, Busy() ? "true" : "false",
+		                            g_checking || g_updBusy || g_afterRunning || g_pageRun || g_zipRun || g_keyBusy ? "true" : "false", g_anim ? "false" : "true", kSetupVer.c_str()) +
+		                        "\"texts\":[" + g_trT + "],\"hits\":[" + g_trH + "]";
+		wchar_t f[MAX_PATH];
+		const DWORD k = GetEnvironmentVariableW(L"DOS_UITRACE", f, MAX_PATH);
+		if (now != last && k && k < MAX_PATH)
+		{
+			const std::string all = Fmt("{\"n\":%u,\"pid\":%lu,", ++n, (unsigned long)GetCurrentProcessId()) + now + "}";
+			const std::wstring t = std::wstring(f) + L".new";
+			if (WriteAll(t, all.data(), all.size()) && MoveFileExW(t.c_str(), f, MOVEFILE_REPLACE_EXISTING)) last = now;
+		}
+	}
+#endif
 #endif
 	const float clear[4] = {8 / 255.0f, 8 / 255.0f, 10 / 255.0f, 1.0f};
 	g_ctx->OMSetRenderTargets(1, &g_rtv, nullptr);
@@ -4217,7 +4298,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 		g_buildFrom = was, g_buildTo = now;
 	}
 	StartChecks();
-	if (g_afterMode && g_payloadError.empty()) { GoTab(Tab::Check); StartAfter(true); }   // after the install restart: once, by itself
+	if (g_afterMode && g_payloadError.empty())    // after the install restart: once, by itself
+	{
+		if (g_has) g_page = Page::Options;   // what the Options tab opens with (it showed the PC check until 2.0.3)
+		GoTab(Tab::Check);
+		StartAfter(true);
+	}
 	else if (g_has && !g_autoInstall)
 	{
 		g_page = Page::Options;
