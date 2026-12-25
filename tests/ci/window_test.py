@@ -17,6 +17,7 @@ Only the standard library is used.
 import argparse, ctypes, glob, http.server, json, os, shutil, struct, subprocess, sys, threading, time, winreg, zlib
 from ctypes import wintypes as w
 
+for _o in (sys.stdout, sys.stderr): _o.reconfigure(encoding='utf-8', errors='replace')
 if os.environ.get('GITHUB_ACTIONS') != 'true':
     sys.exit('Refused: this test installs and removes Domain OS. It runs only on a disposable GitHub Actions runner.')
 ap = argparse.ArgumentParser()
@@ -298,7 +299,7 @@ def run():
     for b, f in (('whatsnew', 'whats-new.html'), ('drivers', 'guide.html')): S.click(b); S.idle(4 * 60); check(os.path.exists(os.path.join(guide, f)), f'{f} is made'); S.front()
     if A.full: S.click('full'); S.idle(40 * 60); check(S.on(S.read(), 'full'), 'the full check ends'); shot('full-check')
 
-    step('5 changed options', (BASE, STAB)); tab('options'); S.idle(); S.click('p0'); s = S.read()
+    step('5 changed options', (BASE, STAB)); tab('options'); S.idle(); check(S.read()['page'] == 1, 'the Options tab opens the options'); S.click('p0'); s = S.read()
     t = next(h['id'] for h in s['hits'] if h['id'][0] == 't' and h['id'][1:].isdigit() and h['on'])
     S.click(t); S.click('skip'); time.sleep(0.8); s = S.read(); check(S.on(s, 'install') and S.on(s, 'reset'), 'a changed option can be applied or reverted'); shot('changed')
     S.click('reset'); time.sleep(0.5); check(not S.on(S.read(), 'install'), 'Revert leaves nothing to apply')

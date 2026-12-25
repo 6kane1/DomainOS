@@ -4298,7 +4298,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 		g_buildFrom = was, g_buildTo = now;
 	}
 	StartChecks();
-	if (g_afterMode && g_payloadError.empty()) { GoTab(Tab::Check); StartAfter(true); }   // after the install restart: once, by itself
+	if (g_afterMode && g_payloadError.empty())    // after the install restart: once, by itself
+	{
+		if (g_has) g_page = Page::Options;   // what the Options tab opens with (it showed the PC check until 2.0.3)
+		GoTab(Tab::Check);
+		StartAfter(true);
+	}
 	else if (g_has && !g_autoInstall)
 	{
 		g_page = Page::Options;
