@@ -1,9 +1,9 @@
 # setup/ - Domain OS Setup
 
 Domain OS Setup is the one way to install, check, update and undo Domain OS. One exe, `DomainOS-Setup.exe` (the file
-name carries no number), with the playbook inside. Setup has its own version, `setup/VERSION` (now 2.0.2, the final
+name carries no number), with the playbook inside. Setup has its own version, `setup/VERSION` (now 2.0.3, the final
 program, updated rarely); the Domain OS version inside is `<Version>` in `playbook/playbook.conf`. The window shows
-Setup's version at the top and `Domain OS <version> (<channel>)` at the bottom. User-facing description:
+`Domain OS <version> (<channel>)` in the title bar of every page and Setup's version in the bottom line. User-facing description:
 the [README](../README.md#domain-os-setup).
 
 The window has four sections:
@@ -61,3 +61,11 @@ theme and fonts). Wine has no PowerShell 5.1, so the install itself is tested on
 `.github/workflows/setup.yml` builds the exe and runs install, update and undo on a Windows runner
 (`tests/ci/RoundTrip.ps1 -Setup`). That exe is a test artifact; the released one is built and attested by `.github/workflows/setup-release.yml` with the attested Toolbox inside, and attests the package next to it. `tools/add-setup.py` puts a
 built exe into the stable or the sealed test update list, `tools/add-domainos.py` a package.
+
+## The window test
+
+`tests/ci/window_lab.py` builds this Setup with `DOS_UITRACE` (it writes the texts and controls of every frame to a file;
+the released program has none of it), a package and update lists signed with throwaway keys. `tests/ci/window_test.py`
+uses that program on a disposable Windows runner with the real mouse, in English and Russian: every section, a refused
+edition, a damaged download, Setup's own update, the test channel and back, Undo. Results and pictures: the workflow
+"Domain OS Setup", artifacts `window-en` and `window-ru`.
