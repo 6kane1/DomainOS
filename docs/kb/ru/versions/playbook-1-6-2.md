@@ -3,7 +3,7 @@ id: "playbook-1-6-2"
 title: "Плейбук 1.6.2"
 section: "versions"
 area: "playbook"
-order: 170
+order: 180
 summary: "Версии 1.5.7-1.6.0 выключали запуск гипервизора, если виртуализация в BIOS была выключена (если потом включить виртуализацию, целостность памяти и VBS молча не запустились бы)."
 sources: ["CHANGELOG.ru.md"]
 generated: true

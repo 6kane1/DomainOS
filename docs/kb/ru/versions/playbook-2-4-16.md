@@ -3,7 +3,7 @@ id: "playbook-2-4-16"
 title: "Плейбук 2.4.16"
 section: "versions"
 area: "playbook"
-order: 70
+order: 80
 summary: "Win32PrioritySeparation = 0x26 (решение владельца от 09.12.2026)."
 sources: ["CHANGELOG.ru.md"]
 generated: true
