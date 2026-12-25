@@ -3,7 +3,7 @@ id: "playbook-2-3-0"
 title: "Playbook 2.3.0"
 section: "versions"
 area: "playbook"
-order: 110
+order: 130
 summary: "The Microsoft Store stays even with the \"Maximum\" option."
 sources: ["CHANGELOG.md"]
 generated: true

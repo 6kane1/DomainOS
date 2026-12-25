@@ -3,7 +3,7 @@ id: "playbook-2-1-1"
 title: "Playbook 2.1.1"
 section: "versions"
 area: "playbook"
-order: 140
+order: 160
 summary: "Notifications off is off by default."
 sources: ["CHANGELOG.md"]
 generated: true

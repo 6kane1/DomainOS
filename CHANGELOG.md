@@ -30,6 +30,10 @@ What the [README](README.md) describes is the current behaviour. This file keeps
 
 ## Playbook
 
+### 2.5.17 (25.12.2026, test)
+- **Check, "Hardware and stability"**, four read-only checks more: live kernel dumps (a driver hung and was restarted without a blue screen), drive errors and resets (disk 7 / 11 / 51 / 153, storage driver 129, Ntfs 55 / 98 / 140), debugging modes left on (Driver Verifier, test signing, driver signature checks off, kernel debugging, safe mode), and the Diagnostic Policy Service: with it off Windows records no hardware errors (WHEA), so an empty log is no longer reported as "none".
+- What Domain OS changes in Windows is the same as in 2.5.16.
+
 ### 2.5.16 (24.12.2026, test)
 - **AI and Copilot out, always:** the apps Copilot, Microsoft 365 Copilot (`Microsoft.MicrosoftOfficeHub`) and AI Hub are removed whatever the options (before: only with "Remove preinstalled apps"). Policies: `AllowRecallEnablement` = 0, `LetAppsAccessSystemAIModels` = 2, Paint (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`), Notepad (`DisableAIFeatures`), `TurnOffWindowsCopilot`, `ShowCopilotButton` = 0; Edge: `NewTabPageBingChatEnabled`, `BuiltInAIAPIsEnabled`, `EdgeHistoryAISearchEnabled`, `AIGenThemesEnabled` = 0, `GenAILocalFoundationalModelSettings` = 1.
 - **Advertising off, always:** the values of ContentDeliveryManager no longer depend on the option "Remove preinstalled apps"; `SoftLandingEnabled` and `SubscribedContent-338388Enabled` (dropped in 2.3.0) are back, `SubscribedContent-338387Enabled` is new. Also `HideRecommendedPersonalizedSites`, `HideRecommendedSection`, `Start_TrackProgs` = 0, the toasts "Suggested" and "SmartOptOut", `DisableAccountNotifications`, `AdvertisingInfo\DisabledByGroupPolicy`, `DisableThirdPartySuggestions`, `DisableWidgetsOnLockScreen`; eight Edge policies (news feed, tiles, Rewards, default browser and PDF prompts, Acrobat, Insider, feedback).

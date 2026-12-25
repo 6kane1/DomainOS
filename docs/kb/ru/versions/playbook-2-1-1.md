@@ -3,7 +3,7 @@ id: "playbook-2-1-1"
 title: "Плейбук 2.1.1"
 section: "versions"
 area: "playbook"
-order: 140
+order: 160
 summary: "Уведомления выключены по умолчанию не отмечено."
 sources: ["CHANGELOG.ru.md"]
 generated: true

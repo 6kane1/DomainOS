@@ -3,9 +3,9 @@ id: "hardware-hardware-errors-whea"
 title: "Журнал аппаратных ошибок не читается"
 section: "check"
 area: "hardware-and-stability"
-order: 970
+order: 1040
 summary: "Чтение событий WHEA-Logger из журнала System не удалось (ошибка в поле found), поэтому аппаратные ошибки не проверены."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1174"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1234"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1174. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1234. Страница создана скриптом `tools/gen-kb.py`.

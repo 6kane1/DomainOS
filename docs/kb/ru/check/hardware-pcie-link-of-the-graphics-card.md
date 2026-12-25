@@ -3,9 +3,9 @@ id: "hardware-pcie-link-of-the-graphics-card"
 title: "Линия PCIe не читается"
 section: "check"
 area: "hardware-and-stability"
-order: 1020
+order: 1090
 summary: "Список видеоустройств или их PCI-свойства не прочитались (ошибка в поле found), поэтому линия PCIe видеокарты не проверена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1233"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1293"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1233. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1293. Страница создана скриптом `tools/gen-kb.py`.

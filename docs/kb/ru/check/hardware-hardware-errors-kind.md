@@ -3,9 +3,9 @@ id: "hardware-hardware-errors-kind"
 title: "Аппаратные ошибки (исправленные)"
 section: "check"
 area: "hardware-and-stability"
-order: 960
+order: 1030
 summary: "WHEA-Logger в журнале System за последние 7 дней сообщает об исправленных или нефатальных аппаратных ошибках: ID 19 (machine check процессора), 17 (линия PCI Express), 47 (память) или другое событие WHEA."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1172"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1232"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ ID 19: Процессор сообщает о собственных ошибк�
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1172. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1232. Страница создана скриптом `tools/gen-kb.py`.

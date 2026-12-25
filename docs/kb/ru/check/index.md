@@ -106,6 +106,13 @@ generated: true
 | Состояние Windows | [Неожиданные выключения за 7 дней](kb:check/health-unexpected-shutdowns-7-days) | WARN |
 | Состояние Windows | [История выключений не читается](kb:check/health-shutdown-history) | WARN |
 | Состояние Windows | [Журналы событий не читаются](kb:check/health-event-logs) | WARN |
+| Железо и стабильность | [Зависания без синего экрана (живые дампы)](kb:check/hardware-hangs-without-a-blue-screen-live-dumps-7-days) | WARN |
+| Железо и стабильность | [Живые дампы не читаются](kb:check/hardware-live-dumps) | WARN |
+| Железо и стабильность | [Ошибки и сбросы дисков](kb:check/hardware-drive-errors-and-resets-7-days) | WARN |
+| Железо и стабильность | [Ошибки дисков не читаются](kb:check/hardware-drive-errors) | WARN |
+| Железо и стабильность | [Включены отладочные режимы](kb:check/hardware-debugging-modes-left-on) | WARN |
+| Железо и стабильность | [Отладочные режимы не читаются](kb:check/hardware-debugging-modes) | WARN |
+| Железо и стабильность | [Служба политики диагностики выключена](kb:check/hardware-diagnostic-policy-service-dps) | WARN |
 | Железо и стабильность | [Фатальные аппаратные ошибки](kb:check/hardware-fatal-hardware-errors-kind) | FAIL |
 | Железо и стабильность | [Аппаратные ошибки (исправленные)](kb:check/hardware-hardware-errors-kind) | WARN |
 | Железо и стабильность | [Журнал аппаратных ошибок не читается](kb:check/hardware-hardware-errors-whea) | WARN |

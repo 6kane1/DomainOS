@@ -3,9 +3,9 @@ id: "hardware-laptop-power-mode"
 title: "Ноутбук в режиме энергосбережения"
 section: "check"
 area: "hardware-and-stability"
-order: 1090
+order: 1160
 summary: "Проверяется только при наличии батареи."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1407"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1467"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1407. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1467. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 930
 summary: "Чтение журнала System на синие экраны и неожиданные выключения не удалось (ошибка в поле found), эта часть не проверена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1065"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1066"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1065. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1066. Страница создана скриптом `tools/gen-kb.py`.

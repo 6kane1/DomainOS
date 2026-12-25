@@ -3,7 +3,7 @@ id: "playbook-2-5-2"
 title: "Changes of Windows (15.12.2026)"
 section: "versions"
 area: "playbook"
-order: 50
+order: 70
 summary: "Domain OS Setup is the only way to install, check, update and undo."
 sources: ["CHANGELOG.md"]
 generated: true

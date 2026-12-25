@@ -3,9 +3,9 @@ id: "dos-expected-json-belongs-to-this-playbook"
 title: "expected.json от другой версии плейбука"
 section: "check"
 area: "domain-os"
-order: 1120
+order: 1190
 summary: "Только в проверке в конце установки."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1467"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1527"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1467. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1527. Страница создана скриптом `tools/gen-kb.py`.

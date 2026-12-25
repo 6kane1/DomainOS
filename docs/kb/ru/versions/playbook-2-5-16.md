@@ -3,7 +3,7 @@ id: "playbook-2-5-16"
 title: "Изменения Windows (24.12.2026, тест)"
 section: "versions"
 area: "playbook"
-order: 40
+order: 60
 summary: "ИИ и Copilot убраны, всегда: приложения Copilot, Microsoft 365 Copilot (Microsoft.MicrosoftOfficeHub) и AI Hub удаляются при любых опциях (раньше только с «Убрать предустановленные приложения»)."
 sources: ["CHANGELOG.ru.md"]
 generated: true

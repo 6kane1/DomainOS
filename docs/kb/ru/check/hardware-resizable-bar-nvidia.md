@@ -3,9 +3,9 @@ id: "hardware-resizable-bar-nvidia"
 title: "Resizable BAR выключен (NVIDIA)"
 section: "check"
 area: "hardware-and-stability"
-order: 1030
+order: 1100
 summary: "nvidia-smi -q -d MEMORY показывает размер BAR1 намного меньше объёма видеопамяти (с включённым Resizable BAR BAR1 покрывает всю видеопамять, без него 256 МБ)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1248"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1308"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ nvidia-smi -q -d MEMORY показывает размер BAR1 намного м
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1248. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1308. Страница создана скриптом `tools/gen-kb.py`.

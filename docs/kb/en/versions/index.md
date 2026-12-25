@@ -16,6 +16,7 @@ What earlier versions did and when it changed. The current behaviour is in the r
 | [24.12.2026](kb:versions/setup-2-0-2) | Domain OS Setup | First public version of the new Setup. |
 | [21.12.2026](kb:versions/setup-2-0-1) | Domain OS Setup | New window. |
 | [17.12.2026](kb:versions/setup-2-0-0) | Domain OS Setup | Domain OS comes as packages. |
+| [25.12.2026](kb:versions/playbook-2-5-17) | Changes of Windows | Check, "Hardware and stability", four read-only checks more: live kernel dumps (a driver hung and was restarted without a blue screen), drive errors and resets (disk 7 / 11 / 51 / 153, storage driver 129, Ntfs 55 / 98... |
 | [24.12.2026](kb:versions/playbook-2-5-16) | Changes of Windows | AI and Copilot out, always: the apps Copilot, Microsoft 365 Copilot (Microsoft.MicrosoftOfficeHub) and AI Hub are removed whatever the options (before: only with "Remove preinstalled apps"). |
 | [15.12.2026](kb:versions/playbook-2-5-2) | Changes of Windows | Domain OS Setup is the only way to install, check, update and undo. |
 | [2.5.1](kb:versions/playbook-2-5-1) | Playbook | Quick Assist is removed always, whatever the options; Undo lists it for the Store. |

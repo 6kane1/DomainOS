@@ -150,6 +150,50 @@ Describe 'Check Domain OS' {
     }
 
     Context 'hardware and events' {
+        BeforeEach { $global:DosServices['DPS'] = 'Running' }
+        It 'WHEA: with the Diagnostic Policy Service off an empty log is not "fine"' {
+            foreach ($state in 'Stopped', '') {
+                if ($state) { $global:DosServices['DPS'] = $state } else { $global:DosServices.Remove('DPS') }
+                $r = Invoke-Check { Test-Hardware }
+                (Find $r 'Diagnostic Policy Service*').Status | Should -Be 'WARN'
+                (Find $r 'Hardware errors (WHEA, 7 days)').Count | Should -Be 0
+            }
+            $global:DosEvents = @((New-Event 19 'Microsoft-Windows-WHEA-Logger' (Get-Date) @{ ApicId = 6 }))
+            (Find (Invoke-Check { Test-Hardware }) 'Hardware errors: CPU*').Status | Should -Be 'WARN' -Because 'what was recorded before still counts'
+        }
+        It 'live dumps: new = WARN by component, old = INFO, none or no folder = PASS' {
+            $saved = $env:SystemRoot
+            try {
+                $env:SystemRoot = Join-Path $script:sb.Data 'Win'
+                (Find (Invoke-Check { Test-StabilityTraces }) 'Hangs without*').Status | Should -Be 'PASS'
+                $d = Join-Path $env:SystemRoot 'LiveKernelReports'; New-Item -ItemType Directory -Force -Path (Join-Path $d 'WATCHDOG'), (Join-Path $d 'USBHUB3') | Out-Null
+                foreach ($f in 'WATCHDOG/WATCHDOG-20261225-1010.dmp', 'WATCHDOG/WATCHDOG-20261225-1012.dmp', 'USBHUB3/USBHUB3-20260101-1010.dmp', 'NDIS-20261225-1010.dmp') { Set-Content -LiteralPath (Join-Path $d $f) -Value 'x' }
+                (Get-Item -LiteralPath (Join-Path $d 'USBHUB3/USBHUB3-20260101-1010.dmp')).LastWriteTime = (Get-Date).AddDays(-60)
+                $r = Invoke-Check { Test-StabilityTraces }
+                $x = Find $r 'Hangs without*'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match '2 x WATCHDOG, last \d{4}'; $x.Actual | Should -Match '1 x NDIS'; $x.Actual | Should -Not -Match 'USBHUB3'
+                $x = Find $r 'Older live dumps'; $x.Status | Should -Be 'INFO'; $x.Actual | Should -Match '1 x USBHUB3'
+            } finally { $env:SystemRoot = $saved }
+        }
+        It 'drives: errors, resets and Ntfs count; 129 of the time service and 153 of the graphics driver do not' {
+            $now = Get-Date
+            $global:DosEvents = @((New-Event 129 'Microsoft-Windows-Time-Service' $now), (New-Event 153 'nvlddmkm' $now), (New-Event 11 'nvlddmkm' $now))
+            (Find (Invoke-Check { Test-StabilityTraces }) 'Drive errors*').Status | Should -Be 'PASS'
+            $global:DosEvents = @((New-Event 129 'stornvme' $now), (New-Event 129 'storahci' $now), (New-Event 153 'disk' $now), (New-Event 140 'Microsoft-Windows-Ntfs' $now), (New-Event 55 'Ntfs' $now))
+            $x = Find (Invoke-Check { Test-StabilityTraces }) 'Drive errors*'; $x.Status | Should -Be 'WARN'
+            foreach ($w in 'stornvme 129', 'storahci 129', 'disk 153', 'Microsoft-Windows-Ntfs 140', 'Ntfs 55') { $x.Actual | Should -Match "1 x $w" }
+            $global:DosEventError = 'Access is denied'
+            $x = Find (Invoke-Check { Test-StabilityTraces }) 'Drive errors'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match 'cannot be read'
+        }
+        It 'debugging modes: every one is named with its way back; NODEBUG and an empty VerifyDrivers are fine' {
+            $c = 'HKLM\SYSTEM\CurrentControlSet\Control'; $mm = "$c\Session Manager\Memory Management"
+            (Find (Invoke-Check { Test-StabilityTraces }) 'Debugging modes*').Status | Should -Be 'SKIP'
+            Set-DosRegValue $c 'SystemStartOptions' 'String' ' NOEXECUTE=OPTIN  NODEBUG  NOVGA'; Set-DosRegValue $mm 'VerifyDrivers' 'String' ''
+            (Find (Invoke-Check { Test-StabilityTraces }) 'Debugging modes*').Status | Should -Be 'PASS'
+            Set-DosRegValue $c 'SystemStartOptions' 'String' ' TESTSIGNING  DISABLE_INTEGRITY_CHECKS  NOEXECUTE=OPTIN  SAFEBOOT:MINIMAL  DEBUG=NET'; Set-DosRegValue $mm 'VerifyDrivers' 'String' 'nvlddmkm.sys'
+            $x = Find (Invoke-Check { Test-StabilityTraces }) 'Debugging modes*'; $x.Status | Should -Be 'WARN'
+            $x.Actual | Should -Be 'Driver Verifier (nvlddmkm.sys), safe mode, test signing, driver signature checks off, kernel debugging'
+            foreach ($w in 'verifier /reset', 'testsigning off', 'nointegritychecks off', 'debug off', 'safeboot') { $x.Advice | Should -Match ([regex]::Escape($w)) }
+        }
         It 'WHEA: corrected processor errors = WARN with the processor number, fatal = FAIL, none = PASS, log not readable = said' {
             $now = Get-Date
             (Find (Invoke-Check { Test-Hardware }) 'Hardware errors (WHEA, 7 days)').Status | Should -Be 'PASS'

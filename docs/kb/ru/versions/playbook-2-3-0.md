@@ -3,7 +3,7 @@ id: "playbook-2-3-0"
 title: "Плейбук 2.3.0"
 section: "versions"
 area: "playbook"
-order: 110
+order: 130
 summary: "Microsoft Store остаётся даже с опцией «Maximum»."
 sources: ["CHANGELOG.ru.md"]
 generated: true

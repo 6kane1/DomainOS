@@ -30,6 +30,10 @@
 
 ## Плейбук
 
+### 2.5.17 (25.12.2026, тест)
+- **Проверка, «Железо и стабильность»**, ещё четыре проверки, только чтение: живые дампы ядра (драйвер завис и был перезапущен без синего экрана), ошибки и сбросы дисков (disk 7 / 11 / 51 / 153, 129 драйвера накопителя, Ntfs 55 / 98 / 140), забытые отладочные режимы (Driver Verifier, тестовые подписи, отключённая проверка подписей драйверов, отладка ядра, безопасный режим) и служба политики диагностики (DPS): без неё Windows не записывает аппаратные ошибки (WHEA), поэтому пустой журнал больше не считается за «ошибок нет».
+- То, что Domain OS меняет в Windows, такое же, как в 2.5.16.
+
 ### 2.5.16 (24.12.2026, тест)
 - **ИИ и Copilot убраны, всегда:** приложения Copilot, Microsoft 365 Copilot (`Microsoft.MicrosoftOfficeHub`) и AI Hub удаляются при любых опциях (раньше только с «Убрать предустановленные приложения»). Политики: `AllowRecallEnablement` = 0, `LetAppsAccessSystemAIModels` = 2, Paint (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`), Блокнот (`DisableAIFeatures`), `TurnOffWindowsCopilot`, `ShowCopilotButton` = 0; Edge: `NewTabPageBingChatEnabled`, `BuiltInAIAPIsEnabled`, `EdgeHistoryAISearchEnabled`, `AIGenThemesEnabled` = 0, `GenAILocalFoundationalModelSettings` = 1.
 - **Реклама отключена всегда:** значения ContentDeliveryManager больше не зависят от опции «Убрать предустановленные приложения»; `SoftLandingEnabled` и `SubscribedContent-338388Enabled` (выпали в 2.3.0) вернулись, `SubscribedContent-338387Enabled` новое. Ещё `HideRecommendedPersonalizedSites`, `HideRecommendedSection`, `Start_TrackProgs` = 0, уведомления «Рекомендуемое» и «SmartOptOut», `DisableAccountNotifications`, `AdvertisingInfo\DisabledByGroupPolicy`, `DisableThirdPartySuggestions`, `DisableWidgetsOnLockScreen`; восемь политик Edge (лента новостей, плитки, Rewards, просьбы стать браузером и просмотрщиком PDF по умолчанию, Acrobat, Insider, отзывы).

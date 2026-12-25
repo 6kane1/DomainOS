@@ -3,7 +3,7 @@ id: "playbook-2-3-2"
 title: "Плейбук 2.3.2"
 section: "versions"
 area: "playbook"
-order: 100
+order: 120
 summary: "Плейбук ставит нативный Toolbox (один exe около 8 МБ, ничего устанавливать не нужно; настройки и данные прежнего Toolbox сохраняются)."
 sources: ["CHANGELOG.ru.md"]
 generated: true

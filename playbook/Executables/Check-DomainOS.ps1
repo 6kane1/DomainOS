@@ -1044,8 +1044,9 @@ function Test-WindowsHealth {
         else { Add-Result 'PASS' $area "Free space on $($env:SystemDrive)" 'at least 20 GB' $txt }
     } catch { Add-Result 'WARN' $area 'Free space' '' "cannot be read: $($_.Exception.Message)" }
 
-    # Unexpected shutdowns and blue screens (7 days). Event 1001 is written by error reporting, which Domain OS switches off;
-    # Kernel-Power 41 carries the stop code too (BugcheckCode, 0 = the power went or the PC was reset).
+    # Unexpected shutdowns and blue screens (7 days). Event 1001 comes at the next start from wininit > WerFault, without the
+    # WerSvc service and before the policy that switches error reporting off is read, so it works with Domain OS too.
+    # Kernel-Power 41 carries the stop code as well (BugcheckCode, 0 = the power went or the PC was reset).
     try {
         $ev = @(Get-Events @{ LogName = 'System'; Id = 41, 6008, 1001; StartTime = (Get-Date).AddDays(-7) } | Where-Object {
             ($_.Id -eq 41 -and $_.ProviderName -eq 'Microsoft-Windows-Kernel-Power') -or ($_.Id -eq 6008 -and $_.ProviderName -eq 'EventLog') -or ($_.Id -eq 1001 -and $_.ProviderName -match 'WER-SystemErrorReporting|BugCheck') })
@@ -1128,6 +1129,61 @@ function Get-DomainOSMemoryChannel($Module) {
     return ''
 }
 
+# ---- Traces of instability (interactive only; since 2.5.17) --------------------------------------------------------------
+# What Windows records without a blue screen: live kernel dumps, drive errors and resets; and debugging modes somebody left
+# on. Read-only, each part on its own, never FAIL. Shown under "Hardware and stability".
+function Test-StabilityTraces {
+    $area = 'Hardware and stability'
+    $since = (Get-Date).AddDays(-7)
+
+    # 1. Live kernel dumps: a part of the graphics card hung and was reset (0x141), the whole card (0x117), a USB or network
+    # driver hung. Windows goes on, and such resets do not count towards the limit that ends in a blue screen (5 in 60 s).
+    # A folder without files proves little: Windows may remove the small dumps at a restart.
+    try {
+        $root = Join-Path $env:SystemRoot 'LiveKernelReports'
+        $all = @(); if (Test-Path -LiteralPath $root) { $all = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.dmp' -ErrorAction Stop) }
+        $new = @($all | Where-Object { $_.LastWriteTime -ge $since }); $old = @($all | Where-Object { $_.LastWriteTime -lt $since })
+        $list = { param($files) (@($files | Group-Object { if ($_.Directory.FullName.TrimEnd('\', '/') -eq $root.TrimEnd('\', '/')) { ($_.BaseName -split '-')[0] } else { $_.Directory.Name } } | Sort-Object Count -Descending | ForEach-Object {
+            "$($_.Count) x $($_.Name), last $(($_.Group | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime.ToString('yyyy-MM-dd HH:mm'))" }) -join '; ') }
+        if ($new.Count) { Add-Result 'WARN' $area 'Hangs without a blue screen (live dumps, 7 days)' 'none' (& $list $new) '' 'A driver hung and Windows restarted it without a blue screen. WATCHDOG is mostly the graphics card: an unstable overclock or undervolt, heat, or a damaged driver install. Go back to stock clocks and check again in a few days; if new ones come, reinstall the driver from the maker''s site.' }
+        else { Add-Result 'PASS' $area 'Hangs without a blue screen (live dumps, 7 days)' 'none' 'none kept (Windows may remove them at a restart)' }
+        if ($old.Count) { Add-Result 'INFO' $area 'Older live dumps' '' (& $list $old) }
+    } catch { Add-Result 'WARN' $area 'Live dumps' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 2. Drives: disk 7 / 11 / 51 / 153 (bad block, controller error, paging error, retried request), 129 of the storage
+    # driver (the device was reset; other sources use 129 too, for example the time service), Ntfs 55 / 98 / 140 (98 is also
+    # written as "the volume is healthy", so only warnings and errors count).
+    try {
+        $ev = @(Get-Events @{ LogName = 'System'; StartTime = $since; Level = 1, 2, 3; Id = 7, 11, 51, 153, 129, 55, 98, 140 } | Where-Object {
+            ($_.ProviderName -eq 'disk' -and @(7, 11, 51, 153) -contains $_.Id) -or
+            ($_.Id -eq 129 -and $_.ProviderName -notlike 'Microsoft-Windows-*' -and $_.ProviderName -match 'stor|nvme|ahci|raid|scsi|vmd') -or
+            ($_.ProviderName -match '^(Microsoft-Windows-)?Ntfs$' -and @(55, 98, 140) -contains $_.Id) })
+        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Drive errors and resets (7 days)' 'none' 'none' }
+        else {
+            $last = ($ev | Sort-Object TimeCreated -Descending | Select-Object -First 1).TimeCreated.ToString('yyyy-MM-dd HH:mm')
+            $src = (($ev | Group-Object { "$($_.ProviderName) $($_.Id)" } | Sort-Object Count -Descending | ForEach-Object { "$($_.Count) x $($_.Name)" }) -join ', ')
+            Add-Result 'WARN' $area 'Drive errors and resets (7 days)' 'none' "$src, last $last" '' 'A drive answered with an error or had to be reset: this shows as freezes of a second or longer. Copy important files first. Then check the cable or reseat the NVMe drive, update its firmware and look at its health in the maker''s tool. A USB stick or an external drive pulled out while in use writes such events too: Event Viewer > System names the drive.'
+        }
+    } catch { Add-Result 'WARN' $area 'Drive errors' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 3. Debugging modes left on. The options of this start are read from the registry: the words there are the same in every
+    # language, bcdedit translates its "Yes".
+    try {
+        $on = @(); $fix = @()
+        $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' 'VerifyDrivers'
+        if ($r.Exists -and ([string]$r.Data).Trim()) { $on += "Driver Verifier ($(([string]$r.Data).Trim()))"; $fix += 'verifier /reset' }
+        $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Control' 'SystemStartOptions'
+        $o = ' ' + [string]$r.Data + ' '
+        if ($o -match '\s/?SAFEBOOT:') { $on += 'safe mode'; $fix += 'bcdedit /deletevalue {current} safeboot (only if Windows starts in safe mode every time)' }
+        if ($o -match '\s/?TESTSIGNING\s') { $on += 'test signing'; $fix += 'bcdedit /set testsigning off' }
+        if ($o -match '\s/?DISABLE_INTEGRITY_CHECKS\s') { $on += 'driver signature checks off'; $fix += 'bcdedit /set nointegritychecks off' }
+        if ($o -match '\s/?DEBUG(=\S*)?\s') { $on += 'kernel debugging'; $fix += 'bcdedit /debug off' }
+        if ($on.Count) { Add-Result 'WARN' $area 'Debugging modes left on' 'none' ($on -join ', ') '' ('These modes are for driver developers: they slow Windows down or let unsigned drivers in, and anti-cheats refuse some of them. If you do not need them, as administrator: ' + ($fix -join '; ') + '. Then restart.') }
+        elseif ($r.Exists) { Add-Result 'PASS' $area 'Debugging modes left on' 'none' 'none' }
+        else { Add-Result 'SKIP' $area 'Debugging modes left on' '' 'Windows does not show the options of this start' }
+    } catch { Add-Result 'WARN' $area 'Debugging modes' '' "cannot be read: $($_.Exception.Message)" }
+}
+
 # ---- Hardware and stability (interactive only; written for 2.3.6-2.3.9, part of the check since 2.5.11) -----------------
 # Things Domain OS does not set but that decide how a game runs: hardware errors, graphics driver errors and resets, the
 # graphics card's PCIe link, Resizable BAR, memory speed and channels, hardware GPU scheduling, Wi-Fi, the monitor on the
@@ -1152,7 +1208,11 @@ function Test-Hardware {
     # the source also writes information events.
     try {
         $ev = @(Get-Events @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WHEA-Logger'; Level = 1, 2, 3; StartTime = $since })
-        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Hardware errors (WHEA, 7 days)' 'none' 'none' }
+        # These events are written by a module of the Diagnostic Policy Service (whealogr.dll), not by the kernel: with the
+        # service off the log stays empty whatever the hardware does. Domain OS leaves the service alone.
+        $dps = try { [string](Get-Service -Name 'DPS' -ErrorAction Stop).Status } catch { 'not found' }
+        if ($dps -ne 'Running') { Add-Result 'WARN' $area 'Diagnostic Policy Service (DPS)' 'Running' $dps '' 'This service writes the hardware errors (WHEA) into the log: while it is off, new errors are not recorded and an empty log says nothing. Another tweak tool usually switched it off. Put back (as administrator): sc config DPS start= auto, then restart.' }
+        elseif ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Hardware errors (WHEA, 7 days)' 'none' 'none' }
         foreach ($g in @($ev | Group-Object Id | Sort-Object Count -Descending)) {
             $id = [int]$g.Name
             $kind = Get-DomainOSWheaKind $id
@@ -1493,6 +1553,7 @@ if ($AfterInstall) {
     Test-Notes
     Write-Section 'Hardware and stability'
     Test-Hardware
+    Test-StabilityTraces
     Write-Section 'Windows health'
     Test-WindowsHealth
 }

@@ -3,9 +3,9 @@ id: "dos-expected-json-matches-name"
 title: "Файл задач изменён после генерации expected.json"
 section: "check"
 area: "domain-os"
-order: 1130
+order: 1200
 summary: "Только в проверке в конце установки."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1472"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1532"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1472. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1532. Страница создана скриптом `tools/gen-kb.py`.

@@ -3,7 +3,7 @@ id: "playbook-2-1-0"
 title: "Плейбук 2.1.0"
 section: "versions"
 area: "playbook"
-order: 150
+order: 170
 summary: "Windows 11 25H2 и 26H2."
 sources: ["CHANGELOG.ru.md"]
 generated: true

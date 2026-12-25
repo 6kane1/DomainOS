@@ -3,9 +3,9 @@ id: "dos-signed-in-user-registry"
 title: "Реестр вошедшего пользователя не найден"
 section: "check"
 area: "domain-os"
-order: 1150
+order: 1220
 summary: "Только в проверке в конце установки."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1476"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1536"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1476. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1536. Страница создана скриптом `tools/gen-kb.py`.

@@ -3,9 +3,9 @@ id: "hardware-pcie-link-name"
 title: "Видеокарта на меньшем числе линий PCIe"
 section: "check"
 area: "hardware-and-stability"
-order: 1010
+order: 1080
 summary: "Для карт без nvidia-smi проверка читает свойства PCI-устройства (текущую и максимальную ширину и скорость линии)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1230"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1290"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1230. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1290. Страница создана скриптом `tools/gen-kb.py`.
