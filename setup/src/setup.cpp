@@ -2595,7 +2595,7 @@ std::string VersionLine()
 	const bool in = g_has && !g_installed.empty();
 	std::string to, ch;   // the version that is being loaded or installed
 	if (g_pkgRun) to = g_pkgTarget.version, ch = g_pkgTarget.channel;
-	else if (g_running || (g_tab == Tab::Setup && (g_page == Page::Install || g_page == Page::Halted))) to = g_version, ch = LoadedChannel();
+	else if (g_running || (g_tab == Tab::Setup && (g_page == Page::Install || g_page == Page::Halted || (g_autoInstall && g_page == Page::Checks)))) to = g_version, ch = LoadedChannel();
 	if (!to.empty() && in && to != g_installed) return Fmt("Domain OS %s > %s (%s)", g_installed.c_str(), to.c_str(), ChannelName(ch).c_str());
 	if (!to.empty()) return Fmt("Domain OS %s (%s)", to.c_str(), ChannelName(ch).c_str());
 	if (in) return Fmt("Domain OS %s (%s)", g_installed.c_str(), ChannelName(InstalledChannel(L)).c_str());
