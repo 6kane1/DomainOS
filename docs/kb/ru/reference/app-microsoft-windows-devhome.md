@@ -3,9 +3,9 @@ id: "app-microsoft-windows-devhome"
 title: "Приложение Microsoft.Windows.DevHome"
 section: "reference"
 area: "apps"
-order: 100
+order: 90
 summary: "Базовый список: ничего из этого не нужно играм, драйверам и античитам."
-sources: ["playbook/Configuration/Tasks/apps.yml:15", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:14", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:15](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L15) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:14](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L14) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 15. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 14. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

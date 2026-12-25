@@ -3,7 +3,7 @@ id: "setup-2-0-2"
 title: "Domain OS Setup (24.12.2026)"
 section: "versions"
 area: "setup"
-order: 10
+order: 20
 summary: "First public version of the new Setup."
 sources: ["CHANGELOG.md"]
 generated: true

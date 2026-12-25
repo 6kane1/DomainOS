@@ -3,9 +3,9 @@ id: "task-marebackup"
 title: "Задача MareBackup"
 section: "reference"
 area: "privacy"
-order: 340
+order: 460
 summary: "Та же программа сбора (CompatTelRunner.exe), которую запускает вторая задача."
-sources: ["playbook/Configuration/Tasks/privacy.yml:68", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:83", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| отключить | всегда | все | [privacy.yml:68](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L68) |
+| отключить | всегда | все | [privacy.yml:83](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L83) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 68. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 83. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

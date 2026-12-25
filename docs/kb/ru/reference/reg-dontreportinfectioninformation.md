@@ -3,9 +3,9 @@ id: "reg-dontreportinfectioninformation"
 title: "DontReportInfectionInformation (MRT)"
 section: "reference"
 area: "privacy"
-order: 120
+order: 130
 summary: "Политики для программы улучшения качества ПО (CEIP), средства записи действий, отчётов об ошибках Windows и отчётов о заражениях от средства удаления вредоносных программ (MRT)."
-sources: ["playbook/Configuration/Tasks/privacy.yml:31", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:32", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:31](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L31) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:32](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L32) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 31. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 32. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

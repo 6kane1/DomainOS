@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 350
 summary: "Установка создала задачу Weekly upkeep или Keep after updates (её метка upkeep.flag / keep.flag лежит в Undo), но задачи нет или она отключена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:660", "playbook/Executables/Check-DomainOS.ps1:661"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:661", "playbook/Executables/Check-DomainOS.ps1:662"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 660, 661. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 661, 662. Страница создана скриптом `tools/gen-kb.py`.

@@ -106,6 +106,13 @@ generated: true
 | Состояние Windows | [Неожиданные выключения за 7 дней](kb:check/health-unexpected-shutdowns-7-days) | WARN |
 | Состояние Windows | [История выключений не читается](kb:check/health-shutdown-history) | WARN |
 | Состояние Windows | [Журналы событий не читаются](kb:check/health-event-logs) | WARN |
+| Железо и стабильность | [Зависания без синего экрана (живые дампы)](kb:check/hardware-hangs-without-a-blue-screen-live-dumps-7-days) | WARN |
+| Железо и стабильность | [Живые дампы не читаются](kb:check/hardware-live-dumps) | WARN |
+| Железо и стабильность | [Ошибки и сбросы дисков](kb:check/hardware-drive-errors-and-resets-7-days) | WARN |
+| Железо и стабильность | [Ошибки дисков не читаются](kb:check/hardware-drive-errors) | WARN |
+| Железо и стабильность | [Включены отладочные режимы](kb:check/hardware-debugging-modes-left-on) | WARN |
+| Железо и стабильность | [Отладочные режимы не читаются](kb:check/hardware-debugging-modes) | WARN |
+| Железо и стабильность | [Служба политики диагностики выключена](kb:check/hardware-diagnostic-policy-service-dps) | WARN |
 | Железо и стабильность | [Фатальные аппаратные ошибки](kb:check/hardware-fatal-hardware-errors-kind) | FAIL |
 | Железо и стабильность | [Аппаратные ошибки (исправленные)](kb:check/hardware-hardware-errors-kind) | WARN |
 | Железо и стабильность | [Журнал аппаратных ошибок не читается](kb:check/hardware-hardware-errors-whea) | WARN |
@@ -115,9 +122,13 @@ generated: true
 | Железо и стабильность | [Видеокарта на меньшем числе линий PCIe](kb:check/hardware-pcie-link-name) | WARN |
 | Железо и стабильность | [Линия PCIe не читается](kb:check/hardware-pcie-link-of-the-graphics-card) | WARN |
 | Железо и стабильность | [Resizable BAR выключен (NVIDIA)](kb:check/hardware-resizable-bar-nvidia) | WARN |
+| Железо и стабильность | [Память в одном канале](kb:check/hardware-memory-channels) | WARN |
 | Железо и стабильность | [Память работает ниже номинала](kb:check/hardware-memory-speed) | WARN |
 | Железо и стабильность | [Сведения о памяти не читаются](kb:check/hardware-memory) | WARN |
 | Железо и стабильность | [Аппаратное планирование GPU поддерживается, но выключено](kb:check/hardware-hardware-accelerated-gpu-scheduling-name) | WARN |
+| Железо и стабильность | [Монитор на встроенной графике](kb:check/hardware-monitor-connection) | WARN |
+| Железо и стабильность | [Ноутбук в режиме энергосбережения](kb:check/hardware-laptop-power-mode) | WARN |
+| Железо и стабильность | [Процессор замедлен прошивкой](kb:check/hardware-processor-slowdowns-by-firmware-7-days) | WARN |
 | Domain OS | [Проверка запущена без прав администратора](kb:check/dos-administrator-rights) | FAIL |
 | Domain OS | [expected.json от другой версии плейбука](kb:check/dos-expected-json-belongs-to-this-playbook) | FAIL |
 | Domain OS | [Файл задач изменён после генерации expected.json](kb:check/dos-expected-json-matches-name) | FAIL |

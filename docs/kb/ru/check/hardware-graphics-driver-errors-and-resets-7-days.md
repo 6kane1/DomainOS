@@ -3,9 +3,9 @@ id: "hardware-graphics-driver-errors-and-resets-7-days"
 title: "Ошибки и сбросы драйвера видеокарты"
 section: "check"
 area: "hardware-and-stability"
-order: 980
+order: 1050
 summary: "В журнале System за последние 7 дней есть Display 4101 (Windows сбросила драйвер видеокарты) или события 13, 14, 153 драйвера NVIDIA, AMD или Intel."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1120"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1245"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1120. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1245. Страница создана скриптом `tools/gen-kb.py`.

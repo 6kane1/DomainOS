@@ -3,9 +3,9 @@ id: "reg-hklm-windowsai-disableclicktodo"
 title: "DisableClickToDo (WindowsAI)"
 section: "reference"
 area: "privacy"
-order: 520
+order: 670
 summary: "Click to Do (действия ИИ с тем, что на экране; читает экран в фоне) остаётся выключенным."
-sources: ["playbook/Configuration/Tasks/privacy.yml:99", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:117", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:99](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L99) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:117](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L117) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ Click to Do (действия ИИ с тем, что на экране; чита
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 99. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 117. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

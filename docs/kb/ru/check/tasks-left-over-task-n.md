@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 380
 summary: "В корне Планировщика заданий осталась одноразовая вспомогательная задача: Domain OS Undo (SYSTEM, one-shot), Domain OS start Explorer или Domain OS Start pins cleanup."
-sources: ["playbook/Executables/Check-DomainOS.ps1:680"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:681"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 680. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 681. Страница создана скриптом `tools/gen-kb.py`.

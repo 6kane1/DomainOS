@@ -3,9 +3,9 @@ id: "app-microsoft-copilot"
 title: "Приложение Microsoft.Copilot"
 section: "reference"
 area: "apps"
-order: 80
+order: 250
 summary: "Приложение Copilot."
-sources: ["playbook/Configuration/Tasks/apps.yml:13", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:35", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,17 +17,19 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:13](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L13) |
+| удалить для всех учётных записей и для новых | всегда | все | [apps.yml:35](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L35) |
 
 ## Зачем
 
-Базовый список: ничего из этого не нужно играм, драйверам и античитам.
+Copilot и витрина ИИ удаляются всегда, при любых опциях (с 2.5.16). Откат перечисляет их.
 
 Приложение Copilot.
 
+Раздел файла: Базовый список: ничего из этого не нужно играм, драйверам и античитам.
+
 ## Опция
 
-Опция `apps-basic` «Убрать предустановленные приложения» в Domain OS Setup (включена по умолчанию). Убирает рекламные и редко нужные приложения у всех пользователей и из образа для новых. Store, Xbox, Edge, Калькулятор и Блокнот остаются.
+Всегда: не опция, применяется при любом выборе.
 
 ## Как проверяется
 
@@ -35,8 +37,8 @@ generated: true
 
 ## Как вернуть
 
-Откат (раздел «Откат» в Domain OS Setup) не ставит удалённые приложения сам: он показывает их список, а вы ставите нужные из Microsoft Store (сам Store возвращается автоматически). Только эту опцию: снимите её в Domain OS Setup (раздел «Установка») и нажмите «Применить»; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).
+Откат (раздел «Откат» в Domain OS Setup) не ставит удалённые приложения сам: он показывает их список, а вы ставите нужные из Microsoft Store (сам Store возвращается автоматически).
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 13. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 35. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

@@ -5,7 +5,7 @@ section: "check"
 area: "security"
 order: 520
 summary: "Другого включённого антивируса нет, а Defender сообщает, что антивирус или защита в реальном времени выключены."
-sources: ["playbook/Executables/Check-DomainOS.ps1:799"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:800"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Domain OS оставляет Defender: его выключали только н
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 799. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 800. Страница создана скриптом `tools/gen-kb.py`.

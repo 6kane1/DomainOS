@@ -10,12 +10,10 @@ actions:
   - !appx: {name: 'Microsoft.MicrosoftSolitaireCollection*', type: family, option: 'apps-basic'}
   - !appx: {name: 'MSTeams*', type: family, option: 'apps-basic'}                             # Teams (starts with Windows)
   - !appx: {name: 'MicrosoftTeams*', type: family, option: 'apps-basic'}
-  - !appx: {name: 'Microsoft.Copilot*', type: family, option: 'apps-basic'}                   # Copilot app
   - !appx: {name: 'Microsoft.OutlookForWindows*', type: family, option: 'apps-basic'}         # new Outlook
   - !appx: {name: 'Microsoft.Windows.DevHome*', type: family, option: 'apps-basic'}
   - !appx: {name: 'Microsoft.WindowsFeedbackHub*', type: family, option: 'apps-basic'}
   - !appx: {name: 'Microsoft.GetHelp*', type: family, option: 'apps-basic'}
-  - !appx: {name: 'Microsoft.MicrosoftOfficeHub*', type: family, option: 'apps-basic'}        # "Microsoft 365" advertising hub
   - !appx: {name: 'Microsoft.PowerAutomateDesktop*', type: family, option: 'apps-basic'}
   - !appx: {name: 'Microsoft.Todos*', type: family, option: 'apps-basic'}
   - !appx: {name: 'Microsoft.ZuneVideo*', type: family, option: 'apps-basic'}                 # Films & TV
@@ -27,13 +25,16 @@ actions:
   - !appx: {name: 'MicrosoftWindows.Client.WebExperience*', type: family, option: 'apps-basic'} # Widgets
   - !appx: {name: 'Disney.37853FC22B2CE*', type: family, option: 'apps-basic'}                # sponsored stub
   - !appx: {name: '7EE7776C.LinkedInforWindows*', type: family, option: 'apps-basic'}         # sponsored stub
-  - !appx: {name: 'Microsoft.Windows.AIHub*', type: family, option: 'apps-basic'}             # AI Hub (25H2/26H2 Copilot+ feature showcase)
   - !appx: {name: 'Microsoft.PCManager*', type: family, option: 'apps-basic'}                 # PC Manager ("cleaner", runs in the background)
   - !appx: {name: 'Microsoft.MicrosoftPCManager*', type: family, option: 'apps-basic'}
   - !appx: {name: 'Microsoft.M365Companions*', type: family, option: 'apps-basic'}            # Microsoft 365 companions (People/Files/Calendar, start with Windows)
   # Quick Assist (remote help through a Microsoft account), since 2.5.7 removed always, whatever the options: scammers use
   # it to take over PCs. For every account and for new accounts; Undo lists it, it comes back from the Microsoft Store.
   - !appx: {name: 'MicrosoftCorporationII.QuickAssist*', type: family}
+  # Copilot and the AI showcase, since 2.5.16 removed always, whatever the options (owner 24.12.2026). Undo lists them.
+  - !appx: {name: 'Microsoft.Copilot*', type: family}                   # Copilot app
+  - !appx: {name: 'Microsoft.MicrosoftOfficeHub*', type: family}        # "Microsoft 365 Copilot" (the former Office hub)
+  - !appx: {name: 'Microsoft.Windows.AIHub*', type: family}             # AI Hub (25H2/26H2 Copilot+ feature showcase)
 
   # Removed apps stay removed after a feature update (for example 25H2 -> 26H2): Windows does not provision a package
   # again when its family is listed under Deprovisioned. Undo deletes these keys, so the Store can bring the apps back.
@@ -48,12 +49,12 @@ actions:
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MSTeams_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftTeams_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Copilot_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Copilot_8wekyb3d8bbwe', operation: add, errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.OutlookForWindows_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.DevHome_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.GetHelp_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe', operation: add, errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Todos_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.ZuneVideo_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
@@ -63,7 +64,7 @@ actions:
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Disney.37853FC22B2CE_6rarf9sa4v8jt', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\7EE7776C.LinkedInforWindows_w1wdnht996qgy', operation: add, option: 'apps-basic', errorAction: Log}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.AIHub_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.AIHub_8wekyb3d8bbwe', operation: add, errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.PCManager_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftPCManager_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.M365Companions_8wekyb3d8bbwe', operation: add, option: 'apps-basic', errorAction: Log}
@@ -75,26 +76,28 @@ actions:
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\DevHomeUpdate', option: 'apps-basic', errorAction: Log}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\OutlookUpdate', option: 'apps-basic', errorAction: Log}
 
-  # Windows installs "suggested" apps silently for every user: switched off.
+  # Advertising delivered by Windows (suggested apps, tips, offers in Start, Settings and on the lock screen): switched off
+  # always since 2.5.16; before that only together with the option that removes the apps. Three values no part of current
+  # Windows reads (SilentInstalledAppsEnabled, PreInstalledAppsEverEnabled, OemPreInstalledAppsEnabled) are gone.
   # Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2 in
   # 2.1.9: written, gone 30 s later): [check: warn] marks them, so the final check warns instead of stopping.
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SilentInstalledAppsEnabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'PreInstalledAppsEnabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'PreInstalledAppsEverEnabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'OemPreInstalledAppsEnabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'ContentDeliveryAllowed', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RotatingLockScreenEnabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RotatingLockScreenOverlayEnabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SystemPaneSuggestionsEnabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310093Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310094Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338382Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338389Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338393Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353694Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353696Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-88000325Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
-  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-88000326Enabled', data: '0', type: REG_DWORD, option: 'apps-basic', errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'PreInstalledAppsEnabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'ContentDeliveryAllowed', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RotatingLockScreenEnabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RotatingLockScreenOverlayEnabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SystemPaneSuggestionsEnabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310093Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310094Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338382Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338389Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338393Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353694Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353696Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-88000325Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-88000326Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SoftLandingEnabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338387Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338388Enabled', data: '0', type: REG_DWORD, errorAction: Log}   # [check: warn]
 
   # ---- OneDrive ---------------------------------------------------------------------------------------
   # Exit 1 (install stops) only when OneDrive's own uninstaller is there but cannot be started.

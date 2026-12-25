@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 400
 summary: "При установке была выбрана опция приложения Domain OS, но файла %ProgramFiles%\\Domain OS\\DomainScheduler.exe нет."
-sources: ["playbook/Executables/Check-DomainOS.ps1:694"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:695"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 694. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 695. Страница создана скриптом `tools/gen-kb.py`.

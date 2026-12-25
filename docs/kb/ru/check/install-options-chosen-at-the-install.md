@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 440
 summary: "Domain OS на ПК есть, но ключа HKLM\\SOFTWARE\\Domain OS\\Options нет."
-sources: ["playbook/Executables/Check-DomainOS.ps1:716"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:717"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Domain OS на ПК есть, но ключа HKLM\SOFTWARE\Domain OS\Options н
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 716. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 717. Страница создана скриптом `tools/gen-kb.py`.

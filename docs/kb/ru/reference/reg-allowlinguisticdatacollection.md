@@ -3,8 +3,8 @@ id: "reg-allowlinguisticdatacollection"
 title: "AllowLinguisticDataCollection (TextInput)"
 section: "reference"
 area: "privacy"
-order: 140
-summary: "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются."
+order: 150
+summary: "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено."
 sources: ["playbook/Configuration/Tasks/privacy.yml:35", "playbook/Executables/expected.json"]
 generated: true
 ---
@@ -21,7 +21,7 @@ generated: true
 
 ## Зачем
 
-Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются.
+Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено.
 
 ## Опция
 

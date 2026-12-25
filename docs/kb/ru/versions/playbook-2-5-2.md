@@ -3,7 +3,7 @@ id: "playbook-2-5-2"
 title: "Изменения Windows (15.12.2026)"
 section: "versions"
 area: "playbook"
-order: 40
+order: 70
 summary: "Domain OS Setup — единственный способ установить, проверить, обновить и откатить Domain OS."
 sources: ["CHANGELOG.ru.md"]
 generated: true

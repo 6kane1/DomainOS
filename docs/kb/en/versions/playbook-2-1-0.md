@@ -3,7 +3,7 @@ id: "playbook-2-1-0"
 title: "Playbook 2.1.0"
 section: "versions"
 area: "playbook"
-order: 140
+order: 170
 summary: "Windows 11 25H2 and 26H2."
 sources: ["CHANGELOG.md"]
 generated: true

@@ -3,9 +3,9 @@ id: "hardware-hardware-accelerated-gpu-scheduling-name"
 title: "Аппаратное планирование GPU поддерживается, но выключено"
 section: "check"
 area: "hardware-and-stability"
-order: 1060
+order: 1140
 summary: "Проверка спрашивает сам драйвер видеокарты (D3DKMTQueryAdapterInfo), поддерживается ли и используется ли аппаратное планирование GPU."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1273"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1412"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Domain OS его запрашивает (HwSchMode = 2), включается о
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1273. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1412. Страница создана скриптом `tools/gen-kb.py`.

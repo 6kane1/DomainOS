@@ -5,7 +5,7 @@ section: "check"
 area: "undo-domain-os"
 order: 310
 summary: "Проверка запускает Undo-DomainOS.ps1 -WhatIf: он только показывает, что сделал бы откат, и ничего не меняет."
-sources: ["playbook/Executables/Check-DomainOS.ps1:602"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:603"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 602. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 603. Страница создана скриптом `tools/gen-kb.py`.

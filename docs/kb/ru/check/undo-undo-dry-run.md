@@ -5,7 +5,7 @@ section: "check"
 area: "undo-domain-os"
 order: 320
 summary: "Результат Undo-DomainOS.ps1 -WhatIf."
-sources: ["playbook/Executables/Check-DomainOS.ps1:610", "playbook/Executables/Check-DomainOS.ps1:611", "playbook/Executables/Check-DomainOS.ps1:612"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:611", "playbook/Executables/Check-DomainOS.ps1:612", "playbook/Executables/Check-DomainOS.ps1:613"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ WARN: откат сохранит состояние и сообщит об эт
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 610, 611, 612. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 611, 612, 613. Страница создана скриптом `tools/gen-kb.py`.

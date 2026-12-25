@@ -3,8 +3,8 @@ id: "reg-allowinputpersonalization"
 title: "AllowInputPersonalization (InputPersonalization)"
 section: "reference"
 area: "privacy"
-order: 130
-summary: "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются."
+order: 140
+summary: "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено."
 sources: ["playbook/Configuration/Tasks/privacy.yml:34", "playbook/Executables/expected.json"]
 generated: true
 ---
@@ -21,7 +21,7 @@ generated: true
 
 ## Зачем
 
-Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются.
+Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено.
 
 ## Опция
 

@@ -3,9 +3,9 @@ id: "hardware-graphics-driver-resets"
 title: "События драйвера видеокарты не читаются"
 section: "check"
 area: "hardware-and-stability"
-order: 990
+order: 1060
 summary: "Чтение журнала System на ошибки и сбросы драйвера видеокарты не удалось, эта часть не проверена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1122"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1247"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1122. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1247. Страница создана скриптом `tools/gen-kb.py`.

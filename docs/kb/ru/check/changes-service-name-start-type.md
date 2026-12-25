@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 50
 summary: "Значение Start службы (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled) не то, что задаёт плейбук."
-sources: ["playbook/Executables/Check-DomainOS.ps1:376", "playbook/Executables/Check-DomainOS.ps1:378", "playbook/Executables/Check-DomainOS.ps1:379"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:377", "playbook/Executables/Check-DomainOS.ps1:379", "playbook/Executables/Check-DomainOS.ps1:380"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ WARN (шаблон пользовательской службы): Windows не 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 376, 378, 379. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 377, 379, 380. Страница создана скриптом `tools/gen-kb.py`.

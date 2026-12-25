@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 920
 summary: "В журнале System за последние 7 дней есть Kernel-Power 41 с кодом 0 или EventLog 6008 («предыдущее выключение было неожиданным»), не связанные с синим экраном: ПК потерял питание или был сброшен без нормального выключ..."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1059"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1064"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1059. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1064. Страница создана скриптом `tools/gen-kb.py`.

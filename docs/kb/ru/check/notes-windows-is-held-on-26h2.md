@@ -5,7 +5,7 @@ section: "check"
 area: "good-to-know"
 order: 500
 summary: "Domain OS удерживает Windows на своей версии политикой TargetReleaseVersion = 1, TargetReleaseVersionInfo = 26H2 (HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:779"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:780"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Domain OS удерживает Windows на своей версии полити
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 779. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 780. Страница создана скриптом `tools/gen-kb.py`.

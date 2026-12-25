@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 940
 summary: "Чтение критических событий и ошибок за 24 часа из журналов System и Application не удалось, поэтому список недавних ошибок не показан."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1074"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1079"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1074. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1079. Страница создана скриптом `tools/gen-kb.py`.

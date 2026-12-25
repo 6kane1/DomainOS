@@ -12,7 +12,7 @@ One card per change. The cards are generated from the playbook task files and `e
 
 | Area | Cards | What is inside |
 |---|---|---|
-| [Privacy and advertising](kb:reference/privacy) | 62 | Diagnostic data, advertising, suggestions, Edge extras and data-collection tasks. |
+| [Privacy and advertising](kb:reference/privacy) | 92 | Diagnostic data, advertising, suggestions, Edge extras and data-collection tasks. |
 | [Services and background work](kb:reference/services) | 47 | Services and scheduled jobs that are switched off, and the hardware options. |
 | [Windows Update](kb:reference/updates) | 8 | Feature-update hold, drivers from Windows Update, preview builds, Delivery Optimization. |
 | [Gaming settings](kb:reference/gaming) | 28 | Captures, Game Bar, Game Mode, pointer, time slices, GPU scheduling, background interruptions. |

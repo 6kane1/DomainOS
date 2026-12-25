@@ -3,9 +3,9 @@ id: "app-microsoft-gethelp"
 title: "Приложение Microsoft.GetHelp"
 section: "reference"
 area: "apps"
-order: 120
+order: 110
 summary: "Базовый список: ничего из этого не нужно играм, драйверам и античитам."
-sources: ["playbook/Configuration/Tasks/apps.yml:17", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:16", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:17](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L17) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:16](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L16) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 17. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 16. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

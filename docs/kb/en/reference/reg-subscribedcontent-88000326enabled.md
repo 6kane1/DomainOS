@@ -3,8 +3,8 @@ id: "reg-subscribedcontent-88000326enabled"
 title: "SubscribedContent-88000326Enabled (ContentDeliveryManager)"
 section: "reference"
 area: "apps"
-order: 730
-summary: "Windows installs \"suggested\" apps silently for every user: switched off."
+order: 700
+summary: "Advertising delivered by Windows (suggested apps, tips, offers in Start, Settings and on the lock screen): switched off always since 2.5.16; before that only together with the option that removes the apps."
 sources: ["playbook/Configuration/Tasks/apps.yml:97", "playbook/Executables/expected.json"]
 generated: true
 ---
@@ -17,17 +17,17 @@ Registry value `SubscribedContent-88000326Enabled` in `HKCU\Software\Microsoft\W
 
 | Set to | Option | Windows builds | Where |
 |---|---|---|---|
-| `0` (REG_DWORD) | `apps-basic` | all | [apps.yml:97](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L97) |
+| `0` (REG_DWORD) | always | all | [apps.yml:97](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L97) |
 
 ## Why
 
-Windows installs "suggested" apps silently for every user: switched off. Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2: written, gone 30 s later), so Check warns about them instead of stopping the install.
+Advertising delivered by Windows (suggested apps, tips, offers in Start, Settings and on the lock screen): switched off always since 2.5.16; before that only together with the option that removes the apps. Three values no part of current Windows reads (SilentInstalledAppsEnabled, PreInstalledAppsEverEnabled, OemPreInstalledAppsEnabled) are gone. Windows itself rewrites ContentDeliveryManager soon after sign-in and can drop these values (seen on 26H2 in 2.1.9: written, gone 30 s later), so the final check warns instead of stopping.
 
 Part of the task file: Basic list: nothing here is needed by games, drivers or anti-cheats.
 
 ## Option
 
-Option `apps-basic` "Remove preinstalled apps" in Domain OS Setup (on by default). Removes ad and rarely used apps for every user and from the image new users get. Store, Xbox, Edge, Calculator and Notepad stay.
+Always: not an option, applied whatever is chosen.
 
 ## How Check verifies it
 
@@ -35,7 +35,7 @@ The check (the Check section of Domain OS Setup and the last step of the install
 
 ## How it is undone
 
-Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change. Only this option: untick it in Domain OS Setup (the Setup section) and press Apply; that update puts back what the option changed (removed apps excepted).
+Undo (the Undo section of Domain OS Setup) puts back what was there before the first install: the state is saved before the first change.
 
 ## Source
 

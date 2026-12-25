@@ -3,9 +3,9 @@ id: "app-microsoft-zunevideo"
 title: "Приложение Microsoft.ZuneVideo"
 section: "reference"
 area: "apps"
-order: 160
+order: 140
 summary: "«Кино и ТВ»."
-sources: ["playbook/Configuration/Tasks/apps.yml:21", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:19", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:21](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L21) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:19](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L19) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 21. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 19. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

@@ -12,9 +12,12 @@ generated: true
 
 | Версия | Часть | Кратко |
 |---|---|---|
+| [25.12.2026](kb:versions/setup-2-0-3) | Domain OS Setup | Окно всегда называет версию Domain OS. |
 | [24.12.2026](kb:versions/setup-2-0-2) | Domain OS Setup | Первая публичная версия нового Setup. |
 | [21.12.2026](kb:versions/setup-2-0-1) | Domain OS Setup | Новое окно. |
 | [17.12.2026](kb:versions/setup-2-0-0) | Domain OS Setup | Domain OS приходит пакетами. |
+| [25.12.2026](kb:versions/playbook-2-5-17) | Изменения Windows | Проверка, «Железо и стабильность», ещё четыре проверки, только чтение: живые дампы ядра (драйвер завис и был перезапущен без синего экрана), ошибки и сбросы дисков (disk 7 / 11 / 51 / 153, 129 драйвера накопителя, Ntf... |
+| [24.12.2026](kb:versions/playbook-2-5-16) | Изменения Windows | ИИ и Copilot убраны, всегда: приложения Copilot, Microsoft 365 Copilot (Microsoft.MicrosoftOfficeHub) и AI Hub удаляются при любых опциях (раньше только с «Убрать предустановленные приложения»). |
 | [15.12.2026](kb:versions/playbook-2-5-2) | Изменения Windows | Domain OS Setup — единственный способ установить, проверить, обновить и откатить Domain OS. |
 | [2.5.1](kb:versions/playbook-2-5-1) | Плейбук | Quick Assist удаляется всегда, при любых опциях; откат перечисляет его для Store. |
 | [2.4.17](kb:versions/playbook-2-4-17) | Плейбук | Keep after updates: задача (\Domain OS\Keep after updates, от SYSTEM, при каждом запуске) заново записывает 5 значений Cross Device Resume после того, как обновления Windows удаляют переключатель. |

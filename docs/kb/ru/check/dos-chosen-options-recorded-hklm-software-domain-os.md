@@ -3,9 +3,9 @@ id: "dos-chosen-options-recorded-hklm-software-domain-os"
 title: "Выбранные опции не записаны"
 section: "check"
 area: "domain-os"
-order: 1100
+order: 1210
 summary: "Только в проверке в конце установки."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1313"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1535"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Tasks\options.yml не выполнился. Найдите причину в in
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1313. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1535. Страница создана скриптом `tools/gen-kb.py`.

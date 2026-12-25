@@ -6,6 +6,12 @@ What the [README](README.md) describes is the current behaviour. This file keeps
 
 ## Domain OS Setup
 
+### 2.0.3 (25.12.2026, test)
+- **The window always names the Domain OS version.** The title bar shows it with its channel on every page, and during an update both numbers, for example `Domain OS 2.5.2 > 2.5.16 (test)`. The download, the install, Done and the Check tab name it in their text too. Before, an update ran from the download to the check after the restart without naming the version once.
+- After the restart the Options tab opens the options. Before, it showed the PC check until Next was pressed.
+- After its own update Setup keeps the language it was started with (`--lang`).
+- The window itself is tested on every change: a script on a disposable Windows clicks through every section, reads every frame and fails when the version is missing.
+
 ### 2.0.2 (24.12.2026)
 - **First public version of the new Setup.** It carries everything of the test versions below: the new window, Domain OS packages and the Stable / Test channels. An earlier Setup updates itself to it from its Update section.
 - The shade of a summary line under the mouse no longer runs over the lines between the options.
@@ -23,6 +29,17 @@ What the [README](README.md) describes is the current behaviour. This file keeps
 - Check, Undo and Apply use the files of the installed version (the kept package); the first Setup used the payload inside the exe.
 
 ## Playbook
+
+### 2.5.17 (25.12.2026, test)
+- **Check, "Hardware and stability"**, four read-only checks more: live kernel dumps (a driver hung and was restarted without a blue screen), drive errors and resets (disk 7 / 11 / 51 / 153, storage driver 129, Ntfs 55 / 98 / 140), debugging modes left on (Driver Verifier, test signing, driver signature checks off, kernel debugging, safe mode), and the Diagnostic Policy Service: with it off Windows records no hardware errors (WHEA), so an empty log is no longer reported as "none".
+- What Domain OS changes in Windows is the same as in 2.5.16.
+
+### 2.5.16 (24.12.2026, test)
+- **AI and Copilot out, always:** the apps Copilot, Microsoft 365 Copilot (`Microsoft.MicrosoftOfficeHub`) and AI Hub are removed whatever the options (before: only with "Remove preinstalled apps"). Policies: `AllowRecallEnablement` = 0, `LetAppsAccessSystemAIModels` = 2, Paint (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`), Notepad (`DisableAIFeatures`), `TurnOffWindowsCopilot`, `ShowCopilotButton` = 0; Edge: `NewTabPageBingChatEnabled`, `BuiltInAIAPIsEnabled`, `EdgeHistoryAISearchEnabled`, `AIGenThemesEnabled` = 0, `GenAILocalFoundationalModelSettings` = 1.
+- **Advertising off, always:** the values of ContentDeliveryManager no longer depend on the option "Remove preinstalled apps"; `SoftLandingEnabled` and `SubscribedContent-338388Enabled` (dropped in 2.3.0) are back, `SubscribedContent-338387Enabled` is new. Also `HideRecommendedPersonalizedSites`, `HideRecommendedSection`, `Start_TrackProgs` = 0, the toasts "Suggested" and "SmartOptOut", `DisableAccountNotifications`, `AdvertisingInfo\DisabledByGroupPolicy`, `DisableThirdPartySuggestions`, `DisableWidgetsOnLockScreen`; eight Edge policies (news feed, tiles, Rewards, default browser and PDF prompts, Acrobat, Insider, feedback).
+- **Telemetry:** `DisableOneSettingsDownloads` (dropped in 2.3.0) is back, `EnableActivityFeed` = 0.
+- **Gone from the playbook:** `AITEnable`, `PreventHandwritingErrorReports`, `PreventHandwritingDataSharing`, `SilentInstalledAppsEnabled`, `PreInstalledAppsEverEnabled`, `OemPreInstalledAppsEnabled`: no file of Windows 11 26300 that was checked reads them. An update puts them back.
+- **Check:** four read-only hardware checks (test 2.5.15).
 
 ### 2.5.2 (15.12.2026)
 - **Domain OS Setup is the only way to install, check, update and undo.** Up to 2.5.1 Domain OS was installed with AME Wizard: you downloaded AME Wizard and `Domain-OS-<version>.apbx`, switched off the four main toggles in Windows Security (since 2.3.0 AME Wizard asked for that before it started; Domain OS did not change Defender, the wizard only needed it quiet while it worked) and switched them back on after the restart, dragged the `.apbx` into AME Wizard, chose the options and started. AME Wizard said that the playbook was not verified (verification is issued by the AME team; this project did not have it). After the restart "What's new in Domain OS" opened. Setup works with Defender on.

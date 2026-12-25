@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 910
 summary: "В журнале System за последние 7 дней есть синие экраны: событие 1001 источника BugCheck или Kernel-Power 41 с кодом остановки не 0."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1058"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1063"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1058. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1063. Страница создана скриптом `tools/gen-kb.py`.

@@ -150,6 +150,50 @@ Describe 'Check Domain OS' {
     }
 
     Context 'hardware and events' {
+        BeforeEach { $global:DosServices['DPS'] = 'Running' }
+        It 'WHEA: with the Diagnostic Policy Service off an empty log is not "fine"' {
+            foreach ($state in 'Stopped', '') {
+                if ($state) { $global:DosServices['DPS'] = $state } else { $global:DosServices.Remove('DPS') }
+                $r = Invoke-Check { Test-Hardware }
+                (Find $r 'Diagnostic Policy Service*').Status | Should -Be 'WARN'
+                (Find $r 'Hardware errors (WHEA, 7 days)').Count | Should -Be 0
+            }
+            $global:DosEvents = @((New-Event 19 'Microsoft-Windows-WHEA-Logger' (Get-Date) @{ ApicId = 6 }))
+            (Find (Invoke-Check { Test-Hardware }) 'Hardware errors: CPU*').Status | Should -Be 'WARN' -Because 'what was recorded before still counts'
+        }
+        It 'live dumps: new = WARN by component, old = INFO, none or no folder = PASS' {
+            $saved = $env:SystemRoot
+            try {
+                $env:SystemRoot = Join-Path $script:sb.Data 'Win'
+                (Find (Invoke-Check { Test-StabilityTraces }) 'Hangs without*').Status | Should -Be 'PASS'
+                $d = Join-Path $env:SystemRoot 'LiveKernelReports'; New-Item -ItemType Directory -Force -Path (Join-Path $d 'WATCHDOG'), (Join-Path $d 'USBHUB3') | Out-Null
+                foreach ($f in 'WATCHDOG/WATCHDOG-20261225-1010.dmp', 'WATCHDOG/WATCHDOG-20261225-1012.dmp', 'USBHUB3/USBHUB3-20260101-1010.dmp', 'NDIS-20261225-1010.dmp') { Set-Content -LiteralPath (Join-Path $d $f) -Value 'x' }
+                (Get-Item -LiteralPath (Join-Path $d 'USBHUB3/USBHUB3-20260101-1010.dmp')).LastWriteTime = (Get-Date).AddDays(-60)
+                $r = Invoke-Check { Test-StabilityTraces }
+                $x = Find $r 'Hangs without*'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match '2 x WATCHDOG, last \d{4}'; $x.Actual | Should -Match '1 x NDIS'; $x.Actual | Should -Not -Match 'USBHUB3'
+                $x = Find $r 'Older live dumps'; $x.Status | Should -Be 'INFO'; $x.Actual | Should -Match '1 x USBHUB3'
+            } finally { $env:SystemRoot = $saved }
+        }
+        It 'drives: errors, resets and Ntfs count; 129 of the time service and 153 of the graphics driver do not' {
+            $now = Get-Date
+            $global:DosEvents = @((New-Event 129 'Microsoft-Windows-Time-Service' $now), (New-Event 153 'nvlddmkm' $now), (New-Event 11 'nvlddmkm' $now))
+            (Find (Invoke-Check { Test-StabilityTraces }) 'Drive errors*').Status | Should -Be 'PASS'
+            $global:DosEvents = @((New-Event 129 'stornvme' $now), (New-Event 129 'storahci' $now), (New-Event 153 'disk' $now), (New-Event 140 'Microsoft-Windows-Ntfs' $now), (New-Event 55 'Ntfs' $now))
+            $x = Find (Invoke-Check { Test-StabilityTraces }) 'Drive errors*'; $x.Status | Should -Be 'WARN'
+            foreach ($w in 'stornvme 129', 'storahci 129', 'disk 153', 'Microsoft-Windows-Ntfs 140', 'Ntfs 55') { $x.Actual | Should -Match "1 x $w" }
+            $global:DosEventError = 'Access is denied'
+            $x = Find (Invoke-Check { Test-StabilityTraces }) 'Drive errors'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match 'cannot be read'
+        }
+        It 'debugging modes: every one is named with its way back; NODEBUG and an empty VerifyDrivers are fine' {
+            $c = 'HKLM\SYSTEM\CurrentControlSet\Control'; $mm = "$c\Session Manager\Memory Management"
+            (Find (Invoke-Check { Test-StabilityTraces }) 'Debugging modes*').Status | Should -Be 'SKIP'
+            Set-DosRegValue $c 'SystemStartOptions' 'String' ' NOEXECUTE=OPTIN  NODEBUG  NOVGA'; Set-DosRegValue $mm 'VerifyDrivers' 'String' ''
+            (Find (Invoke-Check { Test-StabilityTraces }) 'Debugging modes*').Status | Should -Be 'PASS'
+            Set-DosRegValue $c 'SystemStartOptions' 'String' ' TESTSIGNING  DISABLE_INTEGRITY_CHECKS  NOEXECUTE=OPTIN  SAFEBOOT:MINIMAL  DEBUG=NET'; Set-DosRegValue $mm 'VerifyDrivers' 'String' 'nvlddmkm.sys'
+            $x = Find (Invoke-Check { Test-StabilityTraces }) 'Debugging modes*'; $x.Status | Should -Be 'WARN'
+            $x.Actual | Should -Be 'Driver Verifier (nvlddmkm.sys), safe mode, test signing, driver signature checks off, kernel debugging'
+            foreach ($w in 'verifier /reset', 'testsigning off', 'nointegritychecks off', 'debug off', 'safeboot') { $x.Advice | Should -Match ([regex]::Escape($w)) }
+        }
         It 'WHEA: corrected processor errors = WARN with the processor number, fatal = FAIL, none = PASS, log not readable = said' {
             $now = Get-Date
             (Find (Invoke-Check { Test-Hardware }) 'Hardware errors (WHEA, 7 days)').Status | Should -Be 'PASS'
@@ -167,15 +211,76 @@ Describe 'Check Domain OS' {
             $global:DosEvents = @((New-Event 153 'nvlddmkm' (Get-Date)), (New-Event 4101 'Display' (Get-Date)))
             (Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*').Status | Should -Be 'WARN'
         }
-        It 'memory: below the rating = WARN, at it = PASS, half the number (MHz) = PASS, one module is a fact, not a fault' {
+        It 'memory: below the rating = WARN, at it = PASS, half the number (MHz) = PASS' {
             $m = { param($cur) @([pscustomobject]@{ Capacity = 34359738368; SMBIOSMemoryType = 34; ConfiguredClockSpeed = $cur; Speed = 4800; PartNumber = 'F5-6000J3038F16G' }) }
             $global:DosCim['Win32_Battery'] = @()
             foreach ($c in @(@(4800, 'WARN'), @(6000, 'PASS'), @(3000, 'PASS'), @(6200, 'PASS'))) {
                 $global:DosCim['Win32_PhysicalMemory'] = & $m $c[0]
                 $r = Invoke-Check { Test-Hardware }
                 (Find $r 'Memory speed').Status | Should -Be $c[1] -Because "$($c[0]) MT/s"
-                (Find $r 'Memory channels').Status | Should -Be 'INFO'
             }
+        }
+        It 'memory channels: one module on a desktop = WARN, on a laptop = INFO; one channel = WARN, two = PASS, unclear names = INFO' {
+            $mod = { param($bank, $loc) [pscustomobject]@{ Capacity = 17179869184; SMBIOSMemoryType = 34; ConfiguredClockSpeed = 6000; Speed = 6000; PartNumber = ''; BankLabel = $bank; DeviceLocator = $loc } }
+            $global:DosCim['Win32_Battery'] = @()
+            $global:DosCim['Win32_PhysicalMemory'] = @(& $mod 'P0 CHANNEL A' 'DIMM 1')
+            (Find (Invoke-Check { Test-Hardware }) 'Memory channels').Status | Should -Be 'WARN'
+            $global:DosCim['Win32_SystemEnclosure'] = @([pscustomobject]@{ ChassisTypes = @(10) })
+            (Find (Invoke-Check { Test-Hardware }) 'Memory channels').Status | Should -Be 'INFO' -Because 'a laptop'
+            $global:DosCim.Remove('Win32_SystemEnclosure')
+            $global:DosCim['Win32_PhysicalMemory'] = @((& $mod 'P0 CHANNEL A' 'DIMM 1'), (& $mod 'P0 CHANNEL B' 'DIMM 1'))
+            $x = Find (Invoke-Check { Test-Hardware }) 'Memory channels'; $x.Status | Should -Be 'PASS'; $x.Actual | Should -Match '^2 channels \(A, B\)'
+            $global:DosCim['Win32_PhysicalMemory'] = @((& $mod 'BANK 0' 'DIMM_A1'), (& $mod 'BANK 1' 'DIMM_A2'))
+            $x = Find (Invoke-Check { Test-Hardware }) 'Memory channels'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match 'all on channel A'
+            $global:DosCim['Win32_PhysicalMemory'] = @((& $mod 'BANK 0' 'Controller0-ChannelA-DIMM1'), (& $mod 'BANK 1' 'Controller1-ChannelA-DIMM1'))
+            (Find (Invoke-Check { Test-Hardware }) 'Memory channels').Status | Should -Be 'PASS' -Because 'two controllers are two channels'
+            $global:DosCim['Win32_PhysicalMemory'] = @((& $mod 'BANK 0' 'DIMM 0'), (& $mod 'BANK 1' 'DIMM 1'))
+            (Find (Invoke-Check { Test-Hardware }) 'Memory channels').Status | Should -Be 'INFO'
+        }
+        It 'monitor: on the built-in graphics with a card = WARN on a desktop, INFO on a laptop; on the card = PASS; no card = SKIP' {
+            $vc = { param($name, $ven, $res) [pscustomobject]@{ Name = $name; PNPDeviceID = "PCI\VEN_$ven&DEV_0000\x"; CurrentHorizontalResolution = $res } }
+            $global:DosCim['Win32_Battery'] = @()
+            $global:DosCim['Win32_VideoController'] = @((& $vc 'AMD Radeon(TM) Graphics' '1002' 1920), (& $vc 'NVIDIA GeForce RTX 5060' '10DE' $null))
+            (Find (Invoke-Check { Test-Hardware }) 'Monitor connection').Status | Should -Be 'WARN'
+            $global:DosCim['Win32_Battery'] = @([pscustomobject]@{ BatteryStatus = 2 })
+            (Find (Invoke-Check { function Get-DomainOSPowerState { @{ OnBattery = $false; Saver = $false } }; Test-Hardware }) 'Monitor connection').Status | Should -Be 'INFO'
+            $global:DosCim['Win32_Battery'] = @()
+            $global:DosCim['Win32_VideoController'] = @((& $vc 'Intel(R) UHD Graphics 770' '8086' $null), (& $vc 'NVIDIA GeForce RTX 5060' '10DE' 2560))
+            (Find (Invoke-Check { Test-Hardware }) 'Monitor connection').Status | Should -Be 'PASS'
+            $global:DosCim['Win32_VideoController'] = @((& $vc 'Intel(R) Arc(TM) B580 Graphics' '8086' 2560), (& $vc 'Intel(R) UHD Graphics 770' '8086' $null))
+            (Find (Invoke-Check { Test-Hardware }) 'Monitor connection').Status | Should -Be 'PASS' -Because 'an Arc B580 is a card'
+            $global:DosCim['Win32_VideoController'] = @((& $vc 'Intel(R) UHD Graphics 770' '8086' 1920))
+            (Find (Invoke-Check { Test-Hardware }) 'Monitor connection').Status | Should -Be 'SKIP'
+        }
+        It 'laptop power: Best power efficiency plugged in or Energy saver = WARN, best performance = PASS, on battery is said, no battery = not checked' {
+            $pk = 'HKLM\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
+            Set-DosRegValue $pk 'ActivePowerScheme' 'String' '381b4222-f694-41f0-9685-ff5bb260df2e'
+            Set-DosRegValue $pk 'ActiveOverlayAcPowerScheme' 'String' '961cc777-2547-4f9d-8174-7d86181b8a7a'
+            Set-DosRegValue $pk 'ActiveOverlayDcPowerScheme' 'String' '00000000-0000-0000-0000-000000000000'
+            $global:DosCim['Win32_Battery'] = @()
+            (Find (Invoke-Check { Test-Hardware }) 'Laptop power mode').Count | Should -Be 0
+            $global:DosCim['Win32_Battery'] = @([pscustomobject]@{ BatteryStatus = 2 })
+            $r = Invoke-Check { function Get-DomainOSPowerState { @{ OnBattery = $false; Saver = $false } }; Test-Hardware }
+            (Find $r 'Laptop power mode').Status | Should -Be 'WARN'
+            (Find $r 'Power source').Count | Should -Be 0
+            Set-DosRegValue $pk 'ActiveOverlayAcPowerScheme' 'String' 'ded574b5-45a0-4f42-8737-46345c09c238'
+            $r = Invoke-Check { function Get-DomainOSPowerState { @{ OnBattery = $true; Saver = $false } }; Test-Hardware }
+            (Find $r 'Laptop power mode').Status | Should -Be 'PASS'
+            (Find $r 'Power source').Status | Should -Be 'INFO'
+            (Find (Invoke-Check { function Get-DomainOSPowerState { @{ OnBattery = $false; Saver = $true } }; Test-Hardware }) 'Laptop power mode').Status | Should -Be 'WARN'
+            Set-DosRegValue $pk 'ActivePowerScheme' 'String' '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
+            Set-DosRegValue $pk 'ActiveOverlayAcPowerScheme' 'String' '961cc777-2547-4f9d-8174-7d86181b8a7a'
+            (Find (Invoke-Check { function Get-DomainOSPowerState { @{ OnBattery = $false; Saver = $false } }; Test-Hardware }) 'Laptop power mode').Status | Should -Be 'PASS' -Because 'the power mode applies to Balanced only'
+        }
+        It 'processor slowdowns: none = PASS, a few = INFO, many reports = WARN; ID 55 does not count' {
+            $p = 'Microsoft-Windows-Kernel-Processor-Power'
+            $now = Get-Date
+            $global:DosEvents = @((New-Event 55 $p $now))
+            (Find (Invoke-Check { Test-Hardware }) 'Processor slowdowns*').Status | Should -Be 'PASS'
+            $global:DosEvents = @(0..15 | ForEach-Object { New-Event 37 $p $now })
+            (Find (Invoke-Check { Test-Hardware }) 'Processor slowdowns*').Status | Should -Be 'INFO' -Because 'one report for 16 processors'
+            $global:DosEvents = @(1..5 | ForEach-Object { New-Event 37 $p $now.AddHours(-$_) })
+            $x = Find (Invoke-Check { Test-Hardware }) 'Processor slowdowns*'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match '^5 reports'
         }
         It 'blue screens: Kernel-Power 41 with a stop code counts (error reporting is off), 0 is a lost power, one crash is counted once' {
             $t = (Get-Date).AddHours(-5)

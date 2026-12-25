@@ -306,6 +306,42 @@
   "fix_ru": "Память работает медленнее, чем продаётся комплект: обычно в BIOS выключен профиль XMP (Intel) или EXPO (AMD). После включения прогоните тест памяти. Если меньшую скорость вы поставили сами (некоторым платам это нужно с четырьмя модулями), оставьте как есть."
  },
  {
+  "id": "hardware-memory-channels",
+  "title_en": "Memory in single channel",
+  "title_ru": "Память в одном канале",
+  "meaning_en": "Win32_PhysicalMemory lists the memory modules and the slot names the board reports (BankLabel, DeviceLocator, for example \"P0 CHANNEL A\", \"ChannelA-DIMM1\", \"DIMM_A2\"). WARN when a desktop has one module, or when two or more modules all report the same channel: the memory then runs in single channel, with half the bandwidth of two channels. On a laptop or with soldered LPDDR memory one module is INFO; slot names that do not say the channel are INFO with the list, nothing is guessed.",
+  "meaning_ru": "Win32_PhysicalMemory перечисляет модули памяти и имена слотов, которые сообщает плата (BankLabel, DeviceLocator, например «P0 CHANNEL A», «ChannelA-DIMM1», «DIMM_A2»). WARN, если на настольном ПК один модуль или если два и больше модулей сообщают один и тот же канал: память тогда работает в одноканальном режиме, с половиной пропускной способности двух каналов. На ноутбуке или с распаянной памятью LPDDR один модуль показывается как INFO; если имена слотов не говорят канал, это INFO со списком, ничего не угадывается.",
+  "fix_en": "One module: add a second equal module (same kit) in the slots the board manual names for two modules (usually A2 and B2). All modules on one channel: move them to those slots, one module per channel. Then run the check again.",
+  "fix_ru": "Один модуль: добавьте второй такой же модуль (из того же комплекта) в слоты, которые руководство к плате называет для двух модулей (обычно A2 и B2). Все модули в одном канале: переставьте их в эти слоты, по одному модулю на канал. Затем запустите проверку снова."
+ },
+ {
+  "id": "hardware-monitor-connection",
+  "title_en": "Monitor on the built-in graphics",
+  "title_ru": "Монитор на встроенной графике",
+  "meaning_en": "Win32_VideoController shows which graphics adapter drives a display (it reports a current resolution). Here the display runs on the processor's built-in graphics (Intel UHD / Iris / Arc Graphics, AMD Radeon Graphics / Vega) while a graphics card (NVIDIA, AMD Radeon RX, Intel Arc A/B) is in the PC and drives no display. Games then render on the card and every frame is copied to the built-in graphics: more latency, lower FPS. On a laptop this is INFO: its built-in screen runs through the built-in graphics by design (hybrid graphics).",
+  "meaning_ru": "Win32_VideoController показывает, какой видеоадаптер выводит изображение (у него есть текущее разрешение). Здесь изображение идёт через встроенную графику процессора (Intel UHD / Iris / Arc Graphics, AMD Radeon Graphics / Vega), хотя в ПК есть видеокарта (NVIDIA, AMD Radeon RX, Intel Arc A/B), к которой не подключён ни один монитор. Игры тогда рисуются на карте, а каждый кадр копируется во встроенную графику: больше задержка, меньше FPS. На ноутбуке это INFO: его встроенный экран так и подключён через встроенную графику (гибридная графика).",
+  "fix_en": "Connect the monitor to the graphics card's outputs (the ports on the card itself, lower at the back of the case), not to the board's ports next to USB. Then run the check again.",
+  "fix_ru": "Подключите монитор к выходам видеокарты (разъёмы на самой карте, ниже на задней стенке корпуса), а не к разъёмам платы рядом с USB. Затем запустите проверку снова."
+ },
+ {
+  "id": "hardware-laptop-power-mode",
+  "title_en": "Laptop in a power saving mode",
+  "title_ru": "Ноутбук в режиме энергосбережения",
+  "meaning_en": "Checked only when the PC has a battery. Energy saver (battery saver, read from Windows.System.Power.PowerManager) is on, or the Windows power mode is Best power efficiency: plugged in (ActiveOverlayAcPowerScheme) or on battery while running on battery (ActiveOverlayDcPowerScheme), both in HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes. The power mode counts only while the Balanced plan is active. Both lower the processor and graphics clocks. Running on battery right now is a separate INFO line.",
+  "meaning_ru": "Проверяется только при наличии батареи. Включена экономия энергии (режим экономии заряда, читается из Windows.System.Power.PowerManager) или режим питания Windows «Максимальная экономия энергии»: от сети (ActiveOverlayAcPowerScheme) или от батареи, когда ПК сейчас от неё работает (ActiveOverlayDcPowerScheme), оба в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes. Режим питания учитывается только при активной схеме «Сбалансированная». Оба снижают частоты процессора и видеокарты. Работа от батареи прямо сейчас показывается отдельной строкой INFO.",
+  "fix_en": "Settings > System > Power & battery: Power mode Best performance (or Balanced) when plugged in, and Energy saver off while you play. Play plugged in.",
+  "fix_ru": "Параметры > Система > Питание и батарея: режим питания «Максимальная производительность» (или «Сбалансированный») от сети, экономия энергии выключена, пока вы играете. Играйте от сети."
+ },
+ {
+  "id": "hardware-processor-slowdowns-by-firmware-7-days",
+  "title_en": "Processor slowed down by firmware",
+  "title_ru": "Процессор замедлен прошивкой",
+  "meaning_en": "The System log of the last 7 days holds more than 3 reports of Kernel-Processor-Power ID 37 (\"The speed of processor N in group G is being limited by system firmware\"): the firmware held the processor below its full speed, usually because of heat or a power limit. Windows writes one event per processor at once, so reports are counted per minute; up to 3 are INFO (a few at start are normal). ID 35 and 55 (power management features at start) are not counted.",
+  "meaning_ru": "В журнале System за последние 7 дней больше 3 сообщений Kernel-Processor-Power ID 37 («The speed of processor N in group G is being limited by system firmware»): прошивка держала процессор ниже полной частоты, обычно из-за нагрева или ограничения мощности. Windows пишет по событию на каждый процессор сразу, поэтому сообщения считаются по минутам; до 3 это INFO (несколько при запуске нормально). ID 35 и 55 (возможности управления питанием при запуске) не считаются.",
+  "fix_en": "Check cooling: temperatures under load, the cooler mount, paste, case airflow. Check the BIOS power limits (Intel PL1/PL2, AMD PPT/TDC/EDC or Eco mode); on a laptop the maker's quiet or battery mode. Then play a while and run the check again.",
+  "fix_ru": "Проверьте охлаждение: температуры под нагрузкой, крепление кулера, термопасту, продув корпуса. Проверьте ограничения мощности в BIOS (Intel PL1/PL2, AMD PPT/TDC/EDC или Eco mode); на ноутбуке тихий или батарейный режим из программы производителя. Затем поиграйте и запустите проверку снова."
+ },
+ {
   "id": "hardware-pcie-lanes-f",
   "title_en": "Graphics card on fewer PCIe lanes (NVIDIA)",
   "title_ru": "Видеокарта на меньшем числе линий PCIe (NVIDIA)",
@@ -997,5 +1033,68 @@
   "meaning_ru": "В списке разрешённого не должно быть ничего из HKLM\\SOFTWARE\\Domain OS: это собственная запись Domain OS (опции и прочее), а не настройка Windows, которую нужно возвращать. Такие строки означают, что список повреждён или правился вручную.",
   "fix_en": "Apply the playbook again: it writes the list from its task files.",
   "fix_ru": "Примените плейбук снова: он запишет список из своих файлов задач."
+ },
+ {
+  "id": "hardware-diagnostic-policy-service-dps",
+  "title_en": "Diagnostic Policy Service is off",
+  "title_ru": "Служба политики диагностики выключена",
+  "meaning_en": "Windows writes hardware errors (WHEA-Logger) into the System log through a module of the Diagnostic Policy Service (DPS). While the service is off, new errors are not recorded, so an empty log says nothing about the hardware. Domain OS does not change this service. Even with the service on, an empty log does not prove that a Curve Optimizer or memory setting is stable: wrong results do not always raise an error.",
+  "meaning_ru": "Windows записывает аппаратные ошибки (WHEA-Logger) в журнал System через модуль службы политики диагностики (DPS). Пока служба выключена, новые ошибки не записываются, и пустой журнал ничего не говорит о железе. Domain OS эту службу не меняет. Даже при работающей службе пустой журнал не доказывает, что Curve Optimizer или настройки памяти стабильны: неверный результат не всегда вызывает ошибку.",
+  "fix_en": "As administrator: sc config DPS start= auto, then restart.",
+  "fix_ru": "От администратора: sc config DPS start= auto, затем перезагрузка."
+ },
+ {
+  "id": "hardware-hangs-without-a-blue-screen-live-dumps-7-days",
+  "title_en": "Hangs without a blue screen (live dumps)",
+  "title_ru": "Зависания без синего экрана (живые дампы)",
+  "meaning_en": "A driver stopped answering in the last 7 days and Windows restarted it without a blue screen, leaving a file in C:\\Windows\\LiveKernelReports. WATCHDOG is mostly the graphics card. Resets of one part of the card do not count towards the limit that ends in a blue screen, so they can repeat unnoticed. No files is a weak sign: Windows may remove the small dumps at a restart.",
+  "meaning_ru": "За последние 7 дней драйвер перестал отвечать, и Windows перезапустила его без синего экрана, оставив файл в C:\\Windows\\LiveKernelReports. WATCHDOG чаще всего означает видеокарту. Сбросы одной части видеокарты не входят в лимит, после которого появляется синий экран, поэтому могут повторяться незаметно. Отсутствие файлов говорит мало: Windows может удалить небольшие дампы при перезагрузке.",
+  "fix_en": "Go back to stock graphics clocks and voltages and check again in a few days. If new files come, reinstall the driver from the maker's site and look at temperatures.",
+  "fix_ru": "Верните заводские частоты и напряжения видеокарты и проверьте снова через несколько дней. Если появятся новые файлы, переустановите драйвер с сайта производителя и посмотрите на температуры."
+ },
+ {
+  "id": "hardware-live-dumps",
+  "title_en": "Live dumps cannot be read",
+  "title_ru": "Живые дампы не читаются",
+  "meaning_en": "The folder C:\\Windows\\LiveKernelReports could not be read (the error is in the found text).",
+  "meaning_ru": "Папку C:\\Windows\\LiveKernelReports не удалось прочитать (ошибка в найденном тексте).",
+  "fix_en": "Run the check again as administrator.",
+  "fix_ru": "Запустите проверку снова от администратора."
+ },
+ {
+  "id": "hardware-drive-errors-and-resets-7-days",
+  "title_en": "Drive errors and resets",
+  "title_ru": "Ошибки и сбросы дисков",
+  "meaning_en": "The System log of the last 7 days has errors of a drive: disk 7 (bad block), 11 (controller error), 51 (paging error), 153 (request retried), 129 (the device was reset), Ntfs 55, 98 or 140 (file system). They show as freezes of a second or longer. A USB stick pulled out while in use writes such events too.",
+  "meaning_ru": "В журнале System за последние 7 дней есть ошибки диска: disk 7 (плохой блок), 11 (ошибка контроллера), 51 (ошибка подкачки), 153 (запрос повторён), 129 (устройство сброшено), Ntfs 55, 98 или 140 (файловая система). Они заметны как фризы от секунды. Флешка, вынутая во время работы, тоже оставляет такие события.",
+  "fix_en": "Copy important files first. Event Viewer > System names the drive. Check the cable or reseat the NVMe drive, update its firmware and look at its health in the maker's tool.",
+  "fix_ru": "Сначала скопируйте важные файлы. Просмотр событий > System называет диск. Проверьте кабель или переустановите NVMe в слот, обновите прошивку и посмотрите состояние диска в программе производителя."
+ },
+ {
+  "id": "hardware-drive-errors",
+  "title_en": "Drive errors cannot be read",
+  "title_ru": "Ошибки дисков не читаются",
+  "meaning_en": "Reading the drive events from the System log failed (the error is in the found text).",
+  "meaning_ru": "Прочитать события дисков из журнала System не удалось (ошибка в найденном тексте).",
+  "fix_en": "Run the check again as administrator.",
+  "fix_ru": "Запустите проверку снова от администратора."
+ },
+ {
+  "id": "hardware-debugging-modes-left-on",
+  "title_en": "Debugging modes left on",
+  "title_ru": "Включены отладочные режимы",
+  "meaning_en": "Windows started with a mode meant for driver developers or repair: Driver Verifier (checks drivers all the time and slows them down), test signing or driver signature checks off (unsigned drivers load, anti-cheats may refuse to start), kernel debugging, or safe mode.",
+  "meaning_ru": "Windows запущена в режиме для разработчиков драйверов или для ремонта: Driver Verifier (постоянно проверяет драйверы и замедляет их), тестовые подписи или отключённая проверка подписей драйверов (загружаются неподписанные драйверы, античит может не запуститься), отладка ядра или безопасный режим.",
+  "fix_en": "If you do not need the mode, as administrator: verifier /reset; bcdedit /set testsigning off; bcdedit /set nointegritychecks off; bcdedit /debug off; bcdedit /deletevalue {current} safeboot. Use the one that is named, then restart.",
+  "fix_ru": "Если режим вам не нужен, от администратора: verifier /reset; bcdedit /set testsigning off; bcdedit /set nointegritychecks off; bcdedit /debug off; bcdedit /deletevalue {current} safeboot. Нужна только команда для названного режима, затем перезагрузка."
+ },
+ {
+  "id": "hardware-debugging-modes",
+  "title_en": "Debugging modes cannot be read",
+  "title_ru": "Отладочные режимы не читаются",
+  "meaning_en": "The start options of Windows could not be read from the registry (the error is in the found text).",
+  "meaning_ru": "Параметры запуска Windows не удалось прочитать из реестра (ошибка в найденном тексте).",
+  "fix_en": "Run the check again as administrator.",
+  "fix_ru": "Запустите проверку снова от администратора."
  }
 ]

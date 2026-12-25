@@ -3,9 +3,9 @@ id: "app-microsoftwindows-client-webexperience"
 title: "Приложение MicrosoftWindows.Client.WebExperience"
 section: "reference"
 area: "apps"
-order: 200
+order: 180
 summary: "Виджеты."
-sources: ["playbook/Configuration/Tasks/apps.yml:27", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:25", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:27](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L27) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:25](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L25) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 27. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 25. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

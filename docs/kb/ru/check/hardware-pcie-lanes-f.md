@@ -3,9 +3,9 @@ id: "hardware-pcie-lanes-f"
 title: "Видеокарта на меньшем числе линий PCIe (NVIDIA)"
 section: "check"
 area: "hardware-and-stability"
-order: 1000
+order: 1070
 summary: "nvidia-smi сообщает, что текущая ширина линии PCIe карты меньше максимальной."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1144"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1269"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ nvidia-smi сообщает, что текущая ширина линии PCIe 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1144. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1269. Страница создана скриптом `tools/gen-kb.py`.

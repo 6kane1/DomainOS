@@ -3,7 +3,7 @@ id: "playbook-1-5-9"
 title: "Плейбук 1.5.9"
 section: "versions"
 area: "playbook"
-order: 190
+order: 220
 summary: "До 1.5.8 включительно плейбук выключал службы диагностики, синхронизации и фоновые службы, мелкие системные драйверы; печать и Bluetooth можно было выключить необязательными галочками."
 sources: ["CHANGELOG.ru.md"]
 generated: true

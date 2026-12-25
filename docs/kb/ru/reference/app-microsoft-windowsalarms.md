@@ -5,7 +5,7 @@ section: "reference"
 area: "apps"
 order: 790
 summary: "OneDrive удаляется его собственным деинсталлятором; ваши файлы остаются."
-sources: ["playbook/Configuration/Tasks/apps.yml:116", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:119", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-max` | все | [apps.yml:116](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L116) |
+| удалить для всех учётных записей и для новых | `apps-max` | все | [apps.yml:119](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L119) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ OneDrive удаляется его собственным деинсталлят
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 116. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 119. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

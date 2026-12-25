@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 620
 summary: "FeatureSettingsOverride и FeatureSettingsOverrideMask в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management заданы оба и выключают защиту от Spectre / Meltdown (биты 1 или 2 в обоих, KB4073119)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:846"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:847"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ FeatureSettingsOverride и FeatureSettingsOverrideMask в HKLM\SYSTEM\CurrentCon
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 846. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 847. Страница создана скриптом `tools/gen-kb.py`.
