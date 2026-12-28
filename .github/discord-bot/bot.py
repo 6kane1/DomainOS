@@ -1,7 +1,8 @@
 """Domain OS Discord helper, run by .github/workflows/discord-bot.yml as a short check (~2 minutes) every 10 minutes
 (no server of our own and no bot running around the clock; a "shift" below is one such run).
 
-results forum: a new post with DomainSchedTest results (zip / 7z / summary.txt) gets a reply with a chart: the runs
+results forum (removed on 2026-12-28: with RESULTS empty this pass is off and results.json is not touched, because prune()
+would drop entries whose posts are gone): a new post with DomainSchedTest results (zip / 7z / summary.txt) gets a reply with a chart: the runs
 are grouped by their label (base-1, base-2, S2-1 … → base, S2), every group uses the same number of runs (the first N
 by time, N = the smallest group), bar = average, dot = one run. The numbers go to the site's results page (results.json),
 pushed right after every change.
@@ -21,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 from statistics import mean
 
 GUILD = '1572225088340889802'
-RESULTS = '1572682487543365843'
+RESULTS = ''     # the results forum was removed on 2026-12-28; the numbers already on the site stay as they are
 HELP = '1572233501518991500'
 # the secrets are taken out of the environment at once: no child process (git, the parser) inherits them
 TOKEN = os.environ.pop('DISCORD_TOKEN', '').strip()
@@ -634,8 +635,8 @@ FAQ = [
      '🇬🇧 Change them as usual: Settings → Personalization. Lock screen slideshow: Personalization → Lock screen → Slideshow → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.\n'
      '🇷🇺 Меняются как обычно: «Параметры → Персонализация». Слайд-шоу на экране блокировки: Персонализация → Экран блокировки → Слайд-шоу → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.'),
     (['schedtest', 'замер', 'бенчмарк', 'benchmark', 'results', 'график', 'сравни'], '**Benchmarks** · **Замеры**',
-     '🇬🇧 Benchmarks use DomainSchedTest, our benchmark tool; it is provided by the owner during tuning sessions. Post results in <#1572682487543365843> — the bot answers with a chart.\n'
-     '🇷🇺 Замеры делаются DomainSchedTest, нашей программой замеров; её выдаёт владелец проекта на сессиях настройки. Результаты выкладывайте в <#1572682487543365843> — бот ответит графиком.'),
+     '🇬🇧 Benchmarks use DomainSchedTest, our benchmark tool; it is provided by the owner during tuning sessions. Post results in <#1573042573407166484>.\n'
+     '🇷🇺 Замеры делаются DomainSchedTest, нашей программой замеров; её выдаёт владелец проекта на сессиях настройки. Результаты выкладывайте в <#1573042573407166484>.'),
     (['home', 'хоум', 'домашн', 'только pro', 'pro only', 'останов', 'halt', 'не ставится', 'не устанавлив', 'первом шаге'], '**The install stops at the first step** · **Установка остановилась на первом шаге**',
      '🇬🇧 Domain OS installs on **Windows 11 Pro** only. Check Settings → System → About. On Home: switch to Pro with a Pro key (Settings → System → Activation).\n'
      '🇷🇺 Domain OS ставится только на **Windows 11 Pro**. Проверьте «Параметры → Система → О системе». На Home — перейдите на Pro своим ключом («Параметры → Система → Активация»).'),
@@ -1279,7 +1280,7 @@ def main():
     if not TOKEN: sys.exit('DISCORD_TOKEN is not set')
     me = dc('GET', '/users/@me')['id']
     store = load_store()
-    results_ok = store is not None
+    results_ok = store is not None and bool(RESULTS)
     load_state()
     watch = int(sys.argv[sys.argv.index('--watch') + 1]) if '--watch' in sys.argv else 0
     end = time.time() + watch
@@ -1289,7 +1290,7 @@ def main():
         except Exception as e: print('help pass', e)
         if time.time() - last_results >= 300:
             if results_ok: done += results_cycle(me, store)
-            else: print('!!! results.json is broken: the results forum is NOT handled in this shift')
+            elif RESULTS: print('!!! results.json is broken: the results forum is NOT handled in this shift')
             last_results = time.time()
         if time.time() + 12 >= end: break
         time.sleep(12)
