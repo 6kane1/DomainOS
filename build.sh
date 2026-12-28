@@ -10,7 +10,7 @@ if [ "$1" = "--skip-tests" ]; then SKIP_TESTS=1; shift; fi
 VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' playbook/playbook.conf)
 # The Toolbox shipped with the playbook: a ready exe (default toolbox/DomainScheduler.exe, or a path), or
 # --toolbox-from-source to build it from toolbox/ with toolbox/build.sh (the native Toolbox, 1.17.0+: Rust with the
-# x86_64-pc-windows-gnullvm target and llvm-mingw, see toolbox/README.md). The source in toolbox/ follows development
+# x86_64-pc-windows-gnullvm target and llvm-mingw, see toolbox/docs/REFERENCE.md). The source in toolbox/ follows development
 # and can be newer than the released Toolbox, so releases are built from the pinned, attested exe.
 if [ "$1" = "--toolbox-from-source" ]; then
     [ -x toolbox/build.sh ] || { echo "toolbox/build.sh not found: cannot build Toolbox from source"; exit 1; }

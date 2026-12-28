@@ -27,11 +27,11 @@
 
 ## Запланировано
 
-- **Скриншоты Domain OS Setup** в README и на сайте.
+- **Скриншоты Domain OS Setup** на сайте.
 
 ## Как на это повлиять
 
 Измеренный, повторяемый результат двигает пункт сильнее просьбы: форма
 [Measurement](https://github.com/6kane1/DomainOS/issues/new?template=measurement.yml). Идеи:
 [Idea](https://github.com/6kane1/DomainOS/issues/new?template=idea.yml). Что уже рассмотрено и не включено, перечислено
-в README («Рассмотрено и не включено»).
+в [справочнике](REFERENCE.ru.md#рассмотрено-и-не-включено).

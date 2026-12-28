@@ -11,7 +11,7 @@ sources: [README.md]
 | | |
 |---|---|
 | Component | Toolbox, update feed |
-| Affected | Toolbox 2.1.2 |
+| Affected | Every Toolbox version |
 | Status | Workaround |
 | Cause | GitHub Pages can serve the old feed file for up to 10 minutes |
 | What to do | Wait up to 10 minutes, then press **Check again** |
