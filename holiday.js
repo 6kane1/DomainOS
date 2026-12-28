@@ -25,7 +25,7 @@
   if (brand) {
     var hat = D.createElementNS(NS, 'svg');
     hat.setAttribute('viewBox', '0 0 66 54'); hat.setAttribute('class', 'hny-hat'); hat.setAttribute('aria-hidden', 'true');
-    hat.innerHTML = '<path d="M10 40C12 22 22 6 36 5c12-1 20 7 22 19-6-6-10-7-13-5 5 7 7 14 7 21z" fill="#8B8B94"/>' +
+    hat.innerHTML = '<path d="M10 40C12 22 22 6 36 5c12-1 20 7 22 19-6-6-10-7-13-5 5 7 7 14 7 21z" fill="#B3262E"/>' +
       '<g fill="#fff" stroke="#3F3F46" stroke-width="1.5"><rect x="5" y="37" width="52" height="12" rx="6"/><circle cx="58" cy="27" r="6.5"/></g>';
     brand.appendChild(hat);
   }
