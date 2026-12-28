@@ -1,10 +1,10 @@
 ---
 id: "folder-remove-it-and-install-domain"
-title: "<d>"
+title: "Data folder is a link or a file"
 section: "check"
 area: "domain-os-data-folder"
 order: 180
-summary: "Domain OS data folder: <d>"
+summary: "%ProgramData%\\Domain OS must be a real folder."
 sources: ["playbook/Executables/Check-DomainOS.ps1:514"]
 generated: true
 ---
@@ -15,7 +15,7 @@ generated: true
 
 ## What it means
 
-*(No description yet.)*
+%ProgramData%\Domain OS must be a real folder. Here it is a file or a reparse point (symbolic link or junction) that can redirect what Domain OS writes and reads to another place, so it is not trusted.
 
 ## What to do
 

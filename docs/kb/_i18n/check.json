@@ -216,7 +216,7 @@
   "fix_ru": "Установите Domain OS снова через Domain OS Setup."
  },
  {
-  "id": "folder-remove-it-and-apply-the",
+  "id": "folder-remove-it-and-install-domain",
   "title_en": "Data folder is a link or a file",
   "title_ru": "Папка данных является ссылкой или файлом",
   "meaning_en": "%ProgramData%\\Domain OS must be a real folder. Here it is a file or a reparse point (symbolic link or junction) that can redirect what Domain OS writes and reads to another place, so it is not trusted.",

@@ -1,10 +1,10 @@
 ---
 id: "folder-remove-it-and-install-domain"
-title: "<d>"
+title: "Папка данных является ссылкой или файлом"
 section: "check"
 area: "domain-os-data-folder"
 order: 180
-summary: "Папка данных Domain OS: <d>"
+summary: "%ProgramData%\\Domain OS должна быть обычной папкой."
 sources: ["playbook/Executables/Check-DomainOS.ps1:514"]
 generated: true
 ---
@@ -15,13 +15,11 @@ generated: true
 
 ## Что это значит
 
-*(Описание ещё не написано.)*
+%ProgramData%\Domain OS должна быть обычной папкой. Здесь это файл или точка повторного анализа (символическая ссылка или junction), которая может перенаправить запись и чтение Domain OS в другое место, поэтому ей не доверяют.
 
 ## Что делать
 
-Remove it and install Domain OS again with Domain OS Setup.
-
-*(Перевод совета ещё не готов: выше текст проверки на английском.)*
+Удалите её и установите Domain OS снова через Domain OS Setup.
 
 ## Ожидается
 
