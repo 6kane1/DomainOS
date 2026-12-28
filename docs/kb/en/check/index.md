@@ -29,7 +29,7 @@ The check (the Check section of Domain OS Setup) only reads and changes nothing.
 | Script results | [Toolbox program file missing](kb:check/scripts-toolbox-program) | FAIL |
 | Expected changes | [Options not recorded: some items cannot be checked](kb:check/changes-undecided-item-s-depend-on-options-and-the-chose) | WARN |
 | Domain OS data folder | [Domain OS data folder is missing](kb:check/folder-apply-the-playbook-it-creates) | FAIL |
-| Domain OS data folder | [Data folder is a link or a file](kb:check/folder-remove-it-and-apply-the) | FAIL |
+| Domain OS data folder | [<d>](kb:check/folder-remove-it-and-install-domain) | FAIL |
 | Domain OS data folder | [Data folder has an untrusted owner](kb:check/folder-d-owner) | FAIL |
 | Domain OS data folder | [Data folder inherits permissions](kb:check/folder-d-inheritance) | FAIL |
 | Domain OS data folder | [Required permission missing on the data folder](kb:check/folder-need-need) | FAIL |

@@ -19,7 +19,7 @@ The Domain OS app option was chosen at the install, but %ProgramFiles%\Domain OS
 
 ## What to do
 
-Apply the playbook again with the Domain OS app ticked.
+Install Domain OS again with Domain OS Setup with the Domain OS app ticked.
 
 ## Source
 

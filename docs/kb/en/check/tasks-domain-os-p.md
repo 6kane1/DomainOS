@@ -19,7 +19,7 @@ The install made the task Weekly upkeep or Keep after updates (its mark upkeep.f
 
 ## What to do
 
-Not there: Apply the playbook again: it makes the task again. Disabled: Enable it in Task Scheduler > Domain OS.
+Not there: Install Domain OS again with Domain OS Setup: it makes the task again. Disabled: Enable it in Task Scheduler > Domain OS.
 
 ## Expected
 

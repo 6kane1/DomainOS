@@ -86,8 +86,8 @@
   "title_ru": "Опции не записаны: часть пунктов не проверить",
   "meaning_en": "Some changes in expected.json belong to options. The ticked options are read from HKLM\\SOFTWARE\\Domain OS\\Options; on this PC they are not recorded, so the check cannot tell which of these items should be there and skips them. This happens after an install by a version that did not record options yet.",
   "meaning_ru": "Часть изменений в expected.json зависит от опций. Отмеченные опции читаются из HKLM\\SOFTWARE\\Domain OS\\Options; на этом ПК они не записаны, поэтому проверка не может решить, должны ли эти пункты быть, и пропускает их. Так бывает после установки версией, которая ещё не записывала опции.",
-  "fix_en": "Installed by a version before the options were recorded: apply the playbook again to check everything.",
-  "fix_ru": "Установлено версией, которая ещё не записывала опции: примените плейбук снова, тогда проверится всё."
+  "fix_en": "Installed by a version before the options were recorded: install Domain OS again with Domain OS Setup to check everything.",
+  "fix_ru": "Установлено версией, которая ещё не записывала опции: установите Domain OS снова через Domain OS Setup, тогда проверится всё."
  },
  {
   "id": "dos-administrator-rights",
@@ -104,8 +104,8 @@
   "title_ru": "Выбранные опции не записаны",
   "meaning_en": "Only in the check at the end of the install. The install records the ticked options under HKLM\\SOFTWARE\\Domain OS\\Options (Tasks\\options.yml); the check needs them to know which option-dependent changes to expect. The key is missing, so that step of the install did not run.",
   "meaning_ru": "Только в проверке в конце установки. Установка записывает отмеченные опции в HKLM\\SOFTWARE\\Domain OS\\Options (Tasks\\options.yml); по ним проверка решает, какие изменения ожидать. Ключа нет, значит этот шаг установки не выполнился.",
-  "fix_en": "Tasks\\options.yml did not run. Look at install.log for the reason and apply the playbook again.",
-  "fix_ru": "Tasks\\options.yml не выполнился. Найдите причину в install.log и примените плейбук снова."
+  "fix_en": "Tasks\\options.yml did not run. Look at install.log for the reason and install Domain OS again with Domain OS Setup.",
+  "fix_ru": "Tasks\\options.yml не выполнился. Найдите причину в install.log и установите Domain OS снова через Domain OS Setup."
  },
  {
   "id": "dos-expected-json-belongs-to-this-playbook",
@@ -158,8 +158,8 @@
   "title_ru": "Папка данных наследует права",
   "meaning_en": "%ProgramData%\\Domain OS has its own permissions with inheritance off. Inheritance is on here, so it gets the permissions of ProgramData, which let ordinary users create files inside.",
   "meaning_ru": "У %ProgramData%\\Domain OS свои права с выключенным наследованием. Здесь наследование включено, и папка получает права ProgramData, а они позволяют обычным пользователям создавать в ней файлы.",
-  "fix_en": "Apply the playbook again: it sets the folder's own permissions.",
-  "fix_ru": "Примените плейбук снова: он задаёт папке её собственные права."
+  "fix_en": "Install Domain OS again with Domain OS Setup: it sets the folder's own permissions.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он задаёт папке её собственные права."
  },
  {
   "id": "folder-d-owner",
@@ -176,8 +176,8 @@
   "title_ru": "Другие учётные записи могут писать в папку данных",
   "meaning_en": "Only SYSTEM, Administrators and TrustedInstaller may have write rights (write, append, create, delete, change permissions, take ownership) on %ProgramData%\\Domain OS. The found text lists the accounts that have them besides.",
   "meaning_ru": "Права записи (запись, дозапись, создание, удаление, смена прав, смена владельца) на %ProgramData%\\Domain OS должны быть только у SYSTEM, Administrators и TrustedInstaller. В поле found перечислены учётные записи, у которых они есть кроме них.",
-  "fix_en": "Apply the playbook again: it removes them.",
-  "fix_ru": "Примените плейбук снова: он их уберёт."
+  "fix_en": "Install Domain OS again with Domain OS Setup: it removes them.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он их уберёт."
  },
  {
   "id": "folder-fullname",
@@ -185,8 +185,8 @@
   "title_ru": "Права файла в папке данных не читаются",
   "meaning_en": "While walking through %ProgramData%\\Domain OS the check could not read the permissions of the named item (the error is in the found text). Its owner and write rights are therefore not checked.",
   "meaning_ru": "При обходе %ProgramData%\\Domain OS проверка не смогла прочитать права названного элемента (ошибка в поле found). Его владелец и права записи поэтому не проверены.",
-  "fix_en": "Run the check again as administrator. If the error stays, apply the playbook again: it repairs the folder.",
-  "fix_ru": "Запустите проверку снова от администратора. Если ошибка остаётся, примените плейбук снова: он чинит папку."
+  "fix_en": "Run the check again as administrator. If the error stays, install Domain OS again with Domain OS Setup: it repairs the folder.",
+  "fix_ru": "Запустите проверку снова от администратора. Если ошибка остаётся, установите Domain OS снова через Domain OS Setup: он чинит папку."
  },
  {
   "id": "folder-fullname-belongs-to-o",
@@ -203,8 +203,8 @@
   "title_ru": "Ссылка внутри папки данных",
   "meaning_en": "The check walks through every file and folder inside %ProgramData%\\Domain OS. The named item is a reparse point (symbolic link or junction), which could redirect Domain OS to files outside the protected folder.",
   "meaning_ru": "Проверка обходит все файлы и папки внутри %ProgramData%\\Domain OS. Названный элемент является точкой повторного анализа (символическая ссылка или junction) и может перенаправить Domain OS на файлы вне защищённой папки.",
-  "fix_en": "Apply the playbook again: it removes links there.",
-  "fix_ru": "Примените плейбук снова: он удаляет там ссылки."
+  "fix_en": "Install Domain OS again with Domain OS Setup: it removes links there.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он удаляет там ссылки."
  },
  {
   "id": "folder-need-need",
@@ -212,8 +212,8 @@
   "title_ru": "У папки данных нет нужного права",
   "meaning_en": "The data folder needs three allow rules: SYSTEM FullControl, Administrators FullControl and Users ReadAndExecute. The rule named in the line is missing, so the account cannot use the folder as Domain OS expects.",
   "meaning_ru": "Папке данных нужны три разрешающих правила: SYSTEM FullControl, Administrators FullControl и Users ReadAndExecute. Названного в строке правила нет, и эта учётная запись не может работать с папкой так, как ожидает Domain OS.",
-  "fix_en": "Apply the playbook again.",
-  "fix_ru": "Примените плейбук снова."
+  "fix_en": "Install Domain OS again with Domain OS Setup.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup."
  },
  {
   "id": "folder-remove-it-and-apply-the",
@@ -221,8 +221,8 @@
   "title_ru": "Папка данных является ссылкой или файлом",
   "meaning_en": "%ProgramData%\\Domain OS must be a real folder. Here it is a file or a reparse point (symbolic link or junction) that can redirect what Domain OS writes and reads to another place, so it is not trusted.",
   "meaning_ru": "%ProgramData%\\Domain OS должна быть обычной папкой. Здесь это файл или точка повторного анализа (символическая ссылка или junction), которая может перенаправить запись и чтение Domain OS в другое место, поэтому ей не доверяют.",
-  "fix_en": "Remove it and apply the playbook again.",
-  "fix_ru": "Удалите её и примените плейбук снова."
+  "fix_en": "Remove it and install Domain OS again with Domain OS Setup.",
+  "fix_ru": "Удалите её и установите Domain OS снова через Domain OS Setup."
  },
  {
   "id": "folder-write-rights-on-fullname",
@@ -230,8 +230,8 @@
   "title_ru": "Другие учётные записи могут писать в файл в папке данных",
   "meaning_en": "An explicit (not inherited) allow rule on the named file or folder inside %ProgramData%\\Domain OS gives write rights to an account other than SYSTEM, Administrators or TrustedInstaller. The found text names the accounts.",
   "meaning_ru": "Явное (не унаследованное) разрешающее правило на названный файл или папку внутри %ProgramData%\\Domain OS даёт права записи учётной записи, кроме SYSTEM, Administrators или TrustedInstaller. В поле found указаны эти учётные записи.",
-  "fix_en": "Apply the playbook again.",
-  "fix_ru": "Примените плейбук снова."
+  "fix_en": "Install Domain OS again with Domain OS Setup.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup."
  },
  {
   "id": "hardware-fatal-hardware-errors-kind",
@@ -563,8 +563,8 @@
   "title_ru": "Строка FAILED в install.log",
   "meaning_en": "The check reads %ProgramData%\\Domain OS\\Logs\\install.log from the last [Edition] line (the start of the last install) and reports each line with FAILED (up to 20). Each one is a step of the install that failed or where the install stopped; the found text is the line itself.",
   "meaning_ru": "Проверка читает %ProgramData%\\Domain OS\\Logs\\install.log начиная с последней строки [Edition] (начало последней установки) и показывает каждую строку с FAILED (до 20). Каждая такая строка это шаг установки, который не удался или на котором установка остановилась; в поле found сама строка.",
-  "fix_en": "The install stopped or a step failed here: fix the cause named in the line and apply the playbook again.",
-  "fix_ru": "Здесь установка остановилась или шаг не удался: устраните причину, названную в строке, и примените плейбук снова."
+  "fix_en": "The install stopped or a step failed here: fix the cause named in the line and install Domain OS again with Domain OS Setup.",
+  "fix_ru": "Здесь установка остановилась или шаг не удался: устраните причину, названную в строке, и установите Domain OS снова через Domain OS Setup."
  },
  {
   "id": "install-options-chosen-at-the-install",
@@ -572,8 +572,8 @@
   "title_ru": "Выбранные опции не записаны",
   "meaning_en": "Domain OS is on this PC, but HKLM\\SOFTWARE\\Domain OS\\Options does not exist. Versions before options were recorded did not write it, so the check cannot tell which option-dependent changes to expect.",
   "meaning_ru": "Domain OS на ПК есть, но ключа HKLM\\SOFTWARE\\Domain OS\\Options нет. Версии до записи опций его не создавали, поэтому проверка не знает, какие зависящие от опций изменения ожидать.",
-  "fix_en": "Installed by an earlier version: apply the playbook again so everything can be checked.",
-  "fix_ru": "Установлено более ранней версией: примените плейбук снова, тогда проверится всё."
+  "fix_en": "Installed by an earlier version: install Domain OS again with Domain OS Setup so everything can be checked.",
+  "fix_ru": "Установлено более ранней версией: установите Domain OS снова через Domain OS Setup, тогда проверится всё."
  },
  {
   "id": "install-runtimes-log-last-run",
@@ -626,8 +626,8 @@
   "title_ru": "Активная схема питания не Domain OS",
   "meaning_en": "With the power-plan option the install makes the Domain OS plan (beff29ce-3f07-4f91-88d1-8ca5023c6112) active, and the check reads powercfg /getactivescheme. WARN: powercfg did not answer in 30 seconds. FAIL (in the check at the end of the install): another plan is active. In later checks another plan is INFO, because switching plans is the user's own choice.",
   "meaning_ru": "С опцией power-plan установка делает активной схему Domain OS (beff29ce-3f07-4f91-88d1-8ca5023c6112), а проверка читает powercfg /getactivescheme. WARN: powercfg не ответил за 30 секунд. FAIL (в проверке в конце установки): активна другая схема. В последующих проверках другая схема показывается как INFO, потому что выбор схемы это решение пользователя.",
-  "fix_en": "WARN: run the check again. FAIL: select the Domain OS plan (Control Panel > Power Options, or powercfg /setactive beff29ce-3f07-4f91-88d1-8ca5023c6112), or apply the playbook again.",
-  "fix_ru": "WARN: запустите проверку ещё раз. FAIL: выберите схему Domain OS (Панель управления > Электропитание или powercfg /setactive beff29ce-3f07-4f91-88d1-8ca5023c6112) либо примените плейбук снова."
+  "fix_en": "WARN: run the check again. FAIL: select the Domain OS plan (Control Panel > Power Options, or powercfg /setactive beff29ce-3f07-4f91-88d1-8ca5023c6112), or install Domain OS again with Domain OS Setup.",
+  "fix_ru": "WARN: запустите проверку ещё раз. FAIL: выберите схему Domain OS (Панель управления > Электропитание или powercfg /setactive beff29ce-3f07-4f91-88d1-8ca5023c6112) либо установите Domain OS снова через Domain OS Setup."
  },
  {
   "id": "scripts-hibernation-hibernateenabled",
@@ -635,8 +635,8 @@
   "title_ru": "Гибернация не выключена",
   "meaning_en": "With the hibernate-off option the install turns hibernation off; the check reads HibernateEnabled under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power and expects 0 (a missing value also passes). FAIL is reported in the check at the end of the install; later the same finding is INFO, since the user may turn hibernation on himself.",
   "meaning_ru": "С опцией hibernate-off установка выключает гибернацию; проверка читает HibernateEnabled в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power и ждёт 0 (отсутствие значения тоже засчитывается). FAIL бывает в проверке в конце установки; позже то же самое показывается как INFO, потому что пользователь мог включить гибернацию сам.",
-  "fix_en": "Run as administrator: powercfg /hibernate off, or apply the playbook again.",
-  "fix_ru": "Выполните от администратора: powercfg /hibernate off, либо примените плейбук снова."
+  "fix_en": "Run as administrator: powercfg /hibernate off, or install Domain OS again with Domain OS Setup.",
+  "fix_ru": "Выполните от администратора: powercfg /hibernate off, либо установите Domain OS снова через Domain OS Setup."
  },
  {
   "id": "scripts-toolbox-autostart-task-domainscheduler",
@@ -644,8 +644,8 @@
   "title_ru": "Задача автозапуска Toolbox отсутствует или неверна",
   "meaning_en": "With the Domain OS app (Toolbox) option the install registers the task \\DomainScheduler that starts %ProgramFiles%\\Domain OS\\DomainScheduler.exe at sign-in. FAIL: the task is not registered, or it starts another file than that path.",
   "meaning_ru": "С опцией приложения Domain OS (Toolbox) установка регистрирует задачу \\DomainScheduler, которая запускает %ProgramFiles%\\Domain OS\\DomainScheduler.exe при входе. FAIL: задача не зарегистрирована или запускает другой файл.",
-  "fix_en": "Apply the playbook again with the Domain OS app ticked.",
-  "fix_ru": "Примените плейбук снова с отмеченным приложением Domain OS."
+  "fix_en": "Install Domain OS again with Domain OS Setup with the Domain OS app ticked.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS."
  },
  {
   "id": "scripts-toolbox-program",
@@ -653,8 +653,8 @@
   "title_ru": "Файл программы Toolbox отсутствует",
   "meaning_en": "The Toolbox autostart task exists and points to %ProgramFiles%\\Domain OS\\DomainScheduler.exe, but that file is not there. The Toolbox does not start at sign-in.",
   "meaning_ru": "Задача автозапуска Toolbox есть и указывает на %ProgramFiles%\\Domain OS\\DomainScheduler.exe, но самого файла нет. Toolbox при входе не запустится.",
-  "fix_en": "Apply the playbook again with the Domain OS app ticked.",
-  "fix_ru": "Примените плейбук снова с отмеченным приложением Domain OS."
+  "fix_en": "Install Domain OS again with Domain OS Setup with the Domain OS app ticked.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS."
  },
  {
   "id": "scripts-windows-component-g-g",
@@ -716,8 +716,8 @@
   "title_ru": "Задача обслуживания отсутствует или отключена",
   "meaning_en": "The install made the task Weekly upkeep or Keep after updates (its mark upkeep.flag / keep.flag is in Undo), but the task is gone or disabled. Weekly upkeep: automatic maintenance is off, so drives are not trimmed and the component store is not cleaned. Keep after updates: a Windows update can switch Cross Device Resume on again.",
   "meaning_ru": "Установка создала задачу Weekly upkeep или Keep after updates (её метка upkeep.flag / keep.flag лежит в Undo), но задачи нет или она отключена. Weekly upkeep: автоматическое обслуживание выключено, поэтому диски не проходят TRIM и хранилище компонентов не чистится. Keep after updates: обновление Windows может снова включить Cross Device Resume.",
-  "fix_en": "Not there: Apply the playbook again: it makes the task again. Disabled: Enable it in Task Scheduler > Domain OS.",
-  "fix_ru": "Нет задачи: примените плейбук снова, он создаст её заново. Отключена: включите её в Планировщике заданий > Domain OS."
+  "fix_en": "Not there: Install Domain OS again with Domain OS Setup: it makes the task again. Disabled: Enable it in Task Scheduler > Domain OS.",
+  "fix_ru": "Нет задачи: установите Domain OS снова через Domain OS Setup, он создаст её заново. Отключена: включите её в Планировщике заданий > Domain OS."
  },
  {
   "id": "tasks-domain-os-taskname",
@@ -725,8 +725,8 @@
   "title_ru": "Задача Domain OS зарегистрирована неправильно",
   "meaning_en": "Each task in \\Domain OS\\ has a fixed form. Weekly upkeep and Keep after updates must run as SYSTEM (defrag, component cleanup, a Defender scan and HKLM feature overrides need it). The one-time page tasks must run for the group Users with normal rights (Limited) through conhost --headless. The found text says which part differs.",
   "meaning_ru": "У каждой задачи в \\Domain OS\\ фиксированный вид. Weekly upkeep и Keep after updates должны работать от SYSTEM (это нужно для дефрагментации, очистки хранилища компонентов, проверки Defender и переопределений функций в HKLM). Задачи одноразовых страниц должны работать для группы Users с обычными правами (Limited) через conhost --headless. В поле found указано, что именно отличается.",
-  "fix_en": "SYSTEM task: Apply the playbook again: it registers this task again. Page tasks: Apply the playbook again: it registers these tasks again.",
-  "fix_ru": "Задача SYSTEM: примените плейбук снова, он зарегистрирует эту задачу заново. Задачи страниц: примените плейбук снова, он зарегистрирует их заново."
+  "fix_en": "SYSTEM task: Install Domain OS again with Domain OS Setup: it registers this task again. Page tasks: Install Domain OS again with Domain OS Setup: it registers these tasks again.",
+  "fix_ru": "Задача SYSTEM: установите Domain OS снова через Domain OS Setup, он зарегистрирует эту задачу заново. Задачи страниц: установите Domain OS снова через Domain OS Setup, он зарегистрирует их заново."
  },
  {
   "id": "tasks-domain-os-toolbox",
@@ -734,8 +734,8 @@
   "title_ru": "Toolbox не установлен",
   "meaning_en": "The Domain OS app option was chosen at the install, but %ProgramFiles%\\Domain OS\\DomainScheduler.exe is not there.",
   "meaning_ru": "При установке была выбрана опция приложения Domain OS, но файла %ProgramFiles%\\Domain OS\\DomainScheduler.exe нет.",
-  "fix_en": "Apply the playbook again with the Domain OS app ticked.",
-  "fix_ru": "Примените плейбук снова с отмеченным приложением Domain OS."
+  "fix_en": "Install Domain OS again with Domain OS Setup with the Domain OS app ticked.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS."
  },
  {
   "id": "tasks-left-over-task-n",
@@ -752,8 +752,8 @@
   "title_ru": "Автозапуск Toolbox неверен или отсутствует",
   "meaning_en": "The Toolbox (%ProgramFiles%\\Domain OS\\DomainScheduler.exe) is installed. FAIL: the task \\DomainScheduler starts another file, or the task is missing although the Domain OS app option was chosen, so the Toolbox does not start with Windows.",
   "meaning_ru": "Toolbox (%ProgramFiles%\\Domain OS\\DomainScheduler.exe) установлен. FAIL: задача \\DomainScheduler запускает другой файл, или задачи нет, хотя опция приложения Domain OS выбрана, и Toolbox не запускается вместе с Windows.",
-  "fix_en": "Apply the playbook again with the Domain OS app ticked.",
-  "fix_ru": "Примените плейбук снова с отмеченным приложением Domain OS."
+  "fix_en": "Install Domain OS again with Domain OS Setup with the Domain OS app ticked.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS."
  },
  {
   "id": "tasks-weekly-upkeep-last-run",
@@ -1004,8 +1004,8 @@
   "title_ru": "Сохранённое состояние для отката отсутствует или непригодно",
   "meaning_en": "Undo puts Windows back from %ProgramData%\\Domain OS\\Undo\\state.json and its second copy of the original, state.original.json. FAIL \"there\": the file is missing although Domain OS is applied. FAIL \"written by Domain OS\": the file is a link or its owner is not trusted, so Undo refuses it. FAIL \"readable\": the JSON is damaged or cut short.",
   "meaning_ru": "Откат возвращает Windows по файлу %ProgramData%\\Domain OS\\Undo\\state.json и его второй копии исходного состояния state.original.json. FAIL «there»: файла нет, хотя Domain OS установлен. FAIL «written by Domain OS»: файл является ссылкой или у него недоверенный владелец, откат его не примет. FAIL «readable»: JSON повреждён или обрезан.",
-  "fix_en": "Missing: Without it Undo cannot put Windows back. Apply the playbook again only if you are sure the PC is still as it was before Domain OS; otherwise ask for help. Refused: Undo will not use it. Apply the playbook again: it repairs the folder. Not readable: state.original.json is a second copy of the original: ask for help before deleting anything.",
-  "fix_ru": "Нет файла: без него откат не сможет вернуть Windows. Применяйте плейбук снова, только если уверены, что ПК всё ещё в состоянии до Domain OS; иначе обратитесь за помощью. Файл отвергнут: откат его не использует. Примените плейбук снова, он починит папку. Не читается: state.original.json это вторая копия исходного состояния; обратитесь за помощью, прежде чем что-то удалять."
+  "fix_en": "Missing: Without it Undo cannot put Windows back. Install Domain OS again with Domain OS Setup only if you are sure the PC is still as it was before Domain OS; otherwise ask for help. Refused: Undo will not use it. Install Domain OS again with Domain OS Setup: it repairs the folder. Not readable: state.original.json is a second copy of the original: ask for help before deleting anything.",
+  "fix_ru": "Нет файла: без него откат не сможет вернуть Windows. Устанавливайте Domain OS снова через Domain OS Setup, только если уверены, что ПК всё ещё в состоянии до Domain OS; иначе обратитесь за помощью. Файл отвергнут: откат его не использует. Установите Domain OS снова через Domain OS Setup, он починит папку. Не читается: state.original.json это вторая копия исходного состояния; обратитесь за помощью, прежде чем что-то удалять."
  },
  {
   "id": "undo-undo-dry-run",
@@ -1022,8 +1022,8 @@
   "title_ru": "Список разрешённого для отката неполный",
   "meaning_en": "Undo only restores registry values, services and tasks that are on its allow-list (undo-allowlist.txt, built from the task files). The check compares that list with every value, service and task in expected.json; the found text lists up to ten items missing from it. Undo would not put those items back.",
   "meaning_ru": "Откат возвращает только значения реестра, службы и задачи из своего списка разрешённого (undo-allowlist.txt, собирается из файлов задач). Проверка сравнивает этот список со всеми значениями, службами и задачами в expected.json; в поле found до десяти пунктов, которых в нём нет. Эти пункты откат бы не вернул.",
-  "fix_en": "Apply the playbook again: it writes the list from its task files.",
-  "fix_ru": "Примените плейбук снова: он запишет список из своих файлов задач."
+  "fix_en": "Install Domain OS again with Domain OS Setup: it writes the list from its task files.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он запишет список из своих файлов задач."
  },
  {
   "id": "undo-undo-s-allow-list-lists-domain-os-own-record",
@@ -1031,8 +1031,8 @@
   "title_ru": "В списке отката есть собственная запись Domain OS",
   "meaning_en": "The allow-list must not hold anything under HKLM\\SOFTWARE\\Domain OS: that key is Domain OS' own record (options and so on), not a Windows setting to restore. Lines there point to a damaged or hand-edited list.",
   "meaning_ru": "В списке разрешённого не должно быть ничего из HKLM\\SOFTWARE\\Domain OS: это собственная запись Domain OS (опции и прочее), а не настройка Windows, которую нужно возвращать. Такие строки означают, что список повреждён или правился вручную.",
-  "fix_en": "Apply the playbook again: it writes the list from its task files.",
-  "fix_ru": "Примените плейбук снова: он запишет список из своих файлов задач."
+  "fix_en": "Install Domain OS again with Domain OS Setup: it writes the list from its task files.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он запишет список из своих файлов задач."
  },
  {
   "id": "hardware-diagnostic-policy-service-dps",

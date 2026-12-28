@@ -1,10 +1,10 @@
 ---
-id: "folder-remove-it-and-apply-the"
-title: "Data folder is a link or a file"
+id: "folder-remove-it-and-install-domain"
+title: "<d>"
 section: "check"
 area: "domain-os-data-folder"
 order: 180
-summary: "%ProgramData%\\Domain OS must be a real folder."
+summary: "Domain OS data folder: <d>"
 sources: ["playbook/Executables/Check-DomainOS.ps1:514"]
 generated: true
 ---
@@ -15,11 +15,11 @@ generated: true
 
 ## What it means
 
-%ProgramData%\Domain OS must be a real folder. Here it is a file or a reparse point (symbolic link or junction) that can redirect what Domain OS writes and reads to another place, so it is not trusted.
+*(No description yet.)*
 
 ## What to do
 
-Remove it and apply the playbook again.
+Remove it and install Domain OS again with Domain OS Setup.
 
 ## Expected
 

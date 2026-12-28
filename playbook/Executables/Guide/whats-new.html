@@ -51,29 +51,7 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
-  { v: "2.5.18", date: "2026-12-28",
-    groups: [
-      { en: "Check", ru: "Проверка", items: [
-        { en: "Graphics card: the check says what happened (a part of the card was reset, the whole card, missing power, video memory, heat) and counts one incident once. Reports asked for with a key no longer look like a hang.",
-          ru: "Видеокарта: проверка говорит, что случилось (сброс части карты, всей карты, нет питания, видеопамять, перегрев), и считает один случай один раз. Отчёты, вызванные клавишей, больше не выглядят зависанием." },
-        { en: "Unexpected shutdowns say what the PC was doing: running, asleep or in a Fast Startup. New: the kind of the last start and failed Fast Startups.",
-          ru: "У неожиданных выключений написано, что делал ПК: работал, спал или был в быстром запуске. Новое: вид последнего запуска и неудачные быстрые запуски." },
-        { en: "New: USB and Bluetooth devices that keep dropping out. Everything here only reads.",
-          ru: "Новое: USB- и Bluetooth-устройства, которые постоянно отваливаются. Всё это только чтение." },
-      ] },
-      { en: "Options", ru: "Опции", items: [
-        { en: "No sensors, fingerprint, smart cards: the capture service of Windows is no longer switched off, an update gives it back.",
-          ru: "Без датчиков, отпечатка, смарт-карт: служба записи Windows больше не отключается, обновление её возвращает." },
-      ] },
-    ] },
-  { v: "2.5.17", date: "2026-12-25",
-    groups: [
-      { en: "Check", ru: "Проверка", items: [
-        { en: "Four checks more, they only read: hangs of a driver without a blue screen (live dumps), drive errors and resets, debugging modes left on, and the service that records hardware errors. Without that service an empty log is no longer shown as a good result.",
-          ru: "Ещё четыре проверки, они только читают: зависания драйвера без синего экрана (живые дампы), ошибки и сбросы дисков, забытые отладочные режимы и служба, которая записывает аппаратные ошибки. Без этой службы пустой журнал больше не считается хорошим результатом." },
-      ] },
-    ] },
-  { v: "2.5.16", date: "2026-12-24",
+  { v: "2.6.0", date: "2026-12-28",
     groups: [
       { en: "AI and Copilot", ru: "ИИ и Copilot", items: [
         { en: "Removed always: Copilot, Microsoft 365 Copilot and AI Hub. Off by policy: Recall as a component, AI models of Windows for apps, the AI buttons of Paint and Notepad, the Copilot button, AI entries and the local AI model of Edge.",
@@ -89,9 +67,29 @@ const NOTES = [
         { en: "The activity feed is off completely and Windows no longer downloads its data collection settings. Six values that Windows 11 does not read are gone from the playbook.",
           ru: "Журнал действий отключен полностью, и Windows больше не загружает настройки сбора данных. Шесть значений, которые Windows 11 не читает, убраны из плейбука." },
       ] },
-      { en: "Check", ru: "Проверка", items: [
-        { en: "Four read-only hardware checks: monitor on the built-in graphics while a graphics card is present, memory in one channel, laptop power mode or battery, firmware and thermal slowdowns.",
-          ru: "Четыре проверки железа, только чтение: монитор на встроенной графике при наличии видеокарты, память в одном канале, режим питания ноутбука или батарея, снижение частоты прошивкой и от перегрева." },
+      { en: "Check, it only reads", ru: "Проверка, только чтение", items: [
+        { en: "Graphics card: the check says what happened (a part of the card was reset, the whole card, missing power, video memory, heat) and counts one incident once. Reports asked for with a key no longer look like a hang.",
+          ru: "Видеокарта: проверка говорит, что случилось (сброс части карты, всей карты, нет питания, видеопамять, перегрев), и считает один случай один раз. Отчёты, вызванные клавишей, больше не выглядят зависанием." },
+        { en: "Unexpected shutdowns say what the PC was doing: running, asleep or in a Fast Startup. New: the kind of the last start and failed Fast Startups.",
+          ru: "У неожиданных выключений написано, что делал ПК: работал, спал или был в быстром запуске. Новое: вид последнего запуска и неудачные быстрые запуски." },
+        { en: "Hardware: monitor on the built-in graphics while a graphics card is present, memory in one channel, laptop power mode or battery, firmware and thermal slowdowns, drive errors and resets, debugging modes left on, USB and Bluetooth devices that keep dropping out.",
+          ru: "Железо: монитор на встроенной графике при наличии видеокарты, память в одном канале, режим питания ноутбука или батарея, снижение частоты прошивкой и от перегрева, ошибки и сбросы дисков, забытые отладочные режимы, USB- и Bluetooth-устройства, которые постоянно отваливаются." },
+        { en: "Without the service that records hardware errors an empty log is no longer shown as a good result.",
+          ru: "Без службы, которая записывает аппаратные ошибки, пустой журнал больше не считается хорошим результатом." },
+      ] },
+      { en: "Options", ru: "Опции", items: [
+        { en: "No sensors, fingerprint, smart cards: the capture service of Windows is no longer switched off, an update gives it back.",
+          ru: "Без датчиков, отпечатка, смарт-карт: служба записи Windows больше не отключается, обновление её возвращает." },
+      ] },
+      { en: "Domain OS Setup and Toolbox", ru: "Domain OS Setup и Toolbox", items: [
+        { en: "New look with a moving light in all colours. It stands still while a game runs, on battery and when another window is in front. The functions are the same.",
+          ru: "Новый вид с движущимся светом всех цветов. Он стоит, пока идёт игра, на батарее и когда впереди другое окно. Функции прежние." },
+        { en: "Restart, not Shut down: the last page says so when Fast Startup is on.",
+          ru: "«Перезагрузка», а не «Завершение работы»: последняя страница напоминает об этом при включённом быстром запуске." },
+      ] },
+      { en: "Wallpapers", ru: "Обои", items: [
+        { en: "Five new pictures in 4K instead of the fourteen earlier ones.",
+          ru: "Пять новых картинок в 4K вместо четырнадцати прежних." },
       ] },
     ] },
   { v: "2.5.2", date: "2026-12-15",

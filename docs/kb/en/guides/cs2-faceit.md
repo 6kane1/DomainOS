@@ -15,7 +15,7 @@ FACEIT confirmed in writing on 25 November 2026 that Toolbox may set the priorit
 - **Game detection:** cs2.exe is recognised by name and window, although FACEIT blocks reading its memory.
 - **Game mask** (CPU Sets on the process).
 - **Core reserve, interrupts, power plan, cleanup, NVIDIA driver and graphics card tools:** they do not touch the game process.
-- **Priority class at start** (Image File Execution Options): in test builds of Toolbox. Start FACEIT first, then CS2.
+- **Priority class at start** (Image File Execution Options): in Toolbox. Start FACEIT first, then CS2.
 - **Measurements:** WPR traces read Windows events and work during a match.
 
 ## Does not work

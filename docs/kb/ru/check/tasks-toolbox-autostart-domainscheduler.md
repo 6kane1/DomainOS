@@ -19,7 +19,7 @@ Toolbox (%ProgramFiles%\Domain OS\DomainScheduler.exe) установлен. FAI
 
 ## Что делать
 
-Примените плейбук снова с отмеченным приложением Domain OS.
+Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS.
 
 ## Ожидается
 

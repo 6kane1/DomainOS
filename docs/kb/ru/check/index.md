@@ -29,7 +29,7 @@ generated: true
 | Результаты скриптов | [Файл программы Toolbox отсутствует](kb:check/scripts-toolbox-program) | FAIL |
 | Изменения плейбука | [Опции не записаны: часть пунктов не проверить](kb:check/changes-undecided-item-s-depend-on-options-and-the-chose) | WARN |
 | Папка данных Domain OS | [Папки данных Domain OS нет](kb:check/folder-apply-the-playbook-it-creates) | FAIL |
-| Папка данных Domain OS | [Папка данных является ссылкой или файлом](kb:check/folder-remove-it-and-apply-the) | FAIL |
+| Папка данных Domain OS | [<d>](kb:check/folder-remove-it-and-install-domain) | FAIL |
 | Папка данных Domain OS | [У папки данных недоверенный владелец](kb:check/folder-d-owner) | FAIL |
 | Папка данных Domain OS | [Папка данных наследует права](kb:check/folder-d-inheritance) | FAIL |
 | Папка данных Domain OS | [У папки данных нет нужного права](kb:check/folder-need-need) | FAIL |

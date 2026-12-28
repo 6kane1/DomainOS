@@ -19,7 +19,7 @@ Undo only restores registry values, services and tasks that are on its allow-lis
 
 ## What to do
 
-Apply the playbook again: it writes the list from its task files.
+Install Domain OS again with Domain OS Setup: it writes the list from its task files.
 
 ## Expected
 

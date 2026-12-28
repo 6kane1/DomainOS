@@ -19,7 +19,7 @@ Each task in \Domain OS\ has a fixed form. Weekly upkeep and Keep after updates 
 
 ## What to do
 
-SYSTEM task: Apply the playbook again: it registers this task again. Page tasks: Apply the playbook again: it registers these tasks again.
+SYSTEM task: Install Domain OS again with Domain OS Setup: it registers this task again. Page tasks: Install Domain OS again with Domain OS Setup: it registers these tasks again.
 
 ## Expected
 

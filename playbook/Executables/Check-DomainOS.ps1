@@ -22,7 +22,7 @@
                     errors and resets, the graphics card's PCIe link, Resizable BAR (NVIDIA), memory speed against the
                     kit's rating and memory channels, hardware GPU scheduling, Wi-Fi, a monitor on the built-in graphics,
                     a laptop's power mode, processor slowdowns by firmware and the NVIDIA thermal slowdown counter;
-                    since 2.5.17 live dumps, drive errors and debugging modes, since 2.5.18 USB and Bluetooth dropouts.
+                    since 2.6.0 live dumps, drive errors, debugging modes, USB and Bluetooth dropouts.
                     An ordinary Windows setting (marked "user" in expected.json), the power plan or a removed app that is
                     not as Domain OS set it is INFO here, not FAIL: changing it in Settings is the user's own choice.
                     What cannot be read is reported as "cannot be read", never as a pass.
@@ -47,7 +47,7 @@ $ProgressPreference = 'SilentlyContinue'
 $here = $PSScriptRoot
 $common = Join-Path $here 'DomainOS-Common.ps1'
 if (-not (Test-Path -LiteralPath $common)) {
-    Write-Host 'FAIL  DomainOS-Common.ps1 is missing next to Check-DomainOS.ps1: nothing can be checked. Apply the playbook again to reinstall the tools.'
+    Write-Host 'FAIL  DomainOS-Common.ps1 is missing next to Check-DomainOS.ps1: nothing can be checked. Install Domain OS again with Domain OS Setup to reinstall the tools.'
     if (-not $AfterInstall -and -not $NoPause) { [void](Read-Host 'Press Enter to close') }
     exit 1
 }
@@ -175,7 +175,7 @@ try {
     if (-not $manifest.items) { throw 'expected.json holds no items' }
 } catch {
     $manifest = $null
-    Add-Result 'FAIL' 'Domain OS' 'The list of expected changes (expected.json) cannot be read' '' $_.Exception.Message '' 'Apply the playbook again: it installs the check with its list.'
+    Add-Result 'FAIL' 'Domain OS' 'The list of expected changes (expected.json) cannot be read' '' $_.Exception.Message '' 'Install Domain OS again with Domain OS Setup: it installs the check with its list.'
 }
 
 function Get-Source($Item) { if ($Item) { return ('{0}:{1}' -f ([string]$Item.file -replace '/', '\'), $Item.line) } return '' }
@@ -377,7 +377,7 @@ function Test-ExpectedState {
             # [check: warn] in the task file (2.5.7: the per-user service templates, whose Start value some builds refuse to change)
             elseif ($s.StartupItem.check -eq 'warn') { Add-Result 'WARN' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) 'Windows did not let the start type of this per-user service template change; the function stays available. Nothing to do.' }
             # A service an option switched off, and somebody switched on again later: not broken, but worth a look.
-            elseif ($s.StartupItem.option -and -not $AfterInstall) { Add-Result 'WARN' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) "The option '$($s.StartupItem.option)' switched it off and it was switched on again since: by you, a program or a Windows update. If it was not you: apply the playbook again." }
+            elseif ($s.StartupItem.option -and -not $AfterInstall) { Add-Result 'WARN' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) "The option '$($s.StartupItem.option)' switched it off and it was switched on again since: by you, a program or a Windows update. If it was not you: install Domain OS again with Domain OS Setup." }
             else { Add-Result 'FAIL' $area "$what start type" "$($s.Startup) (0 boot, 1 system, 2 automatic, 3 manual, 4 disabled)" "$now" (Get-Source $s.StartupItem) }
         }
         if ($null -ne $s.Stopped) {
@@ -495,9 +495,9 @@ function Test-ExpectedState {
             else { Add-Result 'PASS' $sarea 'Toolbox autostart task \DomainScheduler' $exe $exe $src }
         }
     }
-    if ($script:Changed -gt 0) { Add-Result 'INFO' $area "$($script:Changed) ordinary setting(s) are no longer as Domain OS set them (listed here as INFO)" '' 'changed by you, a program or a Windows update. If it was not you: apply the playbook again' }
+    if ($script:Changed -gt 0) { Add-Result 'INFO' $area "$($script:Changed) ordinary setting(s) are no longer as Domain OS set them (listed here as INFO)" '' 'changed by you, a program or a Windows update. If it was not you: install Domain OS again with Domain OS Setup' }
     if ($notChosen -gt 0) { Add-Result 'INFO' $area "$notChosen action(s) belong to options that were not chosen (or to another Windows build): not expected" }
-    if ($undecided -gt 0) { Add-Result 'WARN' $area "$undecided item(s) depend on options, and the chosen options are not recorded on this PC" '' '' '' 'Installed by a version before the options were recorded: apply the playbook again to check everything.' }
+    if ($undecided -gt 0) { Add-Result 'WARN' $area "$undecided item(s) depend on options, and the chosen options are not recorded on this PC" '' '' '' 'Installed by a version before the options were recorded: install Domain OS again with Domain OS Setup to check everything.' }
 }
 
 # ======================================================================================================================
@@ -511,19 +511,19 @@ function Test-DataFolder {
         Add-Result 'FAIL' $area $d 'there' 'not there' '' 'Apply the playbook: it creates the folder with its protection.'; return
     }
     $root = Get-Item -LiteralPath $d -Force
-    if (-not $root.PSIsContainer -or ($root.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Add-Result 'FAIL' $area $d 'a folder' 'a link or a file' '' 'Remove it and apply the playbook again.'; return }
+    if (-not $root.PSIsContainer -or ($root.Attributes -band [IO.FileAttributes]::ReparsePoint)) { Add-Result 'FAIL' $area $d 'a folder' 'a link or a file' '' 'Remove it and install Domain OS again with Domain OS Setup.'; return }
     $owner = Get-DomainOSOwner $d
     if ($DomainOSTrustedOwners -contains $owner) { Add-Result 'PASS' $area "$d owner" 'SYSTEM, Administrators or TrustedInstaller' $owner }
-    else { Add-Result 'FAIL' $area "$d owner" 'SYSTEM, Administrators or TrustedInstaller' $owner '' 'Apply the playbook again (it repairs the folder), or run Undo Domain OS, which does the same.' }
+    else { Add-Result 'FAIL' $area "$d owner" 'SYSTEM, Administrators or TrustedInstaller' $owner '' 'Install Domain OS again with Domain OS Setup (it repairs the folder), or run Undo Domain OS, which does the same.' }
     $acl = Get-Acl -LiteralPath $d
-    if ($acl.AreAccessRulesProtected) { Add-Result 'PASS' $area "$d inheritance" 'off' 'off' } else { Add-Result 'FAIL' $area "$d inheritance" 'off' 'on' '' 'Apply the playbook again: it sets the folder''s own permissions.' }
+    if ($acl.AreAccessRulesProtected) { Add-Result 'PASS' $area "$d inheritance" 'off' 'off' } else { Add-Result 'FAIL' $area "$d inheritance" 'off' 'on' '' 'Install Domain OS again with Domain OS Setup: it sets the folder''s own permissions.' }
     $rules = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]))
     foreach ($need in @(@($DomainOSSidSystem, 'FullControl', 'SYSTEM'), @($DomainOSSidAdmins, 'FullControl', 'Administrators'), @($DomainOSSidUsers, 'ReadAndExecute', 'Users'))) {
         $r = @($rules | Where-Object { $_.IdentityReference.Value -eq $need[0] -and $_.AccessControlType -eq 'Allow' -and (([int]$_.FileSystemRights -band [int][System.Security.AccessControl.FileSystemRights]$need[1]) -eq [int][System.Security.AccessControl.FileSystemRights]$need[1]) })
-        if ($r.Count -gt 0) { Add-Result 'PASS' $area "$($need[2]): $($need[1])" $need[1] 'set' } else { Add-Result 'FAIL' $area "$($need[2]): $($need[1])" $need[1] 'missing' '' 'Apply the playbook again.' }
+        if ($r.Count -gt 0) { Add-Result 'PASS' $area "$($need[2]): $($need[1])" $need[1] 'set' } else { Add-Result 'FAIL' $area "$($need[2]): $($need[1])" $need[1] 'missing' '' 'Install Domain OS again with Domain OS Setup.' }
     }
     $writers = @($rules | Where-Object { $_.AccessControlType -eq 'Allow' -and ($DomainOSTrustedOwners -notcontains $_.IdentityReference.Value) -and (([long]$_.FileSystemRights -band $DomainOSWriteRights) -ne 0) })
-    if ($writers.Count -gt 0) { Add-Result 'FAIL' $area "$d write rights" 'only SYSTEM, Administrators, TrustedInstaller' (($writers | ForEach-Object { $_.IdentityReference.Value + ' ' + $_.FileSystemRights }) -join '; ') '' 'Apply the playbook again: it removes them.' }
+    if ($writers.Count -gt 0) { Add-Result 'FAIL' $area "$d write rights" 'only SYSTEM, Administrators, TrustedInstaller' (($writers | ForEach-Object { $_.IdentityReference.Value + ' ' + $_.FileSystemRights }) -join '; ') '' 'Install Domain OS again with Domain OS Setup: it removes them.' }
     else { Add-Result 'PASS' $area "$d write rights" 'only SYSTEM, Administrators, TrustedInstaller' 'as expected' }
     # Inside: no links, no write rights for other accounts, files of standard accounts are noted (Domain OS ignores them).
     $links = 0; $foreignWrite = 0; $foreignFiles = 0
@@ -532,12 +532,12 @@ function Test-DataFolder {
     while ($stack.Count -gt 0) {
         $dir = $stack.Pop()
         foreach ($c in @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)) {
-            if ($c.Attributes -band [IO.FileAttributes]::ReparsePoint) { $links++; Add-Result 'FAIL' $area "link inside the data folder: $($c.FullName)" 'no links' 'a link' '' 'Apply the playbook again: it removes links there.'; continue }
+            if ($c.Attributes -band [IO.FileAttributes]::ReparsePoint) { $links++; Add-Result 'FAIL' $area "link inside the data folder: $($c.FullName)" 'no links' 'a link' '' 'Install Domain OS again with Domain OS Setup: it removes links there.'; continue }
             try {
                 $a = Get-Acl -LiteralPath $c.FullName
                 $w = @($a.GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]) | Where-Object { $_.AccessControlType -eq 'Allow' -and ($DomainOSTrustedOwners -notcontains $_.IdentityReference.Value) -and (([long]$_.FileSystemRights -band $DomainOSWriteRights) -ne 0) })
                 # The saved wallpaper folder is readable by its own account only; nobody else gets write rights anywhere.
-                if ($w.Count -gt 0) { $foreignWrite++; Add-Result 'FAIL' $area "write rights on $($c.FullName)" 'none for other accounts' (($w | ForEach-Object { $_.IdentityReference.Value }) -join ', ') '' 'Apply the playbook again.' }
+                if ($w.Count -gt 0) { $foreignWrite++; Add-Result 'FAIL' $area "write rights on $($c.FullName)" 'none for other accounts' (($w | ForEach-Object { $_.IdentityReference.Value }) -join ', ') '' 'Install Domain OS again with Domain OS Setup.' }
                 $o = $a.GetOwner([Security.Principal.SecurityIdentifier]).Value
                 if (-not (Get-DomainOSAdminSids).Contains($o)) { $foreignFiles++; Add-Result 'WARN' $area "$($c.FullName) belongs to $o" 'an administrator account or Windows' $o '' 'Not written by Domain OS, so it is never used. Delete it if you do not know it.' }
             } catch { Add-Result 'WARN' $area "$($c.FullName)" '' "permissions cannot be read: $($_.Exception.Message)" }
@@ -555,11 +555,11 @@ function Test-UndoReadiness {
     foreach ($f in 'state.json', 'state.original.json') {
         $p = Join-Path $undo $f
         if (-not (Test-Path -LiteralPath $p)) {
-            if ($applied) { Add-Result 'FAIL' $area "saved state $f" 'there' 'not there' '' 'Without it Undo cannot put Windows back. Apply the playbook again only if you are sure the PC is still as it was before Domain OS; otherwise ask for help.' }
+            if ($applied) { Add-Result 'FAIL' $area "saved state $f" 'there' 'not there' '' 'Without it Undo cannot put Windows back. Install Domain OS again with Domain OS Setup only if you are sure the PC is still as it was before Domain OS; otherwise ask for help.' }
             else { Add-Result 'INFO' $area "saved state $f" '' 'not there (Domain OS is not applied: a new install saves a fresh one)' }
             continue
         }
-        if (-not (Test-DomainOSFile $p)) { Add-Result 'FAIL' $area "saved state $f" 'written by Domain OS (trusted owner, not a link)' 'refused (see the notes)' '' 'Undo will not use it. Apply the playbook again: it repairs the folder.'; continue }
+        if (-not (Test-DomainOSFile $p)) { Add-Result 'FAIL' $area "saved state $f" 'written by Domain OS (trusted owner, not a link)' 'refused (see the notes)' '' 'Undo will not use it. Install Domain OS again with Domain OS Setup: it repairs the folder.'; continue }
         try {
             $s = Get-Content -LiteralPath $p -Raw -Encoding UTF8 | ConvertFrom-Json
             if (-not $s.saved -or -not ($s.PSObject.Properties.Name -contains 'registry')) { throw 'damaged or cut short' }
@@ -589,7 +589,7 @@ function Test-UndoReadiness {
             if ($line) { $n++; if (-not $set.Contains($line)) { $missing.Add("$line ($(Get-Source $it))") } }
         }
         if ($missing.Count -eq 0) { Add-Result 'PASS' $area 'Undo''s allow-list covers every value, service and task of the playbook' "$n items" "$($set.Count) lines" }
-        else { Add-Result 'FAIL' $area 'Undo''s allow-list does not cover everything the playbook changes' "$n items" ("missing: " + (($missing | Select-Object -First 10) -join '; ') + $(if ($missing.Count -gt 10) { " and $($missing.Count - 10) more" } else { '' })) '' 'Apply the playbook again: it writes the list from its task files.' }
+        else { Add-Result 'FAIL' $area 'Undo''s allow-list does not cover everything the playbook changes' "$n items" ("missing: " + (($missing | Select-Object -First 10) -join '; ') + $(if ($missing.Count -gt 10) { " and $($missing.Count - 10) more" } else { '' })) '' 'Install Domain OS again with Domain OS Setup: it writes the list from its task files.' }
         $own = @($set | Where-Object { $_ -like 'R|HKLM\SOFTWARE\Domain OS*' })
         if ($own.Count -gt 0) { Add-Result 'FAIL' $area 'Undo''s allow-list lists Domain OS'' own record' 'nothing under HKLM\SOFTWARE\Domain OS' ($own -join '; ') }
     }
@@ -610,7 +610,7 @@ function Test-UndoReadiness {
             $unknown = @($lines | Where-Object { $_ -match '^Skipped .*not put back$' })
             $skipped = @($lines | Where-Object { $_ -match '^Skipped ' }).Count - $unknown.Count
             foreach ($l in $unknown) { Add-Result 'WARN' $area 'Undo dry run' 'every saved item is known' $l.Trim() '' 'Undo would keep the saved state and say so. Apply the newest Domain OS: its Undo knows every released version.' }
-            foreach ($l in $failedLines) { Add-Result 'FAIL' $area 'Undo dry run' 'no failure' $l.Trim() '' 'Undo would not put this back: run the check again after a restart; if it stays, apply the playbook again (the original state is kept) or ask for help.' }
+            foreach ($l in $failedLines) { Add-Result 'FAIL' $area 'Undo dry run' 'no failure' $l.Trim() '' 'Undo would not put this back: run the check again after a restart; if it stays, install Domain OS again with Domain OS Setup (the original state is kept) or ask for help.' }
             if ($r.ExitCode -ne 0 -and $failedLines.Count -eq 0 -and $unknown.Count -eq 0) { Add-Result 'FAIL' $area 'Undo dry run' 'exit code 0' "exit code $($r.ExitCode): $((($lines | Where-Object { $_.Trim() }) | Select-Object -Last 2) -join ' ')" }
             if ($r.ExitCode -eq 0 -and $failedLines.Count -eq 0) { Add-Result 'PASS' $area 'Undo dry run (-WhatIf)' 'no failure' "$would change(s) it would make, $skipped saved item(s) it skips" }
         }
@@ -635,7 +635,7 @@ function Test-DomainOSTasks {
             try { $usid = (New-Object Security.Principal.NTAccount($uid)).Translate([Security.Principal.SecurityIdentifier]).Value } catch { }
             $sys = $uid -eq 'S-1-5-18' -or $usid -eq 'S-1-5-18' -or $uid -eq 'SYSTEM' -or $uid -like '*\SYSTEM'
             if ($sys) { Add-Result 'PASS' $area $what 'SYSTEM (by design)' 'as expected' }
-            else { Add-Result 'FAIL' $area $what 'SYSTEM (by design)' "runs for '$uid'" '' 'Apply the playbook again: it registers this task again.' }
+            else { Add-Result 'FAIL' $area $what 'SYSTEM (by design)' "runs for '$uid'" '' 'Install Domain OS again with Domain OS Setup: it registers this task again.' }
             continue
         }
         if ($t.TaskName -eq 'Domain Net') { continue }   # reported below as a Domain Net leftover
@@ -649,7 +649,7 @@ function Test-DomainOSTasks {
         if ([string]$t.Principal.RunLevel -ne 'Limited') { $problems += "run level $($t.Principal.RunLevel) instead of Limited (normal rights)" }
         if ([string]$act.Execute -notlike '*\conhost.exe' -or ([string]$act.Arguments) -notlike '--headless *') { $problems += "starts '$($act.Execute)' instead of conhost --headless" }
         if ($problems.Count -eq 0) { Add-Result 'PASS' $area $what 'Users, normal rights, conhost --headless' 'as expected' }
-        else { Add-Result 'FAIL' $area $what 'Users, normal rights, conhost --headless' ($problems -join '; ') '' 'Apply the playbook again: it registers these tasks again.' }
+        else { Add-Result 'FAIL' $area $what 'Users, normal rights, conhost --headless' ($problems -join '; ') '' 'Install Domain OS again with Domain OS Setup: it registers these tasks again.' }
     }
     # The two tasks Domain OS needs itself: their marks say they were made. Automatic maintenance is off, so without "Weekly
     # upkeep" nothing trims the drives or cleans the component store.
@@ -659,7 +659,7 @@ function Test-DomainOSTasks {
             $flag = Join-Path $DomainOSData "Undo\$($p[0])"
             if (-not (Test-Path -LiteralPath $flag)) { continue }
             $t = @($list | Where-Object { $_.TaskName -eq $p[1] }) | Select-Object -First 1
-            if (-not $t) { Add-Result 'WARN' $area "\Domain OS\$($p[1])" 'there' 'not there' '' "$($p[2]) Apply the playbook again: it makes the task again."; continue }
+            if (-not $t) { Add-Result 'WARN' $area "\Domain OS\$($p[1])" 'there' 'not there' '' "$($p[2]) Install Domain OS again with Domain OS Setup: it makes the task again."; continue }
             if ([string]$t.State -eq 'Disabled') { Add-Result 'WARN' $area "\Domain OS\$($p[1])" 'enabled' 'disabled' '' "$($p[2]) Enable it in Task Scheduler > Domain OS."; continue }
             if ($p[1] -ne 'Weekly upkeep') { continue }
             $last = $null
@@ -675,7 +675,7 @@ function Test-DomainOSTasks {
     $netLeft = @((Join-Path $env:ProgramFiles 'Domain OS\Net'), (Join-Path $env:ProgramData 'Domain OS\Net'), (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Domain OS\Domain Net.lnk') | Where-Object { Test-Path -LiteralPath $_ })
     if (@($list | Where-Object { $_.TaskName -eq 'Domain Net' }).Count) { $netLeft += '\Domain OS\Domain Net (task)' }
     if (@(Get-Process -Name 'DomainNet', 'domain-net' -ErrorAction SilentlyContinue).Count) { $netLeft += 'a running DomainNet / domain-net process' }
-    if ($netLeft.Count) { Add-Result 'WARN' $area 'Domain Net left over' 'not there (removed since 2.5.3)' ($netLeft -join '; ') '' 'Apply the playbook again (an install or update removes Domain Net), or run Undo Domain OS; a file still in use goes after a restart.' }
+    if ($netLeft.Count) { Add-Result 'WARN' $area 'Domain Net left over' 'not there (removed since 2.5.3)' ($netLeft -join '; ') '' 'Install Domain OS again with Domain OS Setup (an install or update removes Domain Net), or run Undo Domain OS; a file still in use goes after a restart.' }
     else { Add-Result 'PASS' $area 'Domain Net (no longer part of Domain OS)' 'not there' 'not there' }
     foreach ($n in 'Domain OS Undo (SYSTEM, one-shot)', 'Domain OS start Explorer', 'Domain OS Start pins cleanup') {
         $t = $null; try { $t = Get-ScheduledTask -TaskPath '\' -TaskName $n -ErrorAction Stop } catch { }
@@ -690,10 +690,10 @@ function Test-DomainOSTasks {
         Add-Result 'INFO' $area 'Domain OS Toolbox version' '' ("{0} (file {1})" -f $vi.ProductVersion, $vi.FileVersion)
         if ($t) {
             if ([string]$t.Actions[0].Execute -eq $exe) { Add-Result 'PASS' $area 'Toolbox autostart \DomainScheduler' $exe ("$($t.State)") }
-            else { Add-Result 'FAIL' $area 'Toolbox autostart \DomainScheduler' $exe ([string]$t.Actions[0].Execute) '' 'Apply the playbook again with the Domain OS app ticked.' }
-        } elseif ($chosen -eq $true) { Add-Result 'FAIL' $area 'Toolbox autostart \DomainScheduler' 'registered' 'not there' '' 'Apply the playbook again with the Domain OS app ticked.' }
+            else { Add-Result 'FAIL' $area 'Toolbox autostart \DomainScheduler' $exe ([string]$t.Actions[0].Execute) '' 'Install Domain OS again with Domain OS Setup with the Domain OS app ticked.' }
+        } elseif ($chosen -eq $true) { Add-Result 'FAIL' $area 'Toolbox autostart \DomainScheduler' 'registered' 'not there' '' 'Install Domain OS again with Domain OS Setup with the Domain OS app ticked.' }
         else { Add-Result 'INFO' $area 'Toolbox autostart \DomainScheduler' '' 'not registered (the app does not start with Windows)' }
-    } elseif ($chosen -eq $true) { Add-Result 'FAIL' $area 'Domain OS Toolbox' $exe 'not there' '' 'Apply the playbook again with the Domain OS app ticked.' }
+    } elseif ($chosen -eq $true) { Add-Result 'FAIL' $area 'Domain OS Toolbox' $exe 'not there' '' 'Install Domain OS again with Domain OS Setup with the Domain OS app ticked.' }
     else { Add-Result 'INFO' $area 'Domain OS Toolbox' '' 'not installed (option not chosen)' }
 }
 
@@ -715,7 +715,7 @@ function Test-InstallRecord {
     }
     if ($cleanupPending) { Add-Result 'INFO' $area 'Removal of the Domain OS folders after Undo' '' 'pending: the task "Domain OS cleanup after Undo" deletes them at the next start of Windows, then removes itself' }
     if ($script:OptionsKnown) { Add-Result 'INFO' $area 'Options chosen at the install' '' $(if ($script:Selected.Count) { (@($script:Selected) | Sort-Object) -join ', ' } else { 'none' }) }
-    elseif ($script:OnPc) { Add-Result 'WARN' $area 'Options chosen at the install' 'recorded in HKLM\SOFTWARE\Domain OS\Options' 'not recorded' '' 'Installed by an earlier version: apply the playbook again so everything can be checked.' }
+    elseif ($script:OnPc) { Add-Result 'WARN' $area 'Options chosen at the install' 'recorded in HKLM\SOFTWARE\Domain OS\Options' 'not recorded' '' 'Installed by an earlier version: install Domain OS again with Domain OS Setup so everything can be checked.' }
     # FAILED lines of the last install (install.log, from the last "[Edition]" line on)
     $log = Join-Path $logDir 'install.log'
     if (Test-Path -LiteralPath $log) {
@@ -724,7 +724,7 @@ function Test-InstallRecord {
         for ($i = $lines.Count - 1; $i -ge 0; $i--) { if ($lines[$i] -match '\[Edition\]') { $start = $i; break } }
         # case-sensitive (-cmatch): the summary line "Failed: 0" is not a failure
         $bad = @($lines[$start..($lines.Count - 1)] | Where-Object { $_ -cmatch '\bFAILED\b' })
-        foreach ($l in ($bad | Select-Object -First 20)) { Add-Result 'FAIL' $area 'install.log (last install)' 'no FAILED line' $l.Trim() '' 'The install stopped or a step failed here: fix the cause named in the line and apply the playbook again.' }
+        foreach ($l in ($bad | Select-Object -First 20)) { Add-Result 'FAIL' $area 'install.log (last install)' 'no FAILED line' $l.Trim() '' 'The install stopped or a step failed here: fix the cause named in the line and install Domain OS again with Domain OS Setup.' }
         if ($bad.Count -eq 0) { Add-Result 'PASS' $area 'install.log (last install)' 'no FAILED line' 'none' }
         # What an update should have put back (an option no longer ticked, a setting of an earlier version) and could not.
         foreach ($l in @($lines[$start..($lines.Count - 1)] | Where-Object { $_ -cmatch 'NOT PUT BACK:' } | Select-Object -First 20)) { Add-Result 'WARN' $area 'install.log: an earlier setting was not put back' 'put back' $l.Trim() '' 'Nothing is lost, the original is still saved: the next install tries again, and so does Undo.' }
@@ -1043,7 +1043,7 @@ function Test-WindowsHealth {
         else {
             $h = [string](@($r.Data)[-1])
             if ($h -eq 'Healthy') { Add-Result 'PASS' $area 'Component store (DISM CheckHealth)' 'Healthy' $h }
-            elseif ($h -eq 'Repairable') { Add-Result 'FAIL' $area 'Component store (DISM CheckHealth)' 'Healthy' $h '' 'Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then sfc /scannow, then restart.' }
+            elseif ($h -eq 'Repairable') { Add-Result 'FAIL' $area 'Component store (DISM CheckHealth)' 'Healthy' $h '' 'Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then restart and run Check in Domain OS Setup.' }
             else { Add-Result 'FAIL' $area 'Component store (DISM CheckHealth)' 'Healthy' $h '' 'Windows cannot repair itself: an in-place upgrade (Windows setup, "keep files and apps") fixes it.' }
         }
         if (-not $AfterInstall) { Write-Host '  sfc /verifyonly (can take several minutes) ...' }
@@ -1066,7 +1066,7 @@ function Test-WindowsHealth {
             } catch { }
             $corrupt = @($sr | Where-Object { $_ -match 'corrupt|do not match|Cannot repair|could not' })
             if ($out -match 'did not find any integrity violations' -or ($sr.Count -gt 0 -and $corrupt.Count -eq 0 -and ($sr -match 'Verify complete'))) { Add-Result 'PASS' $area 'System files (sfc /verifyonly)' 'no integrity violations' 'none found' }
-            elseif ($out -match 'found integrity violations' -or $corrupt.Count -gt 0) { Add-Result 'FAIL' $area 'System files (sfc /verifyonly)' 'no integrity violations' "violations found ($($corrupt.Count) lines in CBS.log)" '' 'Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then sfc /scannow, then restart.' }
+            elseif ($out -match 'found integrity violations' -or $corrupt.Count -gt 0) { Add-Result 'FAIL' $area 'System files (sfc /verifyonly)' 'no integrity violations' "violations found ($($corrupt.Count) lines in CBS.log)" '' 'Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then restart and run Check in Domain OS Setup.' }
             elseif ($out -match 'could not perform|could not start') { Add-Result 'WARN' $area 'System files (sfc /verifyonly)' '' (($out -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 1) -join '') '' 'The Windows Modules Installer service (TrustedInstaller) must be able to start (Manual).' }
             else { Add-Result 'WARN' $area 'System files (sfc /verifyonly)' '' "result not recognised (exit code $($r.ExitCode)); see %WINDIR%\Logs\CBS\CBS.log" }
         }

@@ -19,7 +19,7 @@ The check walks through every file and folder inside %ProgramData%\Domain OS. Th
 
 ## What to do
 
-Apply the playbook again: it removes links there.
+Install Domain OS again with Domain OS Setup: it removes links there.
 
 ## Expected
 

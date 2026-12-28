@@ -54,8 +54,8 @@ reset; marks; start; sleep 4; shot 2-normal; w=$(tbwidth); d=$(dialogs)
 if [ -n "$w" ] && [ "$w" -ge 1100 ] && [ -z "$d" ] && alive; then pass "Toolbox on Domain OS opens normally (window ${w}px wide), an error opens no box and the window answers"; else fail "normal start" "Toolbox window width '${w}', answers: $("$W" "$PROBE" alive DomainOSToolbox | tr -d '\r'), boxes: ${d}"; fi
 
 # 2a. the product itself: the error strip is closed, the tools of the list are opened one after the other
-"$W" "$PROBE" clickin DomainOSToolbox 985 745 > /dev/null 2>&1; sleep 1; shot 2a-strip-closed
-for y in 262 318 374 430 486 542 598 654 710 766; do "$W" "$PROBE" clickin DomainOSToolbox 420 $y > /dev/null 2>&1; sleep 0.7; done; shot 2a-tools
+"$W" "$PROBE" clickin DomainOSToolbox 1020 796 > /dev/null 2>&1; sleep 1; shot 2a-strip-closed
+for y in 195 258 321 434 497 560 623 686 749 830; do "$W" "$PROBE" clickin DomainOSToolbox 200 $y > /dev/null 2>&1; sleep 0.7; done; shot 2a-tools
 if alive && [ -z "$(dialogs)" ]; then pass "ten tools of the list opened with the mouse, the window answers"; else fail "tools of the list" "answers: $("$W" "$PROBE" alive DomainOSToolbox | tr -d '\r'), boxes: $(dialogs)"; fi
 
 # 2b. a double click on the tray icon (UP, DBLCLK, UP): the window opens, the small panel does not lie over it

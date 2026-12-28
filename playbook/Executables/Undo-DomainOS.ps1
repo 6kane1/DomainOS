@@ -53,7 +53,7 @@ param([switch]$RemoveTools)   # kept so shortcuts of versions up to 2.5.2 still 
 
 $ErrorActionPreference = 'SilentlyContinue'
 $common = Join-Path $PSScriptRoot 'DomainOS-Common.ps1'
-if (-not (Test-Path -LiteralPath $common)) { Write-Host "DomainOS-Common.ps1 is missing next to this script: nothing was changed. Apply the playbook again to reinstall the tools."; Start-Sleep -Seconds 8; exit 1 }
+if (-not (Test-Path -LiteralPath $common)) { Write-Host "DomainOS-Common.ps1 is missing next to this script: nothing was changed. Install Domain OS again with Domain OS Setup to reinstall the tools."; Start-Sleep -Seconds 8; exit 1 }
 . $common
 # Not elevated: start again as administrator with the same switches (-WhatIf and -RemoveTools included).
 if (Start-DomainOSElevated $MyInvocation.MyCommand.Path $PSBoundParameters) { exit 0 }
@@ -96,7 +96,7 @@ function Invoke-DomainOSUndoAsSystem($items) {
     $box = Join-Path $undoDir 'system'
     $taskName = 'Domain OS Undo (SYSTEM, one-shot)'
     try {
-        if (-not (Test-DomainOSFile $script)) { throw 'Undo-AsSystem.ps1 is missing next to this script or not trusted (apply the playbook again to reinstall the tools)' }
+        if (-not (Test-DomainOSFile $script)) { throw 'Undo-AsSystem.ps1 is missing next to this script or not trusted (install Domain OS again with Domain OS Setup to reinstall the tools)' }
         if (Test-Path -LiteralPath $box) { Remove-Item -LiteralPath $box -Recurse -Force -ErrorAction Stop }
         New-Item -ItemType Directory -Path $box -Force -ErrorAction Stop | Out-Null
         Set-DomainOSFolderAcl $box @()                        # SYSTEM and Administrators only
@@ -132,7 +132,7 @@ function Invoke-DomainOSUndoAsSystem($items) {
 $allowed = Get-DomainOSAllowList $PSScriptRoot
 if (-not $allowed) {
     $failed++
-    Write-Log 'FAILED: the list of what Undo may restore (undo-allowlist.txt next to this script) is missing or not trusted, so registry values, services and tasks are not restored. Apply the playbook again (it reinstalls the tools; the original state is kept) and run Undo again.'
+    Write-Log 'FAILED: the list of what Undo may restore (undo-allowlist.txt next to this script) is missing or not trusted, so registry values, services and tasks are not restored. Install Domain OS again with Domain OS Setup (it reinstalls the tools; the original state is kept) and run Undo again.'
 }
 
 # ---- Toolbox: its own full reset runs FIRST, so the playbook's values below are the last word --------------------

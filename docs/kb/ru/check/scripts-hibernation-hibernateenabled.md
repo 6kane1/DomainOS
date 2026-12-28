@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Выполните от администратора: powercfg /hibernate off, либо примените плейбук снова.
+Выполните от администратора: powercfg /hibernate off, либо установите Domain OS снова через Domain OS Setup.
 
 ## Ожидается
 

@@ -19,7 +19,7 @@ An explicit (not inherited) allow rule on the named file or folder inside %Progr
 
 ## What to do
 
-Apply the playbook again.
+Install Domain OS again with Domain OS Setup.
 
 ## Expected
 

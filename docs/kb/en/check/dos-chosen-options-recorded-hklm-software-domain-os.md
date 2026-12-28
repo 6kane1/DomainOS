@@ -19,7 +19,7 @@ Only in the check at the end of the install. The install records the ticked opti
 
 ## What to do
 
-Tasks\options.yml did not run. Look at install.log for the reason and apply the playbook again.
+Tasks\options.yml did not run. Look at install.log for the reason and install Domain OS again with Domain OS Setup.
 
 ## Expected
 

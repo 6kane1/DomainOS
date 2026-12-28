@@ -19,7 +19,7 @@ generated: true
 
 ## What to do
 
-Apply the playbook again: it sets the folder's own permissions.
+Install Domain OS again with Domain OS Setup: it sets the folder's own permissions.
 
 ## Expected
 

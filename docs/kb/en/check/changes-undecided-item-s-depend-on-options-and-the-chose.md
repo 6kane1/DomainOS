@@ -19,7 +19,7 @@ Some changes in expected.json belong to options. The ticked options are read fro
 
 ## What to do
 
-Installed by a version before the options were recorded: apply the playbook again to check everything.
+Installed by a version before the options were recorded: install Domain OS again with Domain OS Setup to check everything.
 
 ## Source
 

@@ -19,7 +19,7 @@ The data folder needs three allow rules: SYSTEM FullControl, Administrators Full
 
 ## What to do
 
-Apply the playbook again.
+Install Domain OS again with Domain OS Setup.
 
 ## Source
 

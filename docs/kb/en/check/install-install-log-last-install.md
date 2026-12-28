@@ -19,7 +19,7 @@ The check reads %ProgramData%\Domain OS\Logs\install.log from the last [Edition]
 
 ## What to do
 
-The install stopped or a step failed here: fix the cause named in the line and apply the playbook again.
+The install stopped or a step failed here: fix the cause named in the line and install Domain OS again with Domain OS Setup.
 
 ## Expected
 

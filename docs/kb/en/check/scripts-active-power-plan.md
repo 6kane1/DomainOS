@@ -19,7 +19,7 @@ With the power-plan option the install makes the Domain OS plan (beff29ce-3f07-4
 
 ## What to do
 
-WARN: run the check again. FAIL: select the Domain OS plan (Control Panel > Power Options, or powercfg /setactive beff29ce-3f07-4f91-88d1-8ca5023c6112), or apply the playbook again.
+WARN: run the check again. FAIL: select the Domain OS plan (Control Panel > Power Options, or powercfg /setactive beff29ce-3f07-4f91-88d1-8ca5023c6112), or install Domain OS again with Domain OS Setup.
 
 ## Expected
 

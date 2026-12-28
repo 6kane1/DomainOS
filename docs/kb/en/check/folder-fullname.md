@@ -19,7 +19,7 @@ While walking through %ProgramData%\Domain OS the check could not read the permi
 
 ## What to do
 
-Run the check again as administrator. If the error stays, apply the playbook again: it repairs the folder.
+Run the check again as administrator. If the error stays, install Domain OS again with Domain OS Setup: it repairs the folder.
 
 ## Source
 

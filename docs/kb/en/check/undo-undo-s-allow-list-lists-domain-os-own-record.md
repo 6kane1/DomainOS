@@ -19,7 +19,7 @@ The allow-list must not hold anything under HKLM\SOFTWARE\Domain OS: that key is
 
 ## What to do
 
-Apply the playbook again: it writes the list from its task files.
+Install Domain OS again with Domain OS Setup: it writes the list from its task files.
 
 ## Expected
 

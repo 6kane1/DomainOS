@@ -19,7 +19,7 @@ Undo puts Windows back from %ProgramData%\Domain OS\Undo\state.json and its seco
 
 ## What to do
 
-Missing: Without it Undo cannot put Windows back. Apply the playbook again only if you are sure the PC is still as it was before Domain OS; otherwise ask for help. Refused: Undo will not use it. Apply the playbook again: it repairs the folder. Not readable: state.original.json is a second copy of the original: ask for help before deleting anything.
+Missing: Without it Undo cannot put Windows back. Install Domain OS again with Domain OS Setup only if you are sure the PC is still as it was before Domain OS; otherwise ask for help. Refused: Undo will not use it. Install Domain OS again with Domain OS Setup: it repairs the folder. Not readable: state.original.json is a second copy of the original: ask for help before deleting anything.
 
 ## Expected
 

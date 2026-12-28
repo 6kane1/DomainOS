@@ -19,7 +19,7 @@ Domain OS is on this PC, but HKLM\SOFTWARE\Domain OS\Options does not exist. Ver
 
 ## What to do
 
-Installed by an earlier version: apply the playbook again so everything can be checked.
+Installed by an earlier version: install Domain OS again with Domain OS Setup so everything can be checked.
 
 ## Expected
 

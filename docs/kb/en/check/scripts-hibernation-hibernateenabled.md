@@ -19,7 +19,7 @@ With the hibernate-off option the install turns hibernation off; the check reads
 
 ## What to do
 
-Run as administrator: powercfg /hibernate off, or apply the playbook again.
+Run as administrator: powercfg /hibernate off, or install Domain OS again with Domain OS Setup.
 
 ## Expected
 

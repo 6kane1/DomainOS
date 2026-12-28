@@ -33,6 +33,6 @@ try {
     Write-Log "Registration put back from the saved copy, $n values (an earlier version had deleted the service); it starts after the restart"
     exit 0
 } catch {
-    Write-Log "FAILED: the saved registration $backup was not used ($($_.Exception.Message)): the service stays absent. If that file is not from Domain OS, delete it and apply the playbook again."
+    Write-Log "FAILED: the saved registration $backup was not used ($($_.Exception.Message)): the service stays absent. If that file is not from Domain OS, delete it and install Domain OS again with Domain OS Setup."
     exit 1
 }

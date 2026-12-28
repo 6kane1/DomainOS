@@ -19,7 +19,7 @@ Only SYSTEM, Administrators and TrustedInstaller may have write rights (write, a
 
 ## What to do
 
-Apply the playbook again: it removes them.
+Install Domain OS again with Domain OS Setup: it removes them.
 
 ## Expected
 

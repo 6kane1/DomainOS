@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Tasks\options.yml не выполнился. Найдите причину в install.log и примените плейбук снова.
+Tasks\options.yml не выполнился. Найдите причину в install.log и установите Domain OS снова через Domain OS Setup.
 
 ## Ожидается
 
