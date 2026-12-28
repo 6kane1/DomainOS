@@ -1,37 +1,22 @@
-// Direction D: living light. There is no light or dark theme. On the first page patches of the screen drift between dark
-// grey and white on their own, in no order; everywhere else the ground stays dark with soft colour, so text is easy to read.
-// First page, two canvases. "map" lies under the page: black where the picture is dark, white where it is light; the page is
-// blended over it with "difference", so white text turns black exactly where the ground is light. "lay" lies over the page
-// with "hard-light": above one half it lightens, below one half it darkens, so one layer puts the real picture back on both
-// grounds and leaves pure white and pure black text alone. Other pages: one canvas behind the page, no blending at all.
-// The slow part of the picture is soft, so it is computed at half size (FS); the thin finish (FC) runs pixel for pixel.
+// Direction D: soft light on a dark ground, on every page. One small canvas lies behind the page and the browser stretches it.
+// It is not marked opaque and nothing is blended with it, so the page under and over it is always drawn in full. It is
+// drawn at most 60 times a second, not at all while the tab is hidden, and once when the system asks for less motion.
 const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FS=`precision highp float;uniform vec2 R,M;uniform float T,B,F;
+const FS=`precision highp float;uniform vec2 R,M;uniform float T,F;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fold(float a){float s=.5+.5*sin(a);return pow(s,3.2)*(.72+.28*sin(a*.37+1.));}
-void main(){vec2 u=gl_FragCoord.xy/R,p=(u-.5)*vec2(R.x/R.y,1.);float t=T*.045;vec2 m=(M-.5)*vec2(R.x/R.y,1.);float d=length(p-m);
-vec2 q=vec2(n(p*1.1+vec2(t,-t*.6)),n(p*1.1+vec2(-t*.5,t*.8)+7.3));vec2 w=vec2(n(p*1.5+q*1.9+t),n(p*1.3-q*1.6-t*.7+3.1));
-float a=(p.x*.9+p.y*1.5)*2.1+w.x*6.2+q.y*2.6+T*.07+.55*exp(-d*d*7.);
-float y=fold(a),v=sin(a)*.5+.5;float hu=v*1.15+p.x*.3-p.y*.12+t*1.4;vec3 s=.5+.5*cos(6.28318*(hu+vec3(0.,.333,.667)));s=mix(s,s*s*(3.-2.*s),.6);
-float ed=smoothstep(.03,.26,y)*(1.-smoothstep(.42,.86,y));vec3 c=mix(vec3(y),s*(.3+y*1.05),ed*.86);
-float open=smoothstep(.36,.8,u.y)*(1.-.62*smoothstep(.84,.97,u.y));float room=mix(.17,mix(.22,1.35,open),F);vec3 dark=vec3(.028)+c*room;dark=dark/(1.+max(vec3(0.),dark-.8)*.9);
-vec3 lite=vec3(1.-(1.-y)*mix(.1,.2,F*open));lite=mix(lite,lite*(.62+.5*s),ed*mix(.28,.8,F*open));float pv=.62*sin(6.28318*(T/29.+1.15*n(p*.85+vec2(3.7,9.1))))+.5*sin(6.28318*(T/19.+1.3*n(p*1.05+vec2(11.3,2.9)+t*.3)));float b=clamp((pv+.1)/1.05,0.,1.);b=b*b*b*(b*(b*6.-15.)+10.)*B;
-float am=smoothstep(.3,.75,n(p*1.35+vec2(t*1.7,-t*1.2)+21.));dark+=.075*am*(1.-y);
-vec3 o=clamp(mix(dark,lite,b),0.,1.);gl_FragColor=vec4(sqrt(o),clamp((dot(pow(o,vec3(2.2)),vec3(.2126,.7152,.0722))-.12)*8.,0.,1.));}`,
-FC=`precision highp float;uniform vec2 R;uniform float T,K;uniform sampler2D S;
-float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec4 e=texture2D(S,gl_FragCoord.xy/R);float s=K>1.5?0.:smoothstep(.36,.6,e.a);if(K<.5){gl_FragColor=vec4(vec3(s),1.);return;}
-vec3 o=clamp(e.rgb*e.rgb+(h(gl_FragCoord.xy+fract(T))-.5)*.014,0.,1.);if(K<1.5)o=mix(o/max(s,.001)*.5,.5+.5*(o-s)/max(1.-s,.001),step(s,o));gl_FragColor=vec4(clamp(o,0.,1.),1.);}`;
-let FL=null,B=0,Bt=0,F=1,Ft=1,mx=.7,my=.6,mX=.7,mY=.6,dn=0;
-function layer(id,K){let bad=0,w=0,h=0;const cv=document.createElement('canvas');cv.id='field-'+id;cv.className='field';cv.setAttribute('aria-hidden','true');const g=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});if(!g)return null;
- const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){bad=1;console.error(g.getShaderInfoLog(o))}return o},make=(fs,names)=>{const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.bindAttribLocation(pr,0,'a');g.linkProgram(pr);const u={pr};for(const n of names)u[n]=g.getUniformLocation(pr,n);return u},A=make(FS,'RMTBF'),C=make(FC,'RTK');g.useProgram(C.pr);g.uniform1f(C.K,K);
- g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
- const tx=g.createTexture(),fb=g.createFramebuffer();g.bindTexture(g.TEXTURE_2D,tx);for(const [a,b] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,b);
- return bad?null:{cv,g,size(){const k=Math.min(devicePixelRatio||1,2560/innerWidth);cv.width=Math.round(innerWidth*k);cv.height=Math.round(innerHeight*k);w=Math.min(640,innerWidth);h=Math.ceil(w*cv.height/cv.width);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tx,0)},
- paint(T){g.useProgram(A.pr);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,w,h);g.uniform2f(A.R,w,h);g.uniform2f(A.M,mX,1-mY);g.uniform1f(A.T,T);g.uniform1f(A.B,B);g.uniform1f(A.F,F);g.drawArrays(g.TRIANGLES,0,3);
-  g.useProgram(C.pr);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,cv.width,cv.height);g.uniform2f(C.R,cv.width,cv.height);g.uniform1f(C.T,T);g.drawArrays(g.TRIANGLES,0,3)}}}
-function field(){const L=(document.body.dataset.p==='home'?[['map',0],['lay',1]]:[['one',2]]).map(x=>layer(...x));if(L.some(x=>!x))return;const paint=t=>{const T=calm?40:(performance.timeOrigin+t)/1000%7200;for(const x of L)x.paint(T)};for(const x of L){x.size();document.body.append(x.cv)}addEventListener('resize',()=>{for(const x of L)x.size();paint(performance.now())});FL={paint,g:L[0].g}}
+void main(){vec2 u=gl_FragCoord.xy/R,q0=vec2(R.x/R.y,1.),p=(u-.5)*q0,m=(M-.5)*q0;float t=T*.045,d=length(p-m);
+vec2 q=vec2(n(p*1.1+vec2(t,-t*.6)),n(p*1.1+vec2(-t*.5,t*.8)+7.3)),w=vec2(n(p*1.5+q*1.9+t),n(p*1.3-q*1.6-t*.7+3.1));
+float a=(p.x*.9+p.y*1.5)*2.1+w.x*6.2+q.y*2.6+T*.07+.55*exp(-d*d*7.),y=pow(.5+.5*sin(a),3.2)*(.72+.28*sin(a*.37+1.));
+vec3 s=.5+.5*cos(6.28318*((sin(a)*.5+.5)*1.15+p.x*.3-p.y*.12+t*1.4+vec3(0.,.333,.667)));s=mix(s,s*s*(3.-2.*s),.6);
+float open=smoothstep(.36,.8,u.y)*(1.-.62*smoothstep(.84,.97,u.y)),room=mix(.17,mix(.2,.95,open),F);
+vec3 c=vec3(.028)+s*smoothstep(.03,.3,y)*(.3+y*.55)*room;gl_FragColor=vec4(clamp(c+(h(gl_FragCoord.xy+fract(T))-.5)*.012,0.,1.),1.);}`;
+let FL=null,F=1,Ft=1,mx=.7,my=.6,mX=.7,mY=.6,dn=0;
+function field(){let bad=0;const cv=document.createElement('canvas');cv.className='field';cv.setAttribute('aria-hidden','true');const g=cv.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false});if(!g)return;
+ const pr=g.createProgram(),sh=(t,x)=>{const o=g.createShader(t);g.shaderSource(o,x);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){bad=1;console.error(g.getShaderInfoLog(o))}g.attachShader(pr,o)};sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}');sh(g.FRAGMENT_SHADER,FS);if(bad)return;g.bindAttribLocation(pr,0,'a');g.linkProgram(pr);g.useProgram(pr);
+ g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);const [R,M,T,U]='RMTF'.split('').map(n=>g.getUniformLocation(pr,n));let lost=0;
+ const size=()=>{const w=Math.min(640,innerWidth),h=Math.round(w*(innerHeight+160)/innerWidth);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.viewport(0,0,w,h)},paint=t=>{if(lost)return;g.uniform2f(R,cv.width,cv.height);g.uniform2f(M,mX,1-mY);g.uniform1f(T,calm?40:(performance.timeOrigin+t)/1000%7200);g.uniform1f(U,F);g.drawArrays(g.TRIANGLES,0,3)};
+ cv.addEventListener('webglcontextlost',()=>{lost=1;cv.remove()});size();addEventListener('resize',()=>{size();paint(performance.now())});document.body.append(cv);FL={paint,g}}
 // Everything below follows a damped copy of the scroll position: no thresholds, no timers.
 const lin=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*x*(x*(x*6-15)+10)};
 let last=0,Y=0,wheelTo=null,wheelY=0,G=null;
@@ -39,28 +24,27 @@ function measure(){const top=e=>e.getBoundingClientRect().top+scrollY,s=$('.stor
 // Examples run on their own clock. The scroll position only says which one is due, so no position is empty.
 let cur=0,fill=0;const slideAt=i=>G.s+G.sh*(i+.5)/G.sc.length;
 const put=(e,k,v)=>{const m=e._s||(e._s={});if(m[k]!==v){m[k]=v;e.style.setProperty(k,v)}};
-function scene(dt=0){if(!G){Bt=0;Ft=0;return}const {h,sc}=G,N=sc.length,all=(Y-G.s)/G.sh*N,out=ss(.06,.8,Y/G.H),go=(v,to,sec)=>calm?to:v<to?Math.min(to,v+dt/sec):Math.max(to,v-dt/sec),due=Math.min(N-1,Math.max(0,Math.floor((scrollY-G.s)/G.sh*N))),shown=scrollY>G.s-h*.5;cur=J&&J.i!==undefined?J.i:due;
+function scene(dt=0){if(!G){Ft=0;return}const {h,sc}=G,N=sc.length,all=(Y-G.s)/G.sh*N,out=ss(.06,.8,Y/G.H),go=(v,to,sec)=>calm?to:v<to?Math.min(to,v+dt/sec):Math.max(to,v-dt/sec),due=Math.min(N-1,Math.max(0,Math.floor((scrollY-G.s)/G.sh*N))),shown=scrollY>G.s-h*.5;cur=J&&J.i!==undefined?J.i:due;
  put(G.intro,'opacity',(1-ss(.1,.55,Y/G.H)).toFixed(4));put(G.rgb,'opacity',(1-ss(.45,.95,Y/G.H)).toFixed(4));
  const other=i=>Math.max(...sc.map((c,j)=>j===i?0:c.o||0));
  sc.forEach((c,i)=>{const {x,v}=c,on=shown&&cur===i,room=calm||other(i)<.15;c.o=c.o||0;c.k=c.k||0;if(!on)c.o=go(c.o,0,.28);else if(room)c.o=go(c.o,1,.5);
   if(c.o<=0){c.k=0;put(x,'visibility','hidden');return}if(c.o>=1||c.k>0)c.k=go(c.k,1,1.7);const o=ss(0,1,c.o);put(x,'visibility','visible');put(x,'opacity',o.toFixed(4));put(x,'transform',`translate3d(0,${((1-o)*(on?26:-20)).toFixed(2)}px,0)`);
-  const k=cl((c.k-.3)/.7),A=1-ss(0,.62,k),C=ss(.3,1,k),sp=Math.sin(Math.PI*ss(0,1,k))*.05;[[v[0],A,-1],[v[1],C,1]].forEach(([e,q,d])=>{put(e,'opacity',q.toFixed(4));put(e,'transform',`translate3d(0,${((1-q)*d*.16).toFixed(4)}em,0)`);put(e,'filter',q>.995||q<.004?'none':`blur(${((1-q)*.07).toFixed(4)}em)`);put(e,'--sp',sp.toFixed(4)+'em')})});
+  const k=cl((c.k-.3)/.7),A=1-ss(0,.62,k),C=ss(.3,1,k);[[v[0],A,-1],[v[1],C,1]].forEach(([e,q,d])=>{put(e,'opacity',q.toFixed(4));put(e,'transform',`translate3d(0,${((1-q)*d*.16).toFixed(4)}em,0)`);put(e,'filter',q>.995||q<.004?'none':`blur(${((1-q)*.07).toFixed(4)}em)`);0})});
  fill+=((shown?(cur+1)/N:0)-fill)*(calm?1:1-Math.exp(-5*dt));put(G.bar,'transform',`translateX(${((fill-1)*100).toFixed(3)}%)`);
- Bt=1;for(const [e,top] of G.pass){const a=top-scrollY<78;if(a!==e._a){e._a=a;e.classList.toggle('gone',a)}}
+ for(const [e,top] of G.pass){const a=top-scrollY<78;if(a!==e._a){e._a=a;e.classList.toggle('gone',a)}}
  Ft=1-.55*ss(.2,1,Y/G.H)-.45*ss(N-.2,N+.4,all)+ss(G.g-h*.6,G.g,Y)-ss(G.g+h*.2,G.g+h*.8,Y)+ss(G.e-h*.4,G.e+h*.3,Y);
- if(!calm&&Y<G.H){const k=(1-dn)**3;put(G.rgb,'--x',(k*.42+out*.13+(mX-.5)*.022*dn).toFixed(4)+'em');put(G.rgb,'--y',(k*-.1-out*.03+(mY-.5)*.014*dn).toFixed(4)+'em')}}
+ if(!calm&&Y<G.H){const k=(1-dn)**3;put(G.rgb,'--x',(k*.42+out*.13).toFixed(4)+'em');put(G.rgb,'--y',(k*-.1-out*.03).toFixed(4)+'em')}}
 // One line per row of tabs: it slides to the chosen tab while the spectrum runs through it.
 const was=(()=>{try{return JSON.parse(sessionStorage.getItem('line'))||{}}catch(e){return{}}})();function glide(box,key,on,first){if(!box)return;let g=box.querySelector('.glide');if(!g){g=document.createElement('i');g.className='glide run';g.setAttribute('aria-hidden','true');box.append(g)}const put=p=>{g.style.width=p.w+'px';g.style.transform=`translate(${p.x}px,${p.y}px)`;g.style.opacity=p.o},n=on?{x:on.offsetLeft,y:on.offsetTop+on.offsetHeight-3,w:on.offsetWidth,o:1}:{...(was[key]||{x:0,y:0,w:0}),o:0};if(first){g.style.transition='none';put(was[key]||{...n,w:0});g.offsetWidth;g.style.transition=''}put(n);was[key]=n;try{sessionStorage.setItem('line',JSON.stringify({nav:was.nav}))}catch(e){}}
 function glides(first){const n=$('header nav'),t=$('.topics');const on=n&&n.querySelector('.on');if(on&&first)n.scrollLeft=on.offsetLeft-60;glide(n,'nav',on,first);if(t)glide(t,document.body.dataset.p,t.querySelector('.on'),first)}
-let slow=16,seen=0,odd=false;
-function tick(t){requestAnimationFrame(tick);if(document.hidden){last=seen=t;return}const dt=Math.min(.25,(t-last)/1000),ease=r=>calm?1:1-Math.exp(-r*dt);last=t;
+let drawn=0,awake=1e4;const wake=()=>{awake=performance.now()+3500};addEventListener('scroll',wake,{passive:true});addEventListener('resize',wake);
+function tick(t){requestAnimationFrame(tick);if(document.hidden){last=t;return}const dt=Math.min(.25,(t-last)/1000),ease=r=>calm?1:1-Math.exp(-r*dt);last=t;
  if(J){if(Math.abs(scrollY-J.y)>4)J=null;else{const u=cl((t-J.t)/J.ms);J.y=J.from+(J.to-J.from)*ss(0,1,u);scrollTo({top:J.y,behavior:'instant'});if(u>=1)J=null}}
  else if(wheelTo!==null){if(Math.abs(scrollY-wheelY)>3)wheelTo=null;else{const n=wheelY+(wheelTo-wheelY)*ease(7);wheelY=Math.abs(wheelTo-n)<.4?wheelTo:n;scrollTo({top:wheelY,behavior:'instant'});if(wheelY===wheelTo)wheelTo=null}}
- Y+=(scrollY-Y)*ease(9);if(Math.abs(scrollY-Y)<.05)Y=scrollY;dn=Math.min(1,dn+dt/2.4);mX+=(mx-mX)*ease(2);mY+=(my-mY)*ease(2);scene(dt);
- B+=(Bt-B)*ease(1.6);F+=(Ft-F)*ease(3);
- slow+=((t-seen)-slow)*.05;seen=t;odd=!odd;if(FL&&!(slow>24&&odd)&&!(calm&&FL.done===Bt+'|'+Ft)){FL.paint(t);FL.done=Bt+'|'+Ft}}
+ Y+=(scrollY-Y)*ease(9);if(Math.abs(scrollY-Y)<.05)Y=scrollY;dn=Math.min(1,dn+dt/2.4);mX+=(mx-mX)*ease(2);mY+=(my-mY)*ease(2);if(t<awake)scene(dt);
+ F+=(Ft-F)*ease(3);if(FL&&t-drawn>15&&!(calm&&FL.done===Ft)){drawn=t;FL.paint(t);FL.done=Ft}}
 // One notch of the wheel is one step: first screen, each example, the topics. Long blocks scroll freely, empty stretches are crossed at once.
-let J=null,lock=0;function jump(to,ms,wait,i){wheelTo=null;const now=performance.now();J={from:scrollY,y:scrollY,to:Math.round(to),t:now,ms,i};lock=now+wait}
+let J=null,lock=0;function jump(to,ms,wait,i){wheelTo=null;const now=performance.now();wake();J={from:scrollY,y:scrollY,to:Math.round(to),t:now,ms,i};lock=now+wait}
 function step(d,px){const h=G.h,N=G.sc.length,max=document.documentElement.scrollHeight-innerHeight,y=J?J.to:wheelTo===null?scrollY:wheelTo,T=G.t,gs=Math.max(T,G.g-h*.8),K=G.k,es=Math.max(K,G.e-h*.85),free=to=>{if(wheelTo===null||J)wheelY=scrollY;J=null;wheelTo=to},long=to=>jump(to,1000,620);if(performance.now()<lock)return;
  if(d>0){if(y<G.s-2)return jump(slideAt(0),1000,620,0);for(let i=0;i<N;i++)if(slideAt(i)>y+3)return jump(slideAt(i),420,260,i);if(y<T-3)return long(T);if(y<gs-3)return free(Math.min(gs,y+px));if(y<K-3)return long(K);if(y<es-3)return free(Math.min(es,y+px));if(y<max-3)long(max);return}
  if(y>es+3)return long(es);if(y>K+3)return free(Math.max(K,y-px));if(y>gs+3)return long(gs);if(y>T+3)return free(Math.max(T,y-px));if(y>slideAt(N-1)+3)return jump(slideAt(N-1),1000,620,N-1);for(let i=N-1;i>=0;i--)if(slideAt(i)<y-3)return jump(slideAt(i),420,260,i);if(y>3)long(0)}
@@ -72,8 +56,8 @@ function show(){const w=q.trim().toLowerCase().split(/\s+/).filter(Boolean);let 
 function choose(b,quick){const id=++pick;topic=b.dataset.k;b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});glides();if(document.body.dataset.p==='changes')history.replaceState(null,'',topic?'#'+topic:location.pathname);if(calm||quick)return show();
  box().animate([{opacity:getComputedStyle(box()).opacity},{opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'}).finished.then(()=>{if(id!==pick)return;show();box().getAnimations().forEach(x=>x.cancel());box().animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'})},()=>{})}
 function tabs(e){const b=e.target.closest('.topics button');if(b&&!b.classList.contains('on'))choose(b)}
-function mountD(p){if(!FL&&!document.getElementById('field')){field();requestAnimationFrame(tick);addEventListener('wheel',wheel,{passive:false});addEventListener('keydown',keys);addEventListener('resize',()=>{measure();glides()});document.addEventListener('click',tabs);document.fonts&&document.fonts.ready.then(()=>{measure();glides()});addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true})}
- dn=0;wheelTo=J=null;cur=fill=0;glides(true);measure();Y=p==='home'?scrollY:0;requestAnimationFrame(()=>{measure();Y=scrollY;scene();B=Bt;F=Ft});
+function mountD(p){if(!FL&&!$('.field')){field();requestAnimationFrame(tick);addEventListener('wheel',wheel,{passive:false});addEventListener('keydown',keys);addEventListener('resize',()=>{measure();glides()});document.addEventListener('click',tabs);document.fonts&&document.fonts.ready.then(()=>{measure();glides()});addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true})}
+ dn=0;wheelTo=J=null;cur=fill=0;glides(true);measure();Y=p==='home'?scrollY:0;requestAnimationFrame(()=>{measure();Y=scrollY;scene();F=Ft});
  if(!calm){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});document.querySelectorAll('.topicsD a,.keepD p,.artD a').forEach(e=>{e.classList.add('rise');io.observe(e)})}}
 
 const byHash=()=>{const b=document.querySelector(`.topics button[data-k="${CSS.escape(location.hash.slice(1))}"]`);if(b)choose(b,true)};
