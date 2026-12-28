@@ -15,8 +15,10 @@ let FL=null,F=1,Ft=1,mx=.7,my=.6,mX=.7,mY=.6,dn=0;
 function field(){let bad=0;const cv=document.createElement('canvas');cv.className='field';cv.setAttribute('aria-hidden','true');const g=cv.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false});if(!g)return;
  const pr=g.createProgram(),sh=(t,x)=>{const o=g.createShader(t);g.shaderSource(o,x);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){bad=1;console.error(g.getShaderInfoLog(o))}g.attachShader(pr,o)};sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}');sh(g.FRAGMENT_SHADER,FS);if(bad)return;g.bindAttribLocation(pr,0,'a');g.linkProgram(pr);g.useProgram(pr);
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);const [R,M,T,U]='RMTF'.split('').map(n=>g.getUniformLocation(pr,n));let lost=0;
- const size=()=>{const w=Math.min(640,innerWidth),h=Math.round(w*(innerHeight+160)/innerWidth);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.viewport(0,0,w,h)},paint=t=>{if(lost)return;g.uniform2f(R,cv.width,cv.height);g.uniform2f(M,mX,1-mY);g.uniform1f(T,calm?40:(performance.timeOrigin+t)/1000%7200);g.uniform1f(U,F);g.drawArrays(g.TRIANGLES,0,3)};
- cv.addEventListener('webglcontextlost',()=>{lost=1;cv.remove()});size();addEventListener('resize',()=>{size();paint(performance.now())});document.body.append(cv);FL={paint,g}}
+ // The header shows the same light: a copy of the top of the picture lies under its buttons and hides the text that scrolls by.
+ const hd=$('header'),top=document.createElement('canvas'),c=top.getContext('2d');let k=1,fade=null;top.className='roof';top.setAttribute('aria-hidden','true');
+ const size=()=>{const w=Math.min(640,innerWidth),h=Math.round(w*(innerHeight+160)/innerWidth);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}g.viewport(0,0,w,h);k=w/innerWidth;const e=Math.round((hd.offsetHeight+14)*k);if(top.width!==w||top.height!==e||!fade){top.width=w;top.height=e;fade=c.createLinearGradient(0,e-14*k,0,e);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'#000')}},paint=t=>{if(lost)return;g.uniform2f(R,cv.width,cv.height);g.uniform2f(M,mX,1-mY);g.uniform1f(T,calm?40:(performance.timeOrigin+t)/1000%7200);g.uniform1f(U,F);g.drawArrays(g.TRIANGLES,0,3);c.globalCompositeOperation='copy';c.drawImage(cv,0,Math.round(80*k),top.width,top.height,0,0,top.width,top.height);c.globalCompositeOperation='destination-out';c.fillStyle=fade;c.fillRect(0,0,top.width,top.height)};
+ cv.addEventListener('webglcontextlost',()=>{lost=1;cv.remove();top.remove();document.documentElement.classList.remove('lit')});size();addEventListener('resize',()=>{size();paint(performance.now())});document.body.append(cv);hd.prepend(top);document.documentElement.classList.add('lit');new ResizeObserver(()=>{size();paint(performance.now())}).observe(hd);FL={paint,g}}
 // Everything below follows a damped copy of the scroll position: no thresholds, no timers.
 const lin=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*x*(x*(x*6-15)+10)};
 let last=0,Y=0,wheelTo=null,wheelY=0,G=null;
@@ -29,11 +31,11 @@ function scene(dt=0){if(!G){Ft=0;return}const {h,sc}=G,N=sc.length,all=(Y-G.s)/G
  const other=i=>Math.max(...sc.map((c,j)=>j===i?0:c.o||0));
  sc.forEach((c,i)=>{const {x,v}=c,on=shown&&cur===i,room=calm||other(i)<.15;c.o=c.o||0;c.k=c.k||0;if(!on)c.o=go(c.o,0,.28);else if(room)c.o=go(c.o,1,.5);
   if(c.o<=0){c.k=0;put(x,'visibility','hidden');return}if(c.o>=1||c.k>0)c.k=go(c.k,1,1.7);const o=ss(0,1,c.o);put(x,'visibility','visible');put(x,'opacity',o.toFixed(4));put(x,'transform',`translate3d(0,${((1-o)*(on?26:-20)).toFixed(2)}px,0)`);
-  const k=cl((c.k-.3)/.7),A=1-ss(0,.62,k),C=ss(.3,1,k);[[v[0],A,-1],[v[1],C,1]].forEach(([e,q,d])=>{put(e,'opacity',q.toFixed(4));put(e,'transform',`translate3d(0,${((1-q)*d*.16).toFixed(4)}em,0)`);put(e,'filter',q>.995||q<.004?'none':`blur(${((1-q)*.07).toFixed(4)}em)`);0})});
+  const k=cl((c.k-.3)/.7),A=1-ss(0,.62,k),C=ss(.3,1,k);[[v[0],A,-1],[v[1],C,1]].forEach(([e,q,d])=>{put(e,'opacity',q.toFixed(4));put(e,'transform',`translate3d(0,${((1-q)*d*.16).toFixed(4)}em,0)`);})});
  fill+=((shown?(cur+1)/N:0)-fill)*(calm?1:1-Math.exp(-5*dt));put(G.bar,'transform',`translateX(${((fill-1)*100).toFixed(3)}%)`);
  for(const [e,top] of G.pass){const a=top-scrollY<78;if(a!==e._a){e._a=a;e.classList.toggle('gone',a)}}
  Ft=1-.55*ss(.2,1,Y/G.H)-.45*ss(N-.2,N+.4,all)+ss(G.g-h*.6,G.g,Y)-ss(G.g+h*.2,G.g+h*.8,Y)+ss(G.e-h*.4,G.e+h*.3,Y);
- if(!calm&&Y<G.H){const k=(1-dn)**3;put(G.rgb,'--x',(k*.42+out*.13).toFixed(4)+'em');put(G.rgb,'--y',(k*-.1-out*.03).toFixed(4)+'em')}}
+ if(!calm&&Y<G.H){const k=(1-dn)**3;put(G.rgb,'--x',(.011+k*.42+out*.13).toFixed(4)+'em');put(G.rgb,'--y',(.004+k*-.1-out*.03).toFixed(4)+'em')}}
 // One line per row of tabs: it slides to the chosen tab while the spectrum runs through it.
 const was=(()=>{try{return JSON.parse(sessionStorage.getItem('line'))||{}}catch(e){return{}}})();function glide(box,key,on,first){if(!box)return;let g=box.querySelector('.glide');if(!g){g=document.createElement('i');g.className='glide run';g.setAttribute('aria-hidden','true');box.append(g)}const put=p=>{g.style.width=p.w+'px';g.style.transform=`translate(${p.x}px,${p.y}px)`;g.style.opacity=p.o},n=on?{x:on.offsetLeft,y:on.offsetTop+on.offsetHeight-3,w:on.offsetWidth,o:1}:{...(was[key]||{x:0,y:0,w:0}),o:0};if(first){g.style.transition='none';put(was[key]||{...n,w:0});g.offsetWidth;g.style.transition=''}put(n);was[key]=n;try{sessionStorage.setItem('line',JSON.stringify({nav:was.nav}))}catch(e){}}
 function glides(first){const n=$('header nav'),t=$('.topics');const on=n&&n.querySelector('.on');if(on&&first)n.scrollLeft=on.offsetLeft-60;glide(n,'nav',on,first);if(t)glide(t,document.body.dataset.p,t.querySelector('.on'),first)}
@@ -62,6 +64,8 @@ function mountD(p){if(!FL&&!$('.field')){field();requestAnimationFrame(tick);add
 
 const byHash=()=>{const b=document.querySelector(`.topics button[data-k="${CSS.escape(location.hash.slice(1))}"]`);if(b)choose(b,true)};
 document.documentElement.classList.remove('nojs');
+// one page, one address: /index.html is shown as /
+if(/\/index\.html$/.test(location.pathname)&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname.slice(0,-10)+location.search+location.hash);
 if(box()){byHash();addEventListener('hashchange',byHash);const f=$('#q');if(f)f.addEventListener('input',()=>{q=f.value;show()})}
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent=b.dataset.done;setTimeout(()=>b.textContent=t,1600)})));
 // old addresses of the documentation page
