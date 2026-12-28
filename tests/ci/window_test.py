@@ -137,7 +137,8 @@ def check(ok, what, extra=''):
 class Setup:
     must = None     # these versions must be readable in every frame (set by the steps)
     seen, missing = 0, {}
-    must_busy = False   # True: `must` counts only while the window works (the frame right after a click is still the old page)
+    after_click = None   # 'wait': `must` counts from the second working frame on. Setup writes busy after it has drawn, so the
+                         # frame of the click is the old page with busy = true; exactly that one is left out
     p = None
 
     def start(self, exe, *args):
@@ -162,7 +163,9 @@ class Setup:
         if s['n'] != self.last:
             self.last = s['n']; Setup.seen += 1
             all_ = '\n'.join(s['texts'])
-            for v in (self.must or ()) if s['busy'] or not self.must_busy else ():
+            skip = self.after_click == 'wait'
+            if skip and s['busy']: self.after_click = None
+            for v in (self.must or ()) if not skip else ():
                 if v not in all_: self.missing.setdefault((now_step[0], v, s['tab'], s['page']), s['texts'][:12])
         return s
 
@@ -327,9 +330,9 @@ def run():
     S.text('SHA-256 ' + tr('не совпал', 'does not match'), 90, 'the damaged file is refused'); S.idle(); shot('damaged'); check(S.has(tr('Ничего не изменено', 'Nothing was changed')), 'the page says that nothing was changed'); check(installed() == BASE, 'nothing was installed')
 
     step('9 the update to a test version', (BASE,)); feed('stable', 'test'); tab('update'); S.click('chstable'); S.idle(); S.click('chtest'); S.wait(lambda s: S.on(s, 'go') and not s['work'], 40, 'the test version is offered')
-    S.must_busy = True; S.click('go', settle=0.05); S.must = (f'Domain OS {BASE} > {NEXT} ({TST})',)   # from the first byte on
+    S.after_click = 'wait'; S.click('go', settle=0.05); S.must = (f'Domain OS {BASE} > {NEXT} ({TST})',)   # from the first byte on
     S.wait(lambda s: s['busy'], 10, 'the download begins'); time.sleep(1.2); shot('download'); check(S.has(f'Domain OS {NEXT} ({TST})'), 'the download page names the version')
-    S.must_busy = False; S.must = (NEXT, TST); follow_install(NEXT, TST); later_and_reopen(NEXT, TST); check(not Web.leak, 'the download token went to the API only')
+    S.after_click = None; S.must = (NEXT, TST); follow_install(NEXT, TST); later_and_reopen(NEXT, TST); check(not Web.leak, 'the download token went to the API only')
     for t in ('options', 'update', 'undo', 'check'): tab(t); time.sleep(0.8); shot('test-' + t); check(S.has(f'Domain OS {NEXT} ({TST})'), f'the tab {t} names {NEXT} ({TST})')
 
     step('10 back to stable', (NEXT, )); tab('update'); S.click('chstable'); S.wait(lambda s: S.on(s, 'go') and not s['work'], 40, 'the stable version is offered'); shot('switch'); check(S.has(BASE), f'{BASE} is offered over {NEXT}')
