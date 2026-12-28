@@ -22,7 +22,7 @@ function field(){let bad=0;const cv=document.createElement('canvas');cv.classNam
 // Everything below follows a damped copy of the scroll position: no thresholds, no timers.
 const lin=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*x*(x*(x*6-15)+10)};
 let last=0,Y=0,wheelTo=null,wheelY=0,G=null;
-function measure(){const top=e=>e.getBoundingClientRect().top+scrollY,s=$('.story');G=null;if(!s)return;const g=$('.gap'),e=$('.end');G={h:innerHeight,s:top(s),sh:s.offsetHeight-innerHeight,g:top(g),e:top(e),pass:[...document.querySelectorAll('.topicsD h2,.topicsD a,.keepD h2,.keepD p,.artD h2,.artD a')].map(e=>[e,top(e)]),t:top($('.topicsD')),k:top($('.keepD')),H:$('.hero0').offsetHeight,rgb:$('.hero0 .rgb'),intro:$('.intro'),bar:$('.bar i'),sc:[...document.querySelectorAll('.sc')].map(x=>({x,v:x.querySelector('.val').children}))}}
+function measure(){const top=e=>e.getBoundingClientRect().top+scrollY,s=$('.story');G=null;if(!s)return;const g=$('.gap'),e=$('.end');G={h:innerHeight,s:top(s),sh:s.offsetHeight-innerHeight,g:top(g),e:top(e),pass:[...document.querySelectorAll('.topicsD h2,.topicsD a,.keepD h2,.keepD p,.artD h2,.artD a')].map(e=>[e,top(e)]),t:top($('.topicsD')),k:top($('.keepD')),H:$('.hero0').offsetHeight,rgb:$('.hero0 .rgb'),intro:$('.intro'),bar:$('.bar i'),sc:[...document.querySelectorAll('.sc')].map(x=>({x,v:x.querySelectorAll('.val span')}))}}
 // Examples run on their own clock. The scroll position only says which one is due, so no position is empty.
 let cur=0,fill=0;const slideAt=i=>G.s+G.sh*(i+.5)/G.sc.length;
 const put=(e,k,v)=>{const m=e._s||(e._s={});if(m[k]!==v){m[k]=v;e.style.setProperty(k,v)}};
