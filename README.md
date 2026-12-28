@@ -35,14 +35,12 @@ Windows 11 Pro, 25H2 (26200) or 26H2 (26300). For people who understand what the
 
 ## What changes
 
-| Area | In short |
-|---|---|
-| Games | Game DVR recording off, hardware GPU scheduling on, pointer acceleration off, automatic maintenance moved to a weekly task. Game Mode stays on. |
-| Power | A copy of Balanced without USB selective suspend and PCIe ASPM. Processor settings are not touched. |
-| Services and background | Telemetry, error reporting and inventory services off. File indexing and hibernation are separate options, off by default. |
-| Privacy | Diagnostic data at the lowest level Pro allows; no ads in Start, Settings, Edge and on the lock screen. |
-| Updates | No drivers and no preview builds from Windows Update, an optional hold on 26H2. Security updates keep coming. |
-| Apps | Preinstalled apps removed (option). Quick Assist is always removed; it can be installed again from the Store. |
+- **Games.** Game DVR recording off, hardware GPU scheduling on, pointer acceleration off, automatic maintenance moved to a weekly task. Game Mode stays on.
+- **Power.** A copy of Balanced without USB selective suspend and PCIe ASPM. Processor settings are not touched.
+- **Services and background.** Telemetry, error reporting and inventory services off. File indexing and hibernation are separate options, off by default.
+- **Privacy.** Diagnostic data at the lowest level Pro allows; no ads in Start, Settings, Edge and on the lock screen.
+- **Updates.** No drivers and no preview builds from Windows Update, an optional hold on 26H2. Security updates keep coming.
+- **Apps.** Preinstalled apps removed (option). Quick Assist is always removed; it can be installed again from the Store.
 
 Not touched: Defender, firewall, SmartScreen, Secure Boot, TPM, memory integrity. SysMain, MPO and processor idle states stay on.
 
@@ -71,6 +69,7 @@ DomainOS-Setup.exe --silent --undo
 ## Toolbox
 
 <picture>
+  <source media="(max-width: 640px)" srcset="toolbox/docs/media/toolbox-rules-phone-en.png">
   <img src="toolbox/docs/media/toolbox-rules-en.png" alt="Domain OS Toolbox: the list of tools and the thread rules of the CS2 profile" width="100%">
 </picture>
 
