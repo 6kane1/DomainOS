@@ -9,7 +9,7 @@ One source for everything a user of Domain OS may need: GitHub shows these files
 | Section | Folder | What is inside | How it is made |
 |---|---|---|---|
 | Getting started | `start/` | What Domain OS is, which PC, install with Domain OS Setup, first steps, update and options, undo | written by hand |
-| Guides | `guides/` | CS2 stutters, 1% low, DPC latency, the death stutter, thread waits, Fortnite and VALORANT, interrupts by hand, measuring yourself | written by hand (the site guides as text) |
+| Guides | `guides/` | 1% low, CS2 stutters, CS2 with FACEIT, DPC latency, thread waits, interrupts by hand, measuring yourself | written by hand (the site guides as text) |
 | Reference of changes | `reference/` | One card per change of the playbook, by area (privacy, services, updates, gaming, interface, apps, power, tools): what, the value, the option, why, where it is set (file:line), how Check verifies it, how it is undone | **generated** by `tools/gen-kb.py` |
 | Toolbox tools | `toolbox/` | One card per tool of Domain OS Toolbox: what it does, what it writes, how to put it back, when you do not need it | written by hand from the Toolbox source |
 | Check results | `check/` | One page per kind of WARN or FAIL of the check: what it means and what to do | **generated** by `tools/gen-kb.py` |

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Run `DomainOS-Report.ps1` (website, How to measure) and attach the zip it puts on your desktop. It has the PC basics, the logs and the measurement.
+        Run [DomainOS-Report.ps1](https://github.com/6kane1/DomainOS/blob/main/tools/DomainOS-Report.ps1) next to the DomainSchedTest.exe you were given for the test and attach the zip it puts on your desktop. It has the PC basics, the logs and the measurement. How to record a fair comparison: [Measure it yourself](https://domainos.dev/kb/guides/measure-yourself.html).
   - type: input
     id: cpu
     attributes: { label: CPU, placeholder: "Ryzen 7 7800X3D" }
@@ -17,7 +17,7 @@ body:
     validations: { required: true }
   - type: input
     id: build
-    attributes: { label: Domain OS and Toolbox versions, placeholder: "2.3.1 + Toolbox 1.16.2 Test 2" }
+    attributes: { label: Domain OS and Toolbox versions, placeholder: "Setup 2.1.0, Domain OS 2.6.0, Toolbox 2.2.0" }
     validations: { required: true }
   - type: input
     id: scenario

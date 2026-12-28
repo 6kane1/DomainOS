@@ -8,6 +8,8 @@ sources: [README.md, setup/src/setup.cpp, playbook/Executables/Check-DomainOS.ps
 ---
 ## 1. Restart
 
+Choose **Restart**, not Shut down: with Fast Startup on, Shut down keeps the old drivers and kernel settings, only a restart starts Windows anew.
+
 After the restart Domain OS Setup opens once by itself: it runs the clean-up of removed apps for this account and the quick check. Defender was on the whole time; nothing needs to be switched back on.
 
 ## 2. Drivers

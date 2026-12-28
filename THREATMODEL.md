@@ -43,7 +43,7 @@ update both with every change to a security-relevant part.
 - **Framing**: GitHub Pages cannot send `frame-ancestors` / `X-Frame-Options`; a frame-busting script is not used
   because the site also opens inside Telegram (the bot's menu button), which frames it. The site has no actions to
   click-jack (payments happen on Stripe / Ko-fi).
-- The `.apbx` is not byte-reproducible (7-Zip salt); the attestation binds the exact published file instead.
+- `DomainOS-Setup.exe` is not claimed to be byte-reproducible; the attestation binds the exact published file instead.
 
 ## Where to look first in a review
 `playbook/Executables/DomainOS-Common.ps1` (file trust, allow-list, `.reg` import), `Undo-DomainOS.ps1`,

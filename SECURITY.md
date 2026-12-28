@@ -10,12 +10,12 @@ Please report security problems **privately**, not in a public issue or Discord 
   (https://github.com/6kane1/DomainOS/security/advisories/new). Only the maintainer sees it.
 - Or a direct message on Discord to the developer, **kanenocap** (server: https://discord.gg/wBGsV7WEpm).
 
-Include what you found, how to reproduce it, and which version (playbook, Toolbox) it affects. We answer within a few
+Include what you found, how to reproduce it, and which version (Domain OS Setup, playbook, Toolbox) it affects. We answer within a few
 days, fix confirmed problems first in a test build, and credit you in the release notes if you want.
 
 ## What counts
 
-Anything that lets a **standard user, a network attacker or a crafted file** make the playbook, Undo or the Toolbox
+Anything that lets a **standard user, a network attacker or a crafted file** make Domain OS Setup, the playbook, Undo or the Toolbox
 do something it should not; a way to get an unsigned update installed; a way to change the website's payment or
 download links. The threat model and its known limits are in [THREATMODEL.md](THREATMODEL.md).
 
@@ -24,7 +24,7 @@ services themselves.
 
 ## Payment links
 
-The only payment links are on the website's Services page and pinned in the Discord channel 💳・services. We never
+The only payment links are on the website's Services page and pinned in the Discord channel `services`. We never
 send payment links in direct messages. If a link differs, do not pay and tell us.
 
 ---
@@ -37,12 +37,12 @@ send payment links in direct messages. If a link differs, do not pay and tell us
   (https://github.com/6kane1/DomainOS/security/advisories/new). Его видит только разработчик.
 - Или личное сообщение в Discord разработчику, **kanenocap** (сервер: https://discord.gg/wBGsV7WEpm).
 
-Опишите, что нашли, как это повторить и в какой версии (плейбук, Toolbox). Отвечаем в течение нескольких дней,
+Опишите, что нашли, как это повторить и в какой версии (Domain OS Setup, плейбук, Toolbox). Отвечаем в течение нескольких дней,
 подтверждённые проблемы сначала исправляем в тестовой сборке и, если хотите, указываем вас в описании выпуска.
 
 Что считается уязвимостью: всё, что позволяет **обычному пользователю, атакующему в сети или подготовленному файлу**
-заставить плейбук, откат или Toolbox сделать то, чего они не должны; установить неподписанное обновление; подменить
+заставить Domain OS Setup, плейбук, откат или Toolbox сделать то, чего они не должны; установить неподписанное обновление; подменить
 ссылки оплаты или скачивания на сайте. Модель угроз и её честные ограничения: [THREATMODEL.md](THREATMODEL.md).
 
-Ссылки на оплату есть только на странице «Услуги» сайта и в закрепе канала 💳・services в Discord. Мы никогда не
+Ссылки на оплату есть только на странице «Услуги» сайта и в закрепе канала `services` в Discord. Мы никогда не
 присылаем ссылки на оплату в личные сообщения.

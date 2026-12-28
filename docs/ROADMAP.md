@@ -2,7 +2,7 @@
 
 **English** | [Русский](ROADMAP.ru.md)
 
-What is out, what testers run now and what comes next. No dates are promised: a stable release goes out only after
+What is out and what testers run now. No dates are promised: a stable release goes out only after
 the test builds have run for some days on testers' PCs with different hardware. History of every version:
 [CHANGELOG.md](../CHANGELOG.md).
 
@@ -24,10 +24,6 @@ the changelog.
 - **Toolbox test builds.** The next Toolbox, delivered to testers through the sealed test feed.
 
 Test builds go to invited testers only, not to the public releases.
-
-## Planned
-
-- **Screenshots of Domain OS Setup** on the website.
 
 ## How to influence it
 

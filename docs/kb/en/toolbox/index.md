@@ -9,11 +9,11 @@ sources: [toolbox/app/src/shell_tools.cpp, toolbox/README.md, toolbox/core/src/n
 ---
 ## What it is
 
-Domain OS Toolbox (`DomainScheduler.exe`) is the user-mode app of Domain OS. The playbook installs it with the option **Install the Domain OS app and start it with Windows** (on by default): the exe goes to `C:\Program Files\Domain OS` and the scheduled task `DomainScheduler` starts it at logon. It runs only on Domain OS; on other Windows the window shows a lock screen and changes nothing.
+Domain OS Toolbox (`DomainScheduler.exe`) is the user-mode app of Domain OS. Domain OS Setup installs it with the option **Toolbox** (on by default): the exe goes to `C:\Program Files\Domain OS` and the scheduled task `DomainScheduler` starts it at logon. It runs only on Domain OS; on other Windows the window shows a lock screen and changes nothing.
 
 Its main job is **Game threads**: while a game of the list runs, the game's own threads get the priorities of its profile's rules. The aim is steadier frame times (1% and 0.1% lows, p99 frame time), not a higher average FPS. Since 2.1.0 Toolbox never lowers Windows or background programs. Everything else is a separate tool that acts only when you use it. Only documented Windows APIs are used: no kernel driver, no DLL injection, no hooks, no memory patching.
 
-The window: sections at the left, tools in the middle, the chosen tool at the right; search with Ctrl+K, favourites and recent tools at the top. **Parameters** (the button next to the search) holds the language, updates, the settings file and **Factory reset**. The tray icon opens a small panel with the Game threads switch and Open / Put all back / Exit.
+The window: the list of tools at the left (all, favourites or recent), the open tool at the right, the sections as tabs in the header, search with Ctrl+K. The start page shows the state of Game threads with the buttons Turn on and Undo everything. **Parameters** (the button next to the search) holds the language, updates, the settings file, the switch **Moving background** and **Factory reset**. The tray icon opens a small panel with the Game threads switch and Open / Undo everything / Exit.
 
 ## Where settings are stored
 

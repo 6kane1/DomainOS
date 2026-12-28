@@ -38,9 +38,9 @@ Windows 11 Pro, 25H2 (26200) or 26H2 (26300). For people who understand what the
 - **Games.** Game DVR recording off, hardware GPU scheduling on, pointer acceleration off, automatic maintenance moved to a weekly task. Game Mode stays on.
 - **Power.** A copy of Balanced without USB selective suspend and PCIe ASPM. Processor settings are not touched.
 - **Services and background.** Telemetry, error reporting and inventory services off. File indexing and hibernation are separate options, off by default.
-- **Privacy.** Diagnostic data at the lowest level Pro allows; no ads in Start, Settings, Edge and on the lock screen.
+- **Privacy.** Diagnostic data at the lowest level Pro allows; no ads in Start, Settings, Edge and on the lock screen. AI functions of Windows and Edge are off.
 - **Updates.** No drivers and no preview builds from Windows Update, an optional hold on 26H2. Security updates keep coming.
-- **Apps.** Preinstalled apps removed (option). Quick Assist is always removed; it can be installed again from the Store.
+- **Apps.** Preinstalled apps removed (option). Copilot, Microsoft 365 Copilot, AI Hub and Quick Assist are always removed.
 
 Not touched: Defender, firewall, SmartScreen, Secure Boot, TPM, memory integrity. SysMain, MPO and processor idle states stay on.
 
@@ -50,7 +50,7 @@ A playbook does not raise average FPS. Anti-cheat vendors have not confirmed com
 
 1. Install a clean Windows 11 Pro. Before the first connection to the internet run [`No-WU-Drivers.reg`](extras/No-WU-Drivers.reg), then finish Windows Update and restart.
 2. Run [`DomainOS-Setup.exe`](https://github.com/6kane1/DomainOS/releases/latest/download/DomainOS-Setup.exe). Defender stays on. Setup checks the PC, shows the options and the values behind each of them, then installs.
-3. Restart. Setup opens once, finishes the app clean-up for the account and runs a quick check.
+3. Restart (not Shut down: with Fast Startup it keeps the old drivers). Setup opens once, finishes the app clean-up for the account and runs a quick check.
 
 Do not add other tweaks on top. Step by step: [domainos.dev/install.html](https://domainos.dev/install.html).
 
