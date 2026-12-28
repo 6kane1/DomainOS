@@ -22,7 +22,7 @@ While a DPC or ISR runs on a core, a game thread on that core waits, even at the
 
 Its main tool, [Game threads](kb:toolbox/game-threads), sets the priorities of the game's own threads. That does not help against a DPC or an ISR: they run before any thread. Against driver work on one core there is the [Game mask](kb:toolbox/game-mask), off by default: Windows prefers the chosen cores for the game, and you leave out the one that serves the device. It is a soft limit, and it goes back when the game closes.
 
-On the author's PC a mask without that core removed almost all long waits, but FPS and stutters did not change, see [Why CS2 stutters](kb:guides/cs2-death-stutter).
+The mask removes thread waits on that core. Whether the game gets smoother shows only in a measurement on your PC: the waits can go away while the frames stay the same.
 
 We do not change random registry keys "to reduce latency" and we do not turn off Windows security. Every change in Domain OS is listed with its reason in the [reference of changes](kb:reference/index).
 

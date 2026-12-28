@@ -12,7 +12,7 @@ sources: [https://domainos.dev/measure.html, DomainSchedTest/kit/README.txt, htt
 - The same number of runs for each variant, for example 3 and 3 (5 and 5 is better). Compare the means and the ranges: when the ranges overlap, the difference is noise.
 - The same scene every time, for example a deathmatch with bots on one map. Live play is noisy, so look at the ranges, not at one number.
 - Alternate the variants when you can (A, B, A, B) so that time and heat do not favour one of them.
-- In deathmatch, count your deaths: each death and respawn adds a pair of long frames, and a few deaths in a short run move the 0.1% low more than most settings. See [Visible CS2 hitches in deathmatch](kb:research/cs2-death-respawn-hitches).
+- In deathmatch, count your deaths: each death and respawn adds a pair of long frames, and a few deaths in a short run move the 0.1% low more than most settings.
 - Idle measurements: 10 to 15 minutes after boot, everything closed, do not touch the PC.
 - Compare numbers of one tool only. Tools compute 1% low differently, see [1% low and 0.1% low FPS](kb:guides/1-percent-low).
 

@@ -25,8 +25,6 @@ Never compare numbers from different tools: the same recording gives different v
 - The same number of runs for each setup, for example 3 and 3. One number proves nothing: live play is noisy.
 - Look at the ranges. If the ranges of two setups overlap, the difference is noise.
 
-An example of how little the average says, from the developer's PC (Dust2 benchmark, CapFrameX, 2 runs each): the 1% low was 271 without Toolbox and 286 with a 1.16.0 test build, the average FPS 700 and 715. Two runs each do not prove a gain, and Toolbox 1.x worked differently from the current 2.x.
-
 ## What to measure with
 
 DomainSchedTest, the project's benchmark tool, makes several runs in a row and one table with means and ranges. It is provided by the owner during tuning sessions; the rules are in [Measure it yourself](kb:guides/measure-yourself).
