@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 740
 summary: "FastSendDatagramThreshold в HKLM\\SYSTEM\\CurrentControlSet\\Services\\AFD\\Parameters меньше 1500 (без значения на этой Windows действует 65536)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:910"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:922"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ FastSendDatagramThreshold в HKLM\SYSTEM\CurrentControlSet\Services\AFD\Paramete
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 910. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 922. Страница создана скриптом `tools/gen-kb.py`.

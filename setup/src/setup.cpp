@@ -659,6 +659,7 @@ bool LoadPlan()
 // state shared with the worker threads
 // ================================================================================================================
 enum class Page { Checks, Options, Install, Done, Halted };
+bool g_toSummary = false;             // the Options tab opens with the summary (Install again in the Check tab)
 Page g_page = Page::Checks;            // the steps of the Setup section
 enum class Tab { Setup, Check, Update, Undo };   // the four sections of the window (owner's mockup, 14.12.2026)
 Tab g_tab = Tab::Setup;
@@ -2998,6 +2999,8 @@ void Tick(ImVec2 p, float k, bool on, bool hov)
 struct OptState {   // what the summary card says and does
 	std::string title, meta, label;
 	bool go = false, rebuilt = false, pkg = false;
+	bool cut = false;     // the last install did not finish
+	bool again = false;   // this version is on the PC and no option was changed: the same install once more
 	int changed = 0, stop = 0;
 };
 /// Draws card n at (x, y), returns its height. A card on its way out is only a picture (live = false).
@@ -3177,7 +3180,7 @@ void DeckButtons(int n, const OptState& os)
 	}
 	else
 	{
-		if (Button("install", g_L.W - S(24), g_L.btn, os.label, true, os.go, &l))
+		if (Button("install", g_L.W - S(24), g_L.btn, os.label, !os.again, os.go, &l))   // "again" is there when needed, it is not the next step
 		{
 			const UpdateInfo f = ToFetch(CurrentLists());
 			if (!f.version.empty()) StartPkg(f, true);   // only that package is downloaded; it is checked, loaded, then installed
@@ -3265,18 +3268,22 @@ void PageOptions()
 	const bool newer = g_has && (sw || CompareVer(g_installed.empty() ? "0" : g_installed, target) < 0);
 	os.rebuilt = g_has && !g_buildFrom.empty();   // Windows was updated since the install
 	os.pkg = g_pkgRun;
+	os.cut = g_has && !sw && !os.rebuilt && g_installed.empty() && !g_lastVer.empty();
+	os.again = g_has && !newer && !os.rebuilt && !os.changed && !g_installed.empty() && CompareVer(g_installed, target) == 0;
 	const bool idle = !g_checking && !offer.asking && !os.pkg && !g_afterRunning && !g_pageRun && !g_zipRun;
-	os.title = os.pkg ? Fmt(Tr("Загружаем Domain OS %s", "Loading Domain OS %s"), g_pkgTarget.version.c_str()) : !g_has ? Tr("Проверьте и ставьте", "Look over and install") : os.rebuilt ? Tr("Windows обновилась", "Windows was updated") : sw ? Tr("Стабильный канал", "Stable channel") : newer ? Fmt(Tr("Обновление до %s", "Update to %s"), target.c_str()) : Tr("Что включено", "What is on");
+	os.title = os.pkg ? Fmt(Tr("Загружаем Domain OS %s", "Loading Domain OS %s"), g_pkgTarget.version.c_str()) : !g_has ? Tr("Проверьте и ставьте", "Look over and install") : os.rebuilt ? Tr("Windows обновилась", "Windows was updated") : sw ? Tr("Стабильный канал", "Stable channel") : os.cut ? Tr("Установка не завершилась", "The install did not finish") : newer ? Fmt(Tr("Обновление до %s", "Update to %s"), target.c_str()) : Tr("Что включено", "What is on");
 	os.meta = os.pkg ? Fmt(Tr("%d%% из %.0f МБ. До проверки пакета ничего не меняется.", "%d%% of %.0f MB. Nothing changes before the package is checked."), (int)(g_updDone * 100), g_pkgTarget.size / 1048576)
 	          : os.rebuilt ? Fmt(Tr("Была сборка %s, стала %s. Опции те же.", "Build %s became %s. The same options."), g_buildFrom.c_str(), g_buildTo.c_str())
 	          : sw ? Fmt(Tr("Domain OS %s встанет поверх тестовой %s, опции прежние.", "Domain OS %s goes over test %s, your options stay."), target.c_str(), g_installed.c_str())
 	          : !g_has ? Fmt(Tr("Domain OS %s, около 5-10 минут. Строку можно нажать и поправить.", "Domain OS %s, about 5-10 minutes. Press a line to change it."), target.c_str())
+	          : os.cut ? Fmt(Tr("Domain OS %s встала не до конца. Установка пройдёт заново, откатывать не нужно.", "Domain OS %s is only partly in place. The install runs once more, no Undo is needed."), g_lastVer.c_str())
 	          : newer ? Fmt(Tr("Сейчас %s. Опции остаются, строку можно нажать и поправить.", "Now %s. Your options stay; press a line to change it."), g_installed.empty() ? "?" : g_installed.c_str())
-	                  : os.changed ? Fmt(Tr("Изменено опций: %d. Нажмите «Применить».", "Options changed: %d. Press Apply."), os.changed) : Tr("Нажмите строку, чтобы поправить.", "Press a line to change it.");
+	                  : os.changed ? Fmt(Tr("Изменено опций: %d. Нажмите «Применить».", "Options changed: %d. Press Apply."), os.changed) : os.again ? Tr("Нажмите строку, чтобы поправить. «Установить снова» повторит всё с этими опциями.", "Press a line to change it. Install again repeats everything with these options.") : Tr("Нажмите строку, чтобы поправить.", "Press a line to change it.");
 	if (!os.pkg && offer.download) os.meta += Fmt(Tr(" Скачается %.0f МБ.", " A %.0f MB download."), offer.size / 1048576);
 	if (os.stop) os.meta = Tr("Сначала исправьте то, что нашла проверка ПК.", "First put right what the PC check found.");
-	os.label = os.pkg ? Tr("Загружаем", "Loading") : offer.asking ? Tr("Проверяем версию", "Checking the version") : sw ? Tr("Перейти", "Switch") : !g_has ? Tr("Установить", "Install") : newer ? Tr("Обновить", "Update") : os.rebuilt && !os.changed ? Tr("Установить снова", "Install again") : Tr("Применить", "Apply");
-	os.go = idle && !os.stop && (!g_has || newer || os.rebuilt || os.changed > 0);
+	if (g_toSummary) { g_toSummary = false; GoCard(g_deck.Last()); }
+	os.label = os.pkg ? Tr("Загружаем", "Loading") : offer.asking ? Tr("Проверяем версию", "Checking the version") : sw ? Tr("Перейти", "Switch") : !g_has ? Tr("Установить", "Install") : os.cut ? Tr("Установить снова", "Install again") : newer ? Tr("Обновить", "Update") : os.again || (os.rebuilt && !os.changed) ? Tr("Установить снова", "Install again") : Tr("Применить", "Apply");
+	os.go = idle && !os.stop && (!g_has || newer || os.rebuilt || os.again || os.changed > 0);
 	if (os.pkg && g_deck.cur != g_deck.Last()) GoCard(g_deck.Last());
 
 	Frame(SetupSide(1), "", "");
@@ -3477,6 +3484,13 @@ void PageHalted()
 	float l, right = g_L.W - S(24);
 	if (Button("close", right, bt, Tr("Закрыть", "Close"), true, true, &l)) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
 	if (Button("log", l - S(10), bt, Tr("Открыть журнал", "Open the log"), false, true, &l)) OpenAsUser(SetupLog());
+	if (!edition && Button("again", l - S(10), bt, Tr("Установить снова", "Install again"), false, true, &l))
+	{
+		ReadInstalled();
+		g_tab = Tab::Setup, g_page = Page::Checks, g_autoInstall = true;   // the PC check first, then the same options once more
+		StartChecks();
+		return;
+	}
 	float x = g_L.c0.x + S(24), w = g_L.c1.x - x - S(24);
 	y += Text(ImVec2(x, y), ui::Face::Mono, ui::Weight::Medium, 13.5f, C("Error"), p.error.empty() ? "?" : p.error, w) + S(18);
 	g_L.d0.x = g_L.c0.x, g_L.d1.x = g_L.c1.x;   // the advice stands in the same column, the half-made mark on the right
@@ -3486,8 +3500,8 @@ void PageHalted()
 	{
 		dy = DetPara(dy, Tr("Шаг, который нельзя пропускать, не прошёл, и установка остановилась, чтобы не оставить Windows наполовину настроенной.",
 		                    "A step that must not be skipped failed, and the install stopped so Windows is not left half set up."));
-		dy = DetNote(dy, Tr("Всё, что уже сделано, откатывается: Domain OS Setup, вкладка «Откат». Пришлите журнал setup.log в Discord, в канал помощи.",
-		                    "Everything done so far can be undone: Domain OS Setup, the Undo tab. Send setup.log to the help channel on Discord."), true);
+		dy = DetNote(dy, Tr("Причина в строке выше. Если её убрать, нажмите «Установить снова». Всё, что уже сделано, откатывается во вкладке «Откат». Не помогло: пришлите setup.log в Discord, в канал help.",
+		                    "The reason is in the line above. Once it is gone, press Install again. Everything done so far can be undone in the Undo tab. If it does not help, send setup.log to the help channel on Discord."), true);
 	}
 	y = dy + S(4);
 	HLine(x, x + w, y);
@@ -3550,6 +3564,10 @@ void PageAfter()
 	if (Button("run", right, bt, Tr("Проверить", "Check"), true, !running, &l)) StartAfter(true);
 	if (Button("full", l - S(10), bt, Tr("Полная", "Full"), false, !running, &l)) StartAfter(false);
 	if (Button("zip", l - S(10), bt, g_zipRun ? Tr("Собираем", "Packing") : Tr("Архив", "Archive"), false, !running && !g_zipRun, &l)) { g_zipRun = true; std::thread(ZipThread).detach(); }
+	// What Domain OS set and is not there: the same install once more puts it right. A mismatch of Windows or of the hardware is not one of these.
+	static const std::set<std::string> kNotOurs = {"Security", "Windows health", "Hardware and stability", "Errors in the event logs (24 h)", "Third-party tweaks", "Good to know"};
+	const bool ours = !running && std::any_of(areas.begin(), areas.end(), [&](const Area& a) { return a.fail && !kNotOurs.count(a.name); });
+	if (ours && Button("reinstall", l - S(10), bt, Tr("Установить снова", "Install again"), false, true, &l)) { GoTab(Tab::Setup); g_page = Page::Options; g_toSummary = true; }
 	y = TableHead(y, {{"№", g_L.c0.x + S(24)}, {Tr("раздел", "area"), g_L.c0.x + S(68)}, {Tr("итог", "result"), g_L.c1.x - S(200)}});
 	// The guide and the news, left in the bottom bar. The Start menu shortcut builds the page for this PC's hardware and
 	// opens it, with the user's normal rights.

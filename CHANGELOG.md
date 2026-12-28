@@ -6,6 +6,12 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 
 ## Domain OS Setup
 
+### 2.1.1 (28.12.2026)
+- **Install again.** With the same version on the PC and no option changed, the button of the Options tab was grey: an install with failed steps could only be repeated with `--silent`. It now says **Install again** and runs the whole install once more with the same options. The state from before Domain OS stays saved.
+- **An install that was cut off** is named as such ("The install did not finish") and is repeated with the same button.
+- **The page "Stopped"** has **Install again**: the PC check runs first, then the install. Not shown for a Windows edition that is not supported.
+- **Check:** with a mismatch in something Domain OS set, **Install again** leads to the summary of the options. A mismatch of Windows itself, of security or of the hardware does not show it.
+
 ### 2.1.0 (28.12.2026)
 - **New look, the one of domainos.dev.** A slow moving light in all colours stands behind the window, the open section carries a running strip of the spectrum, titles are larger, texts brighter. The option buttons stand in the bottom bar as on every other page. The functions and options are the same.
 - **Background:** the graphics card draws it, at most 60 times a second. It stands still when another window is in front, on battery, when animation effects are off in Windows, and on a PC without a graphics card driver.
@@ -32,6 +38,10 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 - Check, Undo and Apply use the files of the installed version (the kept package); the first Setup used the payload inside the exe.
 
 ## Playbook
+
+### 2.6.1 (28.12.2026)
+- **SysMain starts during the install.** It was only set back to Automatic, so on a PC where another tweak had switched it off it stood still until the restart. If it cannot start, the install goes on and the reason is in `setup.log`.
+- **Check says why SysMain does not run:** a service it depends on is off (`FileInfo`, with the command that puts it back), its start type is changed, or it is set to Automatic and something stops it.
 
 ### 2.6.0 (28.12.2026)
 - **AI and Copilot out, always:** the apps Copilot, Microsoft 365 Copilot (`Microsoft.MicrosoftOfficeHub`) and AI Hub are removed whatever the options (before: only with "Remove preinstalled apps"). Policies: `AllowRecallEnablement` = 0, `LetAppsAccessSystemAIModels` = 2, Paint (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`), Notepad (`DisableAIFeatures`), `TurnOffWindowsCopilot`, `ShowCopilotButton` = 0; Edge: `NewTabPageBingChatEnabled`, `BuiltInAIAPIsEnabled`, `EdgeHistoryAISearchEnabled`, `AIGenThemesEnabled` = 0, `GenAILocalFoundationalModelSettings` = 1.

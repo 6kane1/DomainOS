@@ -226,6 +226,11 @@ function Invoke-Action($a) {
                     $word = @{ '2' = 'Automatic'; '3' = 'Manual'; '4' = 'Disabled' }[[string]$a.startup]
                     if ($word -and -not $WhatIf) { try { Set-Service -Name $name -StartupType $word -ErrorAction Stop } catch { } }
                     if ($WhatIf -or [string](Get-ItemProperty -LiteralPath $key).Start -ne [string]$a.startup) { Set-RegValue "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\$name" 'Start' 'REG_DWORD' ([string]$a.startup) }
+                    # Automatic says only what happens at the next start of Windows: SysMain, switched off by another tweak, would stand still until then.
+                    if ([string]$a.startup -eq '2' -and -not $WhatIf -and [string](Get-Service -Name $name -ErrorAction SilentlyContinue).Status -ne 'Running') {
+                        try { Start-Service -Name $name -ErrorAction Stop; Write-Log "  service $name was not running: started" }
+                        catch { Write-Log "  service $name does not start now ($($_.Exception.Message)): Windows tries again at the restart, Check says why if it does not run" }
+                    }
                 }
                 'stop' { if ($WhatIf) { Write-Log "  (WhatIf) stop $name" } else { Stop-Service -Name $name -Force -ErrorAction Stop } }
                 'start' { if ($WhatIf) { Write-Log "  (WhatIf) start $name" } else { Start-Service -Name $name -ErrorAction Stop } }

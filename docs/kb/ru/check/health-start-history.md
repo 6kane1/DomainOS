@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 960
 summary: "Чтение журнала System на последний запуск и сбои сна и быстрого запуска не удалось (ошибка в поле found), эта часть не проверена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1199"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1211"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1199. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1211. Страница создана скриптом `tools/gen-kb.py`.

@@ -21,7 +21,7 @@ Windows service `SysMain` (key `HKLM\SYSTEM\CurrentControlSet\Services\SysMain`,
 
 ## Why
 
-SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build or another tweak switched it off, it is set back to automatic here.
+SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build or another tweak switched it off, it is set back to automatic here and, since 2.6.1, started at once.
 
 Part of the task file: Error reporting and telemetry services.
 

@@ -10,7 +10,7 @@ The window has four sections:
 
 - **Setup:** the PC check (Windows 11 Pro 25H2 / 26H2, administrator, no restart pending, disk space, internet, power,
   an earlier Domain OS), the options of `playbook.conf` with Setup's own titles and descriptions, **Install** /
-  **Apply** / **Update**. Before any change Setup copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe`.
+  **Apply** / **Update** / **Install again** (the same version once more, also after a cut-off install). Before any change Setup copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe`.
 - **Check:** the last result of `Check-DomainOS.ps1`; **Check** (quick), **Full** (with DISM and sfc), **Archive**
   (`Support-Archive.ps1`), **Drivers guide**, **What's new**.
 - **Update:** the channel (Stable / Test; Test needs the tester key, Toolbox's setting). A newer Domain OS package

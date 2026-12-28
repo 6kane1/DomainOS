@@ -12,10 +12,12 @@ generated: true
 
 | Версия | Часть | Кратко |
 |---|---|---|
+| [28.12.2026](kb:versions/setup-2-1-1) | Domain OS Setup | «Установить снова». |
 | [28.12.2026](kb:versions/setup-2-1-0) | Domain OS Setup | Новый вид, как у domainos.dev. |
 | [24.12.2026](kb:versions/setup-2-0-2) | Domain OS Setup | Первая публичная версия нового Setup. |
 | [21.12.2026](kb:versions/setup-2-0-1) | Domain OS Setup | Новое окно. |
 | [17.12.2026](kb:versions/setup-2-0-0) | Domain OS Setup | Domain OS приходит пакетами. |
+| [28.12.2026](kb:versions/playbook-2-6-1) | Изменения Windows | SysMain запускается уже во время установки. |
 | [28.12.2026](kb:versions/playbook-2-6-0) | Изменения Windows | ИИ и Copilot убраны, всегда: приложения Copilot, Microsoft 365 Copilot (Microsoft.MicrosoftOfficeHub) и AI Hub удаляются при любых опциях (раньше только с «Убрать предустановленные приложения»). |
 | [15.12.2026](kb:versions/playbook-2-5-2) | Изменения Windows | Domain OS Setup — единственный способ установить, проверить, обновить и откатить Domain OS. |
 | [2.5.1](kb:versions/playbook-2-5-1) | Плейбук | Quick Assist удаляется всегда, при любых опциях; откат перечисляет его для Store. |

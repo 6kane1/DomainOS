@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1150
 summary: "Win32_PhysicalMemory перечисляет модули памяти и имена слотов, которые сообщает плата (BankLabel, DeviceLocator, например «P0 CHANNEL A», «ChannelA-DIMM1», «DIMM_A2»)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1533", "playbook/Executables/Check-DomainOS.ps1:1540"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1545", "playbook/Executables/Check-DomainOS.ps1:1552"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Win32_PhysicalMemory перечисляет модули памяти и име�
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1533, 1540. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1545, 1552. Страница создана скриптом `tools/gen-kb.py`.

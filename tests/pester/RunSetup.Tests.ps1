@@ -134,6 +134,24 @@ Describe 'Run-Setup.ps1' {
         (Invoke-Plan @((Reg 'HKLM\SOFTWARE\Locked' 'v' '9'))).Progress.warnings | Should -Be 1
     }
 
+    It 'a service set back to automatic is started at once; one that runs is left alone; one that cannot start is no failure' {
+        $act = @([ordered]@{ kind = 'service'; src = 't:1'; name = 'SysMain'; operation = 'change'; startup = '2' })
+        Set-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' 'DWord' 4; $global:DosServices['SysMain'] = 'Stopped'
+        $r = Invoke-Plan $act
+        $r.Code | Should -Be 0 -Because $r.Out
+        $global:DosServices['SysMain'] | Should -Be 'Running' -Because $r.Out
+        Get-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\SysMain' 'Start' | Should -Be 2
+        $global:DosCalls.Clear(); $null = Invoke-Plan $act
+        $global:DosCalls | Should -Not -Contain 'Start-Service SysMain'
+        $global:DosServices['SysMain'] = 'Stopped'; $keep = ${function:Start-Service}
+        try {
+            function global:Start-Service { [CmdletBinding()] param([string]$Name) throw 'the dependency service does not exist' }
+            $r = Invoke-Plan $act
+        } finally { Set-Item -LiteralPath Function:global:Start-Service -Value $keep }
+        $r.Code | Should -Be 0 -Because $r.Out
+        $r.Progress.warnings | Should -Be 0 -Because $r.Out
+    }
+
     It 'a service is disabled through the service manager; when that does not work, through the registry' {
         Set-DosRegValue 'HKLM\SYSTEM\CurrentControlSet\Services\WSearch' 'Start' 'DWord' 2
         $acts = @([ordered]@{ kind = 'service'; src = 't:1'; name = 'WSearch'; operation = 'change'; startup = '4' }, [ordered]@{ kind = 'service'; src = 't:2'; name = 'WSearch'; operation = 'stop' }, [ordered]@{ kind = 'service'; src = 't:3'; name = 'NotHere'; operation = 'change'; startup = '4' })

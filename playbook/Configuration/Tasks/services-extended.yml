@@ -30,7 +30,7 @@ actions:
     handleExitCodes: {'!0': Halt}
 
   # SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build
-  # or another tweak switched it off, it is set back to automatic here.
+  # or another tweak switched it off, it is set back to automatic here and, since 2.6.1, started at once.
   - !service: {name: 'SysMain', operation: change, startup: 2, errorAction: Ignore}
 
   # ---- scheduled telemetry jobs -----------------------------------------------------------------------------

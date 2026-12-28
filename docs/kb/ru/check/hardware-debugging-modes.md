@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1030
 summary: "Параметры запуска Windows не удалось прочитать из реестра (ошибка в найденном тексте)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1329"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1341"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1329. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1341. Страница создана скриптом `tools/gen-kb.py`.

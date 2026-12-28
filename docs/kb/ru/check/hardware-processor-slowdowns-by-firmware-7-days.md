@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1210
 summary: "В журнале System за последние 7 дней больше 3 сообщений Kernel-Processor-Power ID 37 («The speed of processor N in group G is being limited by system firmware»): прошивка держала процессор ниже полной частоты, обычно..."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1687"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1699"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1687. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1699. Страница создана скриптом `tools/gen-kb.py`.

@@ -17,7 +17,7 @@ body:
     validations: { required: true }
   - type: input
     id: build
-    attributes: { label: Domain OS and Toolbox versions, placeholder: "Setup 2.1.0, Domain OS 2.6.0, Toolbox 2.2.0" }
+    attributes: { label: Domain OS and Toolbox versions, placeholder: "Setup 2.1.1, Domain OS 2.6.1, Toolbox 2.2.0" }
     validations: { required: true }
   - type: input
     id: scenario

@@ -28,6 +28,8 @@ An update over 2.5.11 or older also removes `Program Files\Domain OS\Tools` and 
 
 Domain OS Setup, Options section: it shows the current options. Tick or untick, then **Apply** (**Revert** goes back to what is applied). Unticking an option puts back what it changed (removed apps excepted). The options of the last install are recorded in `HKLM\SOFTWARE\Domain OS\Options`.
 
+**Install again** in the same place repeats the install with the same options: after failed steps, a cut-off install or a mismatch in Check. The state from before Domain OS stays saved, no Undo is needed first.
+
 To give Windows Update back its defaults, untick "Hold Windows on 26H2" and "No drivers from Windows Update" and Apply.
 
 Without the window: `DomainOS-Setup.exe --silent --options a,b,c` (or `default`, `all`) installs with exactly these options.

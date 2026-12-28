@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 840
 summary: "FAIL «not disabled»: тип запуска wuauserv равен 4 (отключена)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1101", "playbook/Executables/Check-DomainOS.ps1:1103"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1113", "playbook/Executables/Check-DomainOS.ps1:1115"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ FAIL «not disabled»: тип запуска wuauserv равен 4 (отключ
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1101, 1103. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1113, 1115. Страница создана скриптом `tools/gen-kb.py`.

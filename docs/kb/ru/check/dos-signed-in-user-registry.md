@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os"
 order: 1260
 summary: "Только в проверке в конце установки."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1737"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1749"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1737. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1749. Страница создана скриптом `tools/gen-kb.py`.

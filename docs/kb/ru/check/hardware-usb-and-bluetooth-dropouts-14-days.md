@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1040
 summary: "За последние 14 дней устройство три раза или больше пропадало и возвращалось за 10 секунд, не смогло запуститься или было удалено после ошибки драйвера, либо об ошибках сообщил контроллер USB или адаптер Bluetooth."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1374", "playbook/Executables/Check-DomainOS.ps1:1376"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1386", "playbook/Executables/Check-DomainOS.ps1:1388"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1374, 1376. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1386, 1388. Страница создана скриптом `tools/gen-kb.py`.

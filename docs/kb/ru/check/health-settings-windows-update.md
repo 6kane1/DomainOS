@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 850
 summary: "Собственная запись Центра обновления (Microsoft.Update.AutoUpdate) показывает, что последний успешный поиск обновлений или последняя успешная установка были больше 14 дней назад или не было никогда."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1108", "playbook/Executables/Check-DomainOS.ps1:1109"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1120", "playbook/Executables/Check-DomainOS.ps1:1121"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1108, 1109. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1120, 1121. Страница создана скриптом `tools/gen-kb.py`.

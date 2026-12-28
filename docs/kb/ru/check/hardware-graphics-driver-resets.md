@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1100
 summary: "Чтение журнала System на ошибки и сбросы драйвера видеокарты не удалось, эта часть не проверена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1448"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1460"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1448. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1460. Страница создана скриптом `tools/gen-kb.py`.

@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1050
 summary: "Windows записывает аппаратные ошибки (WHEA-Logger) в журнал System через модуль службы политики диагностики (DPS)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1407"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1419"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Windows записывает аппаратные ошибки (WHEA-Logger) в 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1407. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1419. Страница создана скриптом `tools/gen-kb.py`.

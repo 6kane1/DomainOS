@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 980
 summary: "За последние 7 дней драйвер перестал отвечать, и Windows продолжила работу без синего экрана, оставив файл в C:\\Windows\\LiveKernelReports."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1291"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1303"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1291. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1303. Страница создана скриптом `tools/gen-kb.py`.

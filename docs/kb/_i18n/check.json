@@ -950,8 +950,8 @@
   "title_ru": "SysMain не работает",
   "meaning_en": "SysMain must be installed, with start type Automatic and running. WARN: the service is not installed at all, or its start type or state differs. Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Domain OS keeps SysMain on.",
   "meaning_ru": "SysMain должна быть установлена, с типом запуска «Автоматически» и запущена. WARN: службы нет вовсе, или её тип запуска или состояние другие. Без SysMain Windows теряет сжатие памяти и предзагрузку при запуске программ и ничего не выигрывает. Domain OS оставляет SysMain включённой.",
-  "fix_en": "Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Put back: services.msc > SysMain > Startup type Automatic > Start.",
-  "fix_ru": "Без SysMain Windows теряет сжатие памяти и предзагрузку и ничего не выигрывает. Вернуть: services.msc > SysMain > Тип запуска «Автоматически» > Запустить."
+  "fix_en": "The report names the reason since 2.6.1. A service it needs is off (FileInfo): as administrator sc.exe config FileInfo start= boot, then restart. The start type is not Automatic: services.msc > SysMain > Startup type Automatic > Start. Automatic but not running: restart and check again; if it still does not run, Event Viewer > System, source Service Control Manager, names the error.",
+  "fix_ru": "С 2.6.1 отчёт называет причину. Отключена служба, которая ей нужна (FileInfo): от администратора sc.exe config FileInfo start= boot, затем перезагрузка. Тип запуска не «Автоматически»: services.msc > SysMain > Тип запуска «Автоматически» > Запустить. «Автоматически», но не работает: перезагрузите ПК и проверьте снова; если не помогло, ошибку назовёт Просмотр событий > Система, источник Service Control Manager."
  },
  {
   "id": "tweaks-the-queue-only-fills-when",

@@ -3,7 +3,7 @@ id: "playbook-2-3-5"
 title: "Плейбук 2.3.5"
 section: "versions"
 area: "playbook"
-order: 100
+order: 120
 summary: "Инструкция по драйверам больше не открывается сама после установки; открывалось только «Что нового»."
 sources: ["CHANGELOG.ru.md"]
 generated: true

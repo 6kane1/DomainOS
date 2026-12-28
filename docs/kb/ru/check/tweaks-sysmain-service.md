@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 650
 summary: "SysMain должна быть установлена, с типом запуска «Автоматически» и запущена."
-sources: ["playbook/Executables/Check-DomainOS.ps1:866", "playbook/Executables/Check-DomainOS.ps1:867"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:866", "playbook/Executables/Check-DomainOS.ps1:878"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ SysMain должна быть установлена, с типом запуск
 
 ## Что делать
 
-Без SysMain Windows теряет сжатие памяти и предзагрузку и ничего не выигрывает. Вернуть: services.msc > SysMain > Тип запуска «Автоматически» > Запустить.
+С 2.6.1 отчёт называет причину. Отключена служба, которая ей нужна (FileInfo): от администратора sc.exe config FileInfo start= boot, затем перезагрузка. Тип запуска не «Автоматически»: services.msc > SysMain > Тип запуска «Автоматически» > Запустить. «Автоматически», но не работает: перезагрузите ПК и проверьте снова; если не помогло, ошибку назовёт Просмотр событий > Система, источник Service Control Manager.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ SysMain должна быть установлена, с типом запуск
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 866, 867. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 866, 878. Страница создана скриптом `tools/gen-kb.py`.

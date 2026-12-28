@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1120
 summary: "Для карт без nvidia-smi проверка читает свойства PCI-устройства (текущую и максимальную ширину и скорость линии)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1491"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1503"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1491. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1503. Страница создана скриптом `tools/gen-kb.py`.
