@@ -10,17 +10,27 @@
 <link rel="icon" href="img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="Install"><meta property="og:description" content="Installing Domain OS: a clean Windows 11 Pro, drivers, Domain OS Setup, the check."><meta property="og:url" content="https://domainos.dev/install.html"><meta property="og:image" content="https://domainos.dev/img/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/GolosText-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v7.css?92a26fff"><script src="js/v7.js?ab5d269d" defer></script>
+<link rel="stylesheet" href="css/v7.css?f24e5e34"><script src="js/v7.js?aa881a25" defer></script>
 </head><body data-p="doc">
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="changes.html">Changes</a><a href="articles.html">Articles</a><a href="scheduler.html">Toolbox</a><a href="changelog.html">History</a><a href="support.html">Services</a></nav><a class="lang" href="ru/install.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
+<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="scheduler.html">Toolbox</a><a href="install.html" class="on" aria-current="page">Install</a><a href="docs.html">Documentation</a><a href="changes.html">Changes</a><a href="articles.html">Articles</a></nav><a class="sv" href="support.html">Services</a><a class="lang" href="ru/install.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
 <main id="main" data-p="doc" class="doc"><h1>Install</h1>
 <p class="lead">About 10 minutes for Domain OS Setup itself, about an hour with a clean Windows. One file, DomainOS-Setup.exe: it checks the PC, shows the options, installs Domain OS and saves the state for Undo. Windows Security stays on.</p>
-<p><a href="download.html">Download</a> · <a href="#before">The detailed guide from scratch</a></p>
+<h2 id="order">Installation order</h2>
+<ol>
+<li><a href="#before">Prepare</a>: save your files, check that you have Windows 11 Pro.</li>
+<li><a href="#usb">Make a USB drive</a> with the official Windows 11 25H2 or 26H2 image. Put <a href="downloads/No-WU-Drivers.reg">No-WU-Drivers.reg</a> and <a href="https://github.com/6kane1/DomainOS/releases/latest/download/DomainOS-Setup.exe">DomainOS-Setup.exe</a> next to it.</li>
+<li><a href="#windows">Install Windows clean</a>, with the internet disconnected.</li>
+<li><a href="#updates">Run No-WU-Drivers.reg</a>, connect to the internet, install all updates and restart.</li>
+<li><a href="#playbook">Run DomainOS-Setup.exe</a>, choose the options, press Install, then restart.</li>
+<li><a href="#drivers">Install the drivers</a> of the graphics card and the chipset.</li>
+<li><a href="#check">Check the result</a> and <a href="#toolbox">turn on Game threads in Toolbox</a>.</li>
+</ol>
+<p>Windows is already clean and updated? Start at step 5. To bring everything back: <a href="undo.html">Undo</a>.</p>
 <h2 id="video">The install in a minute</h2>
 <p>A recording of a real install: PC check, options, install, check and undo. Long parts are sped up.</p>
 <figure><video controls playsinline preload="none" poster="media/setup-install-en.jpg" aria-label="Video: installing Domain OS with Domain OS Setup"><source src="media/setup-install-en.mp4" type="video/mp4"></video><figcaption>75 seconds, no sound.</figcaption></figure>
-<h2 id="setup">The Domain OS Setup window</h2>
+<details class="w"><summary><h2 id="setup">The Domain OS Setup window</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Questions on cards, every option shows what it changes in Windows. Once Domain OS is installed, the window has four tabs: Options, Check, Update, Undo. The window follows the Windows display language: Russian or English.</p>
 <figure><img src="img/setup-check-en.webp" width="1280" height="800" alt="Domain OS Setup, PC check: Windows 11 Pro 25H2, administrator rights, updates, disk space, internet, power, an earlier Domain OS" loading="lazy"><figcaption>1. The PC check. It changes nothing.</figcaption></figure>
 <figure><img src="img/setup-options-en.webp" width="1280" height="800" alt="Domain OS Setup, options: questions on cards, every bar on top is one change of Windows, the details of the selected option on the right" loading="lazy"><figcaption>2. The options. 11 of 22 are on by default.</figcaption></figure>
@@ -38,7 +48,7 @@
 <p>Start › Domain OS › Domain OS Setup: change the options, check, update and undo. After a Windows update that changes the build, Setup opens at sign-in and offers Install again.</p>
 </li>
 </ol>
-<h2 id="before">What to prepare</h2>
+</div></details><details class="w"><summary><h2 id="before">What to prepare</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Do all of this on any PC with internet, before reinstalling.</p>
 <ol><li><b>Back up your important files</b> to another drive or the cloud. A clean install wipes the system drive completely.</li>
 <li><b>Make sure you have Windows 11 Pro</b> or a Pro key. Domain OS installs <b>on Pro only</b>: on Home the install stops at the first step and changes nothing. To check: Settings → System → About ("Edition").</li>
@@ -47,13 +57,13 @@
 </ol>
 <h3>Original image only</h3>
 <p><strong>Do not use "lite", "gaming" or any modified Windows images</strong> or other people’s builds. Domain OS expects plain Windows from Microsoft: modified images already have components removed or broken, and the result is unpredictable.</p>
-<h2 id="usb">Official image and a bootable USB stick</h2>
+</div></details><details class="w"><summary><h2 id="usb">Official image and a bootable USB stick</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Windows 11 Pro, version 25H2 or 26H2, from the Microsoft website only.</p>
 <ol><li><b>Download the image</b> from <a href="https://www.microsoft.com/software-download/windows11">Microsoft’s Windows 11 download page</a>: "Download Windows 11 Disk Image (ISO)", edition "Windows 11 (multi-edition ISO)", your language. One image holds both Home and Pro. The image must be version <b>25H2 or 26H2</b>: download it fresh instead of using an ISO saved earlier.</li>
 <li><b>Write the image to the USB stick</b> with <a href="https://rufus.ie/">Rufus</a> (or Microsoft’s Media Creation Tool). In Rufus, after "Start" a Windows options window appears:<br>• you <b>may</b> tick "Remove requirement for an online Microsoft account" and "Create a local account". Then the Windows installer does not ask for internet or a Microsoft account;<br>• <b>do not</b> tick "Remove requirement for 4GB+ RAM, Secure Boot and TPM 2.0": Windows 11 and anti-cheats need TPM and Secure Boot.</li>
 <li><b>Copy the prepared folder</b> onto the stick (No-WU-Drivers.reg, DomainOS-Setup.exe, the network driver).</li>
 </ol>
-<h2 id="windows">A clean install of Windows 11 Pro</h2>
+</div></details><details class="w"><summary><h2 id="windows">A clean install of Windows 11 Pro</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>The most important part: everything else depends on it.</p>
 <ol><li><b>Disconnect the internet:</b> unplug the network cable, do not join Wi-Fi. Connect it only after No-WU-Drivers.reg (<a href="#updates">First start and updates</a>).</li>
 <li><b>Boot from the USB stick:</b> while the PC starts, press the boot menu key (usually F8, F11, F12 or Esc, depending on the board) and pick the stick. Nothing needs to be turned off in the BIOS: <b>leave Secure Boot and TPM on</b>.</li>
@@ -61,7 +71,7 @@
 <li><b>Delete all partitions</b> on the drive you install Windows to and pick the resulting "Unallocated space". Leave other drives alone. This way no old drivers, programs or tweaks stay behind.</li>
 <li><b>Go through the first setup.</b> If the stick was made in Rufus with a local account, Windows does not ask for the internet. You may switch everything off in the privacy questions: Domain OS turns telemetry off anyway.</li>
 </ol>
-<h2 id="updates">First start and updates</h2>
+</div></details><details class="w"><summary><h2 id="updates">First start and updates</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>The order matters here: first the driver block, then the internet.</p>
 <ol><li><b>Run No-WU-Drivers.reg</b> from the stick (double-click → "Yes") <b>while the internet is still disconnected</b>. Otherwise Windows Update installs its own, often old, drivers first.</li>
 <li><b>Connect the internet.</b> If there is no connection, install the network driver from the stick, and only that one.</li>
@@ -70,7 +80,7 @@
 </ol>
 <h3>Install nothing before Domain OS</h3>
 <p><strong>Before Domain OS, do not install graphics drivers, games, launchers, antivirus or "optimizers".</strong> The only exception is the network driver if there is no internet without it. Drivers come afterwards, with the Domain OS driver guide.</p>
-<h2 id="playbook">Installing Domain OS</h2>
+</div></details><details class="w"><summary><h2 id="playbook">Installing Domain OS</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>About 10 minutes. Windows Security stays on; leave the PC alone meanwhile.</p>
 <ol><li><b>Laptop on the charger, internet connected.</b> Setup downloads Visual C++ and DirectX from Microsoft; the PC check looks at the internet and the power.</li>
 <li><b>Run <code>DomainOS-Setup.exe</code></b> and allow the administrator prompt. The Setup window follows the Windows display language: Russian or English.</li>
@@ -109,7 +119,7 @@
 <p>The install log: <code>%ProgramData%\Domain OS\Logs\setup.log</code>. Everything can be undone: Start → Domain OS → <b>Domain OS Setup</b>, Undo section, then restart. The state for Undo is saved before the first change, so Undo works after an interrupted install too.</p>
 <h3>Without the window</h3>
 <p><code>DomainOS-Setup.exe --silent --options default</code> (or <code>all</code>, or a comma-separated list of options) installs with the same checks; <code>DomainOS-Setup.exe --silent --undo</code> undoes. Undo exit codes: 0 complete, 1 not complete, 2 nothing saved.</p>
-<h2 id="drivers">Drivers after the install</h2>
+</div></details><details class="w"><summary><h2 id="drivers">Drivers after the install</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>A page with drivers for exactly your PC: Domain OS Setup, Check section, the Drivers guide button.</p>
 <ol><li><b>Graphics driver</b>: from the official NVIDIA, AMD or Intel site (links on the page). For NVIDIA you can use NVCleanstall to install only the driver itself.</li>
 <li><b>Chipset driver</b>: from the AMD or Intel site, via the link on the page.</li>
@@ -118,12 +128,12 @@
 </ol>
 <h3>No driver packs</h3>
 <p><strong>Do not use driver pack programs or "auto updaters".</strong> They install whatever they find, often old or wrong versions. Official sites only.</p>
-<h2 id="toolbox">Setting up Toolbox</h2>
+</div></details><details class="w"><summary><h2 id="toolbox">Setting up Toolbox</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Toolbox is already installed, the shortcut is on the desktop. You do this once.</p>
 <ol><li><b>Open Toolbox</b> and turn on <b>Game threads</b>: the optimizer sets the priorities of the game's threads by the rules of its profile.</li>
 <li>Game threads can also be switched from the tray window; Toolbox leaves background programs alone. When the game closes, everything goes back as it was.</li>
 </ol>
-<h2 id="check">Check that everything is in place</h2>
+</div></details><details class="w"><summary><h2 id="check">Check that everything is in place</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Two minutes, and you know the install went right.</p>
 <p><code>winver</code>: Windows 11 Pro, 25H2 or 26H2.</p>
 <p>Settings → Gaming → Game Mode: <b>on</b>.</p>
@@ -132,7 +142,7 @@
 <p>Domain OS Setup, Check section, <b>Check</b>: no FAIL in the Domain OS part. The report is saved on the desktop.</p>
 <p>Windows Update works: security updates keep coming.</p>
 <p>In Toolbox the "This system" panel shows your Windows, the graphics card with its driver and "Game Mode: on".</p>
-<h2 id="mistakes">What makes Domain OS work badly</h2>
+</div></details><details class="w"><summary><h2 id="mistakes">What makes Domain OS work badly</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Each of these has happened to users. Check yourself.</p>
 <p><b>A modified or "lite" Windows image</b> instead of the original from Microsoft.</p>
 <p><b>Installing over an old, long-used system</b> with old drivers and programs. Install on a clean Windows.</p>
@@ -144,6 +154,6 @@
 <p><b>Driver packs</b> instead of the official sites.</p>
 <h3>Need help?</h3>
 <p>Open a post in the help channel of our Discord server: Domain OS and Toolbox versions, <code>winver</code>, CPU and graphics card, what you did. Attach the archive: Domain OS Setup, Check section, <b>Archive</b> (a zip on the desktop with the user name and PC name replaced).</p>
-</main>
-<footer><nav aria-label="Documentation"><a href="install.html">Install</a><a href="docs.html">Documentation</a><a href="faq.html">Questions</a><a href="undo.html">Undo</a><a href="license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
+</div></details></main>
+<footer><nav aria-label="Documentation"><a href="changelog.html">History</a><a href="faq.html">Questions</a><a href="undo.html">Undo</a><a href="license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
 </body></html>

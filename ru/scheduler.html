@@ -10,10 +10,10 @@
 <link rel="icon" href="../img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="../img/favicon.svg"><link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="Domain OS Toolbox"><meta property="og:description" content="Domain OS Toolbox: приоритеты потоков игры по правилам, маска ядер, прерывания, драйвер NVIDIA, очистка, откат."><meta property="og:url" content="https://domainos.dev/ru/scheduler.html"><meta property="og:image" content="https://domainos.dev/img/og-ru.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/GolosText-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/v7.css?92a26fff"><script src="../js/v7.js?ab5d269d" defer></script>
+<link rel="stylesheet" href="../css/v7.css?f24e5e34"><script src="../js/v7.js?aa881a25" defer></script>
 </head><body data-p="doc">
 <a class="skip" href="#main">К содержанию</a>
-<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="changes.html">Изменения</a><a href="articles.html">Статьи</a><a href="scheduler.html" class="on" aria-current="page">Toolbox</a><a href="changelog.html">История</a><a href="support.html">Услуги</a></nav><a class="lang" href="../scheduler.html" hreflang="en" lang="en">EN</a><a class="dl" href="download.html">Скачать</a></header>
+<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="scheduler.html" class="on" aria-current="page">Toolbox</a><a href="install.html">Установка</a><a href="docs.html">Документация</a><a href="changes.html">Изменения</a><a href="articles.html">Статьи</a></nav><a class="sv" href="support.html">Услуги</a><a class="lang" href="../scheduler.html" hreflang="en" lang="en">EN</a><a class="dl" href="download.html">Скачать</a></header>
 <main id="main" data-p="doc" class="doc"><h1>Toolbox</h1>
 <p class="lead">Программа для игр, которую ставит Domain OS Setup. Пока идёт игра, «Потоки игры» задают приоритеты её потоков по правилам профиля. Windows и фоновые программы не трогаются, в игру ничего не встраивается. Когда игра закрыта, всё возвращается как было.</p>
 <p>Прироста FPS мы не обещаем. Toolbox работает только на Domain OS и отдельно не скачивается.</p>
@@ -21,7 +21,7 @@
 <p>Слева разделы, в середине инструменты, справа детали выбранного инструмента.</p>
 <figure><img src="../img/toolbox-rules-ru.webp" width="1440" height="900" alt="Окно Toolbox: список инструментов и панель деталей «Правила потоков»" loading="lazy"><figcaption>Список инструментов и детали «Правил потоков»</figcaption></figure>
 <figure><img src="../img/toolbox-profile-ru.webp" width="1440" height="900" alt="Окно Toolbox: детали инструмента «Профиль игры»" loading="lazy"><figcaption>Профиль игры</figcaption></figure>
-<h2 id="how">Как пользоваться</h2>
+<details class="w"><summary><h2 id="how">Как пользоваться</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <ol>
 <li><h3>Включите «Потоки игры»</h3>
 <p>Оптимизатор ставит потокам игры приоритеты по правилам её профиля. Новые потоки подхватываются каждые 2 секунды в первые две минуты игры, потом каждые 10 секунд.</p>
@@ -30,10 +30,10 @@
 <p>«Потоки игры» переключаются и из окна в трее. Когда игра закрыта, всё возвращается как было.</p>
 </li>
 </ol>
-<h2 id="features">Все инструменты</h2>
+</div></details><details class="w"><summary><h2 id="features">Все инструменты</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p><b>Всё нужно проверять на своём ПК.</b> Компьютеры разные: то, что помогает на одном процессоре, на другом ничего не даёт. Меняйте по одной настройке и сравнивайте замером, поровну прогонов до и после. Замеры делаются DomainSchedTest, нашей программой замеров; её выдаёт владелец проекта на сессиях настройки.</p>
 <h3>Оптимизация</h3><div class="links"><a href="kb/toolbox/game-threads.html"><b>Потоки игры</b><span>Переключатель оптимизатора потоков, который даёт потокам запущенной игры из списка приоритеты по правилам её профиля.</span></a><a href="kb/toolbox/game-profile.html"><b>Профиль игры</b><span>Список игр и параметры процесса в профиле каждой игры, то есть класс процесса, приоритет диска и памяти, экономия энергии и повышение приоритета.</span></a><a href="kb/toolbox/thread-rules.html"><b>Правила потоков</b><span>Правила потоков из профиля игры, сверху вниз; побеждает первое правило, подошедшее потоку.</span></a></div><h3>Ядра</h3><div class="links"><a href="kb/toolbox/game-mask.html"><b>Маска игры</b><span>Наборы процессоров для игры, чтобы Windows предпочитала выбранные ядра, хотя игра и её античит могут использовать и другие.</span></a><a href="kb/toolbox/process-affinity.html"><b>Аффинити процесса</b><span>Жёсткое аффинити игры, чтобы она не могла работать на ядрах вне выбранных.</span></a><a href="kb/toolbox/programs.html"><b>Программы</b><span>Свои ядра для отдельных программ из вашего списка, только во время игры.</span></a><a href="kb/toolbox/interrupts.html"><b>Прерывания</b><span>На каком процессоре обслуживаются прерывания устройства; выбираете вы вручную, записывается только по кнопке «Записать».</span></a><a href="kb/toolbox/core-reserve.html"><b>Резерв ядер</b><span>Windows не пускает обычные программы на зарезервированные ядра; только неигровые ядра процессора с проверенным разделением, после перезагрузки.</span></a><a href="kb/toolbox/cpu-topology.html"><b>Топология процессора</b><span>Показывает ядра, потоки и процессор этого ПК; ничего не меняет.</span></a></div><h3>Очистка</h3><div class="links"><a href="kb/toolbox/update-cache.html"><b>Кэш обновлений</b><span>Удаляет уже установленные пакеты Центра обновления Windows.</span></a><a href="kb/toolbox/temporary-files.html"><b>Временные файлы</b><span>Удаляет временные файлы пользователя и Windows старше одного дня.</span></a><a href="kb/toolbox/error-reports.html"><b>Отчёты об ошибках</b><span>Удаляет отчёты об ошибках Windows и дампы сбоев старше 7 дней.</span></a><a href="kb/toolbox/program-caches.html"><b>Кэши программ</b><span>Удаляет кэши Discord, Steam и браузеров Chrome и Edge.</span></a><a href="kb/toolbox/shader-caches.html"><b>Кэши шейдеров</b><span>Удаляет кэши шейдеров драйвера видеокарты и DirectX; игры собирают их заново при первом запуске.</span></a><a href="kb/toolbox/recycle-bin.html"><b>Корзина</b><span>Очищает корзину на всех дисках.</span></a></div><h3>Система</h3><div class="links"><a href="kb/toolbox/power-plan.html"><b>План питания</b><span>Показывает схемы электропитания Windows и делает выбранную активной.</span></a><a href="kb/toolbox/system-changes.html"><b>Изменения системы</b><span>Короткий список настроек Windows, у каждой из которых показаны действие, цена, точные значения и способ вернуть.</span></a><a href="kb/toolbox/autostart.html"><b>Автозапуск</b><span>Программы, которые Windows запускает при входе из разделов Run; запись можно выключить, как в диспетчере задач, или удалить с сохранённой копией.</span></a></div><h3>Видеокарта</h3><div class="links"><a href="kb/toolbox/graphics-card.html"><b>Видеокарта</b><span>Осторожный разгон видеокарты с именованными профилями, режим андервольта для NVIDIA и сброс к стандарту.</span></a><a href="kb/toolbox/nvidia-driver.html"><b>Драйвер NVIDIA</b><span>Читает и пишет 3D-настройки драйвера NVIDIA по разделам, с резервной копией каждого исходного значения.</span></a></div><h3>Профили и журнал</h3><div class="links"><a href="kb/toolbox/profiles.html"><b>Профили</b><span>Именованные снимки настроек Toolbox, которые хранятся в приложении, пишутся в файл в «Загрузках» и читаются обратно.</span></a><a href="kb/toolbox/action-journal.html"><b>Журнал действий</b><span>Что сделала программа, по строкам, новые сверху.</span></a><a href="kb/toolbox/put-everything-back.html"><b>Вернуть всё как было</b><span>Возвращает всё, что Toolbox изменил в запущенных программах, и выключает «Потоки игры».</span></a></div>
-<h2 id="expect">Чего Toolbox не делает и что возвращает</h2>
+</div></details><details class="w"><summary><h2 id="expect">Чего Toolbox не делает и что возвращает</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <h3>Прироста FPS мы не обещаем</h3>
 <p>Компьютеры разные: проверяйте на своём ПК замером, поровну прогонов до и после.</p>
 <h3>Работает, пока идёт игра</h3>
@@ -42,7 +42,7 @@
 <p>С 2.1.0 Toolbox меняет только потоки самой игры: на ПК автора понижение других программ ухудшало время кадра в игре.</p>
 <h3>Всё возвращается</h3>
 <p>Когда игра закрыта, всё возвращается как было. «Вернуть всё как было» в журнале делает это сразу.</p>
-<h2 id="overclock">Разгон видеокарты</h2>
+</div></details><details class="w"><summary><h2 id="overclock">Разгон видеокарты</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Инструмент «Видеокарта» в одноимённом разделе. Расширенная функция, пользуйтесь на свой риск.</p>
 <ol><li>Откройте инструмент <b>«Видеокарта»</b>: частоты ядра и памяти, андервольт NVIDIA, профили.</li>
 <li>Примените профиль и проверьте его в игре.</li>
@@ -50,11 +50,11 @@
 <h3>На свой риск</h3>
 <p><strong>Защита от сбоев:</strong> если после разгона был синий экран или внезапное выключение, профиль при следующем запуске не применяется.</p>
 <p>Неверные значения делают карту нестабильной.</p>
-<h2 id="advanced">Для опытных</h2>
+</div></details><details class="w"><summary><h2 id="advanced">Для опытных</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Разделы «Ядра», «Система» и «Видеокарта».</p>
 <p>Маска игры, аффинити процесса, отдельные ядра для программ, прерывания устройств, резерв ядер, план питания и видеокарта. Обычному пользователю менять их не нужно; все инструменты раздела «Ядра» по умолчанию выключены.</p>
 <p><strong>В Toolbox нет переключателей, которые отключают защиту Windows.</strong> Процессы античитов и игры под античитом уровня ядра не открываются, если вы сами не разрешите игры под Easy Anti-Cheat или VALORANT в «Профиле игры». Что работает в CS2 под FACEIT: <a href="kb/guides/cs2-faceit.html">отдельная статья</a>.</p>
-<h2 id="safety">Безопасность</h2>
+</div></details><details class="w"><summary><h2 id="safety">Безопасность</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Программа работает как обычное приложение.</p>
 <h3>Без драйверов</h3>
 <p>Только документированные API Windows и собственный интерфейс драйвера видеокарты, своего драйвера ядра нет.</p>
@@ -62,6 +62,6 @@
 <p>Ничего не встраивает в игру и не трогает её память.</p>
 <h3>Исходный код</h3>
 <p>Исходный код Toolbox можно прочитать на GitHub. Все права защищены: см. <a href="license.html">лицензию</a>.</p>
-</main>
-<footer><nav aria-label="Документация"><a href="install.html">Установка</a><a href="docs.html">Документация</a><a href="faq.html">Вопросы</a><a href="undo.html">Откат</a><a href="license.html">Лицензия</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Команда: 6kane1, автор и разработчик, и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS.</p></footer>
+</div></details></main>
+<footer><nav aria-label="Документация"><a href="changelog.html">История</a><a href="faq.html">Вопросы</a><a href="undo.html">Откат</a><a href="license.html">Лицензия</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Команда: 6kane1, автор и разработчик, и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS.</p></footer>
 </body></html>

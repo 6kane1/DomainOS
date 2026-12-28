@@ -10,15 +10,15 @@
 <link rel="icon" href="img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="Disable fullscreen optimizations for CS2? What PresentMon shows"><meta property="og:description" content="With fullscreen optimizations on, CS2 in fullscreen runs as Hardware: Independent Flip and bypasses DWM composition. When turning them off changes anything and what is worth checking instead."><meta property="og:url" content="https://domainos.dev/guide-fullscreen-optimizations.html"><meta property="og:image" content="https://domainos.dev/img/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/GolosText-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v7.css?92a26fff"><script src="js/v7.js?ab5d269d" defer></script>
+<link rel="stylesheet" href="css/v7.css?f24e5e34"><script src="js/v7.js?aa881a25" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Disable fullscreen optimizations for CS2? What PresentMon shows", "description": "With fullscreen optimizations on, CS2 in fullscreen runs as Hardware: Independent Flip and bypasses DWM composition. When turning them off changes anything and what is worth checking instead.", "inLanguage": "en", "author": {"@type": "Person", "name": "6kane1", "url": "https://github.com/6kane1"}, "mainEntityOfPage": "https://domainos.dev/guide-fullscreen-optimizations.html"}</script>
 </head><body data-p="doc">
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="changes.html">Changes</a><a href="articles.html" class="on">Articles</a><a href="scheduler.html">Toolbox</a><a href="changelog.html">History</a><a href="support.html">Services</a></nav><a class="lang" href="ru/guide-fullscreen-optimizations.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
+<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="scheduler.html">Toolbox</a><a href="install.html">Install</a><a href="docs.html">Documentation</a><a href="changes.html">Changes</a><a href="articles.html" class="on">Articles</a></nav><a class="sv" href="support.html">Services</a><a class="lang" href="ru/guide-fullscreen-optimizations.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
 <main id="main" data-p="doc" class="doc"><p class="back"><a href="articles.html#a">Analyses</a></p><h1>Disable fullscreen optimizations for CS2? What PresentMon shows</h1>
 <p class="lead">With fullscreen optimizations on, CS2 in fullscreen runs as Hardware: Independent Flip and bypasses DWM composition. When turning them off changes anything and what is worth checking instead.</p>
 <p><b>In short.</b> For CS2 in fullscreen, turning off fullscreen optimizations usually changes nothing. With them on, the game runs as <b>Hardware: Independent Flip</b>: frames go to the screen bypassing DWM composition, with the same latency as true exclusive fullscreen. Turning them off gives exclusive fullscreen, <b>Hardware: Legacy Flip</b>: the same latency and a slower Alt+Tab. What is worth checking is something else: whether the game ended up in <b>Composed: Flip</b> or <b>Composed: Copy</b>, that is, through DWM composition.</p>
-<h3>Present modes</h3>
+<details class="w" open><summary><h2>Present modes</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <div class="tw"><table><tr><th>PresentMode in PresentMon</th><th>What it is</th><th>Through DWM</th></tr>
 <tr><td>Hardware: Legacy Flip</td><td>true exclusive fullscreen (optimizations off)</td><td>no</td></tr>
 <tr><td>Hardware: Independent Flip</td><td>fullscreen with optimizations, frame straight to the screen</td><td>no</td></tr>
@@ -27,25 +27,24 @@
 <tr><td>Composed: Copy with GPU / CPU GDI</td><td>a copy through DWM, the slowest path</td><td>yes</td></tr>
 </table></div>
 <p>On the author's PC CS2 in fullscreen shows Hardware: Independent Flip. What usually pushes a game into composition: overlays drawn over the game, HDR, and scaling when the game resolution differs from the screen.</p>
-<h3>Where the old advice comes from</h3>
+</div></details><details class="w"><summary><h2>Where the old advice comes from</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>The advice to disable the optimizations comes from early Windows 10 builds, when a fullscreen game with optimizations sometimes really went through composition. On Windows 11 Independent Flip is the default for fullscreen games.</p>
-<h3>What was not measured</h3>
+</div></details><details class="w"><summary><h2>What was not measured</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <ul>
 <li>We did not measure input latency of the two modes ourselves. "The same latency" follows from how the DXGI flip models work: in both modes the frame does not pass through DWM.</li>
 <li>Frame time and 1% low with and without the optimizations were not compared on this PC with equal runs.</li>
 <li>One PC, one NVIDIA card, one monitor.</li>
 </ul>
-<h3>How to check your PC</h3>
+</div></details><details class="w"><summary><h2>How to check your PC</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Run the PresentMon console app for cs2.exe for 10 to 20 seconds in a match and look at the PresentMode column. Hardware: Independent Flip or Hardware: Legacy Flip means there is nothing to change. Composed means something pulls the game into composition: an overlay, HDR, scaling or window mode. The optimizations are turned off in the properties of cs2.exe, Compatibility tab; check PresentMode again after the change.</p>
 <p>To compare frame times of the two modes, follow the rules of a fair comparison:</p>
 <p>Record with Windows Performance Recorder (part of Windows), analyse the file with DomainSchedTest. An administrator terminal in the SchedTest folder, the same place in the game every time:</p>
 <pre>Start-Sleep 10; wpr -start .\DomainOS-Scheduler-Frames.wprp -filemode; Start-Sleep 35; wpr -stop .\base1.etl
 .\DomainSchedTest.exe --etl .\base1.etl --mode game --process cs2 --hz 240 --label "base" --out C:\SchedTest\results --yes</pre>
 <p>Three runs per variant (five is better), the same number for each, variants alternated. The first 5 seconds of a recording are not counted. Details: <a href="kb/guides/measure-yourself.html">Measure it yourself</a>. DomainSchedTest is provided by the owner during tuning sessions.</p>
-<h3>Related</h3>
-<ul><li><a href="kb/research/mouse-path-dwm.html">The mouse path from USB to CS2</a>: what was measured, DWM included.</li>
-<li><a href="guide-cs2-stutter.html">CS2 stutters: where they come from</a>.</li>
+</div></details><details class="w"><summary><h2>Related</h2><i class="run mark" aria-hidden="true"></i></summary><div>
+<ul><li><a href="guide-cs2-stutter.html">CS2 stutters: where they come from</a>.</li>
 </ul>
-<p class="next"><a href="articles.html">All articles</a></p></main>
-<footer><nav aria-label="Documentation"><a href="install.html">Install</a><a href="docs.html">Documentation</a><a href="faq.html">Questions</a><a href="undo.html">Undo</a><a href="license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
+</div></details><p class="next"><a href="articles.html">All articles</a></p></main>
+<footer><nav aria-label="Documentation"><a href="changelog.html">History</a><a href="faq.html">Questions</a><a href="undo.html">Undo</a><a href="license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
 </body></html>

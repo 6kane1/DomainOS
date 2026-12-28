@@ -10,21 +10,21 @@
 <link rel="icon" href="img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="Memory integrity (HVCI) and FPS loss: what the hypervisor costs in CS2"><meta property="og:description" content="One PC, CS2 with the hypervisor and HVCI running against virtualization off: what changed in FPS, 1% low and thread waits, what limits the result and how to check your own PC."><meta property="og:url" content="https://domainos.dev/guide-vbs-hvci-gaming-cost.html"><meta property="og:image" content="https://domainos.dev/img/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/GolosText-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v7.css?92a26fff"><script src="js/v7.js?ab5d269d" defer></script>
+<link rel="stylesheet" href="css/v7.css?f24e5e34"><script src="js/v7.js?aa881a25" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Memory integrity (HVCI) and FPS loss: what the hypervisor costs in CS2", "description": "One PC, CS2 with the hypervisor and HVCI running against virtualization off: what changed in FPS, 1% low and thread waits, what limits the result and how to check your own PC.", "inLanguage": "en", "author": {"@type": "Person", "name": "6kane1", "url": "https://github.com/6kane1"}, "mainEntityOfPage": "https://domainos.dev/guide-vbs-hvci-gaming-cost.html"}</script>
 </head><body data-p="doc">
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="changes.html">Changes</a><a href="articles.html" class="on">Articles</a><a href="scheduler.html">Toolbox</a><a href="changelog.html">History</a><a href="support.html">Services</a></nav><a class="lang" href="ru/guide-vbs-hvci-gaming-cost.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
+<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="scheduler.html">Toolbox</a><a href="install.html">Install</a><a href="docs.html">Documentation</a><a href="changes.html">Changes</a><a href="articles.html" class="on">Articles</a></nav><a class="sv" href="support.html">Services</a><a class="lang" href="ru/guide-vbs-hvci-gaming-cost.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
 <main id="main" data-p="doc" class="doc"><p class="back"><a href="articles.html#m">Measurements</a></p><h1>Memory integrity (HVCI) and FPS loss: what the hypervisor costs in CS2</h1>
 <p class="lead">One PC, CS2 with the hypervisor and HVCI running against virtualization off: what changed in FPS, 1% low and thread waits, what limits the result and how to check your own PC.</p>
 <p><b>In short.</b> On the author's PC CS2 with the hypervisor and memory integrity (HVCI) running gave fewer frames than with virtualization off: average FPS 7% lower, 1% low 9% lower, 0.1% low 13% lower, and game threads waited almost twice as long for a core. But the same runs had two more differences, so not all of the gap belongs to HVCI alone. Domain OS leaves memory integrity as the user set it.</p>
-<h3>Method</h3>
+<details class="w" open><summary><h2>Method</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <ul>
 <li>PC: Ryzen 7 7800X3D, RTX 5060, CS2 deathmatch, MSAA 0x, 3 runs each, DomainSchedTest.</li>
 <li>Variant A: SVM (AMD virtualization) on in the BIOS, the hypervisor running, VBS status 2 (running), only HVCI in SecurityServicesRunning. No Hyper-V, WSL or Sandbox installed.</li>
 <li>Variant B: SVM off, no hypervisor.</li>
 </ul>
-<h3>Numbers</h3>
+</div></details><details class="w"><summary><h2>Numbers</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <div class="tw"><table><tr><th></th><th>SVM off</th><th>Hypervisor + HVCI</th><th>Change</th></tr>
 <tr><td>Average FPS</td><td>873</td><td>810</td><td>-7%</td></tr>
 <tr><td>1% low</td><td>553</td><td>502</td><td>-9%</td></tr>
@@ -33,31 +33,31 @@
 <tr><td>cs2 thread wait for a core, mean</td><td>1.9 µs</td><td>3.3 µs</td><td></td></tr>
 <tr><td>cs2 thread wait for a core, p99</td><td>3.1 µs</td><td>6.5 µs</td><td></td></tr>
 </table></div>
-<h3>Why</h3>
+</div></details><details class="w"><summary><h2>Why</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>With the hypervisor running, Windows itself becomes a guest: interrupts, inter-processor interrupts (IPIs) and idle-core wake-ups go through the hypervisor. Each such event costs a little more, and CS2 threads wake up and wake each other thousands of times a second. That fits the roughly doubled wait for a core.</p>
-<h3>What limits the result</h3>
+</div></details><details class="w"><summary><h2>What limits the result</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <ul>
 <li>The same hypervisor runs also had an anti-cheat running and Toolbox thread rules not applied. How much of the gap comes from each of the three causes is not separated.</li>
 <li>One PC, one AMD CPU. Intel CPUs and other generations were not checked.</li>
 <li>Hypervisor without HVCI against hypervisor with HVCI was not measured separately.</li>
 </ul>
-<h3>What to do with it</h3>
+</div></details><details class="w"><summary><h2>What to do with it</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>It is a trade-off between protection and performance, and we do not make it for the user. Memory integrity protects the Windows kernel from malicious and vulnerable drivers, and some games and anti-cheats require it: for those it stays on. Domain OS does not touch memory integrity: it stays the way it was before the install.</p>
 <p>To see what runs on your PC, in PowerShell:</p>
 <pre>(Get-CimInstance Win32_ComputerSystem).HypervisorPresent
 Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard |
   Select-Object VirtualizationBasedSecurityStatus, SecurityServicesRunning</pre>
 <p>HypervisorPresent True means the hypervisor is running. VirtualizationBasedSecurityStatus 2 means VBS is running; 2 in SecurityServicesRunning is HVCI.</p>
-<h3>How to reproduce</h3>
+</div></details><details class="w"><summary><h2>How to reproduce</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Change one thing only: the hypervisor state. Anti-cheat, Toolbox and game settings the same in both series.</p>
 <p>Record with Windows Performance Recorder (part of Windows), analyse the file with DomainSchedTest. An administrator terminal in the SchedTest folder, the same place in the game every time:</p>
 <pre>Start-Sleep 10; wpr -start .\DomainOS-Scheduler-Frames.wprp -filemode; Start-Sleep 35; wpr -stop .\base1.etl
 .\DomainSchedTest.exe --etl .\base1.etl --mode game --process cs2 --hz 240 --label "base" --out C:\SchedTest\results --yes</pre>
 <p>Three runs per variant (five is better), the same number for each, variants alternated. The first 5 seconds of a recording are not counted. Details: <a href="kb/guides/measure-yourself.html">Measure it yourself</a>. DomainSchedTest is provided by the owner during tuning sessions.</p>
-<h3>Related</h3>
+</div></details><details class="w"><summary><h2>Related</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <ul><li><a href="changes/hypervisor.html">Hypervisor start</a>: why Domain OS no longer turns the hypervisor off.</li>
 <li><a href="guide-thread-waits.html">What gets in the way of game threads</a>: what a wait for a core is and how it is found.</li>
 </ul>
-<p class="next"><a href="articles.html">All articles</a></p></main>
-<footer><nav aria-label="Documentation"><a href="install.html">Install</a><a href="docs.html">Documentation</a><a href="faq.html">Questions</a><a href="undo.html">Undo</a><a href="license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
+</div></details><p class="next"><a href="articles.html">All articles</a></p></main>
+<footer><nav aria-label="Documentation"><a href="changelog.html">History</a><a href="faq.html">Questions</a><a href="undo.html">Undo</a><a href="license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
 </body></html>

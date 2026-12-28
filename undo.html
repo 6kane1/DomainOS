@@ -10,14 +10,14 @@
 <link rel="icon" href="img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="How to undo Domain OS"><meta property="og:description" content="How to undo Domain OS with Domain OS Setup: what comes back, what stays, how to verify."><meta property="og:url" content="https://domainos.dev/undo.html"><meta property="og:image" content="https://domainos.dev/img/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/GolosText-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v7.css?92a26fff"><script src="js/v7.js?ab5d269d" defer></script>
+<link rel="stylesheet" href="css/v7.css?f24e5e34"><script src="js/v7.js?aa881a25" defer></script>
 </head><body data-p="doc">
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="changes.html">Changes</a><a href="articles.html">Articles</a><a href="scheduler.html">Toolbox</a><a href="changelog.html">History</a><a href="support.html">Services</a></nav><a class="lang" href="ru/undo.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
+<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="scheduler.html">Toolbox</a><a href="install.html">Install</a><a href="docs.html" class="on">Documentation</a><a href="changes.html">Changes</a><a href="articles.html">Articles</a></nav><a class="sv" href="support.html">Services</a><a class="lang" href="ru/undo.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
 <main id="main" data-p="doc" class="doc"><h1>How to undo Domain OS</h1>
 <p class="lead">Undo puts Windows back to how it was before your very first Domain OS install, without reinstalling. Undo is part of Domain OS Setup. Install, Undo and a comparison with the snapshot taken before run on a Windows runner before every release.</p>
 <p>It takes 1-5 minutes and a restart. Your files are not touched. Undo can be run again.</p>
-<h2 id="what">What Undo puts back and what it keeps</h2>
+<details class="w"><summary><h2 id="what">What Undo puts back and what it keeps</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Undo changes only the settings Domain OS changed.</p>
 <h3>Comes back</h3>
 <ul><li>Every registry value, service and scheduled task Domain OS changed, also the ones only SYSTEM or Windows itself may change</li>
@@ -30,12 +30,12 @@
 <li>Removed apps (Teams, Copilot…): Undo <b>shows their list</b>, the ones you need come from the Microsoft Store</li>
 <li>Visual C++ and DirectX libraries. Everything Domain OS itself added (Toolbox, tasks, shortcuts, right-click menu entries, the wallpaper pictures, Domain OS Setup) is removed by Undo</li>
 </ul>
-<h2 id="before">Getting ready</h2>
+</div></details><details class="w"><summary><h2 id="before">Getting ready</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Half a minute, and Undo goes smoothly.</p>
 <ol><li><b>Optional but wise:</b> Start → <i>Create a restore point</i> → <b>Create</b>.</li>
 <li><b>Close games and anti-cheats</b> (FACEIT, Vanguard and others).</li>
 </ol>
-<h2 id="undo">Run Undo</h2>
+</div></details><details class="w" open><summary><h2 id="undo">Run Undo</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>The Undo section of Domain OS Setup; it does the rest by itself.</p>
 <ol><li>Start → Domain OS → <b>Domain OS Setup</b> → allow the administrator prompt → the <b>Undo</b> section.</li>
 <li>The section lists what comes back. Tick the confirmation and press <b>Put Windows back</b>.</li>
@@ -46,20 +46,20 @@
 <p><code>C:\ProgramData\Domain OS</code>: the saved original state is there, Undo works from it. After a complete Undo (no FAILED line) Undo removes the folder itself.</p>
 <h3>Without the window</h3>
 <p><code>DomainOS-Setup.exe --silent --undo</code> from an administrator terminal. Exit code: 0 complete, 1 not complete, 2 nothing saved.</p>
-<h2 id="check">Check that everything is back</h2>
+</div></details><details class="w"><summary><h2 id="check">Check that everything is back</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Two checks: a quick one and a full one.</p>
 <ol><li>The log <i>Domain OS undo log.txt</i> on the desktop: no <code>FAILED</code> line.</li>
 <li><b>Full comparison of every saved setting:</b> <a href="https://github.com/6kane1/DomainOS/blob/main/tests/Verify-Undo.ps1">Verify-Undo.ps1</a>, PowerShell <b>as administrator</b>:<pre>powershell -ExecutionPolicy Bypass -NoExit -File "C:\Path\Verify-Undo.ps1"</pre>Result: <code>Result: … back as before, … different</code>.</li>
 </ol>
 <h3>Normal differences</h3>
 <p>Windows changes these by itself: <code>GameDVR_Enabled</code>, <code>ContentDeliveryManager</code> values, Windows Spotlight wallpapers that come back as a plain picture.</p>
-<h2 id="failed">If something went wrong</h2>
+</div></details><details class="w"><summary><h2 id="failed">If something went wrong</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Nothing is lost: on any error the saved state stays.</p>
 <ol><li><b>Restart</b> and run Undo again: Start → Domain OS → Domain OS Setup, Undo section. On a failure the saved state, Domain OS Setup and the Start menu folder are kept.</li>
 <li>FAILED again? Write in <a href="https://discord.gg/wBGsV7WEpm">Discord</a>, channel help: attach <code>C:\ProgramData\Domain OS\Logs\undo.log</code> and <i>Domain OS undo log.txt</i> from the desktop.</li>
 </ol>
 <h3>Install again</h3>
 <p>After Undo and a restart any Domain OS version installs as if for the first time.</p>
-</main>
-<footer><nav aria-label="Documentation"><a href="install.html">Install</a><a href="docs.html">Documentation</a><a href="faq.html">Questions</a><a href="undo.html">Undo</a><a href="license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
+</div></details></main>
+<footer><nav aria-label="Documentation"><a href="changelog.html">History</a><a href="faq.html">Questions</a><a href="undo.html">Undo</a><a href="license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
 </body></html>
