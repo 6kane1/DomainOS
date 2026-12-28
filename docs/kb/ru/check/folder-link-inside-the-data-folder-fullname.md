@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Установите Domain OS снова через Domain OS Setup: он удаляет там ссылки.
+Установите Domain OS снова через Domain OS Setup: установка удаляет там ссылки.
 
 ## Ожидается
 

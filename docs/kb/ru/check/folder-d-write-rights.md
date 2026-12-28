@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Установите Domain OS снова через Domain OS Setup: он их уберёт.
+Установите Domain OS снова через Domain OS Setup: установка их уберёт.
 
 ## Ожидается
 

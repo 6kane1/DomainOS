@@ -690,10 +690,10 @@ function Test-DomainOSTasks {
         Add-Result 'INFO' $area 'Domain OS Toolbox version' '' ("{0} (file {1})" -f $vi.ProductVersion, $vi.FileVersion)
         if ($t) {
             if ([string]$t.Actions[0].Execute -eq $exe) { Add-Result 'PASS' $area 'Toolbox autostart \DomainScheduler' $exe ("$($t.State)") }
-            else { Add-Result 'FAIL' $area 'Toolbox autostart \DomainScheduler' $exe ([string]$t.Actions[0].Execute) '' 'Install Domain OS again with Domain OS Setup with the Domain OS app ticked.' }
-        } elseif ($chosen -eq $true) { Add-Result 'FAIL' $area 'Toolbox autostart \DomainScheduler' 'registered' 'not there' '' 'Install Domain OS again with Domain OS Setup with the Domain OS app ticked.' }
+            else { Add-Result 'FAIL' $area 'Toolbox autostart \DomainScheduler' $exe ([string]$t.Actions[0].Execute) '' 'Install Domain OS again with Domain OS Setup with the Toolbox option ticked.' }
+        } elseif ($chosen -eq $true) { Add-Result 'FAIL' $area 'Toolbox autostart \DomainScheduler' 'registered' 'not there' '' 'Install Domain OS again with Domain OS Setup with the Toolbox option ticked.' }
         else { Add-Result 'INFO' $area 'Toolbox autostart \DomainScheduler' '' 'not registered (the app does not start with Windows)' }
-    } elseif ($chosen -eq $true) { Add-Result 'FAIL' $area 'Domain OS Toolbox' $exe 'not there' '' 'Install Domain OS again with Domain OS Setup with the Domain OS app ticked.' }
+    } elseif ($chosen -eq $true) { Add-Result 'FAIL' $area 'Domain OS Toolbox' $exe 'not there' '' 'Install Domain OS again with Domain OS Setup with the Toolbox option ticked.' }
     else { Add-Result 'INFO' $area 'Domain OS Toolbox' '' 'not installed (option not chosen)' }
 }
 

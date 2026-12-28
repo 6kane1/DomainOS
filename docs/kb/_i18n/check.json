@@ -159,7 +159,7 @@
   "meaning_en": "%ProgramData%\\Domain OS has its own permissions with inheritance off. Inheritance is on here, so it gets the permissions of ProgramData, which let ordinary users create files inside.",
   "meaning_ru": "У %ProgramData%\\Domain OS свои права с выключенным наследованием. Здесь наследование включено, и папка получает права ProgramData, а они позволяют обычным пользователям создавать в ней файлы.",
   "fix_en": "Install Domain OS again with Domain OS Setup: it sets the folder's own permissions.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он задаёт папке её собственные права."
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: установка задаёт папке её собственные права."
  },
  {
   "id": "folder-d-owner",
@@ -177,7 +177,7 @@
   "meaning_en": "Only SYSTEM, Administrators and TrustedInstaller may have write rights (write, append, create, delete, change permissions, take ownership) on %ProgramData%\\Domain OS. The found text lists the accounts that have them besides.",
   "meaning_ru": "Права записи (запись, дозапись, создание, удаление, смена прав, смена владельца) на %ProgramData%\\Domain OS должны быть только у SYSTEM, Administrators и TrustedInstaller. В поле found перечислены учётные записи, у которых они есть кроме них.",
   "fix_en": "Install Domain OS again with Domain OS Setup: it removes them.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он их уберёт."
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: установка их уберёт."
  },
  {
   "id": "folder-fullname",
@@ -186,7 +186,7 @@
   "meaning_en": "While walking through %ProgramData%\\Domain OS the check could not read the permissions of the named item (the error is in the found text). Its owner and write rights are therefore not checked.",
   "meaning_ru": "При обходе %ProgramData%\\Domain OS проверка не смогла прочитать права названного элемента (ошибка в поле found). Его владелец и права записи поэтому не проверены.",
   "fix_en": "Run the check again as administrator. If the error stays, install Domain OS again with Domain OS Setup: it repairs the folder.",
-  "fix_ru": "Запустите проверку снова от администратора. Если ошибка остаётся, установите Domain OS снова через Domain OS Setup: он чинит папку."
+  "fix_ru": "Запустите проверку снова от администратора. Если ошибка остаётся, установите Domain OS снова через Domain OS Setup: установка чинит папку."
  },
  {
   "id": "folder-fullname-belongs-to-o",
@@ -204,7 +204,7 @@
   "meaning_en": "The check walks through every file and folder inside %ProgramData%\\Domain OS. The named item is a reparse point (symbolic link or junction), which could redirect Domain OS to files outside the protected folder.",
   "meaning_ru": "Проверка обходит все файлы и папки внутри %ProgramData%\\Domain OS. Названный элемент является точкой повторного анализа (символическая ссылка или junction) и может перенаправить Domain OS на файлы вне защищённой папки.",
   "fix_en": "Install Domain OS again with Domain OS Setup: it removes links there.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он удаляет там ссылки."
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: установка удаляет там ссылки."
  },
  {
   "id": "folder-need-need",
@@ -644,8 +644,8 @@
   "title_ru": "Задача автозапуска Toolbox отсутствует или неверна",
   "meaning_en": "With the Domain OS app (Toolbox) option the install registers the task \\DomainScheduler that starts %ProgramFiles%\\Domain OS\\DomainScheduler.exe at sign-in. FAIL: the task is not registered, or it starts another file than that path.",
   "meaning_ru": "С опцией приложения Domain OS (Toolbox) установка регистрирует задачу \\DomainScheduler, которая запускает %ProgramFiles%\\Domain OS\\DomainScheduler.exe при входе. FAIL: задача не зарегистрирована или запускает другой файл.",
-  "fix_en": "Install Domain OS again with Domain OS Setup with the Domain OS app ticked.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS."
+  "fix_en": "Install Domain OS again with Domain OS Setup with the Toolbox option ticked.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченной опцией Toolbox."
  },
  {
   "id": "scripts-toolbox-program",
@@ -653,8 +653,8 @@
   "title_ru": "Файл программы Toolbox отсутствует",
   "meaning_en": "The Toolbox autostart task exists and points to %ProgramFiles%\\Domain OS\\DomainScheduler.exe, but that file is not there. The Toolbox does not start at sign-in.",
   "meaning_ru": "Задача автозапуска Toolbox есть и указывает на %ProgramFiles%\\Domain OS\\DomainScheduler.exe, но самого файла нет. Toolbox при входе не запустится.",
-  "fix_en": "Install Domain OS again with Domain OS Setup with the Domain OS app ticked.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS."
+  "fix_en": "Install Domain OS again with Domain OS Setup with the Toolbox option ticked.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченной опцией Toolbox."
  },
  {
   "id": "scripts-windows-component-g-g",
@@ -717,7 +717,7 @@
   "meaning_en": "The install made the task Weekly upkeep or Keep after updates (its mark upkeep.flag / keep.flag is in Undo), but the task is gone or disabled. Weekly upkeep: automatic maintenance is off, so drives are not trimmed and the component store is not cleaned. Keep after updates: a Windows update can switch Cross Device Resume on again.",
   "meaning_ru": "Установка создала задачу Weekly upkeep или Keep after updates (её метка upkeep.flag / keep.flag лежит в Undo), но задачи нет или она отключена. Weekly upkeep: автоматическое обслуживание выключено, поэтому диски не проходят TRIM и хранилище компонентов не чистится. Keep after updates: обновление Windows может снова включить Cross Device Resume.",
   "fix_en": "Not there: Install Domain OS again with Domain OS Setup: it makes the task again. Disabled: Enable it in Task Scheduler > Domain OS.",
-  "fix_ru": "Нет задачи: установите Domain OS снова через Domain OS Setup, он создаст её заново. Отключена: включите её в Планировщике заданий > Domain OS."
+  "fix_ru": "Нет задачи: установите Domain OS снова через Domain OS Setup, установка создаст её заново. Отключена: включите её в Планировщике заданий > Domain OS."
  },
  {
   "id": "tasks-domain-os-taskname",
@@ -726,7 +726,7 @@
   "meaning_en": "Each task in \\Domain OS\\ has a fixed form. Weekly upkeep and Keep after updates must run as SYSTEM (defrag, component cleanup, a Defender scan and HKLM feature overrides need it). The one-time page tasks must run for the group Users with normal rights (Limited) through conhost --headless. The found text says which part differs.",
   "meaning_ru": "У каждой задачи в \\Domain OS\\ фиксированный вид. Weekly upkeep и Keep after updates должны работать от SYSTEM (это нужно для дефрагментации, очистки хранилища компонентов, проверки Defender и переопределений функций в HKLM). Задачи одноразовых страниц должны работать для группы Users с обычными правами (Limited) через conhost --headless. В поле found указано, что именно отличается.",
   "fix_en": "SYSTEM task: Install Domain OS again with Domain OS Setup: it registers this task again. Page tasks: Install Domain OS again with Domain OS Setup: it registers these tasks again.",
-  "fix_ru": "Задача SYSTEM: установите Domain OS снова через Domain OS Setup, он зарегистрирует эту задачу заново. Задачи страниц: установите Domain OS снова через Domain OS Setup, он зарегистрирует их заново."
+  "fix_ru": "Задача SYSTEM: установите Domain OS снова через Domain OS Setup, установка зарегистрирует эту задачу заново. Задачи страниц: установите Domain OS снова через Domain OS Setup, установка зарегистрирует их заново."
  },
  {
   "id": "tasks-domain-os-toolbox",
@@ -734,8 +734,8 @@
   "title_ru": "Toolbox не установлен",
   "meaning_en": "The Domain OS app option was chosen at the install, but %ProgramFiles%\\Domain OS\\DomainScheduler.exe is not there.",
   "meaning_ru": "При установке была выбрана опция приложения Domain OS, но файла %ProgramFiles%\\Domain OS\\DomainScheduler.exe нет.",
-  "fix_en": "Install Domain OS again with Domain OS Setup with the Domain OS app ticked.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS."
+  "fix_en": "Install Domain OS again with Domain OS Setup with the Toolbox option ticked.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченной опцией Toolbox."
  },
  {
   "id": "tasks-left-over-task-n",
@@ -752,8 +752,8 @@
   "title_ru": "Автозапуск Toolbox неверен или отсутствует",
   "meaning_en": "The Toolbox (%ProgramFiles%\\Domain OS\\DomainScheduler.exe) is installed. FAIL: the task \\DomainScheduler starts another file, or the task is missing although the Domain OS app option was chosen, so the Toolbox does not start with Windows.",
   "meaning_ru": "Toolbox (%ProgramFiles%\\Domain OS\\DomainScheduler.exe) установлен. FAIL: задача \\DomainScheduler запускает другой файл, или задачи нет, хотя опция приложения Domain OS выбрана, и Toolbox не запускается вместе с Windows.",
-  "fix_en": "Install Domain OS again with Domain OS Setup with the Domain OS app ticked.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченным приложением Domain OS."
+  "fix_en": "Install Domain OS again with Domain OS Setup with the Toolbox option ticked.",
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup с отмеченной опцией Toolbox."
  },
  {
   "id": "tasks-weekly-upkeep-last-run",
@@ -1005,7 +1005,7 @@
   "meaning_en": "Undo puts Windows back from %ProgramData%\\Domain OS\\Undo\\state.json and its second copy of the original, state.original.json. FAIL \"there\": the file is missing although Domain OS is applied. FAIL \"written by Domain OS\": the file is a link or its owner is not trusted, so Undo refuses it. FAIL \"readable\": the JSON is damaged or cut short.",
   "meaning_ru": "Откат возвращает Windows по файлу %ProgramData%\\Domain OS\\Undo\\state.json и его второй копии исходного состояния state.original.json. FAIL «there»: файла нет, хотя Domain OS установлен. FAIL «written by Domain OS»: файл является ссылкой или у него недоверенный владелец, откат его не примет. FAIL «readable»: JSON повреждён или обрезан.",
   "fix_en": "Missing: Without it Undo cannot put Windows back. Install Domain OS again with Domain OS Setup only if you are sure the PC is still as it was before Domain OS; otherwise ask for help. Refused: Undo will not use it. Install Domain OS again with Domain OS Setup: it repairs the folder. Not readable: state.original.json is a second copy of the original: ask for help before deleting anything.",
-  "fix_ru": "Нет файла: без него откат не сможет вернуть Windows. Устанавливайте Domain OS снова через Domain OS Setup, только если уверены, что ПК всё ещё в состоянии до Domain OS; иначе обратитесь за помощью. Файл отвергнут: откат его не использует. Установите Domain OS снова через Domain OS Setup, он починит папку. Не читается: state.original.json это вторая копия исходного состояния; обратитесь за помощью, прежде чем что-то удалять."
+  "fix_ru": "Нет файла: без него откат не сможет вернуть Windows. Устанавливайте Domain OS снова через Domain OS Setup, только если уверены, что ПК всё ещё в состоянии до Domain OS; иначе обратитесь за помощью. Файл отвергнут: откат его не использует. Установите Domain OS снова через Domain OS Setup, установка починит папку. Не читается: state.original.json это вторая копия исходного состояния; обратитесь за помощью, прежде чем что-то удалять."
  },
  {
   "id": "undo-undo-dry-run",
@@ -1023,7 +1023,7 @@
   "meaning_en": "Undo only restores registry values, services and tasks that are on its allow-list (undo-allowlist.txt, built from the task files). The check compares that list with every value, service and task in expected.json; the found text lists up to ten items missing from it. Undo would not put those items back.",
   "meaning_ru": "Откат возвращает только значения реестра, службы и задачи из своего списка разрешённого (undo-allowlist.txt, собирается из файлов задач). Проверка сравнивает этот список со всеми значениями, службами и задачами в expected.json; в поле found до десяти пунктов, которых в нём нет. Эти пункты откат бы не вернул.",
   "fix_en": "Install Domain OS again with Domain OS Setup: it writes the list from its task files.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он запишет список из своих файлов задач."
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: установка запишет список из своих файлов задач."
  },
  {
   "id": "undo-undo-s-allow-list-lists-domain-os-own-record",
@@ -1032,7 +1032,7 @@
   "meaning_en": "The allow-list must not hold anything under HKLM\\SOFTWARE\\Domain OS: that key is Domain OS' own record (options and so on), not a Windows setting to restore. Lines there point to a damaged or hand-edited list.",
   "meaning_ru": "В списке разрешённого не должно быть ничего из HKLM\\SOFTWARE\\Domain OS: это собственная запись Domain OS (опции и прочее), а не настройка Windows, которую нужно возвращать. Такие строки означают, что список повреждён или правился вручную.",
   "fix_en": "Install Domain OS again with Domain OS Setup: it writes the list from its task files.",
-  "fix_ru": "Установите Domain OS снова через Domain OS Setup: он запишет список из своих файлов задач."
+  "fix_ru": "Установите Domain OS снова через Domain OS Setup: установка запишет список из своих файлов задач."
  },
  {
   "id": "hardware-diagnostic-policy-service-dps",

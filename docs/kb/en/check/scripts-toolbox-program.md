@@ -19,7 +19,7 @@ The Toolbox autostart task exists and points to %ProgramFiles%\Domain OS\DomainS
 
 ## What to do
 
-Install Domain OS again with Domain OS Setup with the Domain OS app ticked.
+Install Domain OS again with Domain OS Setup with the Toolbox option ticked.
 
 ## Source
 

@@ -19,7 +19,7 @@ With the Domain OS app (Toolbox) option the install registers the task \DomainSc
 
 ## What to do
 
-Install Domain OS again with Domain OS Setup with the Domain OS app ticked.
+Install Domain OS again with Domain OS Setup with the Toolbox option ticked.
 
 ## Expected
 

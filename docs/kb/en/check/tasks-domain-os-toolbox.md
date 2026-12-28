@@ -19,7 +19,7 @@ The Domain OS app option was chosen at the install, but %ProgramFiles%\Domain OS
 
 ## What to do
 
-Install Domain OS again with Domain OS Setup with the Domain OS app ticked.
+Install Domain OS again with Domain OS Setup with the Toolbox option ticked.
 
 ## Source
 
