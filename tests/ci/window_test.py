@@ -261,6 +261,9 @@ def later_and_reopen(version, channel):
     check(S.has(f'Domain OS {version} ({channel})'), f'the Check tab names {version} ({channel})')
 
 
+AGAIN = tr('Установить снова', 'Install again')
+
+
 def fresh_to_summary():
     S.start(os.path.join(LAB, 'DomainOS-Setup.exe')); S.must = (BASE, STAB)
     S.wait(lambda s: s['page'] == 0 and S.on(s, 'next'), 90, 'the PC check says that Domain OS can be installed'); S.idle()
@@ -287,7 +290,7 @@ def run():
     step('2 a Windows edition that is not supported', (BASE,)); pro.clear(); time.sleep(2.2); label('Core'); S.click('install')
     s = S.wait(lambda s: s['page'] in (3, 4), 180, 'the install stops'); time.sleep(1); shot('halted')
     check(s['page'] == 4, 'the wrong edition stops the install'); check(S.has(tr('Нужна Windows Pro', 'Windows Pro is needed')), 'the page says why')
-    check(not os.path.exists(os.path.join(DATA, 'Undo', 'state.json')), 'nothing was changed')
+    check(not os.path.exists(os.path.join(DATA, 'Undo', 'state.json')), 'nothing was changed'); check(not S.on(S.read(), 'again'), 'the wrong edition: no "Install again"')
     S.click('close'); check(S.gone(), '"Close" closes the window'); S.kill(); pro.set(); time.sleep(2.5)
 
     step('3 the first install', (BASE, STAB)); fresh_to_summary(); S.click('next'); time.sleep(1); S.click('skip'); S.click('install'); follow_install(BASE, STAB)
@@ -309,8 +312,16 @@ def run():
     step('5 changed options', (BASE, STAB)); tab('options'); S.idle(); check(S.read()['page'] == 1, 'the Options tab opens the options'); S.click('p0'); s = S.read()
     t = next(h['id'] for h in s['hits'] if h['id'][0] == 't' and h['id'][1:].isdigit() and h['on'])
     S.click(t); S.click('skip'); time.sleep(0.8); s = S.read(); check(S.on(s, 'install') and S.on(s, 'reset'), 'a changed option can be applied or reverted'); shot('changed')
-    S.click('reset'); time.sleep(0.5); check(not S.on(S.read(), 'install'), 'Revert leaves nothing to apply')
+    S.click('reset'); time.sleep(0.5); s = S.read(); check(not S.on(s, 'reset') and S.on(s, 'install') and S.has(AGAIN), 'Revert leaves nothing to apply, "Install again" is there'); shot('again')
     S.click('p0'); S.click(t); S.click('skip'); S.click('install'); follow_install(BASE, STAB); later_and_reopen(BASE, STAB)
+
+    step('5b a lost setting and "Install again"', (BASE, STAB)); tab('check'); S.idle()
+    DO = r'SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'; check(reg(DO, 'DODownloadMode') == '0', 'the setting is there')
+    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, DO, 0, winreg.KEY_SET_VALUE) as k: winreg.DeleteValue(k, 'DODownloadMode')
+    before = open(os.path.join(DATA, 'Undo', 'state.original.json'), 'rb').read()
+    S.click('run'); S.idle(8 * 60); S.wait(lambda s: S.on(s, 'reinstall'), 10, 'the lost setting is found and "Install again" is offered'); shot('check-again')
+    S.click('reinstall'); S.wait(lambda s: s['tab'] == 0 and s['page'] == 1 and S.on(s, 'install'), 10, 'it leads to the summary'); time.sleep(0.8); S.click('install'); follow_install(BASE, STAB)
+    check(reg(DO, 'DODownloadMode') == '0', 'the setting is back'); check(open(os.path.join(DATA, 'Undo', 'state.original.json'), 'rb').read() == before, 'the saved original state is the same'); later_and_reopen(BASE, STAB)
 
     step('6 Setup updates itself', (BASE, STAB)); feed('stable-setup', 'test'); tab('update'); S.idle()
     if S.on(S.read(), 'ask'): S.click('ask'); S.idle()

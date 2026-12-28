@@ -3,7 +3,7 @@ id: "setup-2-0-0"
 title: "Domain OS Setup (17.12.2026, тест)"
 section: "versions"
 area: "setup"
-order: 40
+order: 50
 summary: "Domain OS приходит пакетами."
 sources: ["CHANGELOG.ru.md"]
 generated: true

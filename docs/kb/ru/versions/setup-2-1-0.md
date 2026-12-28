@@ -3,7 +3,7 @@ id: "setup-2-1-0"
 title: "Domain OS Setup (28.12.2026)"
 section: "versions"
 area: "setup"
-order: 10
+order: 20
 summary: "Новый вид, как у domainos.dev."
 sources: ["CHANGELOG.ru.md"]
 generated: true

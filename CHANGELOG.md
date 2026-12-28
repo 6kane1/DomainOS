@@ -6,6 +6,12 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 
 ## Domain OS Setup
 
+### 2.1.1 (28.12.2026, test)
+- **Install again.** With the same version on the PC and no option changed, the button of the Options tab was grey: an install with failed steps could only be repeated with `--silent`. It now says **Install again** and runs the whole install once more with the same options. The state from before Domain OS stays saved.
+- **An install that was cut off** is named as such ("The install did not finish") and is repeated with the same button.
+- **The page "Stopped"** has **Install again**: the PC check runs first, then the install. Not shown for a Windows edition that is not supported.
+- **Check:** with a mismatch in something Domain OS set, **Install again** leads to the summary of the options. A mismatch of Windows itself, of security or of the hardware does not show it.
+
 ### 2.1.0 (28.12.2026)
 - **New look, the one of domainos.dev.** A slow moving light in all colours stands behind the window, the open section carries a running strip of the spectrum, titles are larger, texts brighter. The option buttons stand in the bottom bar as on every other page. The functions and options are the same.
 - **Background:** the graphics card draws it, at most 60 times a second. It stands still when another window is in front, on battery, when animation effects are off in Windows, and on a PC without a graphics card driver.

@@ -12,6 +12,7 @@ What earlier versions did and when it changed. The current behaviour is in the r
 
 | Version | Part | In short |
 |---|---|---|
+| [28.12.2026](kb:versions/setup-2-1-1) | Domain OS Setup | Install again. |
 | [28.12.2026](kb:versions/setup-2-1-0) | Domain OS Setup | New look, the one of domainos.dev. |
 | [24.12.2026](kb:versions/setup-2-0-2) | Domain OS Setup | First public version of the new Setup. |
 | [21.12.2026](kb:versions/setup-2-0-1) | Domain OS Setup | New window. |

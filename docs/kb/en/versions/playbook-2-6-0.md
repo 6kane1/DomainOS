@@ -3,7 +3,7 @@ id: "playbook-2-6-0"
 title: "Changes of Windows (28.12.2026)"
 section: "versions"
 area: "playbook"
-order: 50
+order: 60
 summary: "AI and Copilot out, always: the apps Copilot, Microsoft 365 Copilot (Microsoft.MicrosoftOfficeHub) and AI Hub are removed whatever the options (before: only with \"Remove preinstalled apps\")."
 sources: ["CHANGELOG.md"]
 generated: true
