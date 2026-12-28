@@ -1,97 +1,65 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I/sqN0MUNqA/MKYeTzSxQTIrLxhvJ4yPwmHp9c/uRhM='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Откат Domain OS</title>
-<meta name="description" content="Как откатить Domain OS и проверить, что всё вернулось.">
-<meta name="theme-color" content="#08080A">
-<link rel="icon" href="../img/favicon.ico" sizes="32x32">
-<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="../img/icon-192.png">
-<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
-<link rel="icon" type="image/png" sizes="256x256" href="../img/icon-256.png">
-<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="preload" href="../fonts/GolosText-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../fonts/JetBrainsMono-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{var t=localStorage.getItem("dos-ref-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
-<link rel="stylesheet" href="../site.css?v=252">
-<style>.why{max-width:62ch;font:400 16px/1.65 var(--sans);color:var(--t1)}.why-by{margin-top:12px!important;font:400 13px/1.5 var(--sans);color:var(--t3)}.stamp{display:block;font:400 12px/1.6 var(--sans);color:var(--t3)}.stamp a{color:inherit}.honest>div::before,.mxa .x,.mxa-fn>div::before,.faq summary::before,details.fn summary::before,.fn-tabs button::before,.dg>button::before,.docs-cards b::before,.card h3::before{display:none!important}.honest>div{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important}.mxa-fn>div{grid-template-columns:minmax(0,1fr)!important}.faq summary,details.fn summary{grid-template-columns:minmax(0,1fr) 12px!important}details.fn p{padding-left:16px!important}.faq details>p,.faq details>div{padding-left:0!important}.mxa text{font-size:9px!important}footer nav~.stamp{max-width:1240px;margin:0 auto;padding:8px 24px 16px}@media (max-width:720px){.honest>div{grid-template-columns:minmax(0,1fr)!important}.honest>div p{grid-column:1!important}footer nav~.stamp{padding:8px 16px 16px}}</style>
+<html lang="ru" class="nojs"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-IiFcSWEiRBlMnfQn3eRQdjsL3As4e/N72uQ7bKY/h0o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>document.documentElement.classList.remove('nojs')</script>
+<title>Как откатить Domain OS | Domain OS</title>
+<meta name="description" content="Как откатить Domain OS через Domain OS Setup: что возвращается, что остаётся, как проверить.">
+<meta name="theme-color" content="#08080A"><meta name="color-scheme" content="dark"><meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://domainos.dev/ru/undo.html">
-<link rel="alternate" hreflang="en" href="https://domainos.dev/undo.html">
-<link rel="alternate" hreflang="ru" href="https://domainos.dev/ru/undo.html">
-<link rel="alternate" hreflang="x-default" href="https://domainos.dev/undo.html">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Domain OS">
-<meta property="og:title" content="Откат Domain OS">
-<meta property="og:description" content="Как откатить Domain OS и проверить, что всё вернулось.">
-<meta property="og:url" content="https://domainos.dev/ru/undo.html">
-<meta property="og:image" content="https://domainos.dev/img/og-ru.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:locale" content="ru_RU">
-<meta name="twitter:card" content="summary_large_image">
-</head><body>
-<header class="top">
-  <div class="bar">
-    <a class="brand" href="index.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></svg>Domain OS</a>
-    <span class="status">ОТКАТ</span>
-    <nav class="nav" aria-label="Страницы"><a href="index.html">Главная</a><a href="install.html">Установка</a><a href="changes.html">Что меняется</a><a href="scheduler.html">Toolbox</a><a href="support.html">Услуги</a><a href="reviews.html">Отзывы</a><a href="docs.html" aria-current="page">Документация</a></nav>
-    <a class="dc" href="https://discord.gg/wBGsV7WEpm" rel="noopener" aria-label="Наш Discord-сервер"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.3 15.3 0 0 0-5.4 0L8.8 4a16.5 16.5 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.8 16.7a16.7 16.7 0 0 0 5 2.5l1.1-1.7c-.6-.2-1.2-.5-1.7-.9l.4-.3a11.9 11.9 0 0 0 10.8 0l.4.3c-.5.4-1.1.7-1.7.9l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.5-4.3-.8-8.1-3.2-11.4zM8.7 14.4c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg><span>Discord</span></a>
-    <button class="theme" type="button" id="theme" aria-pressed="false"><i aria-hidden="true"></i><span>Тёмная тема</span></button>
-    <a class="lang" href="../undo.html" hreflang="en" lang="en">EN</a>
-    <a class="btn main small" href="download.html">Скачать</a>
-  </div>
-  <div class="subnav"><div class="wrap"><span>НА СТРАНИЦЕ</span><a href="#what">Что вернётся</a><a href="#before">Перед откатом</a><a href="#undo">Откат</a><a href="#check">Проверка</a><a href="#failed">Если FAILED</a></div></div>
-  <i class="progress" aria-hidden="true"></i>
-</header>
-<main>
-
-<style>
-.ugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:6px}
-.ulist{margin:10px 0 0;padding-left:1.15em;display:flex;flex-direction:column;gap:8px;line-height:1.55}
-.ulist li::marker{color:var(--t4)}
-.ucode{overflow-x:auto;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--field);font:400 12px/1.6 var(--mono);color:var(--t1)}
-</style>
-<section class="hero one"><div class="wrap">
-  <div class="kicker"><span class="acc">▍</span>Откат</div>
-  <h1>Как откатить Domain OS</h1>
-  <p class="lead">Откат возвращает Windows к состоянию до вашей самой первой установки Domain OS, без переустановки. Откат входит в Domain OS Setup. Установка, откат и сверка с исходным снимком прогоняются на Windows-раннере перед каждым выпуском.</p>
-  <p class="meta">Время: 1–5 минут и перезагрузка<i>/</i>Ваши файлы не трогаются<i>/</i>Можно повторять</p>
-</div></section>
-
-<section id="what"><div class="wrap">
-  <div class="sh"><h2>Что откат возвращает и что оставляет</h2><p>Откат меняет только настройки, которые менял Domain OS.</p></div>
-  <div class="ugrid">
-    <div class="p" style="padding:18px 20px"><div class="cap"><span class="acc">▍</span>Возвращается</div><ul class="ulist"><li>Каждое значение реестра, служба и задание, которые менял Domain OS, в том числе те, что может менять только SYSTEM или сама Windows</li><li>План питания, гибернация, запрос UAC, тема, мышь</li><li>Значки на панели задач и в «Пуске», обои, меню правой кнопки, OneDrive</li><li>Раскладка устройств Toolbox (после перезагрузки)</li></ul></div>
-    <div class="p" style="padding:18px 20px"><div class="cap"><span class="acc">▍</span>Остаётся</div><ul class="ulist"><li><b>Ваши файлы, игры, программы и сохранения</b>: откат меняет только настройки</li><li>Удалённые приложения (Teams, Copilot…): откат <b>показывает их список</b>, нужные ставятся из Microsoft Store</li><li>Библиотеки Visual C++ и DirectX. Всё, что добавил сам Domain OS (Toolbox, задания, ярлыки, меню правой кнопки, картинки обоев, Domain OS Setup), откат удаляет</li></ul></div>
-  </div>
-</div></section>
-
-<section id="before"><div class="wrap">
-  <div class="sh"><h2>Подготовка</h2><p>Полминуты, и откат пройдёт спокойно.</p></div>
-  <ol class="steps"><li><span class="p"><b>Не обязательно, но разумно:</b> «Пуск» → <i>Создание точки восстановления</i> → <b>Создать</b>.</span></li><li><span class="p"><b>Закройте игры и античиты</b> (FACEIT, Vanguard и другие).</span></li></ol>
-</div></section>
-
-<section id="undo"><div class="wrap">
-  <div class="sh"><h2>Запустите откат</h2><p>Раздел «Откат» в Domain OS Setup, всё остальное он делает сам.</p></div>
-  <ol class="steps"><li><span class="p">«Пуск» → Domain OS → <b>Domain OS Setup</b> → разрешите запрос администратора → раздел <b>«Откат»</b>.</span></li><li><span class="p">Раздел показывает, что вернётся. Поставьте галочку подтверждения и нажмите <b>«Вернуть Windows»</b>.</span></li><li><span class="p"><b>Дождитесь конца</b> (1–5 минут), окно не закрывайте. Журнал сохраняется на рабочем столе: <i>Domain OS undo log.txt</i>; в нём не должно быть строки <code>FAILED</code>.</span></li><li><span class="p"><b>Перезагрузите ПК.</b></span></li></ol>
-  <div class="p warnbox" style="margin-top:14px"><div class="cap"><span class="acc">▍</span>Не удаляйте эту папку</div><p><code>C:\ProgramData\Domain OS</code>: там лежит сохранённое исходное состояние, по нему откат и работает. После полного отката (без FAILED) папку удаляет сам откат.</p></div>
-  <div class="p act upg" style="margin-top:14px"><div class="cap"><span class="acc">▍</span>Без окна</div><p><code>DomainOS-Setup.exe --silent --undo</code> из терминала администратора. Код выхода: 0 откат полный, 1 не полный, 2 нечего откатывать.</p></div>
-</div></section>
-
-<section id="check"><div class="wrap">
-  <div class="sh"><h2>Проверьте, что всё вернулось</h2><p>Две проверки: быстрая и полная.</p></div>
-  <ol class="steps"><li><span class="p">Журнал <i>Domain OS undo log.txt</i> на рабочем столе: нет строки <code>FAILED</code>.</span></li><li><span class="p"><b>Полная сверка каждой сохранённой настройки:</b> <a href="https://github.com/6kane1/DomainOS/blob/main/tests/Verify-Undo.ps1">Verify-Undo.ps1</a>, PowerShell <b>от администратора</b>:<pre class="ucode">powershell -ExecutionPolicy Bypass -NoExit -File "C:\Путь\Verify-Undo.ps1"</pre>Результат: <code>Result: … back as before, … different</code>.</span></li></ol>
-  <div class="p act upg" style="margin-top:14px"><div class="cap"><span class="acc">▍</span>Нормальные отличия</div><p>Windows меняет их сама: <code>GameDVR_Enabled</code>, значения <code>ContentDeliveryManager</code>, обои «Windows: интересное», вернувшиеся обычной картинкой.</p></div>
-</div></section>
-
-<section id="failed"><div class="wrap">
-  <div class="sh"><h2>Если что-то пошло не так</h2><p>Ничего не потеряно: при любой ошибке сохранённое состояние остаётся.</p></div>
-  <ol class="steps"><li><span class="p"><b>Перезагрузитесь</b> и запустите откат ещё раз: «Пуск» → Domain OS → Domain OS Setup, раздел «Откат». Сохранённое состояние, Domain OS Setup и папка в «Пуске» при ошибке остаются.</span></li><li><span class="p">Снова FAILED? Напишите в <a href="https://discord.gg/wBGsV7WEpm">Discord</a>, канал help: приложите <code>C:\ProgramData\Domain OS\Logs\undo.log</code> и журнал <i>Domain OS undo log.txt</i> с рабочего стола.</span></li></ol>
-  <div class="p act upg" style="margin-top:14px"><div class="cap"><span class="acc">▍</span>Поставить снова</div><p>После отката и перезагрузки любая версия Domain OS ставится как в первый раз.</p></div>
-</div></section>
+<link rel="alternate" hreflang="en" href="https://domainos.dev/undo.html"><link rel="alternate" hreflang="ru" href="https://domainos.dev/ru/undo.html"><link rel="alternate" hreflang="x-default" href="https://domainos.dev/undo.html">
+<link rel="icon" href="../img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="../img/favicon.svg"><link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="Как откатить Domain OS"><meta property="og:description" content="Как откатить Domain OS через Domain OS Setup: что возвращается, что остаётся, как проверить."><meta property="og:url" content="https://domainos.dev/ru/undo.html"><meta property="og:image" content="https://domainos.dev/img/og-ru.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/GolosText-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/v7.css?92a26fff"><script src="../js/v7.js?ab5d269d" defer></script>
+</head><body data-p="doc">
+<a class="skip" href="#main">К содержанию</a>
+<header><a class="logo" href="index.html"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="changes.html">Изменения</a><a href="articles.html">Статьи</a><a href="scheduler.html">Toolbox</a><a href="changelog.html">История</a><a href="support.html">Услуги</a></nav><a class="lang" href="../undo.html" hreflang="en" lang="en">EN</a><a class="dl" href="download.html">Скачать</a></header>
+<main id="main" data-p="doc" class="doc"><h1>Как откатить Domain OS</h1>
+<p class="lead">Откат возвращает Windows к состоянию до вашей самой первой установки Domain OS, без переустановки. Откат входит в Domain OS Setup. Установка, откат и сверка с исходным снимком прогоняются на Windows-раннере перед каждым выпуском.</p>
+<p>Занимает 1-5 минут и перезагрузку. Ваши файлы не трогаются. Откат можно повторить.</p>
+<h2 id="what">Что откат возвращает и что оставляет</h2>
+<p>Откат меняет только настройки, которые меняла Domain OS.</p>
+<h3>Возвращается</h3>
+<ul><li>Каждое значение реестра, служба и задание, которые меняла Domain OS, в том числе те, что может менять только SYSTEM или сама Windows</li>
+<li>План питания, гибернация, запрос UAC, тема, мышь</li>
+<li>Значки на панели задач и в «Пуске», обои, меню правой кнопки, OneDrive</li>
+<li>Настройки прерываний устройств, изменённые в Toolbox (после перезагрузки)</li>
+</ul>
+<h3>Остаётся</h3>
+<ul><li><b>Ваши файлы, игры, программы и сохранения</b>: откат меняет только настройки</li>
+<li>Удалённые приложения (Teams, Copilot…): откат <b>показывает их список</b>, нужные ставятся из Microsoft Store</li>
+<li>Библиотеки Visual C++ и DirectX. Всё, что добавила сама Domain OS (Toolbox, задания, ярлыки, меню правой кнопки, картинки обоев, Domain OS Setup), откат удаляет</li>
+</ul>
+<h2 id="before">Подготовка</h2>
+<p>Полминуты, и откат пройдёт спокойно.</p>
+<ol><li><b>Не обязательно, но разумно:</b> «Пуск» → <i>Создание точки восстановления</i> → <b>Создать</b>.</li>
+<li><b>Закройте игры и античиты</b> (FACEIT, Vanguard и другие).</li>
+</ol>
+<h2 id="undo">Запустите откат</h2>
+<p>Раздел «Откат» в Domain OS Setup, всё остальное он делает сам.</p>
+<ol><li>«Пуск» → Domain OS → <b>Domain OS Setup</b> → разрешите запрос администратора → раздел <b>«Откат»</b>.</li>
+<li>Раздел показывает, что вернётся. Поставьте галочку подтверждения и нажмите <b>«Вернуть Windows»</b>.</li>
+<li><b>Дождитесь конца</b> (1-5 минут), окно не закрывайте. Журнал сохраняется на рабочем столе: <i>Domain OS undo log.txt</i>; в нём не должно быть строки <code>FAILED</code>.</li>
+<li><b>Перезагрузите ПК.</b></li>
+</ol>
+<h3>Не удаляйте эту папку</h3>
+<p><code>C:\ProgramData\Domain OS</code>: там лежит сохранённое исходное состояние, по нему откат и работает. После полного отката (без FAILED) папку удаляет сам откат.</p>
+<h3>Без окна</h3>
+<p><code>DomainOS-Setup.exe --silent --undo</code> из терминала администратора. Код выхода: 0 откат полный, 1 не полный, 2 нечего откатывать.</p>
+<h2 id="check">Проверьте, что всё вернулось</h2>
+<p>Две проверки: быстрая и полная.</p>
+<ol><li>Журнал <i>Domain OS undo log.txt</i> на рабочем столе: нет строки <code>FAILED</code>.</li>
+<li><b>Полная сверка каждой сохранённой настройки:</b> <a href="https://github.com/6kane1/DomainOS/blob/main/tests/Verify-Undo.ps1">Verify-Undo.ps1</a>, PowerShell <b>от администратора</b>:<pre>powershell -ExecutionPolicy Bypass -NoExit -File "C:\Путь\Verify-Undo.ps1"</pre>Результат: <code>Result: … back as before, … different</code>.</li>
+</ol>
+<h3>Нормальные отличия</h3>
+<p>Windows меняет их сама: <code>GameDVR_Enabled</code>, значения <code>ContentDeliveryManager</code>, обои «Windows: интересное», вернувшиеся обычной картинкой.</p>
+<h2 id="failed">Если что-то пошло не так</h2>
+<p>Ничего не потеряно: при любой ошибке сохранённое состояние остаётся.</p>
+<ol><li><b>Перезагрузитесь</b> и запустите откат ещё раз: «Пуск» → Domain OS → Domain OS Setup, раздел «Откат». Сохранённое состояние, Domain OS Setup и папка в «Пуске» при ошибке остаются.</li>
+<li>Снова FAILED? Напишите в <a href="https://discord.gg/wBGsV7WEpm">Discord</a>, канал help: приложите <code>C:\ProgramData\Domain OS\Logs\undo.log</code> и журнал <i>Domain OS undo log.txt</i> с рабочего стола.</li>
+</ol>
+<h3>Поставить снова</h3>
+<p>После отката и перезагрузки любая версия Domain OS ставится как в первый раз.</p>
 </main>
-<footer><div class="wrap"><span>DOMAIN OS · © 2026 · ALL RIGHTS RESERVED</span><a href="scheduler.html">Domain OS Toolbox</a><a href="guides.html">Гайды</a><a href="kb/index.html">База знаний</a><a href="faq.html">Вопросы</a><a href="undo.html">Откат</a><a href="reviews.html">Отзывы</a><a href="changelog.html">Версии</a><a href="license.html" data-license-link>Лицензия</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="../undo.html" hreflang="en">English</a><span>Domain OS с Toolbox ставится через Domain OS Setup. Установка, обновление и откат прогоняются на Windows-раннере перед выпуском. Setup новый, ПК бывают разные: сообщайте, что ломается.</span><span>Команда: 6kane1 (автор и разработчик) и Zero Unflesh (zero_wake), совладелец Domain OS и разработчик AerialOS, внёсший очень большой вклад в этот проект.</span><span class="stamp">Страница обновлена 24.12.2026. <a href="https://github.com/6kane1/DomainOS">Исходный код</a>, <a href="changelog.html">список изменений</a></span></div></footer>
-<script src="../site.js?v=252"></script>
-<script src="../holiday.js" defer></script>
+<footer><nav aria-label="Документация"><a href="install.html">Установка</a><a href="docs.html">Документация</a><a href="faq.html">Вопросы</a><a href="undo.html">Откат</a><a href="license.html">Лицензия</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Команда: 6kane1, автор и разработчик, и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS.</p></footer>
 </body></html>
