@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 390
 summary: "Toolbox (%ProgramFiles%\\Domain OS\\DomainScheduler.exe) установлен."
-sources: ["playbook/Executables/Check-DomainOS.ps1:692", "playbook/Executables/Check-DomainOS.ps1:693"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:693", "playbook/Executables/Check-DomainOS.ps1:694"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Toolbox (%ProgramFiles%\Domain OS\DomainScheduler.exe) установлен. FAI
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 692, 693. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 693, 694. Страница создана скриптом `tools/gen-kb.py`.

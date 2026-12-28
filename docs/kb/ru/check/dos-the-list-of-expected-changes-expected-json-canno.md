@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os"
 order: 10
 summary: "Проверка сравнивает ПК с expected.json: это список всех изменений плейбука, его собирают при сборке из файлов задач."
-sources: ["playbook/Executables/Check-DomainOS.ps1:177"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:178"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 177. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 178. Страница создана скриптом `tools/gen-kb.py`.

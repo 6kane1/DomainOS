@@ -3,7 +3,7 @@ id: "task-analyzesystem"
 title: "Задача AnalyzeSystem"
 section: "reference"
 area: "services"
-order: 450
+order: 440
 summary: "Эти задачи были замечены при входе и во время простоя в отчёте Domain Analyzer: перепись устройства, отчёты об использовании, телеметрия «устойчивого развития», проверка автозагрузки, проверки устранения неполадок, ди..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:53", "playbook/Executables/expected.json"]
 generated: true

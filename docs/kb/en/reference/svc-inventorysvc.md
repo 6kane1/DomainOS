@@ -3,7 +3,7 @@ id: "svc-inventorysvc"
 title: "Service InventorySvc"
 section: "reference"
 area: "services"
-order: 310
+order: 300
 summary: "The Windows AI components host (Click to Do, AI actions; it was seen running on a PC without an NPU) and the inventory collector behind the compatibility appraiser (its tasks and policy are already off, the service st..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:19", "playbook/Executables/expected.json"]
 generated: true

@@ -105,6 +105,9 @@ The check (the Check section of Domain OS Setup) only reads and changes nothing.
 | Windows health | [Blue screens in the last 7 days](kb:check/health-blue-screens-7-days) | FAIL |
 | Windows health | [Unexpected shutdowns in the last 7 days](kb:check/health-unexpected-shutdowns-7-days) | WARN |
 | Windows health | [Shutdown history cannot be read](kb:check/health-shutdown-history) | WARN |
+| Windows health | [Windows has not started in full since Domain OS was applied](kb:check/health-last-start-of-windows) | WARN |
+| Windows health | [Faults of sleep, Fast Startup or the firmware](kb:check/health-sleep-fast-startup-and-firmware-faults-30-days) | WARN |
+| Windows health | [Start history cannot be read](kb:check/health-start-history) | WARN |
 | Windows health | [Event logs cannot be read](kb:check/health-event-logs) | WARN |
 | Hardware and stability | [Hangs without a blue screen (live dumps)](kb:check/hardware-hangs-without-a-blue-screen-live-dumps-7-days) | WARN |
 | Hardware and stability | [Live dumps cannot be read](kb:check/hardware-live-dumps) | WARN |
@@ -112,6 +115,7 @@ The check (the Check section of Domain OS Setup) only reads and changes nothing.
 | Hardware and stability | [Drive errors cannot be read](kb:check/hardware-drive-errors) | WARN |
 | Hardware and stability | [Debugging modes left on](kb:check/hardware-debugging-modes-left-on) | WARN |
 | Hardware and stability | [Debugging modes cannot be read](kb:check/hardware-debugging-modes) | WARN |
+| Hardware and stability | [USB or Bluetooth devices keep dropping out](kb:check/hardware-usb-and-bluetooth-dropouts-14-days) | WARN |
 | Hardware and stability | [Diagnostic Policy Service is off](kb:check/hardware-diagnostic-policy-service-dps) | WARN |
 | Hardware and stability | [Fatal hardware errors](kb:check/hardware-fatal-hardware-errors-kind) | FAIL |
 | Hardware and stability | [Hardware errors (corrected)](kb:check/hardware-hardware-errors-kind) | WARN |

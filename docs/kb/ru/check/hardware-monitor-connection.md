@@ -3,9 +3,9 @@ id: "hardware-monitor-connection"
 title: "Монитор на встроенной графике"
 section: "check"
 area: "hardware-and-stability"
-order: 1150
+order: 1190
 summary: "Win32_VideoController показывает, какой видеоадаптер выводит изображение (у него есть текущее разрешение)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1443"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1644"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Win32_VideoController показывает, какой видеоадаптер 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1443. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1644. Страница создана скриптом `tools/gen-kb.py`.

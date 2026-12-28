@@ -5,7 +5,7 @@ section: "reference"
 area: "services"
 order: 100
 summary: "Без принтера (svc-no-printer)."
-sources: ["playbook/Configuration/Tasks/services.yml:49", "playbook/Configuration/Tasks/services.yml:50", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/services.yml:48", "playbook/Configuration/Tasks/services.yml:49", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,8 +17,8 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| тип запуска 4 (отключена) | `svc-no-printer` | все | [services.yml:49](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L49) |
-| остановить | `svc-no-printer` | все | [services.yml:50](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L50) |
+| тип запуска 4 (отключена) | `svc-no-printer` | все | [services.yml:48](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L48) |
+| остановить | `svc-no-printer` | все | [services.yml:49](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L49) |
 
 ## Зачем
 
@@ -40,4 +40,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 49. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 48. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

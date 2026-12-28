@@ -3,7 +3,7 @@ id: "svc-pcasvc"
 title: "Служба PcaSvc"
 section: "reference"
 area: "services"
-order: 280
+order: 270
 summary: "Отчёты об ошибках Windows и помощник по совместимости программ."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:9", "playbook/Executables/expected.json"]
 generated: true

@@ -49,6 +49,9 @@ $DomainOSLegacyServices = @(
 $DomainOSReturnedServices = @{
     'Spooler' = '1.5.9'; 'PrintNotify' = '1.5.9'; 'PrintWorkflowUserSvc' = '1.5.9'; 'Fax' = '1.5.9'; 'MapsBroker' = '2.3.0'
 }
+# Services an OPTION of an earlier version switched off and no version since touches: the option, and the first version
+# without it. Put back only when that option was on in such a version, so what the user switched off himself stays off.
+$DomainOSOptionServices = @{ 'BcastDVRUserService' = @('svc-no-sensors', '2.5.18') }
 # Tasks Domain OS does not touch, but Windows itself switches off once the policy AllowFindMyDevice = 0 is there (seen in the
 # round trip on Windows of 2026-12-14: three of them stayed off after Undo). Save-State.ps1 records them, Undo switches them
 # on again. They are on the allow-list through $DomainOSLegacyTasks.
@@ -420,7 +423,7 @@ function New-DomainOSAllowListLines([string]$TasksDir) {
         switch ($i.kind) { 'R' { $lines.Add("R|$($i.path)|$($i.name)") } 'S' { $lines.Add("S|$($i.name)") } 'T' { $lines.Add("T|$($i.path)") } }
     }
     foreach ($r in @($DomainOSLegacyRegistry) + @($DomainOSDroppedRegistry) + @($DomainOSUndoOnlyRegistry)) { $lines.Add("R|$($r[0])|$($r[1])") }
-    foreach ($s in @($DomainOSLegacyServices) + @($DomainOSReturnedServices.Keys)) { $lines.Add("S|$s") }
+    foreach ($s in @($DomainOSLegacyServices) + @($DomainOSReturnedServices.Keys) + @($DomainOSOptionServices.Keys)) { $lines.Add("S|$s") }
     foreach ($t in $DomainOSLegacyTasks) { $lines.Add("T|$t") }
     return @($lines | Select-Object -Unique)
 }

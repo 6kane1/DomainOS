@@ -3,7 +3,7 @@ id: "task-usagedataflushing"
 title: "Task UsageDataFlushing"
 section: "reference"
 area: "services"
-order: 360
+order: 350
 summary: "These tasks were seen starting at sign-in and in idle time in a Domain Analyzer report: device census, usage-data reporting, sustainability telemetry, startup-app scan, troubleshooting scans, disk-footprint and power-..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:44", "playbook/Executables/expected.json"]
 generated: true

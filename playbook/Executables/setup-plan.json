@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "2.5.17",
+ "version": "2.5.18",
  "builds": [
   "26200",
   "26300"
@@ -81,7 +81,7 @@
     },
     {
      "name": "apps-max",
-     "text": "Maximum: also Xbox app, Photos, Camera, Clock",
+     "text": "Maximum: also Xbox app (PC Game Pass), Photos, Camera, Clock",
      "default": false
     }
    ]
@@ -2073,7 +2073,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:49",
+   "src": "Tasks/services.yml:48",
    "name": "Spooler",
    "operation": "change",
    "startup": "4",
@@ -2082,7 +2082,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:50",
+   "src": "Tasks/services.yml:49",
    "name": "Spooler",
    "operation": "stop",
    "option": "svc-no-printer",
@@ -2090,7 +2090,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:51",
+   "src": "Tasks/services.yml:50",
    "name": "PrintNotify",
    "operation": "change",
    "startup": "4",
@@ -2099,7 +2099,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:53",
+   "src": "Tasks/services.yml:52",
    "name": "PrintWorkflowUserSvc",
    "operation": "change",
    "startup": "4",
@@ -2108,7 +2108,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:58",
+   "src": "Tasks/services.yml:57",
    "name": "LanmanServer",
    "operation": "change",
    "startup": "4",
@@ -2117,7 +2117,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:59",
+   "src": "Tasks/services.yml:58",
    "name": "LanmanServer",
    "operation": "stop",
    "option": "svc-no-sharing",
@@ -2125,7 +2125,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:67",
+   "src": "Tasks/services.yml:66",
    "name": "WalletService",
    "operation": "change",
    "startup": "4",
@@ -2134,7 +2134,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:68",
+   "src": "Tasks/services.yml:67",
    "name": "SensorService",
    "operation": "change",
    "startup": "4",
@@ -2143,7 +2143,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:69",
+   "src": "Tasks/services.yml:68",
    "name": "SensrSvc",
    "operation": "change",
    "startup": "4",
@@ -2152,7 +2152,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:70",
+   "src": "Tasks/services.yml:69",
    "name": "SensorDataService",
    "operation": "change",
    "startup": "4",
@@ -2161,7 +2161,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:71",
+   "src": "Tasks/services.yml:70",
    "name": "SCardSvr",
    "operation": "change",
    "startup": "4",
@@ -2170,7 +2170,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:72",
+   "src": "Tasks/services.yml:71",
    "name": "ScDeviceEnum",
    "operation": "change",
    "startup": "4",
@@ -2179,7 +2179,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:73",
+   "src": "Tasks/services.yml:72",
    "name": "MapsBroker",
    "operation": "change",
    "startup": "4",
@@ -2188,7 +2188,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:74",
+   "src": "Tasks/services.yml:73",
    "name": "WbioSrvc",
    "operation": "change",
    "startup": "4",
@@ -2197,7 +2197,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:75",
+   "src": "Tasks/services.yml:74",
    "name": "lfsvc",
    "operation": "change",
    "startup": "4",
@@ -2205,17 +2205,8 @@
    "errorAction": "Ignore"
   },
   {
-   "kind": "service",
-   "src": "Tasks/services.yml:77",
-   "name": "BcastDVRUserService",
-   "operation": "change",
-   "startup": "4",
-   "option": "svc-no-sensors",
-   "errorAction": "Ignore"
-  },
-  {
    "kind": "run",
-   "src": "Tasks/services.yml:84",
+   "src": "Tasks/services.yml:81",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Capabilities.ps1\" -Group Face",
    "exeDir": "true",
@@ -2228,7 +2219,7 @@
   },
   {
    "kind": "service",
-   "src": "Tasks/services.yml:96",
+   "src": "Tasks/services.yml:93",
    "name": "Fax",
    "operation": "change",
    "startup": "4",
@@ -2237,7 +2228,7 @@
   },
   {
    "kind": "run",
-   "src": "Tasks/services.yml:97",
+   "src": "Tasks/services.yml:94",
    "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
    "args": "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \".\\Set-Capabilities.ps1\" -Group FaxScan",
    "exeDir": "true",

@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 190
 summary: "Владельцем %ProgramData%\\Domain OS должны быть SYSTEM, Administrators или TrustedInstaller."
-sources: ["playbook/Executables/Check-DomainOS.ps1:516"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:517"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 516. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 517. Страница создана скриптом `tools/gen-kb.py`.

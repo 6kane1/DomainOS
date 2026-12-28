@@ -3,7 +3,7 @@ id: "svc-pcasvc"
 title: "Service PcaSvc"
 section: "reference"
 area: "services"
-order: 280
+order: 270
 summary: "Windows Error Reporting and the Program Compatibility Assistant."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:9", "playbook/Executables/expected.json"]
 generated: true

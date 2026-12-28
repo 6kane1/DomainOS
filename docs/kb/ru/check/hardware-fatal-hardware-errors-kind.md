@@ -3,9 +3,9 @@ id: "hardware-fatal-hardware-errors-kind"
 title: "Фатальные аппаратные ошибки"
 section: "check"
 area: "hardware-and-stability"
-order: 1020
+order: 1060
 summary: "WHEA-Logger в журнале System за последние 7 дней сообщает о фатальных аппаратных ошибках: ID 1 (фатальная аппаратная ошибка), 18 (фатальная machine check процессора) или 20."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1231"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1424"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ ID 18: Процессор сообщает о собственных ошибк�
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1231. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1424. Страница создана скриптом `tools/gen-kb.py`.

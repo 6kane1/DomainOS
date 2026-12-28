@@ -5,7 +5,7 @@ section: "check"
 area: "third-party-tweaks"
 order: 600
 summary: "GlobalTimerResolutionRequests = 1 в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel."
-sources: ["playbook/Executables/Check-DomainOS.ps1:835"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:836"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ GlobalTimerResolutionRequests = 1 в HKLM\SYSTEM\CurrentControlSet\Control\Sessi
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 835. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 836. Страница создана скриптом `tools/gen-kb.py`.

@@ -3,9 +3,9 @@ id: "hardware-drive-errors-and-resets-7-days"
 title: "Ошибки и сбросы дисков"
 section: "check"
 area: "hardware-and-stability"
-order: 970
+order: 1000
 summary: "В журнале System за последние 7 дней есть ошибки диска: disk 7 (плохой блок), 11 (ошибка контроллера), 51 (ошибка подкачки), 153 (запрос повторён), 129 (устройство сброшено), Ntfs 55, 98 или 140 (файловая система)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1165"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1310"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1165. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1310. Страница создана скриптом `tools/gen-kb.py`.

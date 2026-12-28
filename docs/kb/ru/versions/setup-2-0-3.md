@@ -3,7 +3,7 @@ id: "setup-2-0-3"
 title: "Domain OS Setup (25.12.2026, тест)"
 section: "versions"
 area: "setup"
-order: 10
+order: 20
 summary: "Окно всегда называет версию Domain OS."
 sources: ["CHANGELOG.ru.md"]
 generated: true

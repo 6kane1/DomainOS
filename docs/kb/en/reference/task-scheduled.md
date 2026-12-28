@@ -3,7 +3,7 @@ id: "task-scheduled"
 title: "Task Scheduled"
 section: "reference"
 area: "services"
-order: 430
+order: 420
 summary: "These tasks were seen starting at sign-in and in idle time in a Domain Analyzer report: device census, usage-data reporting, sustainability telemetry, startup-app scan, troubleshooting scans, disk-footprint and power-..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:51", "playbook/Executables/expected.json"]
 generated: true

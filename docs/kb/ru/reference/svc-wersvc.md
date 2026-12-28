@@ -3,7 +3,7 @@ id: "svc-wersvc"
 title: "Служба WerSvc"
 section: "reference"
 area: "services"
-order: 270
+order: 260
 summary: "Отчёты об ошибках Windows и помощник по совместимости программ."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:8", "playbook/Executables/expected.json"]
 generated: true

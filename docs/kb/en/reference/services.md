@@ -11,7 +11,7 @@ generated: true
 
 Services and scheduled jobs that are switched off, and the hardware options.
 
-Cards: 47
+Cards: 46
 
 | Change | Set to | Option |
 |---|---|---|
@@ -37,7 +37,6 @@ Cards: 47
 | [Service MapsBroker](kb:reference/svc-mapsbroker) | start type 4 (disabled) | svc-no-sensors |
 | [Service WbioSrvc](kb:reference/svc-wbiosrvc) | start type 4 (disabled) | svc-no-sensors |
 | [Service lfsvc](kb:reference/svc-lfsvc) | start type 4 (disabled) | svc-no-sensors |
-| [Service BcastDVRUserService](kb:reference/svc-bcastdvruserservice) | start type 4 (disabled) | svc-no-sensors |
 | [Script Set-Capabilities.ps1 -Group Face](kb:reference/run-set-capabilities-group-face) | runs during the install | cap-no-face |
 | [Service Fax](kb:reference/svc-fax) | start type 4 (disabled) | cap-no-fax |
 | [Script Set-Capabilities.ps1 -Group FaxScan](kb:reference/run-set-capabilities-group-faxscan) | runs during the install | cap-no-fax |

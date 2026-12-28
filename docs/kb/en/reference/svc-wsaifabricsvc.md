@@ -3,7 +3,7 @@ id: "svc-wsaifabricsvc"
 title: "Service WSAIFabricSvc"
 section: "reference"
 area: "services"
-order: 300
+order: 290
 summary: "The Windows AI components host (Click to Do, AI actions; it was seen running on a PC without an NPU) and the inventory collector behind the compatibility appraiser (its tasks and policy are already off, the service st..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:18", "playbook/Executables/expected.json"]
 generated: true

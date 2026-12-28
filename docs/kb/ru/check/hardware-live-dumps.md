@@ -3,9 +3,9 @@ id: "hardware-live-dumps"
 title: "Живые дампы не читаются"
 section: "check"
 area: "hardware-and-stability"
-order: 960
+order: 990
 summary: "Папку C:\\Windows\\LiveKernelReports не удалось прочитать (ошибка в найденном тексте)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1151"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1296"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1151. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1296. Страница создана скриптом `tools/gen-kb.py`.

@@ -3,7 +3,7 @@ id: "setup-2-0-3"
 title: "Domain OS Setup (25.12.2026, test)"
 section: "versions"
 area: "setup"
-order: 10
+order: 20
 summary: "The window always names the Domain OS version."
 sources: ["CHANGELOG.md"]
 generated: true

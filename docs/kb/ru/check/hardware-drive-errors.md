@@ -3,9 +3,9 @@ id: "hardware-drive-errors"
 title: "Ошибки дисков не читаются"
 section: "check"
 area: "hardware-and-stability"
-order: 980
+order: 1010
 summary: "Прочитать события дисков из журнала System не удалось (ошибка в найденном тексте)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1167"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1312"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1167. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1312. Страница создана скриптом `tools/gen-kb.py`.

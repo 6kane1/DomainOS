@@ -3,7 +3,7 @@ id: "run-set-trkwks"
 title: "Script Set-TrkWks.ps1"
 section: "reference"
 area: "services"
-order: 320
+order: 310
 summary: "Distributed Link Tracking Client (TrkWks) keeps shortcuts working when a file moves between computers in a network."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:24", "playbook/Executables/expected.json"]
 generated: true

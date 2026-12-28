@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 880
 summary: "FAIL: Windows сообщает HealthStatus диска не Healthy."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1031", "playbook/Executables/Check-DomainOS.ps1:1032"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1130", "playbook/Executables/Check-DomainOS.ps1:1131"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ FAIL: сейчас же сделайте резервную копию файл�
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1031, 1032. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1130, 1131. Страница создана скриптом `tools/gen-kb.py`.

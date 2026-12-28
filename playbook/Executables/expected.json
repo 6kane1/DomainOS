@@ -1,6 +1,6 @@
 {
- "version": "2.5.17",
- "generated": "2026-12-25T11:29:01Z",
+ "version": "2.5.18",
+ "generated": "2026-12-28T10:12:14Z",
  "optionsKey": "HKLM\\SOFTWARE\\Domain OS\\Options",
  "options": [
   {
@@ -118,7 +118,7 @@
   "Tasks/options.yml": "C3098BD3AC61967E5DA62108E2ABB5F8A2858C74B213B73565A59B9E0FC6C07F",
   "Tasks/apps.yml": "9ACF280CF2BA9B94069004FC212E1C2781D74796895BDDFCAF7609D676B9C8F5",
   "Tasks/privacy.yml": "9628C247A0E54E1CEB6DDDAC6A6E7E3FAE29E31D9FB459C51DC1C16132D71D22",
-  "Tasks/services.yml": "5B3017DE6DA8307AB3028B6C3B9D6EF55CCD6E9EB7E7728FBB2C6D5B9ECF5B1F",
+  "Tasks/services.yml": "91FEDE4011B8574F7B967CDC1E624D482DA681E958794A6E4E18BE15117BFCDC",
   "Tasks/services-extended.yml": "56851E2E0696B0C982D3E953ACCF51990E64B0325A6D359D12F020FD8E4045B1",
   "Tasks/updates.yml": "329695288DE8DF75287D5D65E1DF84DC0D6598686073E74FAFAC3EC8399C5993",
   "Tasks/gaming.yml": "DABBAACCFB915F72EAE6878D1D4FDC2C1AD168964826A5FB802DBB8E884DBEFE",
@@ -2660,7 +2660,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 49,
+   "line": 48,
    "option": "svc-no-printer",
    "builds": [],
    "check": "fail",
@@ -2671,7 +2671,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 50,
+   "line": 49,
    "option": "svc-no-printer",
    "builds": [],
    "check": "fail",
@@ -2682,7 +2682,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 51,
+   "line": 50,
    "option": "svc-no-printer",
    "builds": [],
    "check": "fail",
@@ -2693,11 +2693,22 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 53,
+   "line": 52,
    "option": "svc-no-printer",
    "builds": [],
    "check": "warn",
    "name": "PrintWorkflowUserSvc",
+   "operation": "change",
+   "startup": 4
+  },
+  {
+   "kind": "service",
+   "file": "Tasks/services.yml",
+   "line": 57,
+   "option": "svc-no-sharing",
+   "builds": [],
+   "check": "fail",
+   "name": "LanmanServer",
    "operation": "change",
    "startup": 4
   },
@@ -2709,24 +2720,13 @@
    "builds": [],
    "check": "fail",
    "name": "LanmanServer",
-   "operation": "change",
-   "startup": 4
-  },
-  {
-   "kind": "service",
-   "file": "Tasks/services.yml",
-   "line": 59,
-   "option": "svc-no-sharing",
-   "builds": [],
-   "check": "fail",
-   "name": "LanmanServer",
    "operation": "stop",
    "startup": null
   },
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 67,
+   "line": 66,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2737,7 +2737,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 68,
+   "line": 67,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2748,7 +2748,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 69,
+   "line": 68,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2759,7 +2759,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 70,
+   "line": 69,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2770,7 +2770,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 71,
+   "line": 70,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2781,7 +2781,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 72,
+   "line": 71,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2792,7 +2792,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 73,
+   "line": 72,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2803,7 +2803,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 74,
+   "line": 73,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2814,7 +2814,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 75,
+   "line": 74,
    "option": "svc-no-sensors",
    "builds": [],
    "check": "fail",
@@ -2823,20 +2823,9 @@
    "startup": 4
   },
   {
-   "kind": "service",
-   "file": "Tasks/services.yml",
-   "line": 77,
-   "option": "svc-no-sensors",
-   "builds": [],
-   "check": "warn",
-   "name": "BcastDVRUserService",
-   "operation": "change",
-   "startup": 4
-  },
-  {
    "kind": "run",
    "file": "Tasks/services.yml",
-   "line": 84,
+   "line": 81,
    "option": "cap-no-face",
    "builds": [],
    "check": "fail",
@@ -2847,7 +2836,7 @@
   {
    "kind": "service",
    "file": "Tasks/services.yml",
-   "line": 96,
+   "line": 93,
    "option": "cap-no-fax",
    "builds": [],
    "check": "fail",
@@ -2858,7 +2847,7 @@
   {
    "kind": "run",
    "file": "Tasks/services.yml",
-   "line": 97,
+   "line": 94,
    "option": "cap-no-fax",
    "builds": [],
    "check": "fail",

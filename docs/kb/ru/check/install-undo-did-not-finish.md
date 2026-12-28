@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 430
 summary: "В history.log записано undo-incomplete: последний откат вернул не всё."
-sources: ["playbook/Executables/Check-DomainOS.ps1:709"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:710"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 709. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 710. Страница создана скриптом `tools/gen-kb.py`.

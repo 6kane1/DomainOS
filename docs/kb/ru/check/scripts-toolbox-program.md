@@ -5,7 +5,7 @@ section: "check"
 area: "script-results"
 order: 150
 summary: "Задача автозапуска Toolbox есть и указывает на %ProgramFiles%\\Domain OS\\DomainScheduler.exe, но самого файла нет."
-sources: ["playbook/Executables/Check-DomainOS.ps1:493"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:494"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 493. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 494. Страница создана скриптом `tools/gen-kb.py`.

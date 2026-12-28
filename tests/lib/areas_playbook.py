@@ -745,7 +745,7 @@ CLEAN_OPTIONS = {  # option -> (services disabled under it, per-user templates a
     'svc-no-printer': (['Spooler', 'PrintNotify', 'PrintWorkflowUserSvc'], ['PrintWorkflowUserSvc'], ['Spooler']),
     'svc-no-sharing': (['LanmanServer'], [], ['LanmanServer']),
     'svc-no-sensors': (['WalletService', 'SensorService', 'SensrSvc', 'SensorDataService', 'SCardSvr', 'ScDeviceEnum', 'MapsBroker',
-                        'WbioSrvc', 'lfsvc', 'BcastDVRUserService'], ['BcastDVRUserService'], []),
+                        'WbioSrvc', 'lfsvc'], [], []),
     'cap-no-face': ([], [], []),
     'cap-no-fax': (['Fax'], [], []),
 }
@@ -1018,6 +1018,9 @@ def _C_touched_ever(R, ctx, d, allow, ours, un):
     for s in d['returnedServices']:
         if not svc.get(s.lower()):
             probs.append(f'$DomainOSReturnedServices {s}: no option of this version changes it: it belongs on $DomainOSLegacyServices only')
+    for s, (o, _v) in (d.get('optionServices') or {}).items():
+        if s.lower() in svc:
+            probs.append(f'$DomainOSOptionServices {s}: still changed by the task files (option {svc[s.lower()]})')
     for k in d['earlierData']:
         if tuple(k.lower().rsplit('|', 1)) not in cur:
             probs.append(f'$DomainOSEarlierData {k}: not a value of the task files')

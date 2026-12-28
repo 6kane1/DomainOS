@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 870
 summary: "Get-PhysicalDisk и счётчики надёжности не прочитались за 90 секунд или с ошибкой, поэтому состояние дисков не проверено."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1023"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1122"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ Get-PhysicalDisk и счётчики надёжности не прочитал�
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1023. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1122. Страница создана скриптом `tools/gen-kb.py`.

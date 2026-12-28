@@ -8,7 +8,7 @@ BeforeAll {
     $script:functions = @($ast.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] }, $false) | Where-Object { @('Write-Log', 'Write-Section') -notcontains $_.Name } | ForEach-Object { $_.Extent.Text }) -join "`n"
     function script:New-Event([int]$Id, [string]$Provider, [datetime]$At, [hashtable]$Data = @{}, [string]$Message = '') {
         $e = [pscustomobject]@{ Id = $Id; ProviderName = $Provider; TimeCreated = $At; Message = $Message; LogName = 'System' }
-        $xml = '<Event><EventData>' + (($Data.Keys | ForEach-Object { "<Data Name=`"$_`">$($Data[$_])</Data>" }) -join '') + '</EventData></Event>'
+        $xml = '<Event><EventData>' + (($Data.Keys | ForEach-Object { "<Data Name=`"$_`">$([Security.SecurityElement]::Escape([string]$Data[$_]))</Data>" }) -join '') + '</EventData></Event>'
         return ($e | Add-Member -MemberType ScriptMethod -Name ToXml -Value ([scriptblock]::Create("'$xml'")) -PassThru)
     }
     # Runs a piece of code with the check's functions and returns its results.
@@ -170,7 +170,7 @@ Describe 'Check Domain OS' {
                 foreach ($f in 'WATCHDOG/WATCHDOG-20261225-1010.dmp', 'WATCHDOG/WATCHDOG-20261225-1012.dmp', 'USBHUB3/USBHUB3-20260101-1010.dmp', 'NDIS-20261225-1010.dmp') { Set-Content -LiteralPath (Join-Path $d $f) -Value 'x' }
                 (Get-Item -LiteralPath (Join-Path $d 'USBHUB3/USBHUB3-20260101-1010.dmp')).LastWriteTime = (Get-Date).AddDays(-60)
                 $r = Invoke-Check { Test-StabilityTraces }
-                $x = Find $r 'Hangs without*'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match '2 x WATCHDOG, last \d{4}'; $x.Actual | Should -Match '1 x NDIS'; $x.Actual | Should -Not -Match 'USBHUB3'
+                $x = Find $r 'Hangs without*'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match '2 x WATCHDOG, last \d{4}'; $x.Advice | Should -Match 'NDIS: network'; $x.Actual | Should -Match '1 x NDIS'; $x.Actual | Should -Not -Match 'USBHUB3'
                 $x = Find $r 'Older live dumps'; $x.Status | Should -Be 'INFO'; $x.Actual | Should -Match '1 x USBHUB3'
             } finally { $env:SystemRoot = $saved }
         }
@@ -209,7 +209,104 @@ Describe 'Check Domain OS' {
             $global:DosEvents = @((New-Event 153 'disk' (Get-Date)))
             (Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*').Status | Should -Be 'PASS'
             $global:DosEvents = @((New-Event 153 'nvlddmkm' (Get-Date)), (New-Event 4101 'Display' (Get-Date)))
-            (Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*').Status | Should -Be 'WARN'
+            $x = Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match '^1 x Windows reset the graphics driver \(Display 4101\)'
+        }
+        It 'graphics driver: <Id> "<Text>" = <Status>, <What>' -TestCases @(
+            @{ Id = 111; Text = ''; Status = 'WARN'; What = 'extra power is missing' }
+            @{ Id = 14; Text = 'GPU has fallen off the bus.'; Status = 'WARN'; What = 'lost contact with the card' }
+            @{ Id = 14; Text = 'EDC 3 error'; Status = 'WARN'; What = 'video memory problem' }
+            @{ Id = 14; Text = '0000a020 00000000 00000000 00000000 00000000 00000000 00000000 00000000'; Status = 'WARN'; What = 'internal controller stopped' }
+            @{ Id = 14; Text = 'CTX SWITCH TIMEOUT, Info 0x1'; Status = 'WARN'; What = 'did not switch tasks' }
+            @{ Id = 14; Text = 'CMDre 00000000 00000080'; Status = 'INFO'; What = 'display output error' }
+            @{ Id = 109; Text = ''; Status = 'WARN'; What = 'heat or a sensor' }
+            @{ Id = 153; Text = 'Resetting TDR occurred on GPUID:100'; Status = 'WARN'; What = 'Windows reset the whole card' }
+            @{ Id = 153; Text = 'GpuRcReset TDR occurred on GPUID:100'; Status = 'WARN'; What = 'the driver reset the card' }
+            @{ Id = 13; Text = 'Graphics Exception: ESR 0x404490=0x80000001'; Status = 'INFO'; What = 'could not finish work' }
+            @{ Id = 14; Text = 'something new'; Status = 'INFO'; What = 'without a readable cause' }
+        ) {
+            param($Id, $Text, $Status, $What)
+            $global:DosEvents = @((New-Event $Id 'nvlddmkm' (Get-Date) @{ d = $Text }))
+            $x = Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*'
+            $x.Status | Should -Be $Status; $x.Actual | Should -Match $What; if ($Text) { $x.Actual | Should -Match ([regex]::Escape("Text: $Text")) }
+            if ($Status -eq 'INFO') {
+                $global:DosEvents = @((New-Event $Id 'nvlddmkm' (Get-Date) @{ d = $Text }), (New-Event $Id 'nvlddmkm' (Get-Date).AddHours(-2) @{ d = $Text }))
+                (Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*').Status | Should -Be 'WARN' -Because 'a second incident in a week'
+            }
+        }
+        It 'graphics driver: rows of one moment are one incident named by the most telling one; companions alone are nothing' {
+            $t = (Get-Date).AddHours(-3)
+            $global:DosEvents = @((New-Event 13 'nvlddmkm' $t @{ d = 'Graphics Exception' }), (New-Event 14 'nvlddmkm' $t.AddSeconds(5) @{ d = 'GPU has fallen off the bus.' }), (New-Event 153 'nvlddmkm' $t.AddSeconds(20) @{ d = 'Resetting TDR occurred on GPUID:100' }), (New-Event 4101 'Display' $t.AddSeconds(40)))
+            $x = Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*'
+            $x.Actual | Should -Match '^1 x the driver lost contact with the card \(nvlddmkm 14\), last'; $x.Advice | Should -Match 'reseat'
+            $global:DosEvents = @((New-Event 13 'nvlddmkm' $t @{ d = 'Graphics Exception' }), (New-Event 153 'nvlddmkm' $t.AddSeconds(5) @{ d = 'Resetting TDR occurred on GPUID:100' }))
+            (Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*').Status | Should -Be 'WARN' -Because 'the card was reset'
+            $global:DosEvents = @((New-Event 153 'nvlddmkm' $t @{ d = 'Error occurred on GPUID: 100' }))
+            (Find (Invoke-Check { Test-Hardware }) 'Graphics driver errors*').Status | Should -Be 'PASS'
+        }
+        It 'live dumps: the code in the header tells a hang from a report; a dump and its copy count once' {
+            $saved = $env:SystemRoot
+            $dump = { param($path, $code, $p1) $b = New-Object byte[] 4096; [Text.Encoding]::ASCII.GetBytes('PAGEDU64').CopyTo($b, 0); [BitConverter]::GetBytes([uint32]$code).CopyTo($b, 0x38); [BitConverter]::GetBytes([uint64]$p1).CopyTo($b, 0x40); [IO.File]::WriteAllBytes($path, $b) }
+            try {
+                $env:SystemRoot = Join-Path $script:sb.Data 'Win'
+                $d = Join-Path $env:SystemRoot 'LiveKernelReports'; New-Item -ItemType Directory -Force -Path (Join-Path $d 'WATCHDOG') | Out-Null
+                & $dump (Join-Path $d 'WATCHDOG/WATCHDOG-20261215-1103.dmp') 0x1A8 10
+                & $dump (Join-Path $d 'WATCHDOG/WATCHDOG-20261215-1104.dmp') 0x1A8 1
+                $r = Invoke-Check { Test-StabilityTraces }
+                (Find $r 'Hangs without*').Status | Should -Be 'PASS'
+                $x = Find $r 'Graphics reports*'; $x.Status | Should -Be 'INFO'; $x.Actual | Should -Match '1 x a monitor was connected but got no picture \(0x1A8\)'; $x.Actual | Should -Match '1 x graphics report asked for with a key'
+                & $dump (Join-Path $d 'WATCHDOG-20261212-0521.dmp') 0x141 1; & $dump (Join-Path $d 'WATCHDOG/WATCHDOG-20261212-0521.dmp') 0x141 1; & $dump (Join-Path $d 'WATCHDOG/WATCHDOG-20261212-0524.dmp') 0x117 1
+                $x = Find (Invoke-Check { Test-StabilityTraces }) 'Hangs without*'; $x.Status | Should -Be 'WARN'
+                $x.Actual | Should -Match '1 x graphics card, one part hung and was reset \(0x141\)'; $x.Actual | Should -Match '1 x graphics card, reset as a whole \(0x117\)'; $x.Actual | Should -Not -Match '1A8'
+            } finally { $env:SystemRoot = $saved }
+        }
+        It 'USB and Bluetooth: gone and back three times = WARN with the name, unplugged by hand = nothing, once = INFO, no log = said' {
+            $t = (Get-Date).AddDays(-1); $i = 'USB\VID_046D&PID_C547\5&1&0&2'; $pnp = 'Microsoft-Windows-Kernel-PnP'
+            (Find (Invoke-Check { Test-UsbDropouts }) 'USB and*').Status | Should -Be 'PASS'
+            Set-DosRegValue "HKLM\SYSTEM\CurrentControlSet\Enum\$i" 'DeviceDesc' 'String' '@usb.inf,%x%;USB Composite Device'
+            $gone = @(1..3 | ForEach-Object { New-Event 1010 $pnp $t.AddMinutes($_) @{ DeviceInstanceId = $i } })
+            $global:DosEvents = $gone
+            (Find (Invoke-Check { Test-UsbDropouts }) 'USB and*').Status | Should -Be 'PASS'
+            $global:DosEvents = $gone + @(1..3 | ForEach-Object { New-Event 410 $pnp $t.AddMinutes($_).AddSeconds(4) @{ DeviceInstanceId = $i } })
+            $x = Find (Invoke-Check { Test-UsbDropouts }) 'USB and*'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match '^3 x gone and back within 10 s: USB Composite Device \(USB\\VID_046D&PID_C547\)'
+            $global:DosEvents = @((New-Event 411 $pnp $t @{ DeviceInstanceId = $i; Problem = '0xA' }), (New-Event 411 $pnp $t @{ DeviceInstanceId = $i; Problem = '0x16' }), (New-Event 3 'BTHUSB' $t), (New-Event 2 'HidBth' $t), (New-Event 7 'disk' $t))
+            $x = Find (Invoke-Check { Test-UsbDropouts }) 'USB and*'; $x.Status | Should -Be 'INFO'; $x.Actual | Should -Match '1 x could not start'; $x.Actual | Should -Match 'BTHUSB 3'; $x.Actual | Should -Not -Match 'gamepad'
+            $day = (Get-Date).Date.AddDays(-2)
+            $global:DosEvents = @(1..3 | ForEach-Object { New-Event 2 'HidBth' $day.AddHours($_) })
+            (Find (Invoke-Check { Test-UsbDropouts }) 'USB and*').Status | Should -Be 'WARN'
+            $global:DosEvents = @(1..3 | ForEach-Object { New-Event 50 'Microsoft-Windows-USB-USBXHCI' $t })
+            (Find (Invoke-Check { Test-UsbDropouts }) 'USB and*').Actual | Should -Match 'USB controller \(USBXHCI 50\)'
+            $global:DosEventError = 'There is no such log'
+            $x = Find (Invoke-Check { Test-UsbDropouts }) 'USB and*'; $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match 'cannot be read: Kernel-PnP/Device Management, Kernel-PnP/Configuration, USB-USBXHCI-Operational, System'
+        }
+        It 'unexpected shutdowns: 41 and 6008 are one; what the PC was doing is said' {
+            $t = (Get-Date).AddHours(-5); $kp = 'Microsoft-Windows-Kernel-Power'
+            $global:DosEvents = @((New-Event 41 $kp $t @{ BugcheckCode = 0 }), (New-Event 6008 'EventLog' $t.AddSeconds(20)))
+            (Find (Invoke-Check { Test-WindowsHealth }) 'Unexpected shutdowns*').Actual | Should -Match '^1: .* while running'
+            foreach ($c in @(@{ SleepInProgress = 4 }, 'while asleep'), @(@{ SleepInProgress = 6 }, 'Fast Startup'), @(@{ SleepInProgress = 5 }, 'hibernation'), @(@{ LongPowerButtonPressDetected = 'true' }, 'power button held'), @(@{ BootAppStatus = '0xC0000411' }, 'Fast Startup failed'), @(@{ ConnectedStandbyInProgress = 'true' }, 'Modern Standby')) {
+                $global:DosEvents = @((New-Event 41 $kp $t $c[0]))
+                (Find (Invoke-Check { Test-WindowsHealth }) 'Unexpected shutdowns*').Actual | Should -Match $c[1]
+            }
+            $global:DosEvents = @((New-Event 41 $kp $t), (New-Event 142 $kp $t.AddSeconds(3)))
+            (Find (Invoke-Check { Test-WindowsHealth }) 'Unexpected shutdowns*').Actual | Should -Match 'hardware watchdog'
+            $global:DosEvents = @((New-Event 6008 'EventLog' $t))
+            (Find (Invoke-Check { Test-WindowsHealth }) 'Unexpected shutdowns*').Actual | Should -Match 'no details'
+        }
+        It 'last start: Fast Startup since the install = WARN, a full start since = INFO, a log that starts later = INFO; failed Fast Startups are named' {
+            $kb = 'Microsoft-Windows-Kernel-Boot'; $now = Get-Date
+            $script:when = $now.AddDays(-2).ToString('yyyy-MM-dd HH:mm:ss')
+            $run = { Find (Invoke-Check { $history.When = $script:when; Test-WindowsHealth }) 'Last start of Windows' }
+            $global:DosEvents = @((New-Event 27 $kb $now.AddDays(-3) @{ BootType = 0 }), (New-Event 27 $kb $now.AddDays(-1) @{ BootType = 1 }))
+            $x = & $run; $x.Status | Should -Be 'WARN'; $x.Advice | Should -Match 'Restart once'
+            (Find (Invoke-Check { $history.When = $script:when; Test-WindowsHealth }) 'Sleep, Fast*').Status | Should -Be 'PASS' -Because 'Fast Startup itself is no fault'
+            $global:DosEvents = @((New-Event 27 $kb $now.AddDays(-3) @{ BootType = 0 }), (New-Event 27 $kb $now.AddDays(-1.5) @{ BootType = 0 }), (New-Event 27 $kb $now.AddDays(-1) @{ BootType = 1 }))
+            $x = & $run; $x.Status | Should -Be 'INFO'; $x.Actual | Should -Match 'Fast Startup$'
+            $global:DosEvents = @((New-Event 27 $kb $now.AddDays(-1) @{ BootType = 1 }))
+            (& $run).Status | Should -Be 'INFO'
+            $global:DosEvents = @((New-Event 29 $kb $now), (New-Event 27 'Microsoft-Windows-Kernel-General' $now))
+            $r = Invoke-Check { Test-WindowsHealth }
+            $x = Find $r 'Sleep, Fast*'; $x.Status | Should -Be 'WARN'; $x.Advice | Should -Match 'switch it off'; (Find $r 'Last start of Windows').Count | Should -Be 0
+            $global:DosEvents = @((New-Event 137 'Microsoft-Windows-Kernel-Power' $now))
+            (Find (Invoke-Check { Test-WindowsHealth }) 'Sleep, Fast*').Status | Should -Be 'INFO'
         }
         It 'memory: below the rating = WARN, at it = PASS, half the number (MHz) = PASS' {
             $m = { param($cur) @([pscustomobject]@{ Capacity = 34359738368; SMBIOSMemoryType = 34; ConfiguredClockSpeed = $cur; Speed = 4800; PartNumber = 'F5-6000J3038F16G' }) }

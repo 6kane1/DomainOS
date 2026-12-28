@@ -233,6 +233,10 @@ if (-not $User) {
     foreach ($s in $state.services | Where-Object { -not $_.unreadable -and $null -ne $_.start }) {
         $returned = $DomainOSReturnedServices[[string]$s.name]
         if ($returned) { if (-not (Test-Older $earlier $returned) -or (Test-Applied ([pscustomobject]@{ kind = 'S'; path = ''; name = $s.name }))) { continue } }
+        elseif ($DomainOSOptionServices.ContainsKey([string]$s.name)) {
+            $was = $DomainOSOptionServices[[string]$s.name]; $returned = $was[1]
+            if (-not (Test-Older $earlier $returned) -or (@($up.machine) -notcontains $was[0] -and @($up.machine) -notcontains '*')) { continue }
+        }
         elseif ($services -notcontains $s.name) { continue }
         if (Test-PutBack "S|$($s.name)") { continue }
         $bad = Restore-Service $s -OnlyDisabled:([bool]$returned)

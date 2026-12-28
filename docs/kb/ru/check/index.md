@@ -105,6 +105,9 @@ generated: true
 | Состояние Windows | [Синие экраны за 7 дней](kb:check/health-blue-screens-7-days) | FAIL |
 | Состояние Windows | [Неожиданные выключения за 7 дней](kb:check/health-unexpected-shutdowns-7-days) | WARN |
 | Состояние Windows | [История выключений не читается](kb:check/health-shutdown-history) | WARN |
+| Состояние Windows | [Windows ещё не запускалась полностью после применения Domain OS](kb:check/health-last-start-of-windows) | WARN |
+| Состояние Windows | [Сбои сна, быстрого запуска или прошивки](kb:check/health-sleep-fast-startup-and-firmware-faults-30-days) | WARN |
+| Состояние Windows | [История запусков не читается](kb:check/health-start-history) | WARN |
 | Состояние Windows | [Журналы событий не читаются](kb:check/health-event-logs) | WARN |
 | Железо и стабильность | [Зависания без синего экрана (живые дампы)](kb:check/hardware-hangs-without-a-blue-screen-live-dumps-7-days) | WARN |
 | Железо и стабильность | [Живые дампы не читаются](kb:check/hardware-live-dumps) | WARN |
@@ -112,6 +115,7 @@ generated: true
 | Железо и стабильность | [Ошибки дисков не читаются](kb:check/hardware-drive-errors) | WARN |
 | Железо и стабильность | [Включены отладочные режимы](kb:check/hardware-debugging-modes-left-on) | WARN |
 | Железо и стабильность | [Отладочные режимы не читаются](kb:check/hardware-debugging-modes) | WARN |
+| Железо и стабильность | [USB- или Bluetooth-устройства постоянно отваливаются](kb:check/hardware-usb-and-bluetooth-dropouts-14-days) | WARN |
 | Железо и стабильность | [Служба политики диагностики выключена](kb:check/hardware-diagnostic-policy-service-dps) | WARN |
 | Железо и стабильность | [Фатальные аппаратные ошибки](kb:check/hardware-fatal-hardware-errors-kind) | FAIL |
 | Железо и стабильность | [Аппаратные ошибки (исправленные)](kb:check/hardware-hardware-errors-kind) | WARN |

@@ -3,7 +3,7 @@ id: "task-device"
 title: "Task Device"
 section: "reference"
 area: "services"
-order: 340
+order: 330
 summary: "These tasks were seen starting at sign-in and in idle time in a Domain Analyzer report: device census, usage-data reporting, sustainability telemetry, startup-app scan, troubleshooting scans, disk-footprint and power-..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:42", "playbook/Executables/expected.json"]
 generated: true

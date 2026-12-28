@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 30
 summary: "Плейбук создаёт или удаляет этот ключ реестра, а он не в ожидаемом состоянии: его нет, хотя должен быть, или он есть, хотя должен быть удалён."
-sources: ["playbook/Executables/Check-DomainOS.ps1:354", "playbook/Executables/Check-DomainOS.ps1:358"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:355", "playbook/Executables/Check-DomainOS.ps1:359"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ WARN: запустите проверку снова от администрат
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 354, 358. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 355, 359. Страница создана скриптом `tools/gen-kb.py`.

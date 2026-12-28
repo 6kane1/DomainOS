@@ -246,10 +246,10 @@
   "id": "hardware-graphics-driver-errors-and-resets-7-days",
   "title_en": "Graphics driver errors and resets",
   "title_ru": "Ошибки и сбросы драйвера видеокарты",
-  "meaning_en": "The System log of the last 7 days holds Display 4101 (Windows reset the graphics driver) or error events 13, 14, 153 of the NVIDIA, AMD or Intel graphics driver. The found text has the count per source and the last time.",
-  "meaning_ru": "В журнале System за последние 7 дней есть Display 4101 (Windows сбросила драйвер видеокарты) или события 13, 14, 153 драйвера NVIDIA, AMD или Intel. В поле found число по источникам и время последнего.",
-  "fix_en": "The graphics driver reported errors or was restarted (often seen as a black screen or a game that closes). Usual causes: an unstable graphics overclock or undervolt, overheating, or a damaged driver install. Go back to stock clocks first; then reinstall the driver from the maker's site.",
-  "fix_ru": "Драйвер видеокарты сообщал об ошибках или перезапускался (обычно это чёрный экран или закрывшаяся игра). Обычные причины: нестабильный разгон или андервольт видеокарты, перегрев или повреждённая установка драйвера. Сначала верните заводские частоты, затем переустановите драйвер с сайта производителя."
+  "meaning_en": "The System log of the last 7 days holds events of the graphics driver: Display 4101 (Windows reset the driver) or the NVIDIA, AMD or Intel driver's own. NVIDIA's are told apart by number and text: 111 the card's extra power is missing, the card dropped off the bus, a video memory problem, the card's internal controller stopped, heat, a reset of the whole card. Rows less than 30 seconds apart count as one incident. An error that a game can cause too is INFO once a week and WARN from the second incident. The events name what failed, not why.",
+  "meaning_ru": "В журнале System за последние 7 дней есть события драйвера видеокарты: Display 4101 (Windows сбросила драйвер) или собственные события драйвера NVIDIA, AMD или Intel. События NVIDIA различаются по номеру и тексту: 111 нет дополнительного питания карты, карта пропала с шины, ошибка видеопамяти, остановился внутренний контроллер карты, перегрев, сброс всей карты. Записи ближе 30 секунд считаются одним случаем. Ошибка, которую может вызвать и игра, один раз в неделю это INFO, со второго случая WARN. События называют, что отказало, а не почему.",
+  "fix_en": "Do what the advice of the line says: it depends on the event. Missing power: turn the PC off and check the card's power cable. Card off the bus: no overclock or undervolt, reseat the card without a riser. Video memory: remove the memory overclock. Everything else: stock graphics clocks first, then another driver version. An error in one game only is often the game: repair it.",
+  "fix_ru": "Сделайте то, что написано в совете строки: он зависит от события. Нет питания: выключите ПК и проверьте кабель питания карты. Карта пропала с шины: без разгона и андервольта, переставьте карту без райзера. Видеопамять: уберите разгон памяти. Остальное: сначала заводские частоты видеокарты, потом другая версия драйвера. Ошибка только в одной игре часто означает саму игру: восстановите её файлы."
  },
  {
   "id": "hardware-graphics-driver-resets",
@@ -507,10 +507,10 @@
   "id": "health-unexpected-shutdowns-7-days",
   "title_en": "Unexpected shutdowns in the last 7 days",
   "title_ru": "Неожиданные выключения за 7 дней",
-  "meaning_en": "The System log of the last 7 days holds Kernel-Power 41 with stop code 0 or EventLog 6008 (the previous shutdown was unexpected) that do not belong to a blue screen: the PC lost power or was reset without a clean shutdown.",
-  "meaning_ru": "В журнале System за последние 7 дней есть Kernel-Power 41 с кодом 0 или EventLog 6008 («предыдущее выключение было неожиданным»), не связанные с синим экраном: ПК потерял питание или был сброшен без нормального выключения.",
-  "fix_en": "Power loss, a hard reset, or a crash without a blue screen (power supply, overclock, overheating).",
-  "fix_ru": "Пропало питание, жёсткий сброс или сбой без синего экрана (блок питания, разгон, перегрев)."
+  "meaning_en": "The System log of the last 7 days holds Kernel-Power 41 without a stop code, or EventLog 6008 (the previous shutdown was unexpected) without a 41 next to it, and no blue screen at that time. The line says what the PC was doing: running, asleep, hibernating, in a Fast Startup, or reset by the hardware watchdog. The time is that of the next start.",
+  "meaning_ru": "В журнале System за последние 7 дней есть Kernel-Power 41 без кода остановки или EventLog 6008 («предыдущее выключение было неожиданным») без события 41 рядом, и синего экрана в это время не было. В строке написано, что делал ПК: работал, спал, был в гибернации, в быстром запуске или его сбросил аппаратный сторож. Время это время следующего запуска.",
+  "fix_en": "While running: power loss, the reset button, a freeze, or a crash that left no stop code (power supply, overclock, overheating). Around sleep, hibernation or Fast Startup: update the BIOS and the chipset and storage drivers first. \"While asleep\" can also be a power cut.",
+  "fix_ru": "Во время работы: пропало питание, кнопка сброса, зависание или сбой без кода остановки (блок питания, разгон, перегрев). Около сна, гибернации или быстрого запуска: сначала обновите BIOS и драйверы чипсета и накопителя. «Во время сна» может быть и отключением электричества."
  },
  {
   "id": "health-windows-update-history",
@@ -1047,10 +1047,10 @@
   "id": "hardware-hangs-without-a-blue-screen-live-dumps-7-days",
   "title_en": "Hangs without a blue screen (live dumps)",
   "title_ru": "Зависания без синего экрана (живые дампы)",
-  "meaning_en": "A driver stopped answering in the last 7 days and Windows restarted it without a blue screen, leaving a file in C:\\Windows\\LiveKernelReports. WATCHDOG is mostly the graphics card. Resets of one part of the card do not count towards the limit that ends in a blue screen, so they can repeat unnoticed. No files is a weak sign: Windows may remove the small dumps at a restart.",
-  "meaning_ru": "За последние 7 дней драйвер перестал отвечать, и Windows перезапустила его без синего экрана, оставив файл в C:\\Windows\\LiveKernelReports. WATCHDOG чаще всего означает видеокарту. Сбросы одной части видеокарты не входят в лимит, после которого появляется синий экран, поэтому могут повторяться незаметно. Отсутствие файлов говорит мало: Windows может удалить небольшие дампы при перезагрузке.",
-  "fix_en": "Go back to stock graphics clocks and voltages and check again in a few days. If new files come, reinstall the driver from the maker's site and look at temperatures.",
-  "fix_ru": "Верните заводские частоты и напряжения видеокарты и проверьте снова через несколько дней. Если появятся новые файлы, переустановите драйвер с сайта производителя и посмотрите на температуры."
+  "meaning_en": "A driver stopped answering in the last 7 days and Windows went on without a blue screen, leaving a file in C:\\Windows\\LiveKernelReports. The check reads the stop code in the header of the file: 0x141 a part of the graphics card hung and was reset, 0x117 the whole card was reset; NDIS means the network, USB a device or its port. Reports that are not hangs (0x1A8: asked for with a key, or a monitor without a picture) are listed apart as INFO. Resets of one part of the card do not count towards the limit that ends in a blue screen, so they can repeat unnoticed. No files is a weak sign: Windows may remove the small dumps at a restart.",
+  "meaning_ru": "За последние 7 дней драйвер перестал отвечать, и Windows продолжила работу без синего экрана, оставив файл в C:\\Windows\\LiveKernelReports. Проверка читает код в заголовке файла: 0x141 зависла и была сброшена часть видеокарты, 0x117 сброшена вся карта; NDIS означает сеть, USB устройство или его порт. Отчёты, которые не являются зависаниями (0x1A8: вызван клавишей или монитор без изображения), показаны отдельно как INFO. Сбросы одной части карты не входят в лимит, после которого появляется синий экран, поэтому могут повторяться незаметно. Отсутствие файлов говорит мало: Windows может удалить небольшие дампы при перезагрузке.",
+  "fix_en": "Graphics card: go back to stock clocks and voltages and check again in a few days. If new files come, try another driver version and look at temperatures. Network or USB: update the driver of that part.",
+  "fix_ru": "Видеокарта: верните заводские частоты и напряжения и проверьте снова через несколько дней. Если появятся новые файлы, попробуйте другую версию драйвера и посмотрите на температуры. Сеть или USB: обновите драйвер этого устройства."
  },
  {
   "id": "hardware-live-dumps",
@@ -1096,5 +1096,41 @@
   "meaning_ru": "Параметры запуска Windows не удалось прочитать из реестра (ошибка в найденном тексте).",
   "fix_en": "Run the check again as administrator.",
   "fix_ru": "Запустите проверку снова от администратора."
+ },
+ {
+  "id": "health-last-start-of-windows",
+  "title_en": "Windows has not started in full since Domain OS was applied",
+  "title_ru": "Windows ещё не запускалась полностью после применения Domain OS",
+  "meaning_en": "Kernel-Boot 27 tells how Windows started: in full, with Fast Startup or from hibernation. Every start since Domain OS was applied was one of the last two. They bring back the kernel and the drivers as they were, so changes that are read only at a full start are not in effect yet.",
+  "meaning_ru": "Событие Kernel-Boot 27 показывает, как запустилась Windows: полностью, с быстрым запуском или из гибернации. Все запуски после применения Domain OS были вторым или третьим видом. Они возвращают ядро и драйверы такими, какими они были, поэтому изменения, которые читаются только при полном запуске, ещё не действуют.",
+  "fix_en": "Start > Restart, once. Shut down with Fast Startup on does not replace it.",
+  "fix_ru": "Один раз: Пуск > Перезагрузка. «Завершение работы» при включённом быстром запуске её не заменяет."
+ },
+ {
+  "id": "health-start-history",
+  "title_en": "Start history cannot be read",
+  "title_ru": "История запусков не читается",
+  "meaning_en": "Reading the System log for the last start and for faults of sleep and Fast Startup failed (the error is in the found text), so this part is not checked.",
+  "meaning_ru": "Чтение журнала System на последний запуск и сбои сна и быстрого запуска не удалось (ошибка в поле found), эта часть не проверена.",
+  "fix_en": "Run the check again as administrator; if it stays, check that the Windows Event Log service (EventLog) is running.",
+  "fix_ru": "Запустите проверку снова от администратора; если не ушло, убедитесь, что служба журнала событий Windows (EventLog) работает."
+ },
+ {
+  "id": "health-sleep-fast-startup-and-firmware-faults-30-days",
+  "title_en": "Faults of sleep, Fast Startup or the firmware",
+  "title_ru": "Сбои сна, быстрого запуска или прошивки",
+  "meaning_en": "The System log of the last 30 days holds a failed resume from hibernation (Kernel-Boot 16), a failed Fast Startup (Kernel-Boot 29, or Kernel-Power 41 during one), a reset by the hardware watchdog (Kernel-Power 142), a BIOS that changed memory settings during sleep (137; alone only INFO) or hibernation switched off because its start file is too old (601).",
+  "meaning_ru": "В журнале System за последние 30 дней есть неудачное пробуждение из гибернации (Kernel-Boot 16), неудачный быстрый запуск (Kernel-Boot 29 или Kernel-Power 41 во время него), сброс аппаратным сторожем (Kernel-Power 142), BIOS, изменивший настройки памяти во время сна (137; само по себе только INFO), или отключённая гибернация из-за устаревшего файла запуска (601).",
+  "fix_en": "Update the BIOS, then the chipset and storage drivers; for 601 install the Windows updates. If Fast Startup keeps failing, switch it off: Control Panel > Power Options > Choose what the power buttons do.",
+  "fix_ru": "Обновите BIOS, затем драйверы чипсета и накопителя; для 601 установите обновления Windows. Если быстрый запуск продолжает сбоить, выключите его: Панель управления > Электропитание > Действия кнопок питания."
+ },
+ {
+  "id": "hardware-usb-and-bluetooth-dropouts-14-days",
+  "title_en": "USB or Bluetooth devices keep dropping out",
+  "title_ru": "USB- или Bluetooth-устройства постоянно отваливаются",
+  "meaning_en": "In the last 14 days a device was gone and back within 10 seconds three times or more, could not start or was removed after an error of its driver, or the USB controller or the Bluetooth adapter reported errors. A cable pulled out by hand is not counted; once or twice is only INFO. \"Not read\" names a log that is off on this PC.",
+  "meaning_ru": "За последние 14 дней устройство три раза или больше пропадало и возвращалось за 10 секунд, не смогло запуститься или было удалено после ошибки драйвера, либо об ошибках сообщил контроллер USB или адаптер Bluetooth. Кабель, вынутый рукой, не считается; один-два случая это только INFO. «Not read» называет журнал, который на этом ПК выключен.",
+  "fix_en": "Another port on the back of the PC, without a hub, and another cable; then the chipset and Bluetooth drivers and the BIOS. A Bluetooth adapter works better on a short extension cable, away from USB 3 devices. Change one thing at a time and check again.",
+  "fix_ru": "Другой порт на задней стороне ПК, без хаба, и другой кабель; затем драйверы чипсета и Bluetooth и BIOS. Адаптер Bluetooth работает лучше на коротком удлинителе, подальше от устройств USB 3. Меняйте что-то одно и проверяйте снова."
  }
 ]

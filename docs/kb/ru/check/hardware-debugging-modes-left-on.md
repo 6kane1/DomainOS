@@ -3,9 +3,9 @@ id: "hardware-debugging-modes-left-on"
 title: "Включены отладочные режимы"
 section: "check"
 area: "hardware-and-stability"
-order: 990
+order: 1020
 summary: "Windows запущена в режиме для разработчиков драйверов или для ремонта: Driver Verifier (постоянно проверяет драйверы и замедляет их), тестовые подписи или отключённая проверка подписей драйверов (загружаются неподписа..."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1181"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1326"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ Windows запущена в режиме для разработчиков др�
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1181. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1326. Страница создана скриптом `tools/gen-kb.py`.
