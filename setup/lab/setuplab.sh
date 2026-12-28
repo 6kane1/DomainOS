@@ -22,7 +22,7 @@ K='HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
 "$W" reg add "$K" /v DisplayVersion /d 25H2 /f >/dev/null 2>&1
 "$W" reg add "$K" /v UBR /t REG_DWORD /d 7462 /f >/dev/null 2>&1
 EXE=$(ls "$HERE"/../out/DomainOS-Setup.exe)
-shot() { python3 "$HERE/xshot24.py" "$OUT/$1.png" > /dev/null 2>&1 && python3 -c "from PIL import Image;Image.open('$OUT/$1.png').crop((320,140,1600,940)).save('$OUT/$1.png')"; }
+shot() { python3 "$HERE/xshot24.py" "$OUT/$1.png" > /dev/null 2>&1 && python3 -c "from PIL import Image;Image.open('$OUT/$1.png').crop((280,110,1640,970)).save('$OUT/$1.png')"; }
 click() { "$W" "$LAB/labprobe.exe" click "$1" "$2" > /dev/null 2>&1; sleep 1.2; }
 # The sections of a PC that has Domain OS: a history line and a saved state are planted, Check cannot run here (no PowerShell).
 if [ "${3:-}" = installed ]; then
@@ -35,14 +35,14 @@ import json;json.dump({'saved':'2026-12-14T23:01:07','registry':[{}]*128,'servic
   ("$W" "$EXE" --lang $LANGX ${FEED:-} > "$OUT/setup-stdout.txt" 2>&1 &)
   sleep 13; shot "i1-check-$LANGX"
   # the tabs, in screen pixels: Options, Check, Update, Undo (the Russian names are longer)
-  if [ "$LANGX" = ru ]; then T1=556 T3=755 T4=853; else T1=556 T3=715 T4=792; fi
-  click $T1 163; sleep 2; shot "i2-options-$LANGX"
-  click $T3 163; sleep 5; shot "i3-update-$LANGX"
-  click $T4 163; sleep 2; shot "i4-undo-$LANGX"
-  click 520 340; sleep 1; shot "i5-undo-details-$LANGX"
-  click 372 689; sleep 1; shot "i5-undo-tick-$LANGX"
+  if [ "$LANGX" = ru ]; then T1=516 T3=715 T4=813; else T1=516 T3=675 T4=752; fi
+  click $T1 142; sleep 2; shot "i2-options-$LANGX"
+  click $T3 142; sleep 5; shot "i3-update-$LANGX"
+  click $T4 142; sleep 2; shot "i4-undo-$LANGX"
+  click 480 380; sleep 1; shot "i5-undo-details-$LANGX"
+  click 332 749; sleep 1; shot "i5-undo-tick-$LANGX"
   # an update from a signed list file (FEED="--feed-file C:\\feed.signed"): the button Update, bottom right
-  if [ -n "${FEED:-}" ]; then click $T3 163; sleep 1; click 1530 895; sleep ${UWAIT:-9}; shot "i6-update-run-$LANGX"; fi
+  if [ -n "${FEED:-}" ]; then click $T3 142; sleep 1; click 1570 937; sleep ${UWAIT:-9}; shot "i6-update-run-$LANGX"; fi
   "$WS" -k > /dev/null 2>&1; rm -rf "$D" "$WINEPREFIX/drive_c/Program Files/Domain OS"
   echo "lab done"; exit 0
 fi
@@ -51,11 +51,11 @@ fi
 sleep 12; shot "1-checks-$LANGX"
 "$W" "$LAB/labprobe.exe" windows 2>/dev/null | tr -d '\r' | grep -a "DomainOSSetup" > "$OUT/window.txt"
 echo "window: $(cat "$OUT/window.txt")"
-# Clicks in screen pixels of the 1920x1080 display (the window is 1280x800 at 320,140).
-click 520 400; shot "1b-check-details-$LANGX"
-click 1532 895; sleep 2; shot "2-card-$LANGX"
-for x in 672 690 800 1010 1060 1208; do click $((320+x)) 345; sleep 0.6; shot "3-strip-$x-$LANGX"; done
-click 1500 222; sleep 2; shot "4-summary-$LANGX"
+# Clicks in screen pixels of the 1920x1080 display (the window is 1360x860 at 280,110).
+click 480 400; shot "1b-check-details-$LANGX"
+click 1570 937; sleep 2; shot "2-card-$LANGX"
+for x in 672 690 800 1010 1060 1208; do click $((280+x)) 340; sleep 0.6; shot "3-strip-$x-$LANGX"; done
+click 1540 208; sleep 2; shot "4-summary-$LANGX"
 "$WS" -k > /dev/null 2>&1
 # The pages of a running install and after it: a build with DOS_CXXFLAGS=-DDOS_DEMO (never shipped) shows them with
 # made-up states: DEMO_EXE=<that exe>.

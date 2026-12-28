@@ -38,6 +38,7 @@
 #include <windowsx.h>
 #include <bcrypt.h>
 #include <d3d11.h>
+#include <d3dcompiler.h>
 #include <dwmapi.h>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -2363,17 +2364,31 @@ int TiMain(const wchar_t* cmd)
 // ================================================================================================================
 // drawing (Toolbox look: theme.cpp palette, Golos Text + JetBrains Mono)
 // ================================================================================================================
-/// 15.12.2026 owner: "меньше розового, акцент на тёмные цвета и немного белого". Setup draws the accent keys of the
-/// shared theme in white; the rest of the palette (near-black surfaces, grey text) is the Toolbox's.
+/// 28.12.2026 owner: the look of domainos.dev. The window stands on the living light (light.h), so the lines and the
+/// selections are see-through and the text is bright enough for every colour under it.
 ImU32 C(std::string_view k, float o = 1.0f)
 {
-	if (k == "Accent" || k == "AccentText") return ui::Fade(IM_COL32(236, 236, 240, 255), o);
-	if (k == "AccentSoft") return ui::Fade(IM_COL32(255, 255, 255, 20), o);
-	if (k == "AccentLine") return ui::Fade(IM_COL32(255, 255, 255, 64), o);
+	struct K { const char* k; ImU32 c; };
+	static const K own[] = {{"Accent", IM_COL32(255, 255, 255, 255)}, {"AccentText", IM_COL32(255, 255, 255, 255)}, {"Strong", IM_COL32(255, 255, 255, 255)},
+	                        {"AccentSoft", IM_COL32(255, 255, 255, 20)}, {"AccentLine", IM_COL32(255, 255, 255, 140)}, {"Ink", IM_COL32(8, 8, 10, 255)},
+	                        {"Line", IM_COL32(255, 255, 255, 46)}, {"Edge", IM_COL32(255, 255, 255, 110)}, {"T5", IM_COL32(255, 255, 255, 60)},
+	                        {"Dim", IM_COL32(198, 198, 206, 255)}, {"Faint", IM_COL32(150, 150, 160, 255)}, {"Panel", IM_COL32(8, 8, 10, 160)}};
+	for (const K& i : own) if (k == i.k) return ui::Fade(i.c, o);
 	return ui::C(k, o);
 }
 using ui::S;
 ImDrawList* g_dl = nullptr;
+/// The spectrum strip of the site: under the open section and over the titles.
+void Spectrum(ImVec2 p, float w)
+{
+	static const ImU32 c[] = {IM_COL32(253, 127, 130, 255), IM_COL32(252, 164, 65, 255), IM_COL32(201, 201, 20, 255), IM_COL32(54, 219, 133, 255), IM_COL32(23, 193, 201, 255), IM_COL32(88, 149, 252, 255), IM_COL32(178, 113, 242, 255), IM_COL32(243, 102, 177, 255)};
+	constexpr int n = (int)std::size(c);
+	const float h = std::max(2.0f, std::round(S(3))), r = h / 2, step = (w - h) / (n - 1);
+	p = ImVec2(std::round(p.x), std::round(p.y));
+	g_dl->AddCircleFilled(ImVec2(p.x + r, p.y + r), r, c[0]);
+	g_dl->AddCircleFilled(ImVec2(p.x + w - r, p.y + r), r, c[n - 1]);
+	for (int i = 0; i + 1 < n; i++) g_dl->AddRectFilledMultiColor(ImVec2(p.x + r + step * i, p.y), ImVec2(p.x + r + step * (i + 1), p.y + h), c[i], c[i + 1], c[i + 1], c[i]);
+}
 InstallGuard::~InstallGuard()
 {
 	SetThreadExecutionState(ES_CONTINUOUS);
@@ -2415,6 +2430,7 @@ float Text(ImVec2 p, ui::Face f, ui::Weight w, float em, ImU32 col, const std::s
 	return TextSize(f, w, em, s, wrap).y;
 }
 #include "field.h"
+#include "light.h"
 
 /// 21.12.2026 owner's mockup: no capitals, no numbers and codes, nothing below 13. The old label texts ("проверок: 7 ·
 /// готово: 7") become a sentence: a capital first letter, commas for the dots.
@@ -2443,7 +2459,7 @@ bool Hit(const char* id, ImVec2 a, ImVec2 b, bool* hovered = nullptr)
 bool Button(const char* id, float right, float top, const std::string& label, bool primary, bool enabled, float* left, const std::string& = "", bool danger = false)
 {
 	float h = S(42), padX = S(22);
-	float w = TextSize(ui::Face::Ui, ui::Weight::Medium, 15, label).x + padX * 2;
+	float w = TextSize(ui::Face::Ui, ui::Weight::Semi, 15, label).x + padX * 2;
 	ImVec2 a(right - w, top), b(right, top + h);
 	*left = a.x;
 	bool hov = false;
@@ -2451,21 +2467,30 @@ bool Button(const char* id, float right, float top, const std::string& label, bo
 	bool click = Hit(id, a, b, &hov);
 	ImGui::EndDisabled();
 	float alpha = enabled ? 1.0f : 0.35f;
-	if (primary)
-		g_dl->AddRectFilled(a, b, ui::Fade(danger ? C("Error") : hov && enabled ? IM_COL32(255, 255, 255, 255) : C("Accent"), alpha), S(4));
+	if (primary && !enabled)   // the chosen channel, or an action that is not ready: a half-clear white plate would look dirty
+	{
+		alpha = 0.7f;
+		g_dl->AddRectFilled(a, b, IM_COL32(255, 255, 255, 46));
+	}
+	else if (primary)
+		g_dl->AddRectFilled(a, b, ui::Fade(danger ? C("Error") : hov && enabled ? IM_COL32(222, 222, 228, 255) : C("Accent"), alpha));
 	else
-		g_dl->AddRect(a, b, ui::Fade(hov && enabled ? C("Strong") : C("Edge"), alpha), S(4));
-	Text(ImVec2(a.x + padX, a.y + (h - Px(ui::Face::Ui, 15)) / 2), ui::Face::Ui, ui::Weight::Medium, 15, ui::Fade(primary ? C("Ink") : C("Strong"), alpha), label);
+	{
+		g_dl->AddRectFilled(a, b, IM_COL32(8, 8, 10, 110));
+		g_dl->AddRect(a, b, ui::Fade(hov && enabled ? C("Strong") : C("Edge"), alpha));
+	}
+	Text(ImVec2(a.x + padX, a.y + (h - Px(ui::Face::Ui, 15)) / 2), ui::Face::Ui, ui::Weight::Semi, 15, ui::Fade(primary && enabled ? C("Ink") : C("Strong"), alpha), label);
 	return click && enabled;
 }
 
+constexpr float kTop = 64;   // DIP, the header of the site
 struct Layout {
 	float W, H, top, foot, btn;   // foot: the line of the bottom bar; btn: the top of its buttons
 	ImVec2 c0, c1;   // the column on the left (texts and lists)
 	ImVec2 d0, d1;   // the widget that flies out on the right
 };
 Layout g_L;
-const ImU32 kT2 = IM_COL32(189, 189, 197, 255), kT3 = IM_COL32(150, 150, 160, 255);
+const ImU32 kT2 = IM_COL32(220, 220, 226, 255), kT3 = IM_COL32(198, 198, 206, 255);
 
 /// Everything drawn since `from` moves, turns, scales around `c` and fades: the cards and the widget fly in as a whole.
 void Fly(int from, ImVec2 c, ImVec2 move, float sx, float sy, float rot, float alpha)
@@ -2499,11 +2524,13 @@ void State(ImVec2 p, const std::string& kind, const std::string& text)
 /// The title and one sentence below it; the buttons of the page stand in the bottom bar (*btnTop).
 float Header(const std::string&, const std::string& title, const std::string& meta, float* btnTop, float extra = 0)
 {
-	float x = g_L.c0.x + S(24), y = g_L.c0.y + S(34), w = g_L.c1.x - x - S(24), em = 42;
-	while (em > 27 && TextSize(ui::Face::Ui, ui::Weight::Semi, em, title).x > w) em -= 1;
+	float x = g_L.c0.x + S(24), y = g_L.c0.y + S(34), w = g_L.c1.x - x - S(24), em = 50;
+	Spectrum(ImVec2(x, y), S(54));
+	y += S(18);
+	while (em > 28 && TextSize(ui::Face::Ui, ui::Weight::Semi, em, title).x > w) em -= 1;
 	Text(ImVec2(x - S(2), y), ui::Face::Ui, ui::Weight::Semi, em, C("Strong"), title);
 	y += Px(ui::Face::Ui, em) + S(6);
-	if (!meta.empty()) y += Text(ImVec2(x, y), ui::Face::Ui, ui::Weight::Normal, 16, kT2, Sent(meta), w);
+	if (!meta.empty()) y += Text(ImVec2(x, y), ui::Face::Ui, ui::Weight::Normal, 17, kT2, Sent(meta), w);
 	*btnTop = g_L.btn;
 	return y + S(22) + extra;
 }
@@ -2531,9 +2558,9 @@ float DetailsTop(bool closable = false, bool full = false)
 	g_flyFull = full, g_flyEndY = 0;
 	if (!full && g_flyH > 0) g_L.d1.y = std::min(g_L.d1.y, g_L.d0.y + g_flyH);
 	g_flyFrom = g_dl->VtxBuffer.Size;
-	for (int i = 4; i > 0; i--) g_dl->AddRectFilled(ImVec2(g_L.d0.x - S(3.0f * i), g_L.d0.y + S(4)), ImVec2(g_L.d1.x + S(3.0f * i), g_L.d1.y + S(4.0f * i)), IM_COL32(0, 0, 0, 40), S(10));
-	g_dl->AddRectFilled(g_L.d0, g_L.d1, IM_COL32(23, 23, 27, 255), S(8));
-	g_dl->AddRect(g_L.d0, g_L.d1, C("Edge"), S(8));
+	for (int i = 4; i > 0; i--) g_dl->AddRectFilled(ImVec2(g_L.d0.x - S(3.0f * i), g_L.d0.y + S(4)), ImVec2(g_L.d1.x + S(3.0f * i), g_L.d1.y + S(4.0f * i)), IM_COL32(0, 0, 0, 26), S(10));
+	g_dl->AddRectFilled(g_L.d0, g_L.d1, IM_COL32(10, 10, 13, 225), S(6));
+	g_dl->AddRect(g_L.d0, g_L.d1, C("Edge"), S(6));
 	if (closable)
 	{
 		ImVec2 a(g_L.d1.x - S(48), g_L.d0.y + S(12)), b(a.x + S(36), a.y + S(36)), m((a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -2596,7 +2623,7 @@ void Toast(const std::string& s, bool warn)
 	if (s.empty()) return;
 	float w = S(430), pad = S(14), th = TextSize(ui::Face::Ui, ui::Weight::Normal, 14, s, w - pad * 2).y;
 	ImVec2 b(g_L.W - S(24), g_L.foot - S(16)), a(b.x - w, b.y - th - pad * 2);
-	g_dl->AddRectFilled(a, b, IM_COL32(23, 23, 27, 255), S(6));
+	g_dl->AddRectFilled(a, b, IM_COL32(10, 10, 13, 235), S(6));
 	g_dl->AddRect(a, b, warn ? C("WarnLine") : C("Edge"), S(6));
 	Text(ImVec2(a.x + pad, a.y + pad), ui::Face::Ui, ui::Weight::Normal, 14, warn ? C("Strong") : kT2, s, w - pad * 2);
 }
@@ -2635,6 +2662,7 @@ void Frame(const Side&, const std::string&, const std::string&, const std::strin
 {
 	float top = g_L.top;
 	chrome::ClearHits();
+	g_dl->AddRectFilled(ImVec2(0, 0), ImVec2(g_L.W, top), IM_COL32(8, 8, 10, 110));
 	chrome::Logo(g_dl, ImVec2(S(18), (top - S(18)) / 2));
 	float x = S(47);
 	Text(ImVec2(x, (top - Px(ui::Face::Ui, 15)) / 2), ui::Face::Ui, ui::Weight::Semi, 15, C("Strong"), "Domain OS Setup");
@@ -2654,17 +2682,17 @@ void Frame(const Side&, const std::string&, const std::string&, const std::strin
 		if (!steps) chrome::AddHit(ImRect(ImVec2(x - S(6), 0), ImVec2(x + w + S(10), top)));
 		Text(ImVec2(x, ty), ui::Face::Ui, ui::Weight::Normal, 15, on || hov ? C("Strong") : steps && i > cur ? C("Faint") : kT2, t);
 		if (!steps && i == 2 && upd) g_dl->AddRectFilled(ImVec2(x + w + S(4), ty + S(2)), ImVec2(x + w + S(10), ty + S(8)), C("Accent"));
-		if (on) g_dl->AddRectFilled(ImVec2(x, top - S(2)), ImVec2(x + w, top), C("Accent"));
+		if (on) Spectrum(ImVec2(x, top - S(3)), w);
 		x += w + S(30);
 	}
 	float bx = g_L.W - S(44);
 	if (!Busy())
 	{
-		chrome::CapButton(g_hwnd, chrome::Cap::Close, ImVec2(bx, 0), "");
+		chrome::CapButton(g_hwnd, chrome::Cap::Close, ImVec2(bx, S((kTop - 52) / 2)), "");
 		chrome::AddHit(ImRect(ImVec2(bx, 0), ImVec2(bx + S(44), top)));
 	}
 	bx -= S(44);
-	chrome::CapButton(g_hwnd, chrome::Cap::Minimize, ImVec2(bx, 0), "");
+	chrome::CapButton(g_hwnd, chrome::Cap::Minimize, ImVec2(bx, S((kTop - 52) / 2)), "");
 	chrome::AddHit(ImRect(ImVec2(bx, 0), ImVec2(bx + S(44), top)));
 	{
 		// Always there, on every page: which Domain OS this is (owner 24.12.2026: an update to a test version ran from the
@@ -2674,12 +2702,13 @@ void Frame(const Side&, const std::string&, const std::string&, const std::strin
 		if (vx > x) Text(ImVec2(vx, (top - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, kT2, v);
 	}
 	if (!bar) return;
+	g_dl->AddRectFilled(ImVec2(0, g_L.foot), ImVec2(g_L.W, g_L.H), IM_COL32(8, 8, 10, 110));
 	HLine(0, g_L.W, g_L.foot);
 	// what Setup installs: the package of the channel when one is to be loaded, else the loaded payload
 	const Offer o = CurrentOffer();
 	const bool in = g_has && !g_installed.empty();   // or what stands on this PC
 	const std::string r = !left.empty() ? left : Fmt("Domain OS %s (%s), Setup %s", in ? g_installed.c_str() : o.version.c_str(), ChannelName(in ? InstalledChannel(CurrentLists()) : o.channel).c_str(), kSetupVer.c_str());
-	Text(ImVec2(S(40), g_L.foot + (g_L.H - g_L.foot - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, left.empty() ? kT3 : kT2, r);
+	Text(ImVec2(S(24), g_L.foot + (g_L.H - g_L.foot - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, left.empty() ? kT3 : kT2, r);
 }
 
 /// A scrolling list in the left column from y to `bottom` (0 = the bottom bar). Rows are drawn by `row(i, a, b)`.
@@ -2702,7 +2731,7 @@ void List(const char* id, float y, int count, float rowH, Fn row, float bottom =
 void RowFrame(ImVec2 a, ImVec2 b, bool sel, bool hov)
 {
 	HLine(a.x + S(24), b.x - S(24), a.y);
-	if (sel || hov) g_dl->AddRectFilled(ImVec2(a.x + S(12), a.y + S(2)), ImVec2(b.x - S(12), b.y - S(1)), sel ? IM_COL32(34, 34, 39, 255) : IM_COL32(20, 20, 24, 255), S(4));
+	if (sel || hov) g_dl->AddRectFilled(ImVec2(a.x + S(12), a.y + S(2)), ImVec2(b.x - S(12), b.y - S(1)), IM_COL32(255, 255, 255, sel ? 38 : 18), S(4));
 }
 void RowText(ImVec2 a, float h, int, const std::string& title, const std::string& desc, bool dim, const std::string& = "", float clipRight = 0)
 {
@@ -3046,10 +3075,10 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 				          "This is a laptop, and \"No sensors, fingerprint, smart cards\" is chosen. Fingerprint and face sign-in, automatic brightness and auto-rotation will stop working. The PIN stays.");
 			}
 	const float noteH = note.empty() ? 0 : TextSize(ui::Face::Ui, ui::Weight::Normal, 14, note, w - pad * 2 - S(24)).y + S(34);
-	const float bottom = cy + noteH + S(20) + S(42) + S(22);
-	for (int i = 5; i > 0; i--) g_dl->AddRectFilled(ImVec2(x - S(3.0f * i), y + S(3)), ImVec2(x + w + S(3.0f * i), bottom + S(5.0f * i)), IM_COL32(0, 0, 0, 40), S(12));
-	g_dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, bottom), IM_COL32(18, 18, 21, 255), S(8));
-	g_dl->AddRect(ImVec2(x, y), ImVec2(x + w, bottom), C("Edge"), S(8));
+	const float bottom = cy + noteH + S(20) + S(14) + S(20);
+	for (int i = 5; i > 0; i--) g_dl->AddRectFilled(ImVec2(x - S(3.0f * i), y + S(3)), ImVec2(x + w + S(3.0f * i), bottom + S(5.0f * i)), IM_COL32(0, 0, 0, 22), S(12));
+	g_dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, bottom), IM_COL32(10, 10, 13, 200), S(6));
+	g_dl->AddRect(ImVec2(x, y), ImVec2(x + w, bottom), C("Edge"), S(6));
 	Text(ImVec2(x + pad - S(1), titleY), ui::Face::Ui, ui::Weight::Semi, 30, C("Strong"), title);
 	if (!sub.empty()) Text(ImVec2(x + pad, subY), ui::Face::Ui, ui::Weight::Normal, 15, kT2, sub, w - pad * 2);
 	for (size_t i = 0; i < tiles.size(); i++)
@@ -3070,8 +3099,8 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 			}
 			if (Hit(Fmt("t%d", q.o).c_str(), q.a, q.b, &hov)) { o.on = !o.on; if (g_deck.info >= 0) g_deck.info = q.o; }
 		}
-		if (o.on) g_dl->AddRectFilled(q.a, q.b, IM_COL32(29, 29, 34, 255), S(6));
-		g_dl->AddRect(q.a, q.b, hov ? C("Strong") : o.on ? IM_COL32(150, 150, 160, 255) : C("Edge"), S(6));
+		if (o.on) g_dl->AddRectFilled(q.a, q.b, IM_COL32(255, 255, 255, 34), S(5));
+		g_dl->AddRect(q.a, q.b, hov ? C("Strong") : o.on ? IM_COL32(255, 255, 255, 170) : C("Edge"), S(5));
 		Tick(ImVec2(q.a.x + S(15), q.a.y + S(14)), k, o.on, hov);
 		const float txx = q.a.x + S(15) + k + S(13), iw = q.b.x - S(46) - txx;
 		float yy = q.a.y + S(12);
@@ -3113,7 +3142,7 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 		bool hov = false;
 		if (live && !os.pkg && Hit(Fmt("s%d", (int)i).c_str(), a, b, &hov)) GoCard((int)i);
 		// between the two lines, never over them (owner 22.12.2026: the shade ran over the separators)
-		if (hov) g_dl->AddRectFilled(ImVec2(a.x - S(8), a.y + S(2)), ImVec2(b.x + S(8), b.y - S(1)), IM_COL32(24, 24, 28, 255), S(3));
+		if (hov) g_dl->AddRectFilled(ImVec2(a.x - S(8), a.y + S(2)), ImVec2(b.x + S(8), b.y - S(1)), IM_COL32(255, 255, 255, 22), S(3));
 		HLine(a.x, b.x, a.y);
 		Text(ImVec2(a.x, a.y + S(8)), ui::Face::Ui, ui::Weight::Normal, 15, kT3, lines[i].first);
 		Text(ImVec2(a.x + S(170), a.y + S(8)), ui::Face::Ui, ui::Weight::Normal, 15, C("Strong"), lines[i].second, w - pad * 2 - S(170));
@@ -3128,7 +3157,7 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 		Text(ImVec2(a.x + S(12), a.y + S(11)), ui::Face::Ui, ui::Weight::Normal, 14, noteWarn ? C("Strong") : kT2, note, w - pad * 2 - S(24));
 	}
 	// the place in the deck: a bar per card, each can be pressed
-	const float by = bottom - S(22) - S(42);
+	const float by = bottom - S(27) - S(21);
 	float bx = x + pad;
 	for (int i = 0; i <= g_deck.Last(); i++)
 	{
@@ -3137,33 +3166,36 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 		g_dl->AddRectFilled(ImVec2(bx, by + S(19.5f)), ImVec2(bx + S(27), by + S(22.5f)), i == n || hov ? C("Accent") : i < n ? kT3 : C("Edge"), S(1.5f));
 		bx += S(32);
 	}
+	(void)first;
+	return bottom - y;
+}
+/// The buttons of card n, in the bottom bar as on every other page.
+void DeckButtons(int n, const OptState& os)
+{
 	float l;
-	if (!live) { ImGui::PushID("old"); ImGui::BeginDisabled(); }
+	const bool sum = n >= g_deck.Last();
 	if (!sum)
 	{
-		if (Button("cnext", x + w - pad, by, Tr("Дальше", "Next"), true, true, &l)) GoCard(n + 1);
-		if (Button("cback", l - S(10), by, Tr("Назад", "Back"), false, true, &l)) { if (n) GoCard(n - 1); else if (g_has) GoCard(g_deck.Last()); else g_page = Page::Checks; }
+		if (Button("cnext", g_L.W - S(24), g_L.btn, Tr("Дальше", "Next"), true, true, &l)) GoCard(n + 1);
+		if (Button("cback", l - S(10), g_L.btn, Tr("Назад", "Back"), false, true, &l)) { if (n) GoCard(n - 1); else if (g_has) GoCard(g_deck.Last()); else g_page = Page::Checks; }
 	}
 	else
 	{
-		if (Button("install", x + w - pad, by, os.label, true, os.go, &l))
+		if (Button("install", g_L.W - S(24), g_L.btn, os.label, true, os.go, &l))
 		{
 			const UpdateInfo f = ToFetch(CurrentLists());
 			if (!f.version.empty()) StartPkg(f, true);   // only that package is downloaded; it is checked, loaded, then installed
 			else StartInstall();
 		}
-		if (os.rebuilt && Button("notnow", l - S(10), by, Tr("Не сейчас", "Not now"), false, true, &l))
+		if (os.rebuilt && Button("notnow", l - S(10), g_L.btn, Tr("Не сейчас", "Not now"), false, true, &l))
 		{
 			SetSetupValue(L"DeclinedBuild", g_buildTo);   // not asked again for this build
 			PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
 		}
-		if (g_has && !(os.rebuilt && !os.changed) && Button("reset", l - S(10), by, Tr("Отменить", "Revert"), false, os.changed > 0, &l)) for (auto& o : g_opts) o.on = o.was;
-		if (os.stop && Button("pc", l - S(10), by, Tr("Проверка ПК", "PC check"), false, true, &l)) g_page = Page::Checks;
-		else if (!g_has && Button("cback", l - S(10), by, Tr("Назад", "Back"), false, !os.pkg, &l)) GoCard(n - 1);
+		if (g_has && !(os.rebuilt && !os.changed) && Button("reset", l - S(10), g_L.btn, Tr("Отменить", "Revert"), false, os.changed > 0, &l)) for (auto& o : g_opts) o.on = o.was;
+		if (os.stop && Button("pc", l - S(10), g_L.btn, Tr("Проверка ПК", "PC check"), false, true, &l)) g_page = Page::Checks;
+		else if (!g_has && Button("cback", l - S(10), g_L.btn, Tr("Назад", "Back"), false, !os.pkg, &l)) GoCard(n - 1);
 	}
-	if (!live) { ImGui::EndDisabled(); ImGui::PopID(); }
-	(void)first;
-	return bottom - y;
 }
 /// Where the changes of card n stand on the strip (pixels): the card flies out of that place.
 float CardHome(int n)
@@ -3181,7 +3213,7 @@ void OptionInfo(float left, float top)
 	static float height = 0;
 	static int of = -1;
 	if (of != g_deck.info) of = g_deck.info, height = height > 0 ? height : g_L.H;
-	g_L.d0 = ImVec2(left, top), g_L.d1 = ImVec2(g_L.W - S(24), std::min(g_L.H - S(24), top + height));
+	g_L.d0 = ImVec2(left, top), g_L.d1 = ImVec2(g_L.W - S(24), std::min(g_L.foot - S(14), top + height));
 	const int from = g_dl->VtxBuffer.Size;
 	const float e = field::Calm() ? 1 : EaseBack((float)((field::Now() - g_deck.infoAt) / 0.42));
 	const bool still = field::Calm() || field::Now() - g_deck.infoAt > 0.42;
@@ -3212,7 +3244,7 @@ void OptionInfo(float left, float top)
 	if (still) g_dl->PopClipRect();
 	const float real = y + g_deck.scroll - g_L.d0.y + S(20);
 	if (std::abs(real - height) > 1) height = real, g_anim = true;
-	const float over = std::max(0.0f, real - (g_L.H - S(24) - g_L.d0.y));
+	const float over = std::max(0.0f, real - (g_L.foot - S(14) - g_L.d0.y));
 	if (over > 0)
 	{
 		if (ImGui::IsMouseHoveringRect(g_L.d0, g_L.d1)) g_deck.scroll -= ImGui::GetIO().MouseWheel * S(60);
@@ -3251,12 +3283,12 @@ void PageOptions()
 	os.go = idle && !os.stop && (!g_has || newer || os.rebuilt || os.changed > 0);
 	if (os.pkg && g_deck.cur != g_deck.Last()) GoCard(g_deck.Last());
 
-	Frame(SetupSide(1), "", "", "", false);
+	Frame(SetupSide(1), "", "");
 	// ---- the strip of the changes
 	SyncField();
 	field::mode = field::Mode::Strip;
 	const float k = ui::Dpi(), low = std::clamp((800 - g_L.H / k) * 0.6f, 0.0f, 58.0f);   // a low screen: a lower strip
-	field::stripX = 24, field::stripW = g_L.W / k - 48, field::stripY = 108, field::stripH = 104 - low;
+	field::stripX = 24, field::stripW = g_L.W / k - 48, field::stripY = kTop + 62, field::stripH = 104 - low;
 	int on = 0;
 	const std::vector<int>* card = g_deck.cur < g_deck.Last() ? &g_deck.cards[g_deck.cur].second : nullptr;
 	for (int i = 0; i < (int)g_ch.size(); i++)
@@ -3266,12 +3298,12 @@ void PageOptions()
 		field::hot[i] = g_deck.info >= 0 ? o == g_deck.info : card ? std::find(card->begin(), card->end(), o) != card->end() : field::on[i];
 	}
 	const std::string n = Changes(on);
-	Text(ImVec2(S(24), S(66)), ui::Face::Ui, ui::Weight::Semi, 23, C("Strong"), n);
-	Text(ImVec2(S(24) + TextSize(ui::Face::Ui, ui::Weight::Semi, 23, n).x + S(16), S(66) + Px(ui::Face::Ui, 23) - Px(ui::Face::Ui, 15) - S(2.5f)), ui::Face::Ui, ui::Weight::Normal, 15, kT2, Fmt(Tr("из %d возможных", "of %d possible"), (int)g_ch.size()));
+	Text(ImVec2(S(24), S(kTop + 20)), ui::Face::Ui, ui::Weight::Semi, 23, C("Strong"), n);
+	Text(ImVec2(S(24) + TextSize(ui::Face::Ui, ui::Weight::Semi, 23, n).x + S(16), S(kTop + 20) + Px(ui::Face::Ui, 23) - Px(ui::Face::Ui, 15) - S(2.5f)), ui::Face::Ui, ui::Weight::Normal, 15, kT2, Fmt(Tr("из %d возможных", "of %d possible"), (int)g_ch.size()));
 	if (g_deck.cur != g_deck.Last())
 	{
 		const std::string s = g_has ? Tr("К списку", "Back to the list") : Tr("Обычный набор уже отмечен, сразу к итогу", "The usual set is ticked, go to the summary");
-		const float w = TextSize(ui::Face::Ui, ui::Weight::Normal, 15, s).x, x = g_L.W - S(24) - w, y = S(70);
+		const float w = TextSize(ui::Face::Ui, ui::Weight::Normal, 15, s).x, x = g_L.W - S(24) - w, y = S(kTop + 24);
 		bool hov = false;
 		if (Hit("skip", ImVec2(x, y - S(6)), ImVec2(x + w, y + S(26)), &hov)) GoCard(g_deck.Last());
 		Text(ImVec2(x, y), ui::Face::Ui, ui::Weight::Normal, 15, hov ? C("Strong") : kT2, s);
@@ -3337,9 +3369,10 @@ void PageOptions()
 		Fly(from, ImVec2(x + w / 2, top + h / 2), ImVec2((c - x - w / 2) * (1 - e), (sb.y - top - h / 2) * (1 - e)), 0.05f + 0.95f * e, 0.12f + 0.88f * e, 0, tIn <= 0 ? 0 : EaseOut(tIn * 3));
 		g_anim = true;
 	}
+	DeckButtons(g_deck.cur, os);
 	if (os.pkg)
 	{
-		const float by = top + h - S(1), pw = (w - S(56)) * (float)std::clamp((double)g_updDone, 0.0, 1.0);
+		const float by = top + h + S(33), pw = (w - S(56)) * (float)std::clamp((double)g_updDone, 0.0, 1.0);
 		g_dl->AddRectFilled(ImVec2(x + S(28), by - S(78)), ImVec2(x + S(28) + w - S(56), by - S(75)), C("T5"), S(2));
 		g_dl->AddRectFilled(ImVec2(x + S(28), by - S(78)), ImVec2(x + S(28) + pw, by - S(75)), C("Accent"), S(2));
 	}
@@ -3928,7 +3961,7 @@ void Draw()
 	ImGuiIO& io = ImGui::GetIO();
 	g_L.W = io.DisplaySize.x;
 	g_L.H = io.DisplaySize.y;
-	g_L.top = std::round(S(46));
+	g_L.top = std::round(S(kTop));
 	g_L.foot = g_L.H - std::round(S(66));
 	g_L.btn = g_L.foot + S(12);
 	g_L.c0 = ImVec2(S(16), g_L.top);
@@ -4028,6 +4061,44 @@ void ReleaseRtv()
 	if (g_rtv) g_rtv->Release();
 	g_rtv = nullptr;
 }
+Light g_light;
+bool g_warp = false;
+UINT g_lightW = 0, g_lightH = 0;
+double g_lightAt = -1;
+/// The light moves only in front of the user: not behind another window, not on battery, not without Windows' animation
+/// effects, never when Windows draws with the processor.
+bool LightLive()
+{
+	if (g_warp || !g_light.Works() || field::Calm() || GetForegroundWindow() != g_hwnd) return false;
+	static double at = -10;
+	static bool ac = true;
+	if (field::Now() - at > 2)
+	{
+		at = field::Now();
+		SYSTEM_POWER_STATUS ps{};
+		ac = !(GetSystemPowerStatus(&ps) && ps.ACLineStatus == 0);
+	}
+	return ac;
+}
+void DrawLight()
+{
+	if (!g_light.Works()) return;
+	const ImVec2 size = ImGui::GetIO().DisplaySize, m = ImGui::GetIO().MousePos;
+	const UINT w = (UINT)std::max(1.0f, size.x), h = (UINT)std::max(1.0f, size.y);
+	const bool live = LightLive(), in = m.x >= 0 && m.y >= 0 && m.x < size.x && m.y < size.y;
+	const double now = field::Now();
+	// by the clock, not by the frames; 60 times a second is enough on any monitor
+	if (!live) g_lightAt = -1;
+	if (live && (g_lightAt < 0 || now - g_lightAt > 0.0145))
+	{
+		g_light.Step(g_lightAt < 0 ? 0.0f : (float)std::min(0.1, now - g_lightAt), in ? m.x / size.x : 0.7f, in ? m.y / size.y : 0.5f, 0.27f, 0);
+		g_light.Paint(g_ctx, w, h);
+		g_lightAt = now, g_lightW = w, g_lightH = h;
+	}
+	else if (w != g_lightW || h != g_lightH) { g_light.Paint(g_ctx, w, h); g_lightW = w, g_lightH = h; }
+	g_light.Draw(g_ctx, g_rtv, w, h);
+	g_ctx->OMSetRenderTargets(1, &g_rtv, nullptr);
+}
 bool CreateDevice()
 {
 	for (D3D_DRIVER_TYPE t : {D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP})
@@ -4046,6 +4117,9 @@ bool CreateDevice()
 			if (SUCCEEDED(D3D11CreateDeviceAndSwapChain(nullptr, t, nullptr, 0, levels, 3, D3D11_SDK_VERSION, &sd, &g_swap, &g_dev, &got, &g_ctx)))
 			{
 				CreateRtv();
+				g_warp = t == D3D_DRIVER_TYPE_WARP;
+				g_lightW = 0;
+				g_light.Init(g_dev);
 				return true;
 			}
 		}
@@ -4099,11 +4173,13 @@ void Render()
 	const float clear[4] = {8 / 255.0f, 8 / 255.0f, 10 / 255.0f, 1.0f};
 	g_ctx->OMSetRenderTargets(1, &g_rtv, nullptr);
 	g_ctx->ClearRenderTargetView(g_rtv, clear);
+	DrawLight();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 	HRESULT hr = g_swap->Present(1, 0);
 	if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
 	{
 		ImGui_ImplDX11_Shutdown();
+		g_light.Free();
 		ReleaseRtv();
 		if (g_swap) g_swap->Release();
 		if (g_ctx) g_ctx->Release();
@@ -4126,7 +4202,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	{
 		POINT pt{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 		ScreenToClient(hwnd, &pt);
-		return chrome::HitTest(hwnd, pt, ui::S(46), IsZoomed(hwnd) != FALSE);
+		return chrome::HitTest(hwnd, pt, ui::S(kTop), IsZoomed(hwnd) != FALSE);
 	}
 	case WM_GETMINMAXINFO:
 	{
@@ -4371,7 +4447,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	if (HMODULE sh = LoadLibraryW(L"shcore.dll"))
 		if (auto f = (GetDpiForMonitorFn)GetProcAddress(sh, "GetDpiForMonitor")) f(mon, 0, &dpiX, &dpiY);
 	float s = dpiX / 96.0f;
-	int w = (int)(1280 * s), h = (int)(800 * s);
+	int w = (int)(1360 * s), h = (int)(860 * s);
 	RECT wa = mi.rcWork;
 	w = std::min<int>(w, wa.right - wa.left);
 	h = std::min<int>(h, wa.bottom - wa.top);
@@ -4413,12 +4489,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 		static ULONGLONG awake = 0;
 		if (got) awake = GetTickCount64() + 300;
 		const bool work = Busy() || g_checking || g_updBusy || g_afterRunning || g_pageRun || g_zipRun || g_keyBusy;
-		const DWORD wait = field::moving || g_anim ? 8 : GetTickCount64() < awake ? 15 : work ? 250 : 1000;
+		const DWORD wait = field::moving || g_anim ? 8 : GetTickCount64() < awake ? 15 : LightLive() ? 16 : work ? 250 : 1000;
 		MsgWaitForMultipleObjects(0, nullptr, FALSE, wait, QS_ALLINPUT);
 	}
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
+	g_light.Free();
 	ReleaseRtv();
 	if (g_swap) g_swap->Release();
 	if (g_ctx) g_ctx->Release();
