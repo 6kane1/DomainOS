@@ -3,16 +3,16 @@ id: update
 title: Update and change options
 section: start
 order: 50
-summary: Updates come through the Update section of Domain OS Setup (signed lists, SHA-256); options change in the Setup section with Apply; after a Windows update Setup offers Install again.
+summary: Updates come through the Update section of Domain OS Setup (signed lists, SHA-256); options change in the Options section with Apply; after a Windows update Setup offers Install again.
 sources: [README.md, setup/src/setup.cpp]
 ---
 ## A newer Domain OS
 
-Start > Domain OS > **Domain OS Setup**, Update section. It reads the signed list of stable builds (ECDSA P-256); with a tester key also the sealed list of test builds. Nothing is installed without a click. The new `DomainOS-Setup.exe` is downloaded, used only when its SHA-256 matches the signed list, and then installs itself **over** the installed version with your options: the original state is kept, and whatever the newer version touches in addition is added to it, so one Undo still returns everything.
+Start > Domain OS > **Domain OS Setup**, Update section. It reads the signed list (ECDSA P-256) of the chosen channel, **Stable** or **Test**. Nothing is installed without a click. A new Domain OS comes as one package: it is used only when its size and SHA-256 match the signed list, and is installed **over** the installed version with your options: the original state is kept, and whatever the newer version touches in addition is added to it, so one Undo still returns everything. Setup itself changes rarely and updates in the same section.
 
-A newer `DomainOS-Setup.exe` downloaded by hand does the same: run it, and its Setup section offers **Update** with the options of this PC.
+A newer `DomainOS-Setup.exe` downloaded by hand does the same: run it, and it offers **Update** with the options of this PC.
 
-**Tester key.** The key is the same setting as Toolbox's (`HKCU\Software\DomainScheduler`, `TesterKey` / `TestBuilds`): a key saved in one works in the other. It can be typed in the Update section; **Test off** keeps the key and offers only stable builds.
+**Tester key.** The key is the same setting as Toolbox's (`HKCU\Software\DomainScheduler`, `TesterKey` / `TestBuilds`): a key saved in one works in the other. It can be typed in the Update section and opens the Test channel, whose list is sealed; **Stable** keeps the key and offers only stable builds. From test back to stable Setup offers the newest stable version even when its number is lower.
 
 Toolbox updates itself from its own signed list.
 
@@ -26,7 +26,7 @@ An update over 2.5.11 or older also removes `Program Files\Domain OS\Tools` and 
 
 ## Change options
 
-Domain OS Setup, Setup section: it shows the current options. Tick or untick, then **Apply** (**Revert** goes back to what is applied). Unticking an option puts back what it changed (removed apps excepted). The options of the last install are recorded in `HKLM\SOFTWARE\Domain OS\Options`.
+Domain OS Setup, Options section: it shows the current options. Tick or untick, then **Apply** (**Revert** goes back to what is applied). Unticking an option puts back what it changed (removed apps excepted). The options of the last install are recorded in `HKLM\SOFTWARE\Domain OS\Options`.
 
 To give Windows Update back its defaults, untick "Hold Windows on 26H2" and "No drivers from Windows Update" and Apply.
 

@@ -14,7 +14,7 @@ Average FPS tells how many frames come out per second on average. It does not te
 
 ## Tools compute it differently
 
-- **Percentile:** take the frame time that only 1% of frames exceed and turn it into FPS (1000 / time in ms). Toolbox and DomainSchedTest do this.
+- **Percentile:** take the frame time that only 1% of frames exceed and turn it into FPS (1000 / time in ms). DomainSchedTest does this.
 - **Mean of the worst:** take every frame in the worst 1% and average them. CapFrameX does this in its "1% Low".
 
 Never compare numbers from different tools: the same recording gives different values. Compare runs of one tool, computed one way.
@@ -24,8 +24,6 @@ Never compare numbers from different tools: the same recording gives different v
 - Change one thing: the one you compare. Same PC, drivers and game settings.
 - The same number of runs for each setup, for example 3 and 3. One number proves nothing: live play is noisy.
 - Look at the ranges. If the ranges of two setups overlap, the difference is noise.
-
-An example from the developer's PC (Dust2 benchmark, CapFrameX, 2 runs each): without Toolbox the 1% low was 271, with a Toolbox 1.16.0 test build 286. The average FPS barely moved: 700 and 715. This is why we look at the 1% and 0.1% low, not at the average.
 
 ## What to measure with
 
