@@ -42,6 +42,7 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 - **Check, hardware:** a monitor on the built-in graphics while a graphics card is present, memory in one channel, a laptop in a power saving mode, a processor slowed down by firmware, drive errors and resets (disk 7 / 11 / 51 / 153, 129, Ntfs 55 / 98 / 140), debugging modes left on, the Diagnostic Policy Service (with it off Windows records no hardware errors), USB and Bluetooth dropouts of 14 days.
 - **Check, graphics card:** hangs without a blue screen are named by the stop code of the live dump (0x141 a part of the card was reset, 0x117 the whole card). The NVIDIA driver's own events are read, among them missing extra power, a card that dropped off the bus, video memory errors and heat.
 - **Check, shutdowns:** each unexpected shutdown says what the PC was doing and is counted once. New: how Windows started last, with a warning when it has not started in full since Domain OS was applied, and failed Fast Startups, resumes and firmware faults of 30 days. All new checks only read.
+- **Undo:** the Start menu pins are written again for up to 5 seconds when Windows holds their file open. Before, Undo reported one failure and had to be run again.
 - **Wallpapers:** 5 new pictures, 3840 x 2160, instead of the 14 earlier ones.
 
 ### 2.5.2 (15.12.2026)
