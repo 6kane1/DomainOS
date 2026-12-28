@@ -75,7 +75,7 @@ def wrap(font, s, size, width):
 def picture(words, text, scenes, alt, w, h, m, line_y, text_xy, text_w, text_size, val_xy, val_size, name_size, moving=True):
     """words: [(text, baseline)] of the wordmark, one size for all of them; scenes: [(name, before, after)]"""
     track = -.055
-    size = min([(w - 2 * m) / (BOLD.width(t, 1, track) - .02) for t, _ in words] + [330])
+    size = min([(w - 2 * m) / (BOLD.width(t, 1, track) - .02) for t, _ in words] + [330 if len(words) == 1 else 255])
     mark = ''.join(BOLD.path(t, m - BOLD.left(t) * size, y, size, track) for t, y in words)
     d = size * .012                                                     # how far the red and the blue copy stand apart
     n, step = len(scenes), 4
