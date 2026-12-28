@@ -16,7 +16,7 @@ Shows and edits the rules of the selected game. A rule finds threads by **thread
 - Preferred core (ideal processor), or Do not set;
 - Which threads: every matching thread, only the first or only the last.
 
-Rules are applied top-down; the first rule that fits a thread wins. A click on a rule's name switches it off and on. While the game runs, each rule shows how many threads it found and how many refused the priority.
+Rules are applied top-down; the first rule that fits a thread wins. The arrows at the left move a rule up and down, a click on its name switches it off and on. While the game runs, each rule shows how many threads it found and how many refused the priority.
 
 Factory rules of CS2: `MainThrd` Highest, `D3D11RenderThread` and `GlobPool` Above normal, threads of `embree3.dll` and `phonon.dll` Lowest, of `video64.dll` Below normal; no preferred core. A game without a factory profile starts with no rules.
 

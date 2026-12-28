@@ -1,7 +1,8 @@
 """Domain OS Discord helper, run by .github/workflows/discord-bot.yml as a short check (~2 minutes) every 10 minutes
 (no server of our own and no bot running around the clock; a "shift" below is one such run).
 
-results forum: a new post with DomainSchedTest results (zip / 7z / summary.txt) gets a reply with a chart: the runs
+results forum (removed on 2026-12-28: with RESULTS empty this pass is off and results.json is not touched, because prune()
+would drop entries whose posts are gone): a new post with DomainSchedTest results (zip / 7z / summary.txt) gets a reply with a chart: the runs
 are grouped by their label (base-1, base-2, S2-1 … → base, S2), every group uses the same number of runs (the first N
 by time, N = the smallest group), bar = average, dot = one run. The numbers go to the site's results page (results.json),
 pushed right after every change.
@@ -21,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 from statistics import mean
 
 GUILD = '1572225088340889802'
-RESULTS = '1572682487543365843'
+RESULTS = ''     # the results forum was removed on 2026-12-28; the numbers already on the site stay as they are
 HELP = '1572233501518991500'
 # the secrets are taken out of the environment at once: no child process (git, the parser) inherits them
 TOKEN = os.environ.pop('DISCORD_TOKEN', '').strip()
@@ -607,11 +608,11 @@ FAQ = [
      '🇬🇧 A set of Windows 11 Pro settings for games, installed by one program, **Domain OS Setup**, in ~10 min: removes ads, bloat and telemetry, sets up power and Game Mode. Windows protection stays, everything can be undone. Plus **Toolbox** — an app that helps the game while you play. https://domainos.dev/\n'
      '🇷🇺 Набор настроек Windows 11 Pro для игр. Ставится одной программой, **Domain OS Setup**, примерно за 10 минут: убирает рекламу, лишние программы и телеметрию, настраивает питание и игровой режим. Защита Windows остаётся, всё откатывается. Плюс **Toolbox** — программа, которая помогает игре, пока вы играете. https://domainos.dev/ru/'),
     (['скача', 'качат', 'качну', 'загруз', 'где взять', 'где найти', 'ссылк', 'линк', 'link', 'download', 'apbx', 'откуда'], '**Where to download** · **Где скачать**',
-     '🇬🇧 One file, `DomainOS-Setup.exe`: <#1572231027588333700> or https://domainos.dev/download.html. Toolbox is installed with it.\n'
-     '🇷🇺 Один файл, `DomainOS-Setup.exe`: <#1572231027588333700> или https://domainos.dev/ru/download.html. Toolbox ставится вместе с ним.'),
+     '🇬🇧 One file, `DomainOS-Setup.exe`: https://domainos.dev/download.html. Toolbox is installed with it.\n'
+     '🇷🇺 Один файл, `DomainOS-Setup.exe`: https://domainos.dev/ru/download.html. Toolbox ставится вместе с ним.'),
     (['установ', 'устанав', 'постав', 'накат', 'install', 'ame', 'визард', 'wizard', 'инструкц', 'гайд', 'guide', 'как начать', 'с чего начать'], '**How to install** · **Как установить**',
-     '🇬🇧 Step-by-step guide from a clean Windows: https://domainos.dev/install.html — short version in <#1572228626425057305>. Setup checks the PC before any change; it needs the internet and, on a laptop, the charger plugged in.\n'
-     '🇷🇺 Пошаговая инструкция с чистой Windows: https://domainos.dev/ru/install.html — коротко в <#1572228626425057305>. Setup проверяет ПК до любых изменений; ему нужен интернет, а на ноутбуке — зарядка.'),
+     '🇬🇧 Step-by-step guide from a clean Windows: https://domainos.dev/install.html. Setup checks the PC before any change; it needs the internet and, on a laptop, the charger plugged in.\n'
+     '🇷🇺 Пошаговая инструкция с чистой Windows: https://domainos.dev/ru/install.html. Setup проверяет ПК до любых изменений; ему нужен интернет, а на ноутбуке — зарядка.'),
     (['25h2', '26h2', '24h2', 'винд', 'windows', 'win10', 'win 10', 'десятк', 'winver', 'какая версия', 'какая систем', 'редакц'], '**Which Windows** · **Какая Windows нужна**',
      '🇬🇧 Windows 11 **Pro**, version **25H2 or 26H2** (Win+R → `winver`). Windows 10 and 24H2 are not supported.\n'
      '🇷🇺 Windows 11 **Pro**, версия **25H2 или 26H2** (Win+R → `winver`). Windows 10 и 24H2 не поддерживаются.'),
@@ -619,8 +620,8 @@ FAQ = [
      '🇬🇧 Windows protection stays as it is: Defender, memory integrity, Secure Boot and TPM are not changed. Domain OS does not touch game files and injects nothing into games: it changes only Windows settings, and every change can be undone. Anti-cheat developers have not officially confirmed compatibility, so the decision is yours.\n'
      '🇷🇺 Защита Windows остаётся как есть: Defender, целостность памяти, Secure Boot и TPM не меняются. Domain OS не трогает файлы игр и ничего в них не внедряет: меняются только настройки Windows, и любое изменение можно откатить. Разработчики античитов официально совместимость не подтверждали, поэтому решение остаётся за вами.'),
     (['toolbox', 'тулбокс', 'тулбох', 'auto', 'авто', 'оптимизация устройств', 'optimize', 'как пользов', 'настро'], '**How to use Toolbox** · **Как пользоваться Toolbox**',
-     '🇬🇧 Open Toolbox and turn on **Game threads** (and, if you want, **System threads**: it asks for your consent first), then start the game. Both can also be switched from the window at the tray icon. Details in <#1572338781812559903>.\n'
-     '🇷🇺 Откройте Toolbox и включите **Потоки игры** (и, если хотите, **Потоки системы**: перед первым включением спросит согласие), затем запустите игру. Оба переключаются и из окна у значка в трее. Подробно в <#1572338781812559903>.'),
+     '🇬🇧 Open Toolbox and turn on **Game threads** (and, if you want, **System threads**: it asks for your consent first), then start the game. Both can also be switched from the window at the tray icon. Details: https://domainos.dev/kb/toolbox/index.html\n'
+     '🇷🇺 Откройте Toolbox и включите **Потоки игры** (и, если хотите, **Потоки системы**: перед первым включением спросит согласие), затем запустите игру. Оба переключаются и из окна у значка в трее. Подробно: https://domainos.dev/ru/kb/toolbox/index.html'),
     (['не видит', 'не находит', 'не подхват', 'не реагир', 'не работает с игр', 'игру не', 'not found', 'не ловит', 'не цепляет'], '**Toolbox does not pick up the game** · **Toolbox не видит игру**',
      '🇬🇧 **Game threads** must be on and the game must be in the list: cs2.exe ships with a factory profile, any other game is added in **Game profile**. Security and anti-cheat processes are never touched.\n'
      '🇷🇺 **Потоки игры** должны быть включены, а игра должна быть в списке: у cs2.exe заводской профиль, любую другую игру добавляют в **Профиле игры**. Процессы защиты и античитов программа не трогает.'),
@@ -634,8 +635,8 @@ FAQ = [
      '🇬🇧 Change them as usual: Settings → Personalization. Lock screen slideshow: Personalization → Lock screen → Slideshow → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.\n'
      '🇷🇺 Меняются как обычно: «Параметры → Персонализация». Слайд-шоу на экране блокировки: Персонализация → Экран блокировки → Слайд-шоу → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.'),
     (['schedtest', 'замер', 'бенчмарк', 'benchmark', 'results', 'график', 'сравни'], '**Benchmarks** · **Замеры**',
-     '🇬🇧 Benchmarks use DomainSchedTest, our benchmark tool; it is provided by the owner during tuning sessions. Post results in <#1572682487543365843> — the bot answers with a chart.\n'
-     '🇷🇺 Замеры делаются DomainSchedTest, нашей программой замеров; её выдаёт владелец проекта на сессиях настройки. Результаты выкладывайте в <#1572682487543365843> — бот ответит графиком.'),
+     '🇬🇧 Benchmarks use DomainSchedTest, our benchmark tool; it is provided by the owner during tuning sessions. Post results in <#1573042573407166484>.\n'
+     '🇷🇺 Замеры делаются DomainSchedTest, нашей программой замеров; её выдаёт владелец проекта на сессиях настройки. Результаты выкладывайте в <#1573042573407166484>.'),
     (['home', 'хоум', 'домашн', 'только pro', 'pro only', 'останов', 'halt', 'не ставится', 'не устанавлив', 'первом шаге'], '**The install stops at the first step** · **Установка остановилась на первом шаге**',
      '🇬🇧 Domain OS installs on **Windows 11 Pro** only. Check Settings → System → About. On Home: switch to Pro with a Pro key (Settings → System → Activation).\n'
      '🇷🇺 Domain OS ставится только на **Windows 11 Pro**. Проверьте «Параметры → Система → О системе». На Home — перейдите на Pro своим ключом («Параметры → Система → Активация»).'),
@@ -1279,7 +1280,7 @@ def main():
     if not TOKEN: sys.exit('DISCORD_TOKEN is not set')
     me = dc('GET', '/users/@me')['id']
     store = load_store()
-    results_ok = store is not None
+    results_ok = store is not None and bool(RESULTS)
     load_state()
     watch = int(sys.argv[sys.argv.index('--watch') + 1]) if '--watch' in sys.argv else 0
     end = time.time() + watch
@@ -1289,7 +1290,7 @@ def main():
         except Exception as e: print('help pass', e)
         if time.time() - last_results >= 300:
             if results_ok: done += results_cycle(me, store)
-            else: print('!!! results.json is broken: the results forum is NOT handled in this shift')
+            elif RESULTS: print('!!! results.json is broken: the results forum is NOT handled in this shift')
             last_results = time.time()
         if time.time() + 12 >= end: break
         time.sleep(12)

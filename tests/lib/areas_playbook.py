@@ -769,7 +769,7 @@ def _C_cleanup_257(R, ctx, allow, d):
         probs.append('Undo-DomainOS.ps1 $ours does not delete the Quick Assist Deprovisioned key')
     if not [i for i in eitems if i.get('kind') == 'appx' and i.get('name') == 'MicrosoftCorporationII.QuickAssist*' and not i.get('option')]:
         probs.append('expected.json: Quick Assist removal not checked')
-    for rm in ('README.md', 'README.ru.md'):
+    for rm in ('docs/REFERENCE.md', 'docs/REFERENCE.ru.md'):
         txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
         if 'Quick Assist' not in txt or 'Store' not in txt[txt.find('Quick Assist'):txt.find('Quick Assist') + 400]:
             probs.append(f'{rm}: Quick Assist and "install it again from the Store" are not described together')
@@ -897,7 +897,7 @@ def _C_cleanup_257(R, ctx, allow, d):
     cb = chk[chk.find('$capGroups'):chk.find("if ($script:Selected.Contains('install-scheduler'))")]
     if "'FAIL'" in cb or 'Invoke-WithTimeout' not in cb:
         probs.append('Check-DomainOS.ps1: the capability check must only WARN and read with a time limit')
-    for rm in ('README.md', 'README.ru.md'):
+    for rm in ('docs/REFERENCE.md', 'docs/REFERENCE.ru.md'):
         txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
         if 'Optional features' not in txt and 'Дополнительные компоненты' not in txt:
             probs.append(f'{rm}: does not say that removed components come back from Settings > Optional features')
@@ -920,12 +920,12 @@ def _C_cleanup_257(R, ctx, allow, d):
         for w in ('Quick Assist', 'Delivery Optimization', 'Edge', 'printer', 'face', 'Fax', 'off by default', 'по умолчанию выключены'):
             if w.lower() not in top.lower():
                 probs.append(f'whats-new.html {pb.conf.version}: does not mention "{w}"')
-    for rm in ('README.md', 'README.ru.md'):
+    for rm in ('docs/REFERENCE.md', 'docs/REFERENCE.ru.md'):
         txt = open(os.path.join(ctx.repo, rm), encoding='utf-8').read()
         for o in CLEAN_OPTIONS:
             if o not in txt:
                 probs.append(f'{rm}: option {o} is not described')
-    R.check(C, '2.5.7: Check WARNs on a [check: warn] start type; version, What\'s new EN/RU and READMEs describe the cleanup', probs)
+    R.check(C, '2.5.7: Check WARNs on a [check: warn] start type; version, What\'s new EN/RU and the reference describe the cleanup', probs)
 
 
 def _C_touched_ever(R, ctx, d, allow, ours, un):
@@ -1113,16 +1113,16 @@ def _C_full_removal(R, ctx):
     if 'Domain Net left over' not in chk:
         probs.append('Check-DomainOS.ps1 does not warn about Domain Net leftovers')
     R.check(C, 'Domain Net is no longer shipped; an install/update and Undo remove an installed one (never failing the install)', probs)
-    # READMEs describe it
+    # the reference describes it (it was a part of the README until 28.12.2026)
     probs = []
-    for f in ('README.md', 'README.ru.md'):
+    for f in ('docs/REFERENCE.md', 'docs/REFERENCE.ru.md'):
         txt = open(os.path.join(ctx.repo, f), encoding='utf-8').read()
         for need in ('Domain OS undo log.txt', CLEANUP_TASK, 'Spotlight'):
             if need not in txt:
                 probs.append(f'{f}: the Undo section does not mention "{need}"')
         if 'RemoveTools' in txt and '-RemoveTools' in txt.split('Undo', 1)[-1] and 'no effect' not in txt and 'ничего не меняет' not in txt:
             probs.append(f'{f}: still tells users to use -RemoveTools')
-    R.check(C, 'README.md / README.ru.md describe the full removal, the desktop log and the lock screen', probs)
+    R.check(C, 'docs/REFERENCE.md / .ru.md describe the full removal, the desktop log and the lock screen', probs)
 
 
 # =================================================================================================================
@@ -1369,7 +1369,7 @@ def area_F(R, ctx):
         # 24.12.2026 (owner): texts that stay (README, roadmap, start pages of the knowledge base) name "Domain OS Setup"
         # without its version and without the playbook's. A new version is news, the changelogs keep the history.
         bad = []
-        for name in ('README.md', 'README.ru.md', 'docs/ROADMAP.md', 'docs/ROADMAP.ru.md',
+        for name in ('README.md', 'README.ru.md', 'docs/REFERENCE.md', 'docs/REFERENCE.ru.md', 'docs/ROADMAP.md', 'docs/ROADMAP.ru.md',
                      *(f'docs/kb/{l}/start/{p}.md' for l in ('en', 'ru') for p in ('install', 'what-is-domain-os', 'update', 'undo'))):
             f = os.path.join(ctx.pb.root, '..', name)
             if not os.path.exists(f): continue

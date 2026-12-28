@@ -1,13 +1,12 @@
 name: Discord bot (help commands, results charts)
 # Short checks, not a bot that runs around the clock: every 10 minutes (cron) one run of about 2 minutes looks at the
-# help discussions (! commands, first answers, calling the author) and the results forum (charts), pushes the numbers
+# help discussions (! commands, first answers, calling the author) and pushes the result numbers
 # to the branch results-data (one commit, no history) and, when they changed, starts pages.yml to publish them. 
 # Answers can therefore take up to ~10 minutes.
 # The run is started from outside: a job on cron-job.org calls the workflow_dispatch API every 10 minutes with a
 # fine-grained token that can only start Actions runs in this repository (GitHub's own cron below fires rarely for
 # this repository and stays only as a second way in). The concurrency group makes runs wait for each other, so two
 # never overlap and at most one waits. If the bot stops answering: check the cron-job.org job and the token's expiry.
-# Each run also refreshes the status card (discord-status.yml) when it is older than 25 minutes.
 # To stop the bot: disable the workflow. A run by hand: Actions → this workflow → Run workflow.
 on:
   schedule:
@@ -23,7 +22,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write   # push results/ to results-data (only the git commands get the token, see bot.py)
-      actions: write    # start pages.yml when the results changed, and the status card when it is stale
+      actions: write    # start pages.yml when the results changed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,17 +69,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main -R "$GITHUB_REPOSITORY"
-      - name: Refresh the status card when it is older than 25 minutes
-        # GitHub's own cron for discord-status.yml fires rarely, so the bot's runs (every 5-10 minutes) start it.
-        if: ${{ !cancelled() }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          last=$(gh run list -w discord-status.yml -L 1 --json createdAt -q '.[0].createdAt' -R "$GITHUB_REPOSITORY" || true)
-          age=$(( $(date +%s) - $(date -d "${last:-1970-01-01T00:00:00Z}" +%s) ))
-          if [ "$age" -gt 1500 ]; then
-            echo "The status card is ${age} s old: refreshing it."
-            gh workflow run discord-status.yml --ref main -R "$GITHUB_REPOSITORY"
-          else
-            echo "The status card is ${age} s old: fresh enough."
-          fi

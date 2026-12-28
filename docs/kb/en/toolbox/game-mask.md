@@ -13,8 +13,8 @@ A soft limit: the game process gets a default CPU set, so Windows schedules its 
 
 - Base to start from: All cores, One thread per core, Without core 0, Without cores with interrupts (cores where a device's interrupts are pinned). Single cores are toggled in the grid.
 - Checks shown: the game keeps at least one thread, and Windows keeps at least two threads for itself.
-- Set when the game starts and every 2 seconds, put back when the game closes. Acts only while [Game threads](kb:toolbox/game-threads) is on; otherwise the tool says "Waits for Game threads".
-- An Easy Anti-Cheat game or VALORANT allowed with its switch in [Game profile](kb:toolbox/game-profile) gets only this tool and [Process affinity](kb:toolbox/process-affinity) while its profile is not edited: no thread rules and no process values.
+- Set when the game starts and again every 2 seconds in the first two minutes, then every 10 seconds; put back when the game closes. Acts only while [Game threads](kb:toolbox/game-threads) is on; otherwise the tool says "Waits for Game threads".
+- An Easy Anti-Cheat game or VALORANT allowed with its switch in [Game profile](kb:toolbox/game-profile) gets only this tool and [Process affinity](kb:toolbox/process-affinity) while its profile is not edited: no thread rules and no process values, and at most once a minute.
 
 ## What it writes
 

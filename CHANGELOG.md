@@ -2,7 +2,7 @@
 
 **English** | [Русский](CHANGELOG.ru.md)
 
-What the [README](README.md) describes is the current behaviour. This file keeps what earlier versions did and when it changed. Newest first; a fact about a range of versions is listed under the newest version of the range or under the version that changed it. Version numbers are the ones the README named; test builds went into the next stable release. The full notes of each release are on the website ("What's new").
+What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is the current behaviour. This file keeps what earlier versions did and when it changed. Newest first; a fact about a range of versions is listed under the newest version of the range or under the version that changed it. Version numbers are the ones the README named; test builds went into the next stable release. The full notes of each release are on the website ("What's new").
 
 ## Domain OS Setup
 

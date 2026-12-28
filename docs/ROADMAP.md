@@ -27,11 +27,11 @@ Test builds go to invited testers only, not to the public releases.
 
 ## Planned
 
-- **Screenshots of Domain OS Setup** in the README and on the website.
+- **Screenshots of Domain OS Setup** on the website.
 
 ## How to influence it
 
 A measured, repeatable result moves an item more than a request: use the
 [Measurement](https://github.com/6kane1/DomainOS/issues/new?template=measurement.yml) form. Ideas:
 [Idea](https://github.com/6kane1/DomainOS/issues/new?template=idea.yml). What was looked at and left out is listed in
-the README ("Considered and left out").
+the [reference](REFERENCE.md#considered-and-left-out).

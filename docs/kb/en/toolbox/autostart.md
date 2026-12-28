@@ -29,4 +29,4 @@ Entries of Windows, security software, anti-cheats and of Toolbox itself are sho
 
 ## When you do not need it
 
-When nothing unwanted starts at logon. Task Manager's Startup apps page does the same switch.
+When nothing unwanted starts at logon. Task Manager's Startup apps page has the same switch.

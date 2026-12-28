@@ -23,4 +23,4 @@ Choose the previous plan on the same page (or in Windows power settings). Factor
 
 ## When you do not need it
 
-When Balanced is active, which is the recommended plan for current processors.
+When Balanced or the Domain OS plan (Balanced without USB and PCIe power saving) is active: both suit current processors.

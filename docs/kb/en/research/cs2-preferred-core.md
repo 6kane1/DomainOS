@@ -14,7 +14,7 @@ Toolbox thread rules can give a thread a preferred core. This is the ideal proce
 
 - Date: 15.12.2026, 04:28 to 04:42.
 - PC: Ryzen 7 7800X3D (8 cores, 16 logical CPUs, one L3), RTX 5060, Windows 11 build 26300.10253, Domain OS 2.5.1. CS2 with 2x MSAA.
-- 15 SchedTest 2.0.1 runs, 3 per variant, all in one deathmatch match (one cs2 process), so every variant ran in the same game launch.
+- 15 DomainSchedTest 2.0.1 runs, 3 per variant, all in one deathmatch match (one cs2 process), so every variant ran in the same game launch.
 - Five variants:
 
 1. None: no preferred core.
@@ -58,6 +58,5 @@ Thread waits for a core:
 ## Limits
 
 - One PC, one match, 3 runs per variant. Only the results for CPU 0 and for the worker hints are clear; the other differences are small.
-- Frame peaks of 12 to 20 ms appeared in all variants alike. They look like own death and respawn in deathmatch, see [Visible CS2 hitches in deathmatch](kb:research/cs2-death-respawn-hitches).
-- Earlier the same day one run on the CS2 benchmark map with main 2 and render 4 gave 850 average FPS and 350 P1, against 789 and 330 from an older run. The date of the older run is unknown, and the Windows build and playbook version changed in between, so this is not a comparison.
+- Frame peaks of 12 to 20 ms appeared in all variants alike. They look like own death and respawn in deathmatch.
 - On a CPU with two L3 dies or with P and E cores the result can differ; not measured.

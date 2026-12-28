@@ -11,7 +11,7 @@
 #               from .github/actions/native-toolchain.
 #   H           the Discord bot (.github/discord-bot/bot.py), imported with the network blocked.
 #   J           the website: a checkout of branch gh-pages + cryptography (feed signatures).
-#   L           the workflows in .github/workflows + Pillow for the status card.
+#   L           the workflows in .github/workflows.
 # windows     real Windows PowerShell 5.1 (powershell.exe, what AME Wizard runs the playbook with): every playbook
 #             script parsed by its parser (tests/ci/Parse-PS51.ps1), the Pester suite under 5.1 and under pwsh, and
 #             cargo test of the native Toolbox on Windows (the same tests, built for the Windows host).

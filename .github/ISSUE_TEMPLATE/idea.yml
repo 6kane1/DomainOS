@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Domain OS keeps only changes with a measured, repeatable effect and nothing that weakens security or anti-cheat support. "Considered and left out" in the README lists what was already looked at.
+        Domain OS keeps only changes with a measured, repeatable effect and nothing that weakens security. "Considered and left out" in docs/REFERENCE.md lists what was already looked at.
   - type: textarea
     id: idea
     attributes:

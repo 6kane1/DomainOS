@@ -1,21 +1,21 @@
 # Architecture · Архитектура
 
 How Domain OS is put together, for a second maintainer or a reviewer. The threat model is in
-[THREATMODEL.md](THREATMODEL.md); test results in [TEST-RESULTS.md](TEST-RESULTS.md).
+[THREATMODEL.md](THREATMODEL.md); the tests in [tests/README.md](tests/README.md).
 
 ```
             ┌───────────── GitHub (6kane1/DomainOS) ──────────────┐
- source ──► │ main: playbook/, toolbox/, tests/, tools/, workflows │──► Releases: .apbx + Toolbox .exe (attested)
+ source ──► │ main: playbook/, toolbox/, tests/, tools/, workflows │──► Releases: DomainOS-Setup.exe + Toolbox .exe (attested)
             │ gh-pages: website + update/ (signed feeds)           │──► https://domainos.dev/
             └──────────────────────────────────────────────────────┘
-                         │ AME Wizard installs the .apbx                ▲ Toolbox checks the signed feed daily
+                         │ Domain OS Setup installs the playbook        ▲ Setup and Toolbox read the signed feeds
                          ▼                                              │
    Windows PC ── playbook scripts (as TrustedInstaller/admin) ── %ProgramData%\Domain OS (state for Undo)
              └── Domain OS Toolbox (admin, tray) ── %ProgramData%\Domain OS Toolbox (settings, backups)
 ```
 
 ## 1. Playbook (`playbook/`)
-An AME Wizard playbook: `playbook.conf` (options, supported builds) and `Configuration/Tasks/*.yml` (every registry
+The playbook is carried by Domain OS Setup and run by `Run-Setup.ps1` (see [setup/README.md](setup/README.md)): `playbook.conf` (options, supported builds) and `Configuration/Tasks/*.yml` (every registry
 value, service, scheduled task and app the playbook changes). Scripts in `Executables/`:
 
 | Script | Role |
@@ -81,6 +81,6 @@ DomainSchedTest (ETW ready-thread waits + frames, `--runs`, `--etl`), DomainFram
 DomainAnalyzer (full Windows report). They only read; nothing is changed.
 
 ---
-Русский кратко: плейбук (AME Wizard) сохраняет исходное состояние до первого изменения и всё возвращает через Undo по
+Русский кратко: плейбук ставит Domain OS Setup; он сохраняет исходное состояние до первого изменения и всё возвращает через Undo по
 разрешённому списку; Toolbox (с 1.17.0 нативный: ядро на Rust, окно на C++ / Dear ImGui) ведёт игру и фон без жёсткой привязки потоков и всё откатывает; обновления — только
 подписанные фиды с проверкой SHA-256; сборки — на GitHub с аттестацией; `main` защищён (только PR с зелёными тестами).

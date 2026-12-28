@@ -12,7 +12,7 @@ sources: [https://domainos.dev/measure.html, DomainSchedTest/kit/README.txt, htt
 - The same number of runs for each variant, for example 3 and 3 (5 and 5 is better). Compare the means and the ranges: when the ranges overlap, the difference is noise.
 - The same scene every time, for example a deathmatch with bots on one map. Live play is noisy, so look at the ranges, not at one number.
 - Alternate the variants when you can (A, B, A, B) so that time and heat do not favour one of them.
-- In deathmatch, count your deaths: each death and respawn adds a pair of long frames, and a few deaths in a short run move the 0.1% low more than most settings. See [Visible CS2 hitches in deathmatch](kb:research/cs2-death-respawn-hitches).
+- In deathmatch, count your deaths: each death and respawn adds a pair of long frames, and a few deaths in a short run move the 0.1% low more than most settings.
 - Idle measurements: 10 to 15 minutes after boot, everything closed, do not touch the PC.
 - Compare numbers of one tool only. Tools compute 1% low differently, see [1% low and 0.1% low FPS](kb:guides/1-percent-low).
 
@@ -30,7 +30,7 @@ DomainSchedTest is provided by the owner during tuning sessions; there is no pub
 
 ## The commands
 
-In an administrator terminal, in the SchedTest folder. Go to the same place in the game every time, paste the line and switch back to the game at once; the recording starts after 10 s and runs 35 s:
+In an administrator terminal, in the folder the kit was unpacked to (`C:\SchedTest`). Go to the same place in the game every time, paste the line and switch back to the game at once; the recording starts after 10 s and runs 35 s:
 
 ```
 Start-Sleep 10; wpr -start .\DomainOS-Scheduler-Frames.wprp -filemode; Start-Sleep 35; wpr -stop .\base1.etl
@@ -46,11 +46,11 @@ The first 5 seconds of the recording are not counted. Repeat for `base2.etl` and
 
 If WPR says a recording is already running: `wpr -cancel` (it stops any other WPR recording too).
 
-The recorder window `DomainSchedRec.exe` in the same kit does the same with a hotkey (Ctrl + Alt + F10 by default): choose the mode "WPR + SchedTest" so the `.etl` file is kept.
+The recorder window `DomainSchedRec.exe` in the same kit does the same with a hotkey (Ctrl + Alt + F10 by default): choose the mode "WPR + .etl" so the `.etl` file is kept.
 
 ## Smoothness while alive (CS2)
 
-SchedTest can count only the frames while you are alive, using the game's own Game State Integration:
+DomainSchedTest can count only the frames while you are alive, using the game's own Game State Integration:
 
 ```
 .\DomainSchedTest.exe --gsi-config
