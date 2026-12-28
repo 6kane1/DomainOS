@@ -430,9 +430,9 @@
   "ru": "Подсказки и реклама в Пуске, Параметрах, на экране блокировки и в уведомлениях выключены."
  },
  {
-  "src": "SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build or another tweak switched it off, it is set back to automatic here.",
-  "en": "SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build or another tweak switched it off, it is set back to automatic here.",
-  "ru": "SysMain остаётся включённой в любом случае: на ней держатся сжатие памяти и предварительная выборка. Если её выключила ранняя тестовая сборка или другой твик, здесь она снова ставится на автоматический запуск."
+  "src": "SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build or another tweak switched it off, it is set back to automatic here and, since 2.6.1, started at once.",
+  "en": "SysMain stays on in every case: it keeps memory compression and prefetch working. If an earlier test build or another tweak switched it off, it is set back to automatic here and, since 2.6.1, started at once.",
+  "ru": "SysMain остаётся включённой в любом случае: на ней держатся сжатие памяти и предварительная выборка. Если её выключила ранняя тестовая сборка или другой твик, здесь она снова ставится на автоматический запуск и с 2.6.1 сразу запускается."
  },
  {
   "src": "Taskbar. With \"Clean taskbar\" (on by default) only the Start button stays: no search, Task view or Chat button, and every pinned program is unpinned (Set-Taskbar.ps1 in software.yml). Without it, search becomes an icon.",

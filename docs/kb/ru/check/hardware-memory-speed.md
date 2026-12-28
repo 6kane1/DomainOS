@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1160
 summary: "Настроенная скорость памяти (Win32_PhysicalMemory) больше чем на 100 MT/s ниже номинала комплекта, взятого из скорости модуля или его партномера."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1543"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1555"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1543. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1555. Страница создана скриптом `tools/gen-kb.py`.

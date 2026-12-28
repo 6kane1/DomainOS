@@ -3,7 +3,7 @@ id: "toolbox-2-2-0"
 title: "Toolbox 2.2.0 (28.12.2026)"
 section: "versions"
 area: "toolbox"
-order: 230
+order: 240
 summary: "New look, the one of domainos.dev: the list of tools at the left, the open tool at the right, the sections as tabs in the header."
 sources: ["CHANGELOG.md"]
 generated: true

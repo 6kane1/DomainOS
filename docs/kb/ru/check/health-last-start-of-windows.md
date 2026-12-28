@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 940
 summary: "Событие Kernel-Boot 27 показывает, как запустилась Windows: полностью, с быстрым запуском или из гибернации."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1185"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1197"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1185. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1197. Страница создана скриптом `tools/gen-kb.py`.

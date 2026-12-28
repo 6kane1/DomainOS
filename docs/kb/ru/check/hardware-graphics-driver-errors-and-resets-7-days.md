@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1090
 summary: "В журнале System за последние 7 дней есть события драйвера видеокарты: Display 4101 (Windows сбросила драйвер) или собственные события драйвера NVIDIA, AMD или Intel."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1445"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1457"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1445. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1457. Страница создана скриптом `tools/gen-kb.py`.

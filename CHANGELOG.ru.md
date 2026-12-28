@@ -39,6 +39,10 @@
 
 ## Плейбук
 
+### 2.6.1 (28.12.2026)
+- **SysMain запускается уже во время установки.** Раньше ей только возвращался автоматический запуск, и на ПК, где её отключил другой твик, она стояла до перезагрузки. Если запустить её не удалось, установка продолжается, а причина записана в `setup.log`.
+- **«Проверка» называет причину, если SysMain не работает:** отключена служба, от которой она зависит (`FileInfo`, с командой для возврата), изменён тип запуска или стоит «Автоматически», но её что-то останавливает.
+
 ### 2.6.0 (28.12.2026)
 - **ИИ и Copilot убраны, всегда:** приложения Copilot, Microsoft 365 Copilot (`Microsoft.MicrosoftOfficeHub`) и AI Hub удаляются при любых опциях (раньше только с «Убрать предустановленные приложения»). Политики: `AllowRecallEnablement` = 0, `LetAppsAccessSystemAIModels` = 2, Paint (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`), Блокнот (`DisableAIFeatures`), `TurnOffWindowsCopilot`, `ShowCopilotButton` = 0; Edge: `NewTabPageBingChatEnabled`, `BuiltInAIAPIsEnabled`, `EdgeHistoryAISearchEnabled`, `AIGenThemesEnabled` = 0, `GenAILocalFoundationalModelSettings` = 1.
 - **Реклама отключена всегда:** значения ContentDeliveryManager больше не зависят от опции «Убрать предустановленные приложения»; `SoftLandingEnabled` и `SubscribedContent-338388Enabled` (выпали в 2.3.0) вернулись, `SubscribedContent-338387Enabled` новое. Ещё уведомления «Рекомендуемое» и «SmartOptOut», `DisableAccountNotifications`, `AdvertisingInfo\DisabledByGroupPolicy`, `DisableThirdPartySuggestions`, `DisableTailoredExperiencesWithDiagnosticData`, `DisableWidgetsOnLockScreen`; восемь политик Edge (лента новостей, плитки, Rewards, просьбы стать браузером и просмотрщиком PDF по умолчанию, Acrobat, Insider, отзывы).

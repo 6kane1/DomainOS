@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1200
 summary: "Проверяется только при наличии батареи."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1668"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1680"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1668. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1680. Страница создана скриптом `tools/gen-kb.py`.

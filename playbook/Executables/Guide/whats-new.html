@@ -51,6 +51,17 @@ a{color:var(--acc)}
 </div>
 <script>
 const NOTES = [
+  { v: "2.6.1", date: "2026-12-28",
+    groups: [
+      { en: "SysMain", ru: "SysMain", items: [
+        { en: "A switched-off SysMain is started during the install, before it only came back after the restart. Check says why it does not run: a service it needs (FileInfo) is off, or something stops it.",
+          ru: "Выключенная SysMain запускается уже во время установки, раньше она возвращалась только после перезагрузки. «Проверка» называет причину, если она не работает: отключена нужная ей служба (FileInfo) или её что-то останавливает." },
+      ] },
+      { en: "Domain OS Setup", ru: "Domain OS Setup", items: [
+        { en: "Install again: an install with errors or one that was cut off is repeated with one button and the same options.",
+          ru: "«Установить снова»: установка с ошибками или прерванная повторяется одной кнопкой с теми же опциями." },
+      ] },
+    ] },
   { v: "2.6.0", date: "2026-12-28",
     groups: [
       { en: "AI and Copilot", ru: "ИИ и Copilot", items: [

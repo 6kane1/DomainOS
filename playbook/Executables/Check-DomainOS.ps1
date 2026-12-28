@@ -864,7 +864,19 @@ function Test-TweakLeftovers {
     # memory
     $svc = Get-Service SysMain -ErrorAction SilentlyContinue
     if (-not $svc) { Add-Result 'WARN' $area 'SysMain service' 'Automatic, running' 'not installed' }
-    elseif ($svc.StartType -ne 'Automatic' -or $svc.Status -ne 'Running') { Add-Result 'WARN' $area 'SysMain service' 'Automatic, running' "$($svc.StartType), $($svc.Status)" '' 'Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Put back: services.msc > SysMain > Startup type Automatic > Start.' }
+    elseif ($svc.StartType -ne 'Automatic' -or $svc.Status -ne 'Running') {
+        # Automatic but stopped: a service it depends on (FileInfo) is off, it has not been started since it was put back, or something stops it
+        $needs = @($svc.ServicesDependedOn | Where-Object { $_ -and $_.Status -ne 'Running' })
+        $txt = "$($svc.StartType), $($svc.Status)"; $adv = 'Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. '
+        if ($needs.Count -gt 0) {
+            $txt += '; it needs ' + (($needs | ForEach-Object { "$($_.Name) ($($_.StartType), $($_.Status))" }) -join ', ')
+            $adv += 'It cannot start without the service named here: another tweak switched that one off. '
+            if (@($needs | Where-Object { $_.Name -eq 'FileInfo' }).Count -gt 0) { $adv += 'Put back (as administrator): sc.exe config FileInfo start= boot, then restart.' } else { $adv += 'Put it back to its Windows start type, then restart.' }
+        }
+        elseif ($svc.StartType -ne 'Automatic') { $adv += 'Put back: services.msc > SysMain > Startup type Automatic > Start.' }
+        else { $adv += 'It is set to Automatic but does not run: restart the PC and check again. If it still does not run, another program stops it or it fails: Event Viewer > System, source Service Control Manager, names the error.' }
+        Add-Result 'WARN' $area 'SysMain service' 'Automatic, running' $txt '' $adv
+    }
     else { Add-Result 'PASS' $area 'SysMain service' 'Automatic, running' 'Automatic, running' }
     try { $mc = (Get-MMAgent -ErrorAction Stop).MemoryCompression
           if ($mc) { Add-Result 'PASS' $area 'Memory compression' 'on' 'on' } else { Add-Result 'WARN' $area 'Memory compression' 'on' 'off' '' 'Compressed pages are far cheaper than the page file on disk. Put back (PowerShell as administrator): Enable-MMAgent -MemoryCompression, then restart' } } catch { }

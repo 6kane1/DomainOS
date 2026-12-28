@@ -3,7 +3,7 @@ id: "toolbox-2-2-0"
 title: "Toolbox 2.2.0 (28.12.2026)"
 section: "versions"
 area: "toolbox"
-order: 230
+order: 240
 summary: "Новый вид, как у domainos.dev: слева список инструментов, справа открытый инструмент, разделы стали вкладками в шапке."
 sources: ["CHANGELOG.ru.md"]
 generated: true

@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 950
 summary: "В журнале System за последние 30 дней есть неудачное пробуждение из гибернации (Kernel-Boot 16), неудачный быстрый запуск (Kernel-Boot 29 или Kernel-Power 41 во время него), сброс аппаратным сторожем (Kernel-Power 142..."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1196"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1208"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1196. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1208. Страница создана скриптом `tools/gen-kb.py`.

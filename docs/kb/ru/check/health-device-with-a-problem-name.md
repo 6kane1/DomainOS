@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 810
 summary: "Диспетчер устройств сообщает код ошибки для названного устройства (код в поле found)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1084"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1096"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1084. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1096. Страница создана скриптом `tools/gen-kb.py`.

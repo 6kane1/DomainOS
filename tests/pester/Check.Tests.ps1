@@ -416,4 +416,18 @@ Describe 'Check Domain OS' {
         Set-DosRegValue 'HKCU\Software\Microsoft\Windows\CurrentVersion\SearchSettings' 'IsWebSuggestionsEnabled' 'DWord' 0
         (Find (Invoke-Check { Test-Notes }) 'Web results in Start search').Actual | Should -Match 'IsWebSuggestionsEnabled = 0'
     }
+
+    It 'SysMain that does not run: the reason is named (FileInfo off, start type, or something stops it)' {
+        function script:Use-SysMain($Status, $Type, $Needs) {
+            $script:fakeSvc = [pscustomobject]@{ Name = 'SysMain'; Status = $Status; StartType = $Type; ServicesDependedOn = @($Needs) }
+            return Find (Invoke-Check { function Get-Service { [CmdletBinding()] param([string]$Name) if ($Name -eq 'SysMain') { $script:fakeSvc } }; Test-TweakLeftovers }) 'SysMain service'
+        }
+        $ok = [pscustomobject]@{ Name = 'FileInfo'; Status = 'Running'; StartType = 'Boot' }; $off = [pscustomobject]@{ Name = 'FileInfo'; Status = 'Stopped'; StartType = 'Disabled' }
+        (Use-SysMain 'Running' 'Automatic' $ok).Status | Should -Be 'PASS'
+        $x = Use-SysMain 'Stopped' 'Automatic' $off
+        $x.Status | Should -Be 'WARN'; $x.Actual | Should -Match 'FileInfo \(Disabled, Stopped\)'; $x.Advice | Should -Match 'sc\.exe config FileInfo start= boot'
+        $x = Use-SysMain 'Stopped' 'Automatic' $ok
+        $x.Status | Should -Be 'WARN'; $x.Advice | Should -Match 'restart the PC' ; $x.Advice | Should -Not -Match 'FileInfo'
+        (Use-SysMain 'Stopped' 'Disabled' $ok).Advice | Should -Match 'Startup type Automatic'
+    }
 }

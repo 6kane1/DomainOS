@@ -319,9 +319,12 @@ def run():
     DO = r'SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'; check(reg(DO, 'DODownloadMode') == '0', 'the setting is there')
     with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, DO, 0, winreg.KEY_SET_VALUE) as k: winreg.DeleteValue(k, 'DODownloadMode')
     before = open(os.path.join(DATA, 'Undo', 'state.original.json'), 'rb').read()
+    sysmain = lambda: subprocess.run(['sc', 'query', 'SysMain'], capture_output=True, text=True).stdout
+    ran = 'RUNNING' in sysmain(); log(f'      SysMain runs here: {ran}')
+    if ran: subprocess.run(['sc', 'config', 'SysMain', 'start=', 'disabled'], capture_output=True); subprocess.run(['net', 'stop', 'SysMain'], capture_output=True); check('RUNNING' not in sysmain(), 'SysMain is switched off like another tweak does it')
     S.click('run'); S.idle(8 * 60); S.wait(lambda s: S.on(s, 'reinstall'), 10, 'the lost setting is found and "Install again" is offered'); shot('check-again')
     S.click('reinstall'); S.wait(lambda s: s['tab'] == 0 and s['page'] == 1 and S.on(s, 'install'), 10, 'it leads to the summary'); time.sleep(0.8); S.click('install'); follow_install(BASE, STAB)
-    check(reg(DO, 'DODownloadMode') == '0', 'the setting is back'); check(open(os.path.join(DATA, 'Undo', 'state.original.json'), 'rb').read() == before, 'the saved original state is the same'); later_and_reopen(BASE, STAB)
+    check(reg(DO, 'DODownloadMode') == '0', 'the setting is back'); check(not ran or 'RUNNING' in sysmain(), 'SysMain runs again without a restart', sysmain()); check(open(os.path.join(DATA, 'Undo', 'state.original.json'), 'rb').read() == before, 'the saved original state is the same'); later_and_reopen(BASE, STAB)
 
     step('6 Setup updates itself', (BASE, STAB)); feed('stable-setup', 'test'); tab('update'); S.idle()
     if S.on(S.read(), 'ask'): S.click('ask'); S.idle()

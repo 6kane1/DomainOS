@@ -5,7 +5,7 @@ section: "check"
 area: "hardware-and-stability"
 order: 1010
 summary: "Прочитать события дисков из журнала System не удалось (ошибка в найденном тексте)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1312"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1324"]
 generated: true
 ---
 
@@ -23,4 +23,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1312. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1324. Страница создана скриптом `tools/gen-kb.py`.

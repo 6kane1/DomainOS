@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os"
 order: 1220
 summary: "Большая часть проверки читает то, что обычной учётной записи недоступно: ключи HKLM, настройки служб, права папки данных, задачи планировщика, журналы событий."
-sources: ["playbook/Executables/Check-DomainOS.ps1:1720"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1732"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 1720. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1732. Страница создана скриптом `tools/gen-kb.py`.
