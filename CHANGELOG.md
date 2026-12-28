@@ -6,7 +6,7 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 
 ## Domain OS Setup
 
-### 2.1.1 (28.12.2026, test)
+### 2.1.1 (28.12.2026)
 - **Install again.** With the same version on the PC and no option changed, the button of the Options tab was grey: an install with failed steps could only be repeated with `--silent`. It now says **Install again** and runs the whole install once more with the same options. The state from before Domain OS stays saved.
 - **An install that was cut off** is named as such ("The install did not finish") and is repeated with the same button.
 - **The page "Stopped"** has **Install again**: the PC check runs first, then the install. Not shown for a Windows edition that is not supported.

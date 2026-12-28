@@ -1,6 +1,6 @@
 ---
 id: "setup-2-1-1"
-title: "Domain OS Setup (28.12.2026, тест)"
+title: "Domain OS Setup (28.12.2026)"
 section: "versions"
 area: "setup"
 order: 10
