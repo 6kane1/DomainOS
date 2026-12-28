@@ -15,7 +15,7 @@ Where should the GPU, USB, audio and network interrupts sit, and does the layout
 - 13.12.2026. PC: Ryzen 7 7800X3D (16 logical CPUs, one L3), RTX 5060, Windows 11 26H2, CS2 deathmatch.
 - Starting layout: GPU and USB controller interrupts on CPU 14, Toolbox game mask with every CPU except 14, audio and network not pinned.
 - Alternative layout: GPU interrupts on CPU 4 and 6, USB on 10, PCI audio on 2, network on 12. Measured without a mask and with a mask without CPU 4 and 6.
-- 3 runs per variant with SchedTest. Frames are given as average FPS / 1% low / 0.1% low.
+- 3 runs per variant with DomainSchedTest. Frames are given as average FPS / 1% low / 0.1% low.
 - All interrupt changes were made by hand by the PC owner.
 
 ## Numbers
@@ -41,6 +41,6 @@ An earlier series (03.12) with GPU interrupts on CPU 14: no mask 730 to 915 wait
 
 ## Limits
 
-- One PC with one L3. Recordings with WPR and live SchedTest were mixed in one comparison, and there was no same-day baseline for the no-mask run, so the frame numbers are not a clean comparison; the wait numbers are.
+- One PC with one L3. Recordings with WPR and live DomainSchedTest were mixed in one comparison, and there was no same-day baseline for the no-mask run, so the frame numbers are not a clean comparison; the wait numbers are.
 - A third layout (GPU on 14, USB 10, audio 2, network 12) was judged worse by the PC owner, but its files were not analysed.
 - Interrupt placement is done by the user only, see [Interrupts by hand](kb:guides/interrupts-by-hand).

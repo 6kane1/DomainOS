@@ -30,4 +30,4 @@ Opens a window with the driver's 3D settings (NVAPI driver settings):
 
 ## When you do not need it
 
-When the driver defaults suit you, or you have no NVIDIA card. Change one setting at a time and measure; driver settings are not a source of free frames. Run so far on the author's RTX 5060; other cards and drivers are not checked yet.
+When the driver defaults suit you, or you have no NVIDIA card. Change one setting at a time and measure; driver settings do not add frames by themselves. Run so far on the author's RTX 5060; other cards and drivers are not checked yet.

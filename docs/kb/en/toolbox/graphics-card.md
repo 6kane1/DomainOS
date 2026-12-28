@@ -11,7 +11,7 @@ sources: [toolbox/app/src/shell_tools.cpp, toolbox/core/src/ffi/pages/hw.rs, too
 
 Opens the graphics card window: card facts, live temperature, clock and power draw, sliders and profiles. Only **Apply**, the undervolt switch and **Reset to stock** write to the card; after Apply the values are read back.
 
-- **NVIDIA** (through the NVIDIA driver): core and memory clock offsets and the voltage boost. **Undervolt mode**: the core offset with a graphics clock limit (or one flat point of the voltage curve) and the memory offset, applied with a 2-minute confirmation; a driver reset or a crash takes it back to the last confirmed values or to stock.
+- **NVIDIA** (through the NVIDIA driver): core and memory clock offsets and the voltage boost. **Undervolt mode**: the core offset with a graphics clock limit (or one flat point of the voltage curve) and the memory offset, a value counts as confirmed after 2 minutes without a driver reset; a driver reset or a crash takes it back to the last confirmed values or to stock.
 - **AMD Radeon** (through the AMD driver's own interface): RX 5000 to 9000 maximum GPU and memory clock, power limit and, where offered, a voltage offset (lowering only); Polaris and Vega top-state clocks and power limit. Not yet run on real Radeon cards.
 - Clocks are stored as offsets from the card's stock values and cut to the driver's range and to Toolbox's caps (+300 MHz core, +1500 MHz memory, never below -300 MHz; in the undervolt mode the core offset goes up to +500 MHz, held under the clock limit).
 - **Apply at the start of Toolbox** re-applies a marked profile, but never after Windows went down unexpectedly since the last apply; values that crashed Windows are marked and ask for a confirmation.
@@ -28,7 +28,7 @@ Do not expect more frames: on the author's RTX 5060 the undervolt gave about 10%
 
 ## How to put it back
 
-- **Reset to stock** writes the driver's own stock values; it works also after a failed apply or in a new session.
+- **Reset to stock** writes the driver's own stock values; it also works after a failed apply or in a new session.
 - Switching the undervolt mode off puts back the values from before the mode.
 - [Put everything back](kb:toolbox/put-everything-back) and Factory reset put the undervolt back to stock.
 - A restart of Windows drops a normal overclock unless "Apply at the start of Toolbox" is on.

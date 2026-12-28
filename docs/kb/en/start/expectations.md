@@ -8,10 +8,10 @@ sources: [README.md]
 ---
 ## What changes and what does not
 
-Domain OS removes background load from Windows; Toolbox helps the game use the processor cores. The effect depends on the hardware and the game.
+Domain OS removes background load from Windows; Toolbox sets the priorities of the game's own threads. The effect depends on the hardware and the game.
 
 - **The graphics card is the limit** (GPU load 95-100%): average FPS barely changes, because Windows and the processor are not what holds it back.
-- **What usually improves:** 1% and 0.1% lows and the number of stutters. Some PCs show no difference; that does not mean the install is broken.
+- **What can improve:** the 1% and 0.1% low and the number of stutters. Some PCs show no difference; that does not mean the install is broken.
 - **Security is not traded for numbers:** Defender, Memory Integrity and Secure Boot stay as Windows has them.
 - **Toolbox graphics card overclocking is off** until you turn it on.
 - **Laptops:** an earlier version was tested on two laptops, with no power or performance problems.

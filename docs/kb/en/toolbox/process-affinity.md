@@ -13,8 +13,8 @@ Sets the affinity mask of the game process: its threads run only on the chosen c
 
 - Same grid and bases as Game mask: All cores, One thread per core, Without core 0, Without cores with interrupts.
 - Checks: at least one thread for the game, Windows keeps at least two threads to itself.
-- Set when the game starts and every 2 seconds, put back when the game closes. Acts only while [Game threads](kb:toolbox/game-threads) is on.
-- Also applied to an Easy Anti-Cheat game or VALORANT allowed in [Game profile](kb:toolbox/game-profile).
+- Set when the game starts and again every 2 seconds in the first two minutes, then every 10 seconds; put back when the game closes. Acts only while [Game threads](kb:toolbox/game-threads) is on.
+- Also applied to an Easy Anti-Cheat game or VALORANT allowed in [Game profile](kb:toolbox/game-profile), at most once a minute.
 
 ## What it writes
 
@@ -28,4 +28,4 @@ Sets the affinity mask of the game process: its threads run only on the chosen c
 
 ## When you do not need it
 
-In most cases. A hard mask takes cores away from the game and its helper threads; a too small mask makes frame times worse. Use it only when a measurement shows a gain over the soft Game mask.
+In most cases. A hard mask takes cores away from the game and its helper threads; too small a mask makes frame times worse. Use it only when a measurement shows a gain over the soft Game mask.

@@ -13,7 +13,7 @@ Tweak lists change many kernel, timer, MMCSS and power values for games. Which o
 ## Method
 
 - The kernel and mmcss.sys of Windows 11 build 26300.10248 were read in Ghidra and IDA with Microsoft public symbols.
-- Values that the code really uses were measured in CS2 on one PC (Ryzen 7 7800X3D, RTX 5060), A/B with SchedTest, between 19.11 and 12.12.2026.
+- Values that the code really uses were measured in CS2 on one PC (Ryzen 7 7800X3D, RTX 5060), A/B with DomainSchedTest, between 19.11 and 12.12.2026.
 - Labels: measured (result on this PC), placebo (not read or no effect by the code), harmful (makes things worse by the code), works but not measured.
 
 ## Numbers
@@ -56,8 +56,8 @@ By the code:
 
 ## Verdict
 
-- Nine values were measured on this PC. None of them gave more frames. The DPC thresholds unload the system, not the game.
-- Twelve popular values are placebo by the code, six are harmful.
+- None of the values measured on this PC gave more frames. The DPC thresholds unload the system, not the game.
+- Most of the popular values in the second table are placebo by the code, and six are harmful.
 - What works but was not measured (starvation boost settings, CacheAwareScheduling 0x27, SerializeTimerExpiration 2) only matters when all cores are busy: six cores or fewer and a heavy background.
 
 ## Limits

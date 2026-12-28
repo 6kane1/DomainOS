@@ -15,7 +15,7 @@ With the Toolbox game mask (CPU Sets without the GPU interrupt CPU), one CS2 wor
 - 13 and 14.12.2026. PC: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2, CS2 deathmatch, game mask without CPU 14.
 - A WPR trace and the kernel code (KiSelectIdleProcessor) were read to see where waking threads land.
 - A small test program, then a test Toolbox switch, moved a busy thread whose ideal processor lay outside the mask to one inside it, once.
-- Two launches of CS2, each with 3 runs off and 3 runs on (14 to 19 s each), SchedTest. Then one series without the mask (a "soft reservation": no mask, no hints on CPU 14).
+- Two launches of CS2, each with 3 runs off and 3 runs on (14 to 19 s each), DomainSchedTest. Then one series without the mask (a "soft reservation": no mask, no hints on CPU 14).
 
 ## Numbers
 

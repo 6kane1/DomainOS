@@ -13,7 +13,7 @@ The 1% low in CS2 hardly moved with any Windows setting. Are the slow frames ran
 ## Method
 
 - PC: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2 (kernel 26300.10248).
-- 15 SchedTest runs (13.12.2026): the time of every frame longer than 1.4x the median was tested for a period.
+- 15 DomainSchedTest runs (13.12.2026): the time of every frame longer than 1.4x the median was tested for a period.
 - Two WPR kernel recordings of 27 s each (11.12.2026): what each thread does around the tick, and how long the main thread waits for a core.
 - One VProf benchmark report from the CS2 console on the FPS Benchmark map (11.12.2026, local server, one run).
 
@@ -53,5 +53,5 @@ VProf, FPS Benchmark map, local server:
 ## Limits
 
 - One PC. The 482 FPS outside the window is a ceiling, not a promise: the phase was fitted on the same slow frames.
-- Which runs were bot games and which were online was not recorded; the SchedTest runs look like online play (inference).
+- Which runs were bot games and which were online was not recorded; the DomainSchedTest runs look like online play (inference).
 - The small unnamed game thread that wakes twice per tick is assumed to be networking; not confirmed.

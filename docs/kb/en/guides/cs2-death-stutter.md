@@ -10,10 +10,10 @@ sources: [https://domainos.dev/guide-cs2-death-stutter.html]
 
 The author of the project ran a series of measurements on their own PC: Ryzen 7 7800X3D (8 cores, 16 logical CPUs, one die with 96 MB of cache), RTX 5060, Windows 11 26H2, Domain OS, CS2 in Deathmatch. Two independent tools were used:
 
-- **MXA.** Its ReadyThread Wait Latency chart shows how long each thread waited for a free core, to the nanosecond. The author checked everything against it by hand.
+- **MXA** (Media eXperience Analyzer, Microsoft). Its ReadyThread Wait Latency chart shows how long each thread waited for a free core, to the nanosecond. The author checked everything against it by hand.
 - **DomainSchedTest.** The project's tool reads the same Windows kernel events (context switches, ReadyThread, DPCs and interrupts) and computes the statistics: wait percentiles, causes, thread names, frames.
 
-First the tools were checked against each other. Of 56 labelled values on the MXA chart, 54 matched SchedTest exactly. A live SchedTest recording and a Windows Performance Recorder recording of the same moment gave 4650 and 4665 waits, with no lost events.
+First the tools were checked against each other. Of 56 labelled values on the MXA chart, 54 matched DomainSchedTest exactly. A live DomainSchedTest recording and a Windows Performance Recorder recording of the same moment gave 4650 and 4665 waits, with no lost events.
 
 ## What a thread wait is
 
@@ -41,11 +41,11 @@ Why removing more cores is worse: CS2 has more than 15 active threads with the s
 
 The waits dropped by a factor of hundreds, but FPS and stutters did not change: 678 to 731 FPS in the same conditions, and the game itself varied more between runs than the mask changed. 0.08 ms in one thread does not lengthen a frame of 1.4 ms: the work runs in parallel in other threads.
 
-## Finding 4: big stutters come in pairs exactly 0.6 seconds apart
+## Finding 4: big stutters come in pairs about 0.6 seconds apart
 
 Every frame time in 62 runs of one day was checked. Of 334 stutters longer than 5.5 ms, 306 had a partner 0.55 to 0.65 seconds away. If the stutters were random, about 15 would have one. The pairs were there with and without the mask and with and without an FPS cap, so settings are not their cause.
 
-The check. An empty map without bots, 30 seconds: not one stutter, the longest frame 2.0 ms, zero waits over 0.1 ms. The same map with the `kill` command every 5 seconds: 8 stutters, exactly 4 pairs 1.0 second apart. The first, 4.0 to 4.9 ms, at the moment of death, the second, 6.7 to 7.1 ms, at respawn. Respawn is quicker in Deathmatch, hence pairs 0.6 seconds apart there. That part is an assumption: that death and respawn cause the stutters is proven, the respawn delay in DM was not measured separately.
+The check: on an empty map without bots there was not one stutter in 30 seconds, the longest frame 2.0 ms, zero waits over 0.1 ms. The same map with the `kill` command every 5 seconds: 8 stutters, exactly 4 pairs 1.0 second apart. The first, 4.0 to 4.9 ms, at the moment of death, the second, 6.7 to 7.1 ms, at respawn. In Deathmatch the pairs are 0.6 seconds apart, probably because respawn is quicker there. That part is an assumption: death and respawn as the cause are proven, the respawn delay in Deathmatch was not measured separately.
 
 ## Finding 5: a 500 FPS cap makes frames less even
 

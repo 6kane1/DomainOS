@@ -8,7 +8,7 @@ sources: [https://domainos.dev/ru/guide-fortnite-valorant.html]
 ---
 ## Что это
 
-С версии 2.0.2 Toolbox может поставить маску ядер играм под Easy Anti-Cheat (Fortnite, Apex Legends, Rust, Elden Ring, Fall Guys, The Finals) и VALORANT. По умолчанию выключено, включается в «Профиле игры» с подтверждением.
+С версии 2.0.2 Toolbox может поставить маску ядер играм под Easy Anti-Cheat (Fortnite, Apex Legends, Rust, Elden Ring, Fall Guys, The Finals) и VALORANT. По умолчанию выключено, включается в [Профиле игры](kb:toolbox/game-profile) с подтверждением. Ни Epic, ни Riot этого не одобряли: аккаунт могут заблокировать, а с Vanguard - и ПК.
 
 ## Как сделано
 
@@ -22,7 +22,7 @@ sources: [https://domainos.dev/ru/guide-fortnite-valorant.html]
 
 | Игра | На убранном ядре | FPS | 1% low | Самый долгий кадр | Рывки |
 |---|---|---|---|---|---|
-| Fortnite | 0.0% переключений | 699 | нет данных | 4.3 мс | 16 мелких, все короче кадра монитора 240 Гц |
+| Fortnite | 0.0% переключений | 699 | нет данных | 4.3 мс | 16 мелких, все короче одного обновления экрана 240 Гц |
 | VALORANT | 0.0% | 846 | 620 | 3.1 мс | 3 |
 
 В Fortnite ожиданий дольше 0.1 мс 2 из 1.1 миллиона, оба у фонового потока. В VALORANT приоритеты, которые Toolbox пробовал поставить, не применились, поэтому для VALORANT осталась только маска.

@@ -14,8 +14,8 @@ In deathmatch CS2 shows rare long frames that you can see on a 240 Hz monitor (l
 
 - PC: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2, Domain OS, CS2 deathmatch.
 - 03.12.2026: an empty map without bots, 30 seconds with and without the `kill` console command every 5 seconds.
-- 11 to 14.12.2026: 27 SchedTest runs (494 s in total), then all 87 unique CS2 runs. Long frames were checked for partners at fixed distances.
-- 14.12.2026: one 60 s PresentMon 2.6.0 recording (2x MSAA, 738 FPS) to compare the time between presents (what SchedTest measures) with the time between display changes (what the screen shows). After the recording the player was asked how many times he died.
+- 11 to 14.12.2026: 27 DomainSchedTest runs (494 s in total), then all 87 unique CS2 runs. Long frames were checked for partners at fixed distances.
+- 14.12.2026: one 60 s PresentMon 2.6.0 recording (2x MSAA, 738 FPS) to compare the time between presents (what DomainSchedTest measures) with the time between display changes (what the screen shows). After the recording the player was asked how many times he died.
 
 ## Numbers
 

@@ -16,7 +16,7 @@ With the option "No drivers from Windows Update" (on by default) Windows Update 
 
 ## 3. Read the check
 
-The Check section of Domain OS Setup shows PASS, INFO, SKIP, WARN or FAIL by area and saves the full report on the desktop (`Domain OS check <date>.txt`). **Check** runs the quick check; **Full** adds DISM and sfc and can take several minutes. Each WARN and FAIL has a page in [Check results](kb:check/index). A FAIL in the Domain OS part usually means another program or a Windows update changed something; installing Domain OS again puts it right (`DomainOS-Setup.exe --silent` installs again with the options of this PC). Your own choices (theme, taskbar buttons, notifications, mouse, the UAC slider, the power plan) are INFO, not failures.
+The Check section of Domain OS Setup shows PASS, INFO, SKIP, WARN or FAIL by area and saves the full report on the desktop (`Domain OS check <date>.txt`). **Check** runs the quick check; **Full** adds DISM and sfc in read-only mode (they repair nothing) and can take several minutes. Each WARN and FAIL has a page in [Check results](kb:check/index). A FAIL in the Domain OS part usually means another program or a Windows update changed something; installing Domain OS again puts it right (`DomainOS-Setup.exe --silent` installs again with the options of this PC). Your own choices (theme, taskbar buttons, notifications, mouse, the UAC slider, the power plan) are INFO, not failures.
 
 ## 4. Toolbox
 

@@ -50,7 +50,7 @@ Two of the recordings in detail:
 - The background takes almost nothing from CS2 on this PC. Delays caused by other processes are a few per recording.
 - There is no Cortana process; the search box (SearchHost with 6 WebView2 children) costs about 0.05 ms per second during a game.
 - Of all services, GraphicsPerfSvc took about 8 ms per second, about 90% of the service total. It is started when a program is recognised as a game: dxgi.dll publishes a notification with the process id at the 10th present and every 1000th present, and the service then runs the ETW session GraphicsPerfMonitorSession and counts present statistics. It is not changed by the playbook; the effect of stopping it on frames was not measured.
-- Toolbox itself took 4.9 ms per second in these recordings. A later test build that checks the rules every 10 s after the first 2 minutes measured 2.01, 1.52 and under 0.51 ms per second, with frames unchanged.
+- Toolbox itself took 4.9 ms per second in these recordings. Since then the rules are checked every 10 s after the first 2 minutes of a game; a test build with this change took 2.01, 1.52 and under 0.51 ms per second, with frames unchanged.
 
 ## Limits
 

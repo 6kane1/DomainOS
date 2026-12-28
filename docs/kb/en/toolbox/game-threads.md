@@ -18,7 +18,7 @@ The main switch of Toolbox (**Turn on** / **Turn off**, also in the tray panel).
 
 ## What it writes
 
-- Thread priorities, priority boost and the process values of the profile: in the game process, in memory only. Nothing of this is written to the registry.
+- Thread priorities, priority boost and the process values of the profile: in the game process, in memory only. Nothing of this is written to the registry; the one exception is the start class of VALORANT and Fortnite, see [Game profile](kb:toolbox/game-profile).
 - `HKCU\Software\DomainScheduler`, value `GameThreadsOn`: the switch state, so it is the same after a restart of Windows or an update. A new PC starts with it off.
 - `%ProgramData%\Domain OS Toolbox\session.json`: the original values of what was changed, so that after a crash the next start restores them.
 - Lines in the [Action journal](kb:toolbox/action-journal).

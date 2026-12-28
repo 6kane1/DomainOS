@@ -30,7 +30,7 @@ DomainSchedTest is provided by the owner during tuning sessions; there is no pub
 
 ## The commands
 
-In an administrator terminal, in the SchedTest folder. Go to the same place in the game every time, paste the line and switch back to the game at once; the recording starts after 10 s and runs 35 s:
+In an administrator terminal, in the folder the kit was unpacked to (`C:\SchedTest`). Go to the same place in the game every time, paste the line and switch back to the game at once; the recording starts after 10 s and runs 35 s:
 
 ```
 Start-Sleep 10; wpr -start .\DomainOS-Scheduler-Frames.wprp -filemode; Start-Sleep 35; wpr -stop .\base1.etl
@@ -46,11 +46,11 @@ The first 5 seconds of the recording are not counted. Repeat for `base2.etl` and
 
 If WPR says a recording is already running: `wpr -cancel` (it stops any other WPR recording too).
 
-The recorder window `DomainSchedRec.exe` in the same kit does the same with a hotkey (Ctrl + Alt + F10 by default): choose the mode "WPR + SchedTest" so the `.etl` file is kept.
+The recorder window `DomainSchedRec.exe` in the same kit does the same with a hotkey (Ctrl + Alt + F10 by default): choose the mode "WPR + .etl" so the `.etl` file is kept.
 
 ## Smoothness while alive (CS2)
 
-SchedTest can count only the frames while you are alive, using the game's own Game State Integration:
+DomainSchedTest can count only the frames while you are alive, using the game's own Game State Integration:
 
 ```
 .\DomainSchedTest.exe --gsi-config

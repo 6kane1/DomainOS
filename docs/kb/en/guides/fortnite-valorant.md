@@ -8,7 +8,7 @@ sources: [https://domainos.dev/guide-fortnite-valorant.html]
 ---
 ## What it is
 
-Since version 2.0.2 Toolbox can set a core mask for games under Easy Anti-Cheat (Fortnite, Apex Legends, Rust, Elden Ring, Fall Guys, The Finals) and VALORANT. It is off by default and is turned on in Game profile with a confirmation.
+Since version 2.0.2 Toolbox can set a core mask for games under Easy Anti-Cheat (Fortnite, Apex Legends, Rust, Elden Ring, Fall Guys, The Finals) and VALORANT. It is off by default and is turned on in [Game profile](kb:toolbox/game-profile) with a confirmation. Neither Epic nor Riot approved this: the account can be banned, with Vanguard also the PC.
 
 ## How it works
 

@@ -15,7 +15,7 @@ A common idea: cap the frame rate a little below what the PC reaches, and frames
 - PC: Ryzen 7 7800X3D, RTX 5060, Windows 11 26H2, CS2 deathmatch.
 - 03.12.2026: in-game cap of 500 FPS against no cap, two recordings each.
 - 14.12.2026: NVIDIA driver frame limiter at 600 FPS, six runs in one launch, against uncapped runs 20 minutes earlier in the same launch.
-- SchedTest frame statistics.
+- DomainSchedTest frame statistics.
 
 ## Numbers
 
