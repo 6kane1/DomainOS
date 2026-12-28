@@ -1,19 +1,31 @@
 {
  "toolbox": {
-  "version": "2.1.2",
-  "url": "https://github.com/6kane1/DomainScheduler/releases/download/v2.1.2/DomainOS-Toolbox-2.1.2.exe",
-  "sha256": "c476a4071382c545222a942cf81be800a8e10d95d88d234ff23c0e0c4daeec1c",
-  "size": 7072768,
-  "notes_en": "Toolbox 2.1.2: see the changelog on the site.",
-  "notes_ru": "Toolbox 2.1.2: список изменений — на сайте."
+  "version": "2.2.0",
+  "url": "https://github.com/6kane1/DomainScheduler/releases/download/v2.2.0/DomainOS-Toolbox-2.2.0.exe",
+  "sha256": "9b2cb654b0ecc9bd950baaa5958b76cceeafedb5309e40f9eaec1b9b28cd1353",
+  "size": 7113728,
+  "notes_en": "Toolbox 2.2.0: new look, the same functions. See the changelog on the site.",
+  "notes_ru": "Toolbox 2.2.0: новый вид, функции те же. Список изменений на сайте."
  },
  "setup": {
-  "version": "2.5.2",
-  "setup_version": "2.0.2",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/setup-v2.0.2/DomainOS-Setup.exe",
-  "sha256": "09cd6aecb4a338ccaa8f985e491d7928dd4e2545ba74bee905072866d407836c",
-  "size": 35507200,
-  "notes_en": "Domain OS 2.5.2 with Toolbox 2.1.2, installed by Domain OS Setup 2.0.2. See the changelog on the site.",
-  "notes_ru": "Domain OS 2.5.2 с Toolbox 2.1.2, ставится через Domain OS Setup 2.0.2. Список изменений на сайте."
+  "version": "2.6.0",
+  "setup_version": "2.1.0",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/setup-v2.1.0/DomainOS-Setup.exe",
+  "sha256": "050b60513ff2398307c66fc1947a706aa2f845a62415ea192827636cae27a6d0",
+  "size": 33957376,
+  "notes_en": "Domain OS 2.6.0 with Toolbox 2.2.0. Restart after the update. See the changelog on the site.",
+  "notes_ru": "Domain OS 2.6.0 с Toolbox 2.2.0. После обновления перезагрузите ПК. Список изменений на сайте."
+ },
+ "domainos": {
+  "version": "2.6.0",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/setup-v2.1.0/domainos-2.6.0.pkg",
+  "sha256": "6296c04a4a131a4d144ce8d457107a01633c3e6a53fe2807ab251b971a2264d4",
+  "size": 31071935,
+  "notes_en": "Domain OS 2.6.0 with Toolbox 2.2.0. Restart after the update. See the changelog on the site.",
+  "notes_ru": "Domain OS 2.6.0 с Toolbox 2.2.0. После обновления перезагрузите ПК. Список изменений на сайте.",
+  "builds": [
+   "26200",
+   "26300"
+  ]
  }
 }

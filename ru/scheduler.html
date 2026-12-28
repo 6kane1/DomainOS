@@ -10,7 +10,7 @@
 <link rel="icon" href="../img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="../img/favicon.svg"><link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="Domain OS Toolbox"><meta property="og:description" content="Domain OS Toolbox: приоритеты потоков игры по правилам, маска ядер, прерывания, драйвер NVIDIA, очистка, откат."><meta property="og:url" content="https://domainos.dev/ru/scheduler.html"><meta property="og:image" content="https://domainos.dev/img/og-ru.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../fonts/GolosText-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/v7.css?e60e82e0"><script src="../js/v7.js?2956484a" defer></script>
+<link rel="stylesheet" href="../css/v7.css?ffd6be61"><script src="../js/v7.js?2956484a" defer></script>
 </head><body data-p="doc">
 <a class="skip" href="#main">К содержанию</a>
 <header><a class="logo" href="./"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="scheduler.html" class="on" aria-current="page">Toolbox</a><a href="install.html">Установка</a><a href="docs.html">Документация</a><a href="changes.html">Изменения</a><a href="articles.html">Статьи</a></nav><a class="sv" href="support.html"><i class="glow" aria-hidden="true"></i>Услуги<i class="ring" aria-hidden="true"><i class="run"></i></i></a><a class="lang" href="../scheduler.html" hreflang="en" lang="en">EN</a><a class="dl" href="download.html">Скачать</a></header>
@@ -18,16 +18,16 @@
 <p class="lead">Программа для игр, которую ставит Domain OS Setup. Пока идёт игра, «Потоки игры» задают приоритеты её потоков по правилам профиля. Windows и фоновые программы не трогаются, в игру ничего не встраивается. Когда игра закрыта, всё возвращается как было.</p>
 <p>Прироста FPS мы не обещаем. Toolbox работает только на Domain OS и отдельно не скачивается.</p>
 <h2>Окно</h2>
-<p>Слева разделы, в середине инструменты, справа детали выбранного инструмента.</p>
-<figure><img src="../img/toolbox-rules-ru.webp" width="1440" height="900" alt="Окно Toolbox: список инструментов и панель деталей «Правила потоков»" loading="lazy"><figcaption>Список инструментов и детали «Правил потоков»</figcaption></figure>
-<figure><img src="../img/toolbox-profile-ru.webp" width="1440" height="900" alt="Окно Toolbox: детали инструмента «Профиль игры»" loading="lazy"><figcaption>Профиль игры</figcaption></figure>
+<p>Разделы это вкладки в шапке. Слева список инструментов, справа открытый инструмент.</p>
+<figure><img src="../img/toolbox-rules-ru.webp" width="1440" height="900" alt="Окно Toolbox: слева список инструментов, справа открыты «Правила потоков»" loading="lazy"><figcaption>Список инструментов и «Правила потоков»</figcaption></figure>
+<figure><img src="../img/toolbox-profile-ru.webp" width="1440" height="900" alt="Окно Toolbox: инструмент «Профиль игры»" loading="lazy"><figcaption>Профиль игры</figcaption></figure>
 <details class="w"><summary><h2 id="how">Как пользоваться</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <ol>
 <li><h3>Включите «Потоки игры»</h3>
 <p>Оптимизатор ставит потокам игры приоритеты по правилам её профиля. Новые потоки подхватываются каждые 2 секунды в первые две минуты игры, потом каждые 10 секунд.</p>
 </li>
 <li><h3>Играйте</h3>
-<p>«Потоки игры» переключаются и из окна в трее. Когда игра закрыта, всё возвращается как было.</p>
+<p>«Потоки игры» переключаются и из панели в трее. Когда игра закрыта, всё возвращается как было.</p>
 </li>
 </ol>
 </div></details><details class="w"><summary><h2 id="features">Все инструменты</h2><i class="run mark" aria-hidden="true"></i></summary><div>
@@ -41,7 +41,7 @@
 <h3>Фон не понижается</h3>
 <p>С 2.1.0 Toolbox меняет только потоки самой игры: на ПК автора понижение других программ ухудшало время кадра в игре.</p>
 <h3>Всё возвращается</h3>
-<p>Когда игра закрыта, всё возвращается как было. «Вернуть всё как было» в журнале делает это сразу.</p>
+<p>Когда игра закрыта, всё возвращается как было. «Вернуть всё как было» на начальной странице или в панели трея делает это сразу.</p>
 </div></details><details class="w"><summary><h2 id="overclock">Разгон видеокарты</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Инструмент «Видеокарта» в одноимённом разделе. Расширенная функция, пользуйтесь на свой риск.</p>
 <ol><li>Откройте инструмент <b>«Видеокарта»</b>: частоты ядра и памяти, андервольт NVIDIA, профили.</li>

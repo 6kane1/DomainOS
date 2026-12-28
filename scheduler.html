@@ -10,7 +10,7 @@
 <link rel="icon" href="img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="Domain OS Toolbox"><meta property="og:description" content="Domain OS Toolbox: game thread priorities by rules, core mask, interrupts, NVIDIA driver, cleanup, undo."><meta property="og:url" content="https://domainos.dev/scheduler.html"><meta property="og:image" content="https://domainos.dev/img/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/GolosText-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v7.css?e60e82e0"><script src="js/v7.js?2956484a" defer></script>
+<link rel="stylesheet" href="css/v7.css?ffd6be61"><script src="js/v7.js?2956484a" defer></script>
 </head><body data-p="doc">
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="logo" href="./"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="scheduler.html" class="on" aria-current="page">Toolbox</a><a href="install.html">Install</a><a href="docs.html">Documentation</a><a href="changes.html">Changes</a><a href="articles.html">Articles</a></nav><a class="sv" href="support.html"><i class="glow" aria-hidden="true"></i>Services<i class="ring" aria-hidden="true"><i class="run"></i></i></a><a class="lang" href="ru/scheduler.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
@@ -18,16 +18,16 @@
 <p class="lead">The gaming app that Domain OS Setup installs. While a game runs, Game threads sets the priorities of its threads by the rules of the profile. Windows and background programs are left alone, nothing is injected into the game. When the game closes, everything goes back as it was.</p>
 <p>We promise no FPS gain. Toolbox works on Domain OS only and is not downloaded separately.</p>
 <h2>The window</h2>
-<p>Sections on the left, tools in the middle, the details of the chosen tool on the right.</p>
-<figure><img src="img/toolbox-rules-en.webp" width="1440" height="900" alt="The Toolbox window: the list of tools and the detail panel of Thread rules" loading="lazy"><figcaption>The list of tools and the details of Thread rules</figcaption></figure>
-<figure><img src="img/toolbox-profile-en.webp" width="1440" height="900" alt="The Toolbox window: the details of the Game profile tool" loading="lazy"><figcaption>Game profile</figcaption></figure>
+<p>The sections are tabs in the header. The list of tools is on the left, the open tool on the right.</p>
+<figure><img src="img/toolbox-rules-en.webp" width="1440" height="900" alt="The Toolbox window: the list of tools on the left, Thread rules open on the right" loading="lazy"><figcaption>The list of tools and Thread rules</figcaption></figure>
+<figure><img src="img/toolbox-profile-en.webp" width="1440" height="900" alt="The Toolbox window: the Game profile tool" loading="lazy"><figcaption>Game profile</figcaption></figure>
 <details class="w"><summary><h2 id="how">How to use it</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <ol>
 <li><h3>Turn on Game threads</h3>
 <p>The optimizer sets the priorities of the game's threads by the rules of its profile. New threads are picked up every 2 seconds in the first two minutes of a game, then every 10 seconds.</p>
 </li>
 <li><h3>Play</h3>
-<p>Game threads can also be switched from the tray window. When the game closes, everything goes back as it was.</p>
+<p>Game threads can also be switched from the tray panel. When the game closes, everything goes back as it was.</p>
 </li>
 </ol>
 </div></details><details class="w"><summary><h2 id="features">All tools</h2><i class="run mark" aria-hidden="true"></i></summary><div>
@@ -41,7 +41,7 @@
 <h3>The background is not lowered</h3>
 <p>Since 2.1.0 Toolbox changes only the game's own threads: on the author's PC lowering other programs made the frame times of the game worse.</p>
 <h3>Everything goes back</h3>
-<p>When the game closes, everything goes back as it was. "Put everything back" in the journal does it at once.</p>
+<p>When the game closes, everything goes back as it was. "Undo everything" on the start page or in the tray panel does it at once.</p>
 </div></details><details class="w"><summary><h2 id="overclock">Graphics card overclocking</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>The Graphics card tool in the Graphics section. An advanced function, you use it at your own risk.</p>
 <ol><li>Open the <b>Graphics card</b> tool: core and memory clocks, NVIDIA undervolt, profiles.</li>

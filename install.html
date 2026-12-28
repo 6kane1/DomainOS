@@ -10,7 +10,7 @@
 <link rel="icon" href="img/favicon.ico" sizes="32x32"><link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Domain OS"><meta property="og:title" content="Install"><meta property="og:description" content="Installing Domain OS: a clean Windows 11 Pro, drivers, Domain OS Setup, the check."><meta property="og:url" content="https://domainos.dev/install.html"><meta property="og:image" content="https://domainos.dev/img/og-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/GolosText-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/v7.css?e60e82e0"><script src="js/v7.js?2956484a" defer></script>
+<link rel="stylesheet" href="css/v7.css?ffd6be61"><script src="js/v7.js?2956484a" defer></script>
 </head><body data-p="doc">
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="logo" href="./"><svg viewBox="6 6 52 52" aria-hidden="true"><g transform="translate(5 5) scale(3)" fill="none" stroke="#F4F4F5" stroke-width="1.5"><g transform="rotate(45 9 9)"><rect x="3.2" y="3.2" width="4.6" height="4.6"/><rect x="10.2" y="3.2" width="4.6" height="4.6" fill="#F4F4F5" stroke="none"/><rect x="3.2" y="10.2" width="4.6" height="4.6"/><rect x="10.2" y="10.2" width="4.6" height="4.6"/></g></g></svg>Domain OS</a><nav aria-label="Domain OS"><a href="scheduler.html">Toolbox</a><a href="install.html" class="on" aria-current="page">Install</a><a href="docs.html">Documentation</a><a href="changes.html">Changes</a><a href="articles.html">Articles</a></nav><a class="sv" href="support.html"><i class="glow" aria-hidden="true"></i>Services<i class="ring" aria-hidden="true"><i class="run"></i></i></a><a class="lang" href="ru/install.html" hreflang="ru" lang="ru">RU</a><a class="dl" href="download.html">Download</a></header>
@@ -28,8 +28,8 @@
 </ol>
 <p>Windows is already clean and updated? Start at step 5. To bring everything back: <a href="undo.html">Undo</a>.</p>
 <h2 id="video">The install in a minute</h2>
-<p>A recording of a real install: PC check, options, install, check and undo. Long parts are sped up.</p>
-<figure><video controls playsinline preload="none" poster="media/setup-install-en.jpg" aria-label="Video: installing Domain OS with Domain OS Setup"><source src="media/setup-install-en.mp4" type="video/mp4"></video><figcaption>75 seconds, no sound.</figcaption></figure>
+<p>The Domain OS Setup window, played from the record of a real install on a test machine: PC check, options, install, check and undo. Time is shortened.</p>
+<figure><video controls playsinline preload="none" poster="media/setup-install-en.jpg" aria-label="Video: installing Domain OS with Domain OS Setup"><source src="media/setup-install-en.mp4" type="video/mp4"></video><figcaption>78 seconds, no sound. The test machine: Windows Server 2025 set to report Windows 11 Pro; no restart between install and check.</figcaption></figure>
 <details class="w"><summary><h2 id="setup">The Domain OS Setup window</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Questions on cards, every option shows what it changes in Windows. Once Domain OS is installed, the window has four tabs: Options, Check, Update, Undo. The window follows the Windows display language: Russian or English.</p>
 <figure><img src="img/setup-check-en.webp" width="1280" height="800" alt="Domain OS Setup, PC check: Windows 11 Pro 25H2, administrator rights, updates, disk space, internet, power, an earlier Domain OS" loading="lazy"><figcaption>1. The PC check. It changes nothing.</figcaption></figure>
@@ -99,14 +99,14 @@
 <tr><td>Dark theme</td><td>For Windows and apps</td><td>on</td></tr>
 <tr><td>Turn off all notifications</td><td>No app can show a notification</td><td>off</td></tr>
 <tr><td>No UAC prompt</td><td>Administrator rights without asking (UAC itself stays)</td><td>off</td></tr>
-<tr><td>Remove preinstalled apps</td><td>News, Teams, Copilot and more. Store, Xbox and Edge stay</td><td>on</td></tr>
+<tr><td>Remove preinstalled apps</td><td>News, Teams, Outlook and more. Store, Xbox and Edge stay. Copilot is always removed</td><td>on</td></tr>
 <tr><td>Remove OneDrive</td><td>Your cloud files stay online</td><td>on</td></tr>
-<tr><td>Remove the most</td><td>Also the Xbox app, Photos, Camera, Clock</td><td>off</td></tr>
+<tr><td>Remove the most</td><td>Also the Xbox app (PC Game Pass), Photos, Camera, Clock</td><td>off</td></tr>
 <tr><td>Unused background jobs</td><td>Off; Edge does not stay in the background</td><td>on</td></tr>
 <tr><td>Switch off file indexing</td><td>File search gets slow</td><td>off</td></tr>
 <tr><td>No printer</td><td>Printing and Print to PDF stop working</td><td>off</td></tr>
 <tr><td>No file sharing from this PC</td><td>Other PCs' shares still open</td><td>off</td></tr>
-<tr><td>No sensors, fingerprint, smart cards</td><td>Also no location and automatic time zone</td><td>off</td></tr>
+<tr><td>No sensors, fingerprint, smart cards</td><td>Also no Windows Hello by fingerprint or face, no location and automatic time zone</td><td>off</td></tr>
 <tr><td>No face sign-in</td><td>Removes Windows Hello face, only without an IR camera</td><td>off</td></tr>
 <tr><td>No fax and scan</td><td>Some scanners need it</td><td>off</td></tr>
 <tr><td>Domain OS power plan</td><td>Balanced, no USB and PCIe power saving</td><td>on</td></tr>
@@ -124,7 +124,7 @@
 <ol><li><b>Graphics driver</b>: from the official NVIDIA, AMD or Intel site (links on the page). For NVIDIA you can use NVCleanstall to install only the driver itself.</li>
 <li><b>Chipset driver</b>: from the AMD or Intel site, via the link on the page.</li>
 <li><b>Everything else</b> (audio, network, Wi-Fi, Bluetooth): from the maker of your motherboard or laptop, only if something does not work.</li>
-<li><b>Restart.</b></li>
+<li><b>Restart</b>, not Shut down: with Fast Startup on, "Shut down" keeps the old kernel and drivers.</li>
 </ol>
 <h3>No driver packs</h3>
 <p><strong>Do not use driver pack programs or "auto updaters".</strong> They install whatever they find, often old or wrong versions. Official sites only.</p>
@@ -141,7 +141,7 @@
 <p>Start → the Domain OS folder: Domain OS Setup and Domain OS Toolbox. The Toolbox icon is in the tray.</p>
 <p>Domain OS Setup, Check section, <b>Check</b>: no FAIL in the Domain OS part. The report is saved on the desktop.</p>
 <p>Windows Update works: security updates keep coming.</p>
-<p>In Toolbox the "This system" panel shows your Windows, the graphics card with its driver and "Game Mode: on".</p>
+
 </div></details><details class="w"><summary><h2 id="mistakes">What makes Domain OS work badly</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Each of these has happened to users. Check yourself.</p>
 <p><b>A modified or "lite" Windows image</b> instead of the original from Microsoft.</p>
