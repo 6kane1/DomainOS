@@ -40,7 +40,7 @@ import json;json.dump({'saved':'2026-12-14T23:01:07','registry':[{}]*128,'servic
   click $T3 142; sleep 5; shot "i3-update-$LANGX"
   click $T4 142; sleep 2; shot "i4-undo-$LANGX"
   click 480 380; sleep 1; shot "i5-undo-details-$LANGX"
-  click 332 749; sleep 1; shot "i5-undo-tick-$LANGX"
+  click 330 704; sleep 1; shot "i5-undo-tick-$LANGX"
   # an update from a signed list file (FEED="--feed-file C:\\feed.signed"): the button Update, bottom right
   if [ -n "${FEED:-}" ]; then click $T3 142; sleep 1; click 1570 937; sleep ${UWAIT:-9}; shot "i6-update-run-$LANGX"; fi
   "$WS" -k > /dev/null 2>&1; rm -rf "$D" "$WINEPREFIX/drive_c/Program Files/Domain OS"
