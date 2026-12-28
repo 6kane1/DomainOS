@@ -423,9 +423,9 @@ const OptText kOptText[] = {
 	{"apps-onedrive", "Убрать OneDrive", "Remove OneDrive", "Файлы в облаке остаются, их видно на сайте OneDrive", "Your cloud files stay online",
 	 "Удаляет приложение OneDrive. Файлы в облаке никуда не деваются, а файлы на этом ПК остаются в папке пользователя.",
 	 "Removes the OneDrive app. Files in the cloud stay, and files on this PC stay in your user folder.", "с сайта Microsoft", "from Microsoft", nullptr, nullptr},
-	{"apps-max", "Убрать по максимуму", "Remove the most", "Ещё приложение Xbox, Фото, Камера, Часы", "Also the Xbox app, Photos, Camera, Clock",
-	 "Вдобавок убирает приложение Xbox, Фото, Камеру, Часы и другие. Службы Xbox для игр остаются.",
-	 "Also removes the Xbox app, Photos, Camera, Clock and more. The Xbox services games need stay.", "из Store", "from the Store", nullptr, nullptr},
+	{"apps-max", "Убрать по максимуму", "Remove the most", "Ещё приложение Xbox (PC Game Pass), Фото, Камера, Часы", "Also the Xbox app (PC Game Pass), Photos, Camera, Clock",
+	 "Вдобавок убирает приложение Xbox, Фото, Камеру, Часы и другие. Игры PC Game Pass ставятся и запускаются через приложение Xbox: если у вас подписка, не отмечайте. Службы Xbox для остальных игр остаются.",
+	 "Also removes the Xbox app, Photos, Camera, Clock and more. PC Game Pass games are installed and started through the Xbox app: with a subscription, leave this off. The Xbox services other games need stay.", "из Store", "from the Store", nullptr, nullptr},
 	{"svc-basic", "Лишние фоновые задачи", "Unused background jobs", "Выключены, Edge не висит в фоне", "Off; Edge does not stay in the background",
 	 "Выключает задачи сбора данных и лишние фоновые службы, Edge больше не работает в фоне после закрытия. SysMain и всё нужное для игр остаётся.",
 	 "Turns off data collection jobs and unused background services; Edge no longer runs after you close it. SysMain and everything games need stays.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -437,9 +437,9 @@ const OptText kOptText[] = {
 	{"svc-no-sharing", "Без общего доступа к этому ПК", "No file sharing from this PC", "Чужие общие папки открываются как раньше", "Other PCs' shares still open",
 	 "Выключает службу «Сервер» (LanmanServer): другие компьютеры не откроют общие папки и принтеры этого ПК, порт 445 закрыт. Открывать чужие общие папки можно.",
 	 "Switches off the Server service (LanmanServer): other computers cannot open this PC's shared folders and printers, port 445 closes. Opening other PCs' shares still works.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
-	{"svc-no-sensors", "Без датчиков, отпечатка, смарт-карт", "No sensors, fingerprint, smart cards", "И без геолокации и автоматического часового пояса", "Also no location and automatic time zone",
-	 "Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.",
-	 "Switches off the sensor, biometric, smart card, location, maps and wallet services. Fingerprint sign-in, smart cards, automatic time zone, laptop auto-rotation and brightness stop working.", "Undo Domain OS", "Undo Domain OS", "Не для ноутбука", "Not for a laptop"},
+	{"svc-no-sensors", "Без датчиков, отпечатка, смарт-карт", "No sensors, fingerprint, smart cards", "И без Windows Hello по отпечатку и лицу, без геолокации", "Also no Windows Hello by fingerprint or face, no location",
+	 "Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход Windows Hello по отпечатку и лицу (ПИН-код остаётся), смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.",
+	 "Switches off the sensor, biometric, smart card, location, maps and wallet services. Windows Hello sign-in by fingerprint or face (the PIN stays), smart cards, automatic time zone, laptop auto-rotation and brightness stop working.", "Undo Domain OS", "Undo Domain OS", "Не для ноутбука", "Not for a laptop"},
 	{"cap-no-face", "Без входа по лицу", "No face sign-in", "Удаляет Windows Hello Face, только без ИК-камеры", "Removes Windows Hello face, only without an IR camera",
 	 "Удаляет компонент распознавания лица Windows Hello. Имеет смысл только на ПК без инфракрасной камеры. Откат ставит его снова через Центр обновления.",
 	 "Removes the Windows Hello face recognition component. Only makes sense on a PC without an infrared camera. Undo installs it again through Windows Update.", "Undo / Параметры", "Undo / Settings", nullptr, nullptr},
@@ -456,6 +456,34 @@ const OptText kOptText[] = {
 	 "Приложения из Store не работают, пока закрыты. Будильники, напоминания и уведомления таких приложений не придут.",
 	 "Store apps do not run while closed. Their alarms, reminders and notifications will not come.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 };
+/// A laptop or tablet, as Windows itself classes the PC (a desktop with a UPS is not one).
+bool IsLaptop()
+{
+	static const bool yes = [] {
+#ifdef DOS_DEMO
+		if (GetEnvironmentVariableA("DOS_LAPTOP", nullptr, 0)) return true;
+#endif
+		HMODULE m = LoadLibraryExW(L"powrprof.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+		auto role = m ? (int(WINAPI*)(ULONG))(void*)GetProcAddress(m, "PowerDeterminePlatformRoleEx") : nullptr;
+		const int r = role ? role(2) : 0;   // POWER_PLATFORM_ROLE_V2
+		return r == 2 || r == 8;            // PlatformRoleMobile, PlatformRoleSlate
+	}();
+	return yes;
+}
+/// Fast Startup is on: "Shut down" keeps the kernel, the drivers and their settings, only "Restart" starts Windows anew.
+/// The policy counts only when it is not 0; without hibernation there is no Fast Startup.
+bool FastStartup()
+{
+#ifdef DOS_DEMO
+	if (GetEnvironmentVariableA("DOS_FASTSTARTUP", nullptr, 0)) return true;
+#endif
+	auto dw = [](const wchar_t* key, const wchar_t* name) {
+		DWORD v = 0, size = sizeof v;
+		return RegGetValueW(HKEY_LOCAL_MACHINE, key, name, RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY, nullptr, &v, &size) == ERROR_SUCCESS ? v : 0;
+	};
+	if (!dw(L"SYSTEM\\CurrentControlSet\\Control\\Power", L"HibernateEnabled")) return false;
+	return dw(L"SOFTWARE\\Policies\\Microsoft\\Windows\\System", L"HiberbootEnabled") || dw(L"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", L"HiberbootEnabled");
+}
 const OptText* TextOf(const std::string& name)
 {
 	for (const OptText& t : kOptText)
@@ -3007,7 +3035,16 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 			lineH.push_back(TextSize(ui::Face::Ui, ui::Weight::Normal, 15, lines.back().second, w - pad * 2 - S(170)).y + S(16));
 			cy += lineH.back();
 		}
-	const std::string note = sum ? (!g_pkgError.empty() ? g_pkgError : g_pkgNote) : "";
+	std::string note = sum ? (!g_pkgError.empty() ? g_pkgError : g_pkgNote) : "";
+	bool noteWarn = !g_pkgError.empty();
+	if (sum && note.empty() && IsLaptop())
+		for (const Option& o : g_opts)
+			if (o.name == "svc-no-sensors" && o.on && !o.was)
+			{
+				noteWarn = true;
+				note = Tr("Это ноутбук, а выбрано «Без датчиков, отпечатка, смарт-карт». Перестанут работать вход по отпечатку и лицу, автояркость и автоповорот. ПИН-код останется.",
+				          "This is a laptop, and \"No sensors, fingerprint, smart cards\" is chosen. Fingerprint and face sign-in, automatic brightness and auto-rotation will stop working. The PIN stays.");
+			}
 	const float noteH = note.empty() ? 0 : TextSize(ui::Face::Ui, ui::Weight::Normal, 14, note, w - pad * 2 - S(24)).y + S(34);
 	const float bottom = cy + noteH + S(20) + S(42) + S(22);
 	for (int i = 5; i > 0; i--) g_dl->AddRectFilled(ImVec2(x - S(3.0f * i), y + S(3)), ImVec2(x + w + S(3.0f * i), bottom + S(5.0f * i)), IM_COL32(0, 0, 0, 40), S(12));
@@ -3086,9 +3123,9 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 	if (!note.empty())
 	{
 		const ImVec2 a(x + pad, cy + S(12)), b(x + w - pad, cy + noteH);
-		if (!g_pkgError.empty()) g_dl->AddRectFilled(a, b, C("WarnSoft"), S(4));
-		g_dl->AddRect(a, b, g_pkgError.empty() ? C("Edge") : C("WarnLine"), S(4));
-		Text(ImVec2(a.x + S(12), a.y + S(11)), ui::Face::Ui, ui::Weight::Normal, 14, g_pkgError.empty() ? kT2 : C("Strong"), note, w - pad * 2 - S(24));
+		if (noteWarn) g_dl->AddRectFilled(a, b, C("WarnSoft"), S(4));
+		g_dl->AddRect(a, b, noteWarn ? C("WarnLine") : C("Edge"), S(4));
+		Text(ImVec2(a.x + S(12), a.y + S(11)), ui::Face::Ui, ui::Weight::Normal, 14, noteWarn ? C("Strong") : kT2, note, w - pad * 2 - S(24));
 	}
 	// the place in the deck: a bar per card, each can be pressed
 	const float by = bottom - S(22) - S(42);
@@ -3380,10 +3417,13 @@ void PageDone()
 	if (Button("later", l - S(10), bt, Tr("Позже", "Later"), false, true, &l)) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
 	if (Button("log", l - S(10), bt, Tr("Журнал", "Log"), false, true, &l)) OpenAsUser(SetupLog());
 	struct N { const char *t, *d; };
-	N n[2] = {{Tr("После входа Setup откроется сам", "After sign-in Setup opens by itself"), Tr("И ещё раз сверит каждое изменение с Windows", "And compares every change with Windows once more")},
-	          {Tr("Драйверы ставите вы", "You install the drivers"), Tr("Инструкция будет в том же окне, кнопка «Драйверы»", "The guide is in the same window, the button Drivers guide")}};
+	static const bool fast = FastStartup();
+	const int rows = fast ? 3 : 2;
+	N n[3] = {{Tr("После входа Setup откроется сам", "After sign-in Setup opens by itself"), Tr("И ещё раз сверит каждое изменение с Windows", "And compares every change with Windows once more")},
+	          {Tr("Драйверы ставите вы", "You install the drivers"), Tr("Инструкция будет в том же окне, кнопка «Драйверы»", "The guide is in the same window, the button Drivers guide")},
+	          {Tr("Нужна именно «Перезагрузка»", "Use Restart, not Shut down"), Tr("«Завершение работы» с быстрым запуском оставит старые драйверы", "With Fast Startup on, Shut down keeps the old drivers loaded")}};
 	float rh = S(58);
-	List("next", y, 2, rh, [&](int i, ImVec2 a, ImVec2 b) {
+	List("next", y, rows, rh, [&](int i, ImVec2 a, ImVec2 b) {
 		RowFrame(a, b, false, false);
 		RowText(a, rh, 0, n[i].t, n[i].d, false);
 	});
@@ -3769,6 +3809,8 @@ void PageUndo()
 		if (Button("restart", right, bt, Tr("Перезагрузить", "Restart now"), true, true, &l)) Restart();
 		if (Button("log", l - S(10), bt, Tr("Открыть журнал", "Open the log"), false, true, &l)) OpenAsUser(log);
 		std::vector<Item> v = {{Tr("Перезагрузка", "Restart"), g_undoOk ? Tr("Завершит откат и удалит папки Domain OS", "Finishes Undo and deletes the Domain OS folders") : Tr("Потом запустите откат ещё раз", "Then run Undo again"), Tr("нужна", "needed"), "run"}};
+		static const bool fast = FastStartup();
+		if (fast) v.push_back({Tr("Не «Завершение работы»", "Not Shut down"), Tr("При быстром запуске оно сохраняет старые драйверы и настройки ядра", "With Fast Startup on it keeps the old drivers and kernel settings"), "", ""});
 		if (g_undoOk) v.push_back({Tr("Удалённые приложения", "Removed apps"), Tr("Список в конце журнала, ставятся из Microsoft Store", "Listed at the end of the log, install them from the Microsoft Store"), Tr("по желанию", "if you want"), ""});
 		Table("dd", y, v, Tr("дальше", "next"), Tr("когда", "when"), nullptr);
 		if (g_order.empty()) PlanOrder();

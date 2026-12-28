@@ -6,6 +6,11 @@ What the [README](README.md) describes is the current behaviour. This file keeps
 
 ## Domain OS Setup
 
+### 2.0.4 (28.12.2026, test)
+- **Restart, not Shut down.** With Windows Fast Startup on, "Shut down" keeps the old kernel, drivers and their settings. The last page of an install and of Undo now says so; without Fast Startup the line is not there.
+- **On a laptop** the summary warns before the install when "No sensors, fingerprint, smart cards" is chosen.
+- Texts of two options: "Remove the most" names PC Game Pass, which needs the Xbox app; "No sensors, fingerprint, smart cards" names Windows Hello by fingerprint and face.
+
 ### 2.0.3 (25.12.2026, test)
 - **The window always names the Domain OS version.** The title bar shows it with its channel on every page, and during an update both numbers, for example `Domain OS 2.5.2 > 2.5.16 (test)`. The download, the install, Done and the Check tab name it in their text too. Before, an update ran from the download to the check after the restart without naming the version once.
 - After the restart the Options tab opens the options. Before, it showed the PC check until Next was pressed.
