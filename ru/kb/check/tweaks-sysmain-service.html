@@ -18,7 +18,7 @@
 <h2 id="что-это-значит">Что это значит</h2>
 <p>SysMain должна быть установлена, с типом запуска «Автоматически» и запущена. WARN: службы нет вовсе, или её тип запуска или состояние другие. Без SysMain Windows теряет сжатие памяти и предзагрузку при запуске программ и ничего не выигрывает. Domain OS оставляет SysMain включённой.</p>
 <h2 id="что-делать">Что делать</h2>
-<p>Без SysMain Windows теряет сжатие памяти и предзагрузку и ничего не выигрывает. Вернуть: services.msc &gt; SysMain &gt; Тип запуска «Автоматически» &gt; Запустить.</p>
+<p>С 2.6.1 отчёт называет причину. Отключена служба, которая ей нужна (FileInfo): от администратора sc.exe config FileInfo start= boot, затем перезагрузка. Тип запуска не «Автоматически»: services.msc &gt; SysMain &gt; Тип запуска «Автоматически» &gt; Запустить. «Автоматически», но не работает: перезагрузите ПК и проверьте снова; если не помогло, ошибку назовёт Просмотр событий &gt; Система, источник Service Control Manager.</p>
 <h2 id="ожидается">Ожидается</h2>
 <p><code>Automatic, running</code></p><p class="next"><a href="index.html">Результаты проверки</a></p></main>
 <footer><nav aria-label="Документация"><a href="../../changelog.html">История</a><a href="../../faq.html">Вопросы</a><a href="../../undo.html">Откат</a><a href="../../license.html">Лицензия</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Команда: 6kane1, автор и разработчик, и Zero Unflesh (zero_wake), совладелец Domain OS и владелец AerialOS.</p></footer>

@@ -1,4 +1,4 @@
-MEUCIQDxbse4RBTxCMcswGF5D+uZz/6msWbu2+911vdM2IEWUwIgWqhvg7EVm2Gn+WWpjvoNne6T4/AeUl9f9DUZQ9S1Ib0=
+MEUCIQCzMoO1cfN18WqUOuvjhLNURbUht1iKSMpBYcPbfJf04AIgJr1tCm7Bw9VkIAe3cRl4FWEp/WH8c4GnXEaBgnFJnAE=
 {
  "toolbox": {
   "version": "2.2.0",
@@ -9,21 +9,21 @@ MEUCIQDxbse4RBTxCMcswGF5D+uZz/6msWbu2+911vdM2IEWUwIgWqhvg7EVm2Gn+WWpjvoNne6T4/Ae
   "notes_ru": "Toolbox 2.2.0: новый вид, функции те же. Список изменений на сайте."
  },
  "setup": {
-  "version": "2.6.0",
-  "setup_version": "2.1.0",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/setup-v2.1.0/DomainOS-Setup.exe",
-  "sha256": "050b60513ff2398307c66fc1947a706aa2f845a62415ea192827636cae27a6d0",
-  "size": 33957376,
-  "notes_en": "Domain OS 2.6.0 with Toolbox 2.2.0. Restart after the update. See the changelog on the site.",
-  "notes_ru": "Domain OS 2.6.0 с Toolbox 2.2.0. После обновления перезагрузите ПК. Список изменений на сайте."
+  "version": "2.6.1",
+  "setup_version": "2.1.1",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/setup-v2.1.1/DomainOS-Setup.exe",
+  "sha256": "757c45dac7df96a855cd0c4fdde7d90cb7db44474024b4ed5fae8f8c4a121119",
+  "size": 33964544,
+  "notes_en": "SysMain is started during the install, Check says why it does not run. Install again repeats an install with errors. Restart after the update.",
+  "notes_ru": "SysMain запускается уже при установке, «Проверка» называет причину, если она не работает. «Установить снова» повторяет установку с ошибками. После обновления перезагрузите ПК."
  },
  "domainos": {
-  "version": "2.6.0",
-  "url": "https://github.com/6kane1/DomainOS/releases/download/setup-v2.1.0/domainos-2.6.0.pkg",
-  "sha256": "6296c04a4a131a4d144ce8d457107a01633c3e6a53fe2807ab251b971a2264d4",
-  "size": 31071935,
-  "notes_en": "Domain OS 2.6.0 with Toolbox 2.2.0. Restart after the update. See the changelog on the site.",
-  "notes_ru": "Domain OS 2.6.0 с Toolbox 2.2.0. После обновления перезагрузите ПК. Список изменений на сайте.",
+  "version": "2.6.1",
+  "url": "https://github.com/6kane1/DomainOS/releases/download/setup-v2.1.1/domainos-2.6.1.pkg",
+  "sha256": "2b956287bec2b0c7824bb2ced53be64a2324ea2be3092013ff19662e3517b7f5",
+  "size": 31074872,
+  "notes_en": "SysMain is started during the install, Check says why it does not run. Install again repeats an install with errors. Restart after the update.",
+  "notes_ru": "SysMain запускается уже при установке, «Проверка» называет причину, если она не работает. «Установить снова» повторяет установку с ошибками. После обновления перезагрузите ПК.",
   "builds": [
    "26200",
    "26300"

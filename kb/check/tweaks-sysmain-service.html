@@ -18,7 +18,7 @@
 <h2 id="what-it-means">What it means</h2>
 <p>SysMain must be installed, with start type Automatic and running. WARN: the service is not installed at all, or its start type or state differs. Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Domain OS keeps SysMain on.</p>
 <h2 id="what-to-do">What to do</h2>
-<p>Without SysMain Windows loses memory compression and launch prefetch, and gains nothing. Put back: services.msc &gt; SysMain &gt; Startup type Automatic &gt; Start.</p>
+<p>The report names the reason since 2.6.1. A service it needs is off (FileInfo): as administrator sc.exe config FileInfo start= boot, then restart. The start type is not Automatic: services.msc &gt; SysMain &gt; Startup type Automatic &gt; Start. Automatic but not running: restart and check again; if it still does not run, Event Viewer &gt; System, source Service Control Manager, names the error.</p>
 <h2 id="expected">Expected</h2>
 <p><code>Automatic, running</code></p><p class="next"><a href="index.html">Check results</a></p></main>
 <footer><nav aria-label="Documentation"><a href="../../changelog.html">History</a><a href="../../faq.html">Questions</a><a href="../../undo.html">Undo</a><a href="../../license.html">License</a><a href="https://discord.gg/wBGsV7WEpm" rel="noopener">Discord</a><a href="https://github.com/6kane1/DomainOS" rel="noopener">GitHub</a></nav><p>Team: 6kane1, author and developer, and Zero Unflesh (zero_wake), co-owner of Domain OS and owner of AerialOS.</p></footer>
