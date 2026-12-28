@@ -1,12 +1,12 @@
-// Direction D: living light. There is no light or dark theme: patches of the screen drift between dark grey and white on
-// their own, in no order, and the folds carry the spectrum. Three layers keep the text readable on every patch:
-//   map (bottom)  black where the picture is dark, white where it is light; the page is blended over it with "difference",
-//                 so white text becomes black exactly where the ground is light, letter by letter;
-//   screen, multiply (top)  put the real picture back; neither can change pure white on dark or pure black on light.
-// The slow part of the picture is soft, so it is computed once at half size (FA, FB) and only the thin finish (FC) runs at
-// full size. Pictures and video are cut out of all three layers and keep their own colours; the header strip stays dark.
+// Direction D: living light. There is no light or dark theme. On the first page patches of the screen drift between dark
+// grey and white on their own, in no order; everywhere else the ground stays dark with soft colour, so text is easy to read.
+// First page, two canvases. "map" lies under the page: black where the picture is dark, white where it is light; the page is
+// blended over it with "difference", so white text turns black exactly where the ground is light. "lay" lies over the page
+// with "hard-light": above one half it lightens, below one half it darkens, so one layer puts the real picture back on both
+// grounds and leaves pure white and pure black text alone. Other pages: one canvas behind the page, no blending at all.
+// The slow part of the picture is soft, so it is computed at half size (FS); the thin finish (FC) runs pixel for pixel.
 const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FS=`precision highp float;uniform vec2 R,M;uniform float T,B,F,H;
+const FS=`precision highp float;uniform vec2 R,M;uniform float T,B,F;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fold(float a){float s=.5+.5*sin(a);return pow(s,3.2)*(.72+.28*sin(a*.37+1.));}
@@ -16,26 +16,22 @@ float a=(p.x*.9+p.y*1.5)*2.1+w.x*6.2+q.y*2.6+T*.07+.55*exp(-d*d*7.);
 float y=fold(a),v=sin(a)*.5+.5;float hu=v*1.15+p.x*.3-p.y*.12+t*1.4;vec3 s=.5+.5*cos(6.28318*(hu+vec3(0.,.333,.667)));s=mix(s,s*s*(3.-2.*s),.6);
 float ed=smoothstep(.03,.26,y)*(1.-smoothstep(.42,.86,y));vec3 c=mix(vec3(y),s*(.3+y*1.05),ed*.86);
 float open=smoothstep(.36,.8,u.y)*(1.-.62*smoothstep(.84,.97,u.y));float room=mix(.17,mix(.22,1.35,open),F);vec3 dark=vec3(.028)+c*room;dark=dark/(1.+max(vec3(0.),dark-.8)*.9);
-vec3 lite=vec3(1.-(1.-y)*mix(.1,.2,F*open));lite=mix(lite,lite*(.62+.5*s),ed*mix(.28,.8,F*open));float pv=.62*sin(6.28318*(T/29.+1.15*n(p*.85+vec2(3.7,9.1))))+.5*sin(6.28318*(T/19.+1.3*n(p*1.05+vec2(11.3,2.9)+t*.3)));float b=clamp((pv+.1)/1.05,0.,1.);b=b*b*b*(b*(b*6.-15.)+10.)*B*(H>0.?smoothstep(H,H*1.9,1.-u.y):1.);
+vec3 lite=vec3(1.-(1.-y)*mix(.1,.2,F*open));lite=mix(lite,lite*(.62+.5*s),ed*mix(.28,.8,F*open));float pv=.62*sin(6.28318*(T/29.+1.15*n(p*.85+vec2(3.7,9.1))))+.5*sin(6.28318*(T/19.+1.3*n(p*1.05+vec2(11.3,2.9)+t*.3)));float b=clamp((pv+.1)/1.05,0.,1.);b=b*b*b*(b*(b*6.-15.)+10.)*B;
 float am=smoothstep(.3,.75,n(p*1.35+vec2(t*1.7,-t*1.2)+21.));dark+=.075*am*(1.-y);
-vec3 o=clamp(mix(dark,lite,b),0.,1.);gl_FragColor=vec4(sqrt(o),min(1.,2.*dot(pow(o,vec3(2.2)),vec3(.2126,.7152,.0722))));}`,
-FC=`precision highp float;uniform vec2 R;uniform float T,K,P;uniform vec4 Q[4];uniform sampler2D S;
+vec3 o=clamp(mix(dark,lite,b),0.,1.);gl_FragColor=vec4(sqrt(o),clamp((dot(pow(o,vec3(2.2)),vec3(.2126,.7152,.0722))-.12)*8.,0.,1.));}`,
+FC=`precision highp float;uniform vec2 R;uniform float T,K;uniform sampler2D S;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec4 e=texture2D(S,gl_FragCoord.xy/R);vec3 o=e.rgb*e.rgb;float s0=smoothstep(.33,.39,e.a);
-o=clamp(o+(h(gl_FragCoord.xy+fract(T))-.5)*.014,0.,1.);vec3 res=K<.5?vec3(s0):K<1.5?(s0>.995?vec3(0.):clamp(1.-(1.-max(o,vec3(s0)))/(1.-s0),0.,1.)):min(vec3(1.),o/max(s0,.001));
-if(P<.5){gl_FragColor=vec4(res,1.);return;}float cut=0.;for(int i=0;i<4;i++){vec2 c=step(Q[i].xy,gl_FragCoord.xy)*step(gl_FragCoord.xy,Q[i].zw);cut=max(cut,c.x*c.y);}gl_FragColor=vec4(mix(res,vec3(K<1.5?0.:1.),cut),1.);}`;
+void main(){vec4 e=texture2D(S,gl_FragCoord.xy/R);float s=K>1.5?0.:smoothstep(.36,.6,e.a);if(K<.5){gl_FragColor=vec4(vec3(s),1.);return;}
+vec3 o=clamp(e.rgb*e.rgb+(h(gl_FragCoord.xy+fract(T))-.5)*.014,0.,1.);if(K<1.5)o=mix(o/max(s,.001)*.5,.5+.5*(o-s)/max(1.-s,.001),step(s,o));gl_FragColor=vec4(clamp(o,0.,1.),1.);}`;
 let FL=null,B=0,Bt=0,F=1,Ft=1,mx=.7,my=.6,mX=.7,mY=.6,dn=0;
-function field(){let bad=0,k=1,pics=[],was=0;const home=document.body.dataset.p==='home',hd=$('header'),L3=['map','add','mul'].map((id,i)=>{const cv=document.createElement('canvas');cv.id='field-'+id;cv.className='field';cv.setAttribute('aria-hidden','true');const g=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false});if(!g)return null;
- const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){bad=1;console.error(g.getShaderInfoLog(o))}return o},make=fs=>{const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.bindAttribLocation(pr,0,'a');g.linkProgram(pr);return n=>{g.useProgram(pr);return n&&g.getUniformLocation(pr,n)}},A=make(FS),C=make(FC);
+function layer(id,K){let bad=0,w=0,h=0;const cv=document.createElement('canvas');cv.id='field-'+id;cv.className='field';cv.setAttribute('aria-hidden','true');const g=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,stencil:false,powerPreference:'high-performance'});if(!g)return null;
+ const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS)){bad=1;console.error(g.getShaderInfoLog(o))}return o},make=(fs,names)=>{const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,fs));g.bindAttribLocation(pr,0,'a');g.linkProgram(pr);const u={pr};for(const n of names)u[n]=g.getUniformLocation(pr,n);return u},A=make(FS,'RMTBF'),C=make(FC,'RTK');g.useProgram(C.pr);g.uniform1f(C.K,K);
  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
  const tx=g.createTexture(),fb=g.createFramebuffer();g.bindTexture(g.TEXTURE_2D,tx);for(const [a,b] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,a,b);
- g.uniform1f(C('K'),i);return{cv,g,tx,fb,A:Object.fromEntries('RMTBFH'.split('').map(n=>[n,A(n)])),C:{R:C('R'),T:C('T'),Q:C('Q'),P:C('P')},a:()=>A(),c:()=>C()}});
- if(bad||L3.some(x=>!x))return;L3.forEach((x,i)=>i?document.body.append(x.cv):document.body.prepend(x.cv));
- const size=()=>{k=Math.min(1,960/innerWidth);pics=[...document.querySelectorAll('main img,main video')];L3.forEach(x=>{const {cv,g}=x;cv.width=Math.round(innerWidth*k);cv.height=Math.round(innerHeight*k);x.w=Math.ceil(cv.width/2);x.h=Math.ceil(cv.height/2);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,x.w,x.h,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,x.fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,x.tx,0)})},
- // the page may be drawn a frame ahead of the canvas, so the cut-out grows with the speed of scrolling
- cuts=()=>{const q=new Float32Array(16),v=Math.min(200,Math.abs(scrollY-was)*1.5),top=home?0:hd.offsetHeight;let n=0;was=scrollY;for(const e of pics){if(n>3)break;if(e.closest('details:not([open])'))continue;const b=e.getBoundingClientRect();if(!b.width||b.bottom<top||b.top>innerHeight)continue;q.set([b.left*k,(innerHeight-b.bottom-v)*k,b.right*k,(innerHeight-Math.max(top,b.top-v))*k],4*n++)}return q},
- paint=t=>{const q=cuts(),T=calm?40:(performance.timeOrigin+t)/1000%7200,H=home?0:hd.offsetHeight/innerHeight;L3.forEach(x=>{const {g,A,C,cv}=x;x.a();g.bindFramebuffer(g.FRAMEBUFFER,x.fb);g.viewport(0,0,x.w,x.h);g.uniform2f(A.R,x.w,x.h);g.uniform2f(A.M,mX,1-mY);g.uniform1f(A.T,T);g.uniform1f(A.B,B);g.uniform1f(A.F,F);g.uniform1f(A.H,H);g.drawArrays(g.TRIANGLES,0,3);
-  x.c();g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,cv.width,cv.height);g.uniform2f(C.R,cv.width,cv.height);g.uniform1f(C.T,T);g.uniform4fv(C.Q,q);g.uniform1f(C.P,q[2]?1:0);g.drawArrays(g.TRIANGLES,0,3)})};size();addEventListener('resize',()=>{size();paint(performance.now())});FL={paint,L3}}
+ return bad?null:{cv,g,size(){const k=Math.min(devicePixelRatio||1,2560/innerWidth);cv.width=Math.round(innerWidth*k);cv.height=Math.round(innerHeight*k);w=Math.min(640,innerWidth);h=Math.ceil(w*cv.height/cv.width);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tx,0)},
+ paint(T){g.useProgram(A.pr);g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,w,h);g.uniform2f(A.R,w,h);g.uniform2f(A.M,mX,1-mY);g.uniform1f(A.T,T);g.uniform1f(A.B,B);g.uniform1f(A.F,F);g.drawArrays(g.TRIANGLES,0,3);
+  g.useProgram(C.pr);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,cv.width,cv.height);g.uniform2f(C.R,cv.width,cv.height);g.uniform1f(C.T,T);g.drawArrays(g.TRIANGLES,0,3)}}}
+function field(){const L=(document.body.dataset.p==='home'?[['map',0],['lay',1]]:[['one',2]]).map(x=>layer(...x));if(L.some(x=>!x))return;const paint=t=>{const T=calm?40:(performance.timeOrigin+t)/1000%7200;for(const x of L)x.paint(T)};for(const x of L){x.size();document.body.append(x.cv)}addEventListener('resize',()=>{for(const x of L)x.size();paint(performance.now())});FL={paint,g:L[0].g}}
 // Everything below follows a damped copy of the scroll position: no thresholds, no timers.
 const lin=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},cl=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*x*(x*(x*6-15)+10)};
 let last=0,Y=0,wheelTo=null,wheelY=0,G=null;
@@ -43,7 +39,7 @@ function measure(){const top=e=>e.getBoundingClientRect().top+scrollY,s=$('.stor
 // Examples run on their own clock. The scroll position only says which one is due, so no position is empty.
 let cur=0,fill=0;const slideAt=i=>G.s+G.sh*(i+.5)/G.sc.length;
 const put=(e,k,v)=>{const m=e._s||(e._s={});if(m[k]!==v){m[k]=v;e.style.setProperty(k,v)}};
-function scene(dt=0){if(!G){Bt=1;Ft=0;return}const {h,sc}=G,N=sc.length,all=(Y-G.s)/G.sh*N,out=ss(.06,.8,Y/G.H),go=(v,to,sec)=>calm?to:v<to?Math.min(to,v+dt/sec):Math.max(to,v-dt/sec),due=Math.min(N-1,Math.max(0,Math.floor((scrollY-G.s)/G.sh*N))),shown=scrollY>G.s-h*.5;cur=J&&J.i!==undefined?J.i:due;
+function scene(dt=0){if(!G){Bt=0;Ft=0;return}const {h,sc}=G,N=sc.length,all=(Y-G.s)/G.sh*N,out=ss(.06,.8,Y/G.H),go=(v,to,sec)=>calm?to:v<to?Math.min(to,v+dt/sec):Math.max(to,v-dt/sec),due=Math.min(N-1,Math.max(0,Math.floor((scrollY-G.s)/G.sh*N))),shown=scrollY>G.s-h*.5;cur=J&&J.i!==undefined?J.i:due;
  put(G.intro,'opacity',(1-ss(.1,.55,Y/G.H)).toFixed(4));put(G.rgb,'opacity',(1-ss(.45,.95,Y/G.H)).toFixed(4));
  const other=i=>Math.max(...sc.map((c,j)=>j===i?0:c.o||0));
  sc.forEach((c,i)=>{const {x,v}=c,on=shown&&cur===i,room=calm||other(i)<.15;c.o=c.o||0;c.k=c.k||0;if(!on)c.o=go(c.o,0,.28);else if(room)c.o=go(c.o,1,.5);
@@ -90,3 +86,5 @@ mountD(document.body.dataset.p);
 // a link to a part of the page opens the widgets around it
 function reveal(){const e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(!e||e.id==='main')return;let d=e.closest('details');if(!d)return;for(;d;d=d.parentElement.closest('details')){d.classList.add('now');d.open=true}e.scrollIntoView();}
 addEventListener('hashchange',reveal);document.addEventListener('click',e=>{const a=e.target.closest('a[href*="#"]');if(a&&a.href===location.href)setTimeout(reveal)});reveal();
+// domainos.dev/?fps shows how fast this browser draws the page. Nothing is sent anywhere.
+if(/[?&]fps\b/.test(location.search)){const b=document.createElement('pre'),F=[];b.id='fps';document.body.append(b);let l=0,n=0;const e=FL&&FL.g.getExtension('WEBGL_debug_renderer_info'),gpu=FL?(e?FL.g.getParameter(e.UNMASKED_RENDERER_WEBGL):'WebGL'):'no WebGL';(function f(t){if(l)F.push(t-l);l=t;if(F.length>240)F.shift();if(++n%30===0&&F.length>30){const s=[...F].sort((a,b)=>a-b),avg=F.reduce((a,b)=>a+b)/F.length;b.textContent=`${(1000/avg).toFixed(0)} FPS, median ${s[s.length>>1].toFixed(1)} ms, slowest 1% ${s[Math.floor(s.length*.99)].toFixed(1)} ms\n${gpu}\n${innerWidth}x${innerHeight}, scale ${devicePixelRatio}`}requestAnimationFrame(f)})(0)}
