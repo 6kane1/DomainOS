@@ -44,6 +44,18 @@ function Restart-Start {
     Get-Process -Name 'StartMenuExperienceHost' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 }
 
+# Windows starts Start again at once, and for a moment it holds its pin file open: up to 10 tries, half a second apart.
+function Copy-Pins([string]$file) {
+    for ($i = 1; ; $i++) {
+        try { Copy-Item -LiteralPath $file -Destination $state -Force -ErrorAction Stop; return }
+        catch [System.IO.IOException] {
+            if ($i -ge 10) { throw }
+            Start-Sleep -Milliseconds 500
+            Restart-Start
+        }
+    }
+}
+
 try {
     Protect-DomainOSData
     New-Item -ItemType Directory -Force -Path (Join-Path $data 'Logs') | Out-Null
@@ -53,7 +65,7 @@ try {
         if (Test-DomainOSFile (Join-Path $backup 'saved.txt')) {
             Restart-Start
             foreach ($bin in @(Get-ChildItem -LiteralPath $backup -Filter 'start*.bin' -Force)) {
-                if (Test-DomainOSFile $bin.FullName) { Copy-Item -LiteralPath $bin.FullName -Destination $state -Force }
+                if (Test-DomainOSFile $bin.FullName) { Copy-Pins $bin.FullName }
             }
             Restart-Start
             Remove-Item -Recurse -Force $backup

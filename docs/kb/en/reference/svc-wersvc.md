@@ -3,7 +3,7 @@ id: "svc-wersvc"
 title: "Service WerSvc"
 section: "reference"
 area: "services"
-order: 270
+order: 260
 summary: "Windows Error Reporting and the Program Compatibility Assistant."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:8", "playbook/Executables/expected.json"]
 generated: true

@@ -3,7 +3,7 @@ id: "reg-disablepca"
 title: "DisablePCA (AppCompat)"
 section: "reference"
 area: "services"
-order: 290
+order: 280
 summary: "Помощник по совместимости программ выключен полностью: если служба запустится хоть раз (например, после обновления), она снова включает свою задачу, поэтому задаётся и политика."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:13", "playbook/Executables/expected.json"]
 generated: true

@@ -3,9 +3,9 @@ id: "app-microsoft-windowscommunicationsapps"
 title: "Приложение microsoft.windowscommunicationsapps"
 section: "reference"
 area: "apps"
-order: 170
+order: 150
 summary: "Старые «Почта» и «Календарь»."
-sources: ["playbook/Configuration/Tasks/apps.yml:22", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:20", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:22](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L22) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:20](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L20) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 22. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 20. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

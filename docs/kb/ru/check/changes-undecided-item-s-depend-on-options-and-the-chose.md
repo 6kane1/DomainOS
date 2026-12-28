@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 160
 summary: "Часть изменений в expected.json зависит от опций."
-sources: ["playbook/Executables/Check-DomainOS.ps1:498"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:500"]
 generated: true
 ---
 
@@ -19,8 +19,8 @@ generated: true
 
 ## Что делать
 
-Установлено версией, которая ещё не записывала опции: примените плейбук снова, тогда проверится всё.
+Установлено версией, которая ещё не записывала опции: установите Domain OS снова через Domain OS Setup, тогда проверится всё.
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 498. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 500. Страница создана скриптом `tools/gen-kb.py`.

@@ -3,7 +3,7 @@ id: "reg-disablepca"
 title: "DisablePCA (AppCompat)"
 section: "reference"
 area: "services"
-order: 290
+order: 280
 summary: "Program Compatibility Assistant fully off: when the service starts once (for example after an update) it switches its patch task on again, so the policy is set too."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:13", "playbook/Executables/expected.json"]
 generated: true

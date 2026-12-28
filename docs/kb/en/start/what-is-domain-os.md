@@ -12,7 +12,7 @@ Domain OS prepares **Windows 11 Pro, 25H2 and 26H2 (builds 26200 and 26300)**, f
 
 ## What it does
 
-- Removes preinstalled apps that advertise or start in the background (an option), switches off diagnostic uploads beyond the required level, advertising and suggestions.
+- Removes preinstalled apps that advertise or start in the background (an option); always removes Copilot, Microsoft 365 Copilot and AI Hub and switches off the AI functions of Windows and Edge, diagnostic uploads beyond the required level, advertising and suggestions.
 - Switches off scheduled jobs and services that do nothing useful on a gaming PC; services of hardware the PC does not have only by your choice.
 - Holds Windows on 26H2 and keeps drivers out of Windows Update (two options); security updates always stay on.
 - Sets a few gaming defaults with a documented effect: captures and Game Bar off, Game Mode on, pointer acceleration off, hardware-accelerated GPU scheduling on, `Win32PrioritySeparation` = 0x26.

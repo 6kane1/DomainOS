@@ -3,7 +3,7 @@ id: "run-set-trkwks"
 title: "Скрипт Set-TrkWks.ps1"
 section: "reference"
 area: "services"
-order: 320
+order: 310
 summary: "Клиент отслеживания изменившихся связей (TrkWks) сохраняет работу ярлыков, когда файл переезжает между компьютерами сети."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:24", "playbook/Executables/expected.json"]
 generated: true

@@ -5,7 +5,7 @@ section: "reference"
 area: "apps"
 order: 770
 summary: "OneDrive удаляется его собственным деинсталлятором; ваши файлы остаются."
-sources: ["playbook/Configuration/Tasks/apps.yml:114", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:117", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-max` | все | [apps.yml:114](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L114) |
+| удалить для всех учётных записей и для новых | `apps-max` | все | [apps.yml:117](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L117) |
 
 ## Зачем
 
@@ -27,7 +27,7 @@ OneDrive удаляется его собственным деинсталлят
 
 ## Опция
 
-Опция `apps-max` «Убрать по максимуму» в Domain OS Setup (выключена по умолчанию). Вдобавок убирает приложение Xbox, Фото, Камеру, Часы и другие. Службы Xbox для игр остаются.
+Опция `apps-max` «Убрать по максимуму» в Domain OS Setup (выключена по умолчанию). Вдобавок убирает приложение Xbox, Фото, Камеру, Часы и другие. Игры PC Game Pass ставятся и запускаются через приложение Xbox: если у вас подписка, не отмечайте. Службы Xbox для остальных игр остаются.
 
 ## Как проверяется
 
@@ -39,4 +39,4 @@ OneDrive удаляется его собственным деинсталлят
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 114. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 117. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

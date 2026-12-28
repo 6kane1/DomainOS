@@ -3,7 +3,7 @@ id: "toolbox-1-15-0"
 title: "Toolbox 1.15.0"
 section: "versions"
 area: "toolbox"
-order: 210
+order: 240
 summary: "Toolbox is built on GitHub's machines by .github/workflows/toolbox-build.yml, and every exe gets a signed build-provenance attestation."
 sources: ["CHANGELOG.md"]
 generated: true

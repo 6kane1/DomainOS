@@ -5,7 +5,7 @@ section: "check"
 area: "installed-version-and-logs"
 order: 450
 summary: "Проверка читает %ProgramData%\\Domain OS\\Logs\\install.log начиная с последней строки [Edition] (начало последней установки) и показывает каждую строку с FAILED (до 20)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:725"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:727"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Здесь установка остановилась или шаг не удался: устраните причину, названную в строке, и примените плейбук снова.
+Здесь установка остановилась или шаг не удался: устраните причину, названную в строке, и установите Domain OS снова через Domain OS Setup.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 725. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 727. Страница создана скриптом `tools/gen-kb.py`.

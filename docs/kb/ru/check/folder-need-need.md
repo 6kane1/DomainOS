@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 210
 summary: "Папке данных нужны три разрешающих правила: SYSTEM FullControl, Administrators FullControl и Users ReadAndExecute."
-sources: ["playbook/Executables/Check-DomainOS.ps1:521"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:523"]
 generated: true
 ---
 
@@ -19,8 +19,8 @@ generated: true
 
 ## Что делать
 
-Примените плейбук снова.
+Установите Domain OS снова через Domain OS Setup.
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 521. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 523. Страница создана скриптом `tools/gen-kb.py`.

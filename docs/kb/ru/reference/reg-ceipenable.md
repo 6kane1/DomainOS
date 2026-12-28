@@ -3,9 +3,9 @@ id: "reg-ceipenable"
 title: "CEIPEnable (Windows)"
 section: "reference"
 area: "privacy"
-order: 90
+order: 100
 summary: "Политики для программы улучшения качества ПО (CEIP), средства записи действий, отчётов об ошибках Windows и отчётов о заражениях от средства удаления вредоносных программ (MRT)."
-sources: ["playbook/Configuration/Tasks/privacy.yml:28", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:29", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:28](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L28) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:29](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L29) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 28. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 29. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

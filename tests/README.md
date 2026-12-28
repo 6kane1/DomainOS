@@ -12,8 +12,8 @@ Areas: A playbook.conf, B YAML task files (AME schema + safety rules), C Undo co
 (PS 5.1 compatibility, BOM, $null into .NET, %USERNAME%), E Pester tests that RUN Save-State / Restore-Defaults / Undo / Undo-AsSystem /
 Install-DomainOS / Run-Setup in a sandbox with a fake registry: updates from every published version (Upgrade), random
 states through save, install and Undo (UndoRoundTrip, 200 per run; DOS_PROP_N / DOS_PROP_SEED; run-all.py prints the seed), the functions of Check, F guide pages in node, G Toolbox `cargo test` (toolbox/core with
-`--features testsupport`, toolbox/threadmap; 376 tests), H Discord bot,
-I built .apbx, J website + signed update feeds, K DomainSchedTest, L GitHub workflows + status card.
+`--features testsupport`, toolbox/threadmap), H Discord bot,
+I built .apbx, J website + signed update feeds, K DomainSchedTest, L GitHub workflows.
 Needs python3 (PyYAML, cryptography, Pillow), PowerShell 7 (~/sdk/pwsh or DOS_PWSH), Rust 1.100.0 (cargo, area G), the
 .NET 8 SDK (area K), node and 7zr.
 Pester 5.7.1 is kept in tests/.vendor, so nothing is downloaded. No test uses the network or a token.
@@ -30,12 +30,12 @@ secrets, actions pinned by commit SHA, Python wheels pinned by hash (tests/requi
 - **linux** (ubuntu-latest): `python3 tests/run-all.py`, all areas; I (no .apbx is built) and K (DomainSchedTest is
   not in this repository) SKIP.
 - **windows** (windows-latest): every playbook .ps1 parsed by real Windows PowerShell 5.1 (`tests/ci/Parse-PS51.ps1`),
-  the Pester suite under powershell.exe 5.1 (called explicitly; the default shell there is pwsh 7) and under pwsh 7, `cargo test` of the Toolbox on Windows (the same tests built for Windows; 350 core tests, 6 of them Windows-only). The linux and windows jobs take Rust 1.100.0 from `.github/actions/native-toolchain`.
+  the Pester suite under powershell.exe 5.1 (called explicitly; the default shell there is pwsh 7) and under pwsh 7, `cargo test` of the Toolbox on Windows (the same tests built for Windows, plus the Windows-only ones). The linux and windows jobs take Rust 1.100.0 from `.github/actions/native-toolchain`.
 - **roundtrip** (windows-latest, twice: default options / every option), an extra on top of the Pester sandbox (area E,
   fake registry), which stays the main install -> check -> undo test: `tests/ci/RoundTrip.ps1` changes the
   disposable runner for real. Snapshot, then as main.yml: Save-State.ps1, Install-DomainOS.ps1 -Part Tools, the options
   record, Restore-Defaults.ps1 (both runs); then the task files' actions from expected.json; Check-DomainOS.ps1 -AfterInstall (every
-  FAIL/WARN must belong to an item not applied); Undo-DomainOS.ps1 from Program Files\Domain OS\Tools; the snapshot again
+  FAIL/WARN must belong to an item not applied); Undo-DomainOS.ps1 of the playbook; the snapshot again
   must equal the first one (allow-list values, service start types, task states, the task files' keys, the options
   record, power plans). The report is in the job summary; the Domain OS logs are kept as an artifact.
   - Covered: registry values (add/delete), registry keys that are added (the Deprovisioned marks), service start types

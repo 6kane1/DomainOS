@@ -38,6 +38,8 @@
 #include <windowsx.h>
 #include <bcrypt.h>
 #include <d3d11.h>
+#include <d3dcompiler.h>
+#include "spectrum.h"
 #include <dwmapi.h>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -417,15 +419,15 @@ const OptText kOptText[] = {
 	{"uac-no-prompt", "Без окна UAC", "No UAC prompt", "Права администратора без подтверждения", "Administrator rights without asking",
 	 "Программы получают права администратора без окна подтверждения. Удобно, но любая программа, которую вы запустили, сможет менять систему молча. Мы советуем оставить выключенным: тогда Windows спрашивает разрешение, как у вас настроено (обычно Да / Нет).",
 	 "Programs get administrator rights without the prompt. Convenient, but any program you start can change the system silently. We suggest leaving it off: Windows then asks first, the way you have it set (normally Yes / No).", "Undo Domain OS", "Undo Domain OS", "Снижает защиту", "Lowers protection"},
-	{"apps-basic", "Убрать предустановленные приложения", "Remove preinstalled apps", "Новости, Teams, Copilot и другие. Store, Xbox и Edge остаются", "News, Teams, Copilot and more. Store, Xbox and Edge stay",
+	{"apps-basic", "Убрать предустановленные приложения", "Remove preinstalled apps", "Новости, Teams, Outlook и другие. Store, Xbox и Edge остаются", "News, Teams, Outlook and more. Store, Xbox and Edge stay",
 	 "Убирает рекламные и редко нужные приложения у всех пользователей и из образа для новых. Store, Xbox, Edge, Калькулятор и Блокнот остаются.",
 	 "Removes ad and rarely used apps for every user and from the image new users get. Store, Xbox, Edge, Calculator and Notepad stay.", "из Store", "from the Store", nullptr, nullptr},
 	{"apps-onedrive", "Убрать OneDrive", "Remove OneDrive", "Файлы в облаке остаются, их видно на сайте OneDrive", "Your cloud files stay online",
 	 "Удаляет приложение OneDrive. Файлы в облаке никуда не деваются, а файлы на этом ПК остаются в папке пользователя.",
 	 "Removes the OneDrive app. Files in the cloud stay, and files on this PC stay in your user folder.", "с сайта Microsoft", "from Microsoft", nullptr, nullptr},
-	{"apps-max", "Убрать по максимуму", "Remove the most", "Ещё приложение Xbox, Фото, Камера, Часы", "Also the Xbox app, Photos, Camera, Clock",
-	 "Вдобавок убирает приложение Xbox, Фото, Камеру, Часы и другие. Службы Xbox для игр остаются.",
-	 "Also removes the Xbox app, Photos, Camera, Clock and more. The Xbox services games need stay.", "из Store", "from the Store", nullptr, nullptr},
+	{"apps-max", "Убрать по максимуму", "Remove the most", "Ещё приложение Xbox (PC Game Pass), Фото, Камера, Часы", "Also the Xbox app (PC Game Pass), Photos, Camera, Clock",
+	 "Вдобавок убирает приложение Xbox, Фото, Камеру, Часы и другие. Игры PC Game Pass ставятся и запускаются через приложение Xbox: если у вас подписка, не отмечайте. Службы Xbox для остальных игр остаются.",
+	 "Also removes the Xbox app, Photos, Camera, Clock and more. PC Game Pass games are installed and started through the Xbox app: with a subscription, leave this off. The Xbox services other games need stay.", "из Store", "from the Store", nullptr, nullptr},
 	{"svc-basic", "Лишние фоновые задачи", "Unused background jobs", "Выключены, Edge не висит в фоне", "Off; Edge does not stay in the background",
 	 "Выключает задачи сбора данных и лишние фоновые службы, Edge больше не работает в фоне после закрытия. SysMain и всё нужное для игр остаётся.",
 	 "Turns off data collection jobs and unused background services; Edge no longer runs after you close it. SysMain and everything games need stays.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
@@ -437,9 +439,9 @@ const OptText kOptText[] = {
 	{"svc-no-sharing", "Без общего доступа к этому ПК", "No file sharing from this PC", "Чужие общие папки открываются как раньше", "Other PCs' shares still open",
 	 "Выключает службу «Сервер» (LanmanServer): другие компьютеры не откроют общие папки и принтеры этого ПК, порт 445 закрыт. Открывать чужие общие папки можно.",
 	 "Switches off the Server service (LanmanServer): other computers cannot open this PC's shared folders and printers, port 445 closes. Opening other PCs' shares still works.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
-	{"svc-no-sensors", "Без датчиков, отпечатка, смарт-карт", "No sensors, fingerprint, smart cards", "И без геолокации и автоматического часового пояса", "Also no location and automatic time zone",
-	 "Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.",
-	 "Switches off the sensor, biometric, smart card, location, maps and wallet services. Fingerprint sign-in, smart cards, automatic time zone, laptop auto-rotation and brightness stop working.", "Undo Domain OS", "Undo Domain OS", "Не для ноутбука", "Not for a laptop"},
+	{"svc-no-sensors", "Без датчиков, отпечатка, смарт-карт", "No sensors, fingerprint, smart cards", "И без Windows Hello по отпечатку и лицу, без геолокации", "Also no Windows Hello by fingerprint or face, no location",
+	 "Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход Windows Hello по отпечатку и лицу (ПИН-код остаётся), смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.",
+	 "Switches off the sensor, biometric, smart card, location, maps and wallet services. Windows Hello sign-in by fingerprint or face (the PIN stays), smart cards, automatic time zone, laptop auto-rotation and brightness stop working.", "Undo Domain OS", "Undo Domain OS", "Не для ноутбука", "Not for a laptop"},
 	{"cap-no-face", "Без входа по лицу", "No face sign-in", "Удаляет Windows Hello Face, только без ИК-камеры", "Removes Windows Hello face, only without an IR camera",
 	 "Удаляет компонент распознавания лица Windows Hello. Имеет смысл только на ПК без инфракрасной камеры. Откат ставит его снова через Центр обновления.",
 	 "Removes the Windows Hello face recognition component. Only makes sense on a PC without an infrared camera. Undo installs it again through Windows Update.", "Undo / Параметры", "Undo / Settings", nullptr, nullptr},
@@ -456,6 +458,34 @@ const OptText kOptText[] = {
 	 "Приложения из Store не работают, пока закрыты. Будильники, напоминания и уведомления таких приложений не придут.",
 	 "Store apps do not run while closed. Their alarms, reminders and notifications will not come.", "Undo Domain OS", "Undo Domain OS", nullptr, nullptr},
 };
+/// A laptop or tablet, as Windows itself classes the PC (a desktop with a UPS is not one).
+bool IsLaptop()
+{
+	static const bool yes = [] {
+#ifdef DOS_DEMO
+		if (GetEnvironmentVariableA("DOS_LAPTOP", nullptr, 0)) return true;
+#endif
+		HMODULE m = LoadLibraryExW(L"powrprof.dll", nullptr, LOAD_LIBRARY_SEARCH_SYSTEM32);
+		auto role = m ? (int(WINAPI*)(ULONG))(void*)GetProcAddress(m, "PowerDeterminePlatformRoleEx") : nullptr;
+		const int r = role ? role(2) : 0;   // POWER_PLATFORM_ROLE_V2
+		return r == 2 || r == 8;            // PlatformRoleMobile, PlatformRoleSlate
+	}();
+	return yes;
+}
+/// Fast Startup is on: "Shut down" keeps the kernel, the drivers and their settings, only "Restart" starts Windows anew.
+/// The policy counts only when it is not 0; without hibernation there is no Fast Startup.
+bool FastStartup()
+{
+#ifdef DOS_DEMO
+	if (GetEnvironmentVariableA("DOS_FASTSTARTUP", nullptr, 0)) return true;
+#endif
+	auto dw = [](const wchar_t* key, const wchar_t* name) {
+		DWORD v = 0, size = sizeof v;
+		return RegGetValueW(HKEY_LOCAL_MACHINE, key, name, RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY, nullptr, &v, &size) == ERROR_SUCCESS ? v : 0;
+	};
+	if (!dw(L"SYSTEM\\CurrentControlSet\\Control\\Power", L"HibernateEnabled")) return false;
+	return dw(L"SOFTWARE\\Policies\\Microsoft\\Windows\\System", L"HiberbootEnabled") || dw(L"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", L"HiberbootEnabled");
+}
 const OptText* TextOf(const std::string& name)
 {
 	for (const OptText& t : kOptText)
@@ -1531,7 +1561,11 @@ const wchar_t* kStableFeed = L"stable-native.json";
 const wchar_t* kTestFeed = L"test-native.bin";
 // The tester key is Toolbox's own setting (HKCU\Software\DomainScheduler, TesterKey and TestBuilds): one key for both.
 const wchar_t* kToolboxSettings = L"Software\\DomainScheduler";
-const char* kTestRepoApi = "https://api.github.com/repos/6kane1/DomainOS-test/releases/assets/";
+#ifdef DOS_UITRACE
+const char *kTestRepoApi = "http://127.0.0.1:8765/api/", *kPublicFiles = "http://127.0.0.1:8765/files/";   // the window test's own server
+#else
+const char *kTestRepoApi = "https://api.github.com/repos/6kane1/DomainOS-test/releases/assets/", *kPublicFiles = "https://github.com/6kane1/";
+#endif
 std::wstring g_feedFile, g_testFeedFile;   // --feed-file / --test-feed-file <path>: the lists from files (tests); signature checked all the same
 
 struct UpdateInfo {
@@ -1678,6 +1712,12 @@ bool Unseal(const std::string& sealed, const std::vector<unsigned char>& key, st
 	return ok;
 }
 
+/// The window test's server on this PC; never true in the shipped program (only https there).
+#ifdef DOS_UITRACE
+bool LabAddress(const std::wstring& url) { return url.rfind(L"http://127.0.0.1:8765/", 0) == 0; }
+#else
+constexpr bool LabAddress(const std::wstring&) { return false; }
+#endif
 /// HTTPS GET; every piece goes to `sink` (false = stop). `headers`: extra request headers. With `location` set, a
 /// redirect is not followed: its address goes there (the token of a test download is sent to the GitHub API only).
 bool HttpGet(const std::wstring& url, const std::function<bool(const char*, DWORD)>& sink, std::string& err, const std::wstring& headers = L"", std::string* location = nullptr)
@@ -1685,11 +1725,11 @@ bool HttpGet(const std::wstring& url, const std::function<bool(const char*, DWOR
 	URL_COMPONENTS u{sizeof u};
 	wchar_t host[256], path[4096];
 	u.lpszHostName = host, u.dwHostNameLength = 256, u.lpszUrlPath = path, u.dwUrlPathLength = 4096;
-	if (!WinHttpCrackUrl(url.c_str(), 0, 0, &u) || u.nScheme != INTERNET_SCHEME_HTTPS) { err = "bad address"; return false; }
+	if (!WinHttpCrackUrl(url.c_str(), 0, 0, &u) || (u.nScheme != INTERNET_SCHEME_HTTPS && !LabAddress(url))) { err = "bad address"; return false; }
 	HINTERNET s = WinHttpOpen(L"DomainOS-Setup", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
 	if (s) WinHttpSetTimeouts(s, 10000, 10000, 15000, 30000);
 	HINTERNET c = s ? WinHttpConnect(s, host, u.nPort, 0) : nullptr;
-	HINTERNET q = c ? WinHttpOpenRequest(c, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, WINHTTP_FLAG_SECURE | WINHTTP_FLAG_REFRESH) : nullptr;
+	HINTERNET q = c ? WinHttpOpenRequest(c, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, (LabAddress(url) ? 0 : WINHTTP_FLAG_SECURE) | WINHTTP_FLAG_REFRESH) : nullptr;
 	if (q && location)
 	{
 		DWORD off = WINHTTP_DISABLE_REDIRECTS;
@@ -1741,6 +1781,9 @@ bool FetchSigned(const wchar_t* name, const std::wstring& file, std::string& dat
 	std::vector<unsigned char> sig = B64(body.substr(0, nl));
 	for (const char* k : kUpdateKeys)
 		if (VerifySig(k, sig, data)) return true;
+#ifdef DOS_UITRACE
+	if (VerifySig(DOS_LABKEY, sig, data)) return true;   // made for one run of the window test
+#endif
 	err = Tr("подпись списка обновлений не подошла", "the signature of the update list does not match");
 	data.clear();
 	return false;
@@ -1760,7 +1803,7 @@ bool ReadEntry(const json::Value& v, const char* name, bool test, UpdateInfo& u)
 	          u.sha256.find_first_not_of("0123456789abcdef") == std::string::npos && u.size > 0 && u.size <= (512.0 * 1048576);
 	bool tokenOk = u.token.size() > 10 && u.token.size() < 512 && std::all_of(u.token.begin(), u.token.end(), [](char c) { return isalnum((unsigned char)c) || c == '_'; });
 	if (test) ok = ok && u.sealed && tokenOk && u.url.rfind(kTestRepoApi, 0) == 0;
-	else ok = ok && !u.sealed && u.token.empty() && u.url.rfind("https://github.com/6kane1/", 0) == 0;
+	else ok = ok && !u.sealed && u.token.empty() && u.url.rfind(kPublicFiles, 0) == 0;
 	if (!ok) { u = UpdateInfo(); return false; }
 	for (const json::Value& b : e["builds"].Arr())
 		if (!b.Str().empty() && b.Str().find_first_not_of("0123456789") == std::string::npos) u.builds.push_back(b.Str());
@@ -1891,6 +1934,11 @@ Offer CurrentOffer()
 	std::lock_guard<std::mutex> l(g_mx);
 	return OfferLocked();
 }
+std::string LoadedChannel()
+{
+	std::lock_guard<std::mutex> l(g_mx);
+	return g_payloadChannel;
+}
 Lists CurrentLists()
 {
 	std::lock_guard<std::mutex> l(g_mx);
@@ -1952,7 +2000,7 @@ bool DownloadVerified(const UpdateInfo& u, std::string& out, std::string& err)
 		std::string loc;
 		if (!HttpGet(url, [](const char*, DWORD) { return false; }, err, L"Authorization: Bearer " + W(u.token) + L"\r\nAccept: application/octet-stream\r\nX-GitHub-Api-Version: 2022-11-28", &loc))
 			err = err == "HTTP 404" || err == "HTTP 401" || err == "HTTP 403" ? Tr("доступ тестировщиков к сборке изменился: возьмите новую сборку в канале тестировщиков", "the testers' access to this build changed: take the new build from the testers channel") : err;
-		else if (loc.rfind("https://", 0) != 0) err = "the test download did not point to an https address";
+		else if (loc.rfind("https://", 0) != 0 && !LabAddress(W(loc))) err = "the test download did not point to an https address";
 		else url = W(loc);
 	}
 	if (err.empty())
@@ -1998,7 +2046,7 @@ void UpdateRunThread(UpdateInfo u)
 		CloseHandle(g_one);
 		g_one = nullptr;
 		HANDLE p = nullptr;
-		if (Run(file, L"--update", dir, false, &p) == 0) { CloseHandle(p); PostMessageW(g_hwnd, WM_UPDATE_STARTED, 0, 0); return; }
+		if (Run(file, g_ru ? L"--update --lang ru" : L"--update --lang en", dir, false, &p) == 0) { CloseHandle(p); PostMessageW(g_hwnd, WM_UPDATE_STARTED, 0, 0); return; }
 		err = "the new Setup did not start";
 		g_one = CreateMutexW(nullptr, TRUE, L"Global\\DomainOS-Setup");
 	}
@@ -2317,17 +2365,26 @@ int TiMain(const wchar_t* cmd)
 // ================================================================================================================
 // drawing (Toolbox look: theme.cpp palette, Golos Text + JetBrains Mono)
 // ================================================================================================================
-/// 15.12.2026 owner: "меньше розового, акцент на тёмные цвета и немного белого". Setup draws the accent keys of the
-/// shared theme in white; the rest of the palette (near-black surfaces, grey text) is the Toolbox's.
+/// 28.12.2026 owner: the look of domainos.dev. The window stands on the living light (light.h), so the lines and the
+/// selections are see-through and the text is bright enough for every colour under it.
 ImU32 C(std::string_view k, float o = 1.0f)
 {
-	if (k == "Accent" || k == "AccentText") return ui::Fade(IM_COL32(236, 236, 240, 255), o);
-	if (k == "AccentSoft") return ui::Fade(IM_COL32(255, 255, 255, 20), o);
-	if (k == "AccentLine") return ui::Fade(IM_COL32(255, 255, 255, 64), o);
+	struct K { const char* k; ImU32 c; };
+	static const K own[] = {{"Accent", IM_COL32(255, 255, 255, 255)}, {"AccentText", IM_COL32(255, 255, 255, 255)}, {"Strong", IM_COL32(255, 255, 255, 255)},
+	                        {"AccentSoft", IM_COL32(255, 255, 255, 20)}, {"AccentLine", IM_COL32(255, 255, 255, 140)}, {"Ink", IM_COL32(8, 8, 10, 255)},
+	                        {"Line", IM_COL32(255, 255, 255, 46)}, {"Edge", IM_COL32(255, 255, 255, 110)}, {"T5", IM_COL32(255, 255, 255, 60)},
+	                        {"Dim", IM_COL32(198, 198, 206, 255)}, {"Faint", IM_COL32(150, 150, 160, 255)}, {"Panel", IM_COL32(8, 8, 10, 160)}};
+	for (const K& i : own) if (k == i.k) return ui::Fade(i.c, o);
 	return ui::C(k, o);
 }
 using ui::S;
 ImDrawList* g_dl = nullptr;
+double g_lightSec = 0;   // how long the light has moved: the clock of the strips
+/// The spectrum strip of the site: under the open section and over the titles. It runs together with the light.
+void Spectrum(ImVec2 p, float w)
+{
+	spectrum::Draw(g_dl, ImVec2(std::round(p.x), std::round(p.y)), w, std::max(2.0f, std::round(S(3))), S(1), g_lightSec);
+}
 InstallGuard::~InstallGuard()
 {
 	SetThreadExecutionState(ES_CONTINUOUS);
@@ -2347,12 +2404,29 @@ ImVec2 TextSize(ui::Face f, ui::Weight w, float em, const std::string& s, float 
 {
 	return F(f, w)->CalcTextSizeA(Px(f, em), FLT_MAX, wrap, s.c_str());
 }
+#ifdef DOS_UITRACE
+// The window test only (tests/ci/window_test.py; a build with DOS_CXXFLAGS=-DDOS_UITRACE, never shipped): every frame's
+// texts and controls go to the file %DOS_UITRACE%, so the test reads what the user reads and clicks with the real mouse.
+std::string g_trT, g_trH;
+void TraceText(ImVec2 p, const std::string& s) { g_trT += (g_trT.empty() ? "" : ",") + json::Quote(s); (void)p; }
+void TraceHit(const char* id, ImVec2 a, ImVec2 b)
+{
+	const bool off = (ImGui::GetCurrentContext()->CurrentItemFlags & ImGuiItemFlags_Disabled) != 0;
+	const ImRect c = ImGui::GetCurrentWindow()->ClipRect;
+	const bool seen = (a.y + b.y) / 2 >= c.Min.y && (a.y + b.y) / 2 <= c.Max.y;
+	g_trH += (g_trH.empty() ? "" : ",") + Fmt("{\"id\":\"%s\",\"x\":%.0f,\"y\":%.0f,\"on\":%s}", id, (a.x + b.x) / 2, (a.y + b.y) / 2, off || !seen ? "false" : "true");
+}
+#endif
 float Text(ImVec2 p, ui::Face f, ui::Weight w, float em, ImU32 col, const std::string& s, float wrap = 0)
 {
+#ifdef DOS_UITRACE
+	TraceText(p, s);
+#endif
 	g_dl->AddText(F(f, w), Px(f, em), p, col, s.c_str(), nullptr, wrap);
 	return TextSize(f, w, em, s, wrap).y;
 }
 #include "field.h"
+#include "light.h"
 
 /// 21.12.2026 owner's mockup: no capitals, no numbers and codes, nothing below 13. The old label texts ("проверок: 7 ·
 /// готово: 7") become a sentence: a capital first letter, commas for the dots.
@@ -2367,6 +2441,9 @@ void HLine(float x0, float x1, float y, const char* key = "Line") { g_dl->AddLin
 
 bool Hit(const char* id, ImVec2 a, ImVec2 b, bool* hovered = nullptr)
 {
+#ifdef DOS_UITRACE
+	TraceHit(id, a, b);
+#endif
 	ImGui::SetCursorScreenPos(a);
 	bool c = ImGui::InvisibleButton(id, ImVec2(std::max(1.0f, b.x - a.x), std::max(1.0f, b.y - a.y)));
 	if (hovered) *hovered = ImGui::IsItemHovered();
@@ -2378,7 +2455,7 @@ bool Hit(const char* id, ImVec2 a, ImVec2 b, bool* hovered = nullptr)
 bool Button(const char* id, float right, float top, const std::string& label, bool primary, bool enabled, float* left, const std::string& = "", bool danger = false)
 {
 	float h = S(42), padX = S(22);
-	float w = TextSize(ui::Face::Ui, ui::Weight::Medium, 15, label).x + padX * 2;
+	float w = TextSize(ui::Face::Ui, ui::Weight::Semi, 15, label).x + padX * 2;
 	ImVec2 a(right - w, top), b(right, top + h);
 	*left = a.x;
 	bool hov = false;
@@ -2386,21 +2463,30 @@ bool Button(const char* id, float right, float top, const std::string& label, bo
 	bool click = Hit(id, a, b, &hov);
 	ImGui::EndDisabled();
 	float alpha = enabled ? 1.0f : 0.35f;
-	if (primary)
-		g_dl->AddRectFilled(a, b, ui::Fade(danger ? C("Error") : hov && enabled ? IM_COL32(255, 255, 255, 255) : C("Accent"), alpha), S(4));
+	if (primary && !enabled)   // the chosen channel, or an action that is not ready: a half-clear white plate would look dirty
+	{
+		alpha = 0.7f;
+		g_dl->AddRectFilled(a, b, IM_COL32(255, 255, 255, 46));
+	}
+	else if (primary)
+		g_dl->AddRectFilled(a, b, ui::Fade(danger ? C("Error") : hov && enabled ? IM_COL32(222, 222, 228, 255) : C("Accent"), alpha));
 	else
-		g_dl->AddRect(a, b, ui::Fade(hov && enabled ? C("Strong") : C("Edge"), alpha), S(4));
-	Text(ImVec2(a.x + padX, a.y + (h - Px(ui::Face::Ui, 15)) / 2), ui::Face::Ui, ui::Weight::Medium, 15, ui::Fade(primary ? C("Ink") : C("Strong"), alpha), label);
+	{
+		g_dl->AddRectFilled(a, b, IM_COL32(8, 8, 10, 110));
+		g_dl->AddRect(a, b, ui::Fade(hov && enabled ? C("Strong") : C("Edge"), alpha));
+	}
+	Text(ImVec2(a.x + padX, a.y + (h - Px(ui::Face::Ui, 15)) / 2), ui::Face::Ui, ui::Weight::Semi, 15, ui::Fade(primary && enabled ? C("Ink") : C("Strong"), alpha), label);
 	return click && enabled;
 }
 
+constexpr float kTop = 64;   // DIP, the header of the site
 struct Layout {
 	float W, H, top, foot, btn;   // foot: the line of the bottom bar; btn: the top of its buttons
 	ImVec2 c0, c1;   // the column on the left (texts and lists)
 	ImVec2 d0, d1;   // the widget that flies out on the right
 };
 Layout g_L;
-const ImU32 kT2 = IM_COL32(189, 189, 197, 255), kT3 = IM_COL32(150, 150, 160, 255);
+const ImU32 kT2 = IM_COL32(220, 220, 226, 255), kT3 = IM_COL32(198, 198, 206, 255);
 
 /// Everything drawn since `from` moves, turns, scales around `c` and fades: the cards and the widget fly in as a whole.
 void Fly(int from, ImVec2 c, ImVec2 move, float sx, float sy, float rot, float alpha)
@@ -2434,11 +2520,13 @@ void State(ImVec2 p, const std::string& kind, const std::string& text)
 /// The title and one sentence below it; the buttons of the page stand in the bottom bar (*btnTop).
 float Header(const std::string&, const std::string& title, const std::string& meta, float* btnTop, float extra = 0)
 {
-	float x = g_L.c0.x + S(24), y = g_L.c0.y + S(34), w = g_L.c1.x - x - S(24), em = 42;
-	while (em > 27 && TextSize(ui::Face::Ui, ui::Weight::Semi, em, title).x > w) em -= 1;
+	float x = g_L.c0.x + S(24), y = g_L.c0.y + S(34), w = g_L.c1.x - x - S(24), em = 50;
+	Spectrum(ImVec2(x, y), S(54));
+	y += S(18);
+	while (em > 28 && TextSize(ui::Face::Ui, ui::Weight::Semi, em, title).x > w) em -= 1;
 	Text(ImVec2(x - S(2), y), ui::Face::Ui, ui::Weight::Semi, em, C("Strong"), title);
 	y += Px(ui::Face::Ui, em) + S(6);
-	if (!meta.empty()) y += Text(ImVec2(x, y), ui::Face::Ui, ui::Weight::Normal, 16, kT2, Sent(meta), w);
+	if (!meta.empty()) y += Text(ImVec2(x, y), ui::Face::Ui, ui::Weight::Normal, 17, kT2, Sent(meta), w);
 	*btnTop = g_L.btn;
 	return y + S(22) + extra;
 }
@@ -2466,9 +2554,9 @@ float DetailsTop(bool closable = false, bool full = false)
 	g_flyFull = full, g_flyEndY = 0;
 	if (!full && g_flyH > 0) g_L.d1.y = std::min(g_L.d1.y, g_L.d0.y + g_flyH);
 	g_flyFrom = g_dl->VtxBuffer.Size;
-	for (int i = 4; i > 0; i--) g_dl->AddRectFilled(ImVec2(g_L.d0.x - S(3.0f * i), g_L.d0.y + S(4)), ImVec2(g_L.d1.x + S(3.0f * i), g_L.d1.y + S(4.0f * i)), IM_COL32(0, 0, 0, 40), S(10));
-	g_dl->AddRectFilled(g_L.d0, g_L.d1, IM_COL32(23, 23, 27, 255), S(8));
-	g_dl->AddRect(g_L.d0, g_L.d1, C("Edge"), S(8));
+	for (int i = 4; i > 0; i--) g_dl->AddRectFilled(ImVec2(g_L.d0.x - S(3.0f * i), g_L.d0.y + S(4)), ImVec2(g_L.d1.x + S(3.0f * i), g_L.d1.y + S(4.0f * i)), IM_COL32(0, 0, 0, 26), S(10));
+	g_dl->AddRectFilled(g_L.d0, g_L.d1, IM_COL32(10, 10, 13, 225), S(6));
+	g_dl->AddRect(g_L.d0, g_L.d1, C("Edge"), S(6));
 	if (closable)
 	{
 		ImVec2 a(g_L.d1.x - S(48), g_L.d0.y + S(12)), b(a.x + S(36), a.y + S(36)), m((a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -2531,7 +2619,7 @@ void Toast(const std::string& s, bool warn)
 	if (s.empty()) return;
 	float w = S(430), pad = S(14), th = TextSize(ui::Face::Ui, ui::Weight::Normal, 14, s, w - pad * 2).y;
 	ImVec2 b(g_L.W - S(24), g_L.foot - S(16)), a(b.x - w, b.y - th - pad * 2);
-	g_dl->AddRectFilled(a, b, IM_COL32(23, 23, 27, 255), S(6));
+	g_dl->AddRectFilled(a, b, IM_COL32(10, 10, 13, 235), S(6));
 	g_dl->AddRect(a, b, warn ? C("WarnLine") : C("Edge"), S(6));
 	Text(ImVec2(a.x + pad, a.y + pad), ui::Face::Ui, ui::Weight::Normal, 14, warn ? C("Strong") : kT2, s, w - pad * 2);
 }
@@ -2551,11 +2639,26 @@ void GoTab(Tab t)
 	if (t == Tab::Update && !CurrentLists().asked) StartUpdateCheck();
 	if (t == Tab::Undo) { g_undoAck = false; ReadUndoInfo(); }
 }
+/// "Domain OS 2.5.2 (stable)": what stands on this PC; "2.5.2 > 2.5.3 (test)" while another version is on its way.
+std::string VersionLine()
+{
+	const Lists L = CurrentLists();
+	const bool in = g_has && !g_installed.empty();
+	std::string to, ch;   // the version that is being loaded or installed
+	if (g_pkgRun) to = g_pkgTarget.version, ch = g_pkgTarget.channel;
+	else if (g_running || (g_tab == Tab::Setup && (g_page == Page::Install || g_page == Page::Halted || (g_autoInstall && g_page == Page::Checks)))) to = g_version, ch = LoadedChannel();
+	if (!to.empty() && in && to != g_installed) return Fmt("Domain OS %s > %s (%s)", g_installed.c_str(), to.c_str(), ChannelName(ch).c_str());
+	if (!to.empty()) return Fmt("Domain OS %s (%s)", to.c_str(), ChannelName(ch).c_str());
+	if (in) return Fmt("Domain OS %s (%s)", g_installed.c_str(), ChannelName(InstalledChannel(L)).c_str());
+	const Offer o = CurrentOffer();
+	return Fmt("Domain OS %s (%s)", o.version.c_str(), ChannelName(o.channel).c_str());
+}
 /// `left` is a sentence in the bottom bar; empty: the versions, for a report.
 void Frame(const Side&, const std::string&, const std::string&, const std::string& left = "", bool bar = true)
 {
 	float top = g_L.top;
 	chrome::ClearHits();
+	g_dl->AddRectFilled(ImVec2(0, 0), ImVec2(g_L.W, top), IM_COL32(8, 8, 10, 110));
 	chrome::Logo(g_dl, ImVec2(S(18), (top - S(18)) / 2));
 	float x = S(47);
 	Text(ImVec2(x, (top - Px(ui::Face::Ui, 15)) / 2), ui::Face::Ui, ui::Weight::Semi, 15, C("Strong"), "Domain OS Setup");
@@ -2575,25 +2678,33 @@ void Frame(const Side&, const std::string&, const std::string&, const std::strin
 		if (!steps) chrome::AddHit(ImRect(ImVec2(x - S(6), 0), ImVec2(x + w + S(10), top)));
 		Text(ImVec2(x, ty), ui::Face::Ui, ui::Weight::Normal, 15, on || hov ? C("Strong") : steps && i > cur ? C("Faint") : kT2, t);
 		if (!steps && i == 2 && upd) g_dl->AddRectFilled(ImVec2(x + w + S(4), ty + S(2)), ImVec2(x + w + S(10), ty + S(8)), C("Accent"));
-		if (on) g_dl->AddRectFilled(ImVec2(x, top - S(2)), ImVec2(x + w, top), C("Accent"));
+		if (on) Spectrum(ImVec2(x, top - S(3)), w);
 		x += w + S(30);
 	}
 	float bx = g_L.W - S(44);
 	if (!Busy())
 	{
-		chrome::CapButton(g_hwnd, chrome::Cap::Close, ImVec2(bx, 0), "");
+		chrome::CapButton(g_hwnd, chrome::Cap::Close, ImVec2(bx, S((kTop - 52) / 2)), "");
 		chrome::AddHit(ImRect(ImVec2(bx, 0), ImVec2(bx + S(44), top)));
 	}
 	bx -= S(44);
-	chrome::CapButton(g_hwnd, chrome::Cap::Minimize, ImVec2(bx, 0), "");
+	chrome::CapButton(g_hwnd, chrome::Cap::Minimize, ImVec2(bx, S((kTop - 52) / 2)), "");
 	chrome::AddHit(ImRect(ImVec2(bx, 0), ImVec2(bx + S(44), top)));
+	{
+		// Always there, on every page: which Domain OS this is (owner 24.12.2026: an update to a test version ran from the
+		// download to the restart without naming it once; the Check tab, which opens after the restart, did not either).
+		const std::string v = VersionLine();
+		const float w = TextSize(ui::Face::Ui, ui::Weight::Normal, 14, v).x, vx = bx - S(16) - w;
+		if (vx > x) Text(ImVec2(vx, (top - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, kT2, v);
+	}
 	if (!bar) return;
+	g_dl->AddRectFilled(ImVec2(0, g_L.foot), ImVec2(g_L.W, g_L.H), IM_COL32(8, 8, 10, 110));
 	HLine(0, g_L.W, g_L.foot);
 	// what Setup installs: the package of the channel when one is to be loaded, else the loaded payload
 	const Offer o = CurrentOffer();
 	const bool in = g_has && !g_installed.empty();   // or what stands on this PC
 	const std::string r = !left.empty() ? left : Fmt("Domain OS %s (%s), Setup %s", in ? g_installed.c_str() : o.version.c_str(), ChannelName(in ? InstalledChannel(CurrentLists()) : o.channel).c_str(), kSetupVer.c_str());
-	Text(ImVec2(S(40), g_L.foot + (g_L.H - g_L.foot - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, left.empty() ? kT3 : kT2, r);
+	Text(ImVec2(S(24), g_L.foot + (g_L.H - g_L.foot - Px(ui::Face::Ui, 14)) / 2), ui::Face::Ui, ui::Weight::Normal, 14, left.empty() ? kT3 : kT2, r);
 }
 
 /// A scrolling list in the left column from y to `bottom` (0 = the bottom bar). Rows are drawn by `row(i, a, b)`.
@@ -2616,7 +2727,7 @@ void List(const char* id, float y, int count, float rowH, Fn row, float bottom =
 void RowFrame(ImVec2 a, ImVec2 b, bool sel, bool hov)
 {
 	HLine(a.x + S(24), b.x - S(24), a.y);
-	if (sel || hov) g_dl->AddRectFilled(ImVec2(a.x + S(12), a.y + S(2)), ImVec2(b.x - S(12), b.y - S(1)), sel ? IM_COL32(34, 34, 39, 255) : IM_COL32(20, 20, 24, 255), S(4));
+	if (sel || hov) g_dl->AddRectFilled(ImVec2(a.x + S(12), a.y + S(2)), ImVec2(b.x - S(12), b.y - S(1)), IM_COL32(255, 255, 255, sel ? 38 : 18), S(4));
 }
 void RowText(ImVec2 a, float h, int, const std::string& title, const std::string& desc, bool dim, const std::string& = "", float clipRight = 0)
 {
@@ -2949,12 +3060,21 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 			lineH.push_back(TextSize(ui::Face::Ui, ui::Weight::Normal, 15, lines.back().second, w - pad * 2 - S(170)).y + S(16));
 			cy += lineH.back();
 		}
-	const std::string note = sum ? (!g_pkgError.empty() ? g_pkgError : g_pkgNote) : "";
+	std::string note = sum ? (!g_pkgError.empty() ? g_pkgError : g_pkgNote) : "";
+	bool noteWarn = !g_pkgError.empty();
+	if (sum && note.empty() && IsLaptop())
+		for (const Option& o : g_opts)
+			if (o.name == "svc-no-sensors" && o.on && !o.was)
+			{
+				noteWarn = true;
+				note = Tr("Это ноутбук, а выбрано «Без датчиков, отпечатка, смарт-карт». Перестанут работать вход по отпечатку и лицу, автояркость и автоповорот. ПИН-код останется.",
+				          "This is a laptop, and \"No sensors, fingerprint, smart cards\" is chosen. Fingerprint and face sign-in, automatic brightness and auto-rotation will stop working. The PIN stays.");
+			}
 	const float noteH = note.empty() ? 0 : TextSize(ui::Face::Ui, ui::Weight::Normal, 14, note, w - pad * 2 - S(24)).y + S(34);
-	const float bottom = cy + noteH + S(20) + S(42) + S(22);
-	for (int i = 5; i > 0; i--) g_dl->AddRectFilled(ImVec2(x - S(3.0f * i), y + S(3)), ImVec2(x + w + S(3.0f * i), bottom + S(5.0f * i)), IM_COL32(0, 0, 0, 40), S(12));
-	g_dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, bottom), IM_COL32(18, 18, 21, 255), S(8));
-	g_dl->AddRect(ImVec2(x, y), ImVec2(x + w, bottom), C("Edge"), S(8));
+	const float bottom = cy + noteH + S(20) + S(14) + S(20);
+	for (int i = 5; i > 0; i--) g_dl->AddRectFilled(ImVec2(x - S(3.0f * i), y + S(3)), ImVec2(x + w + S(3.0f * i), bottom + S(5.0f * i)), IM_COL32(0, 0, 0, 22), S(12));
+	g_dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, bottom), IM_COL32(10, 10, 13, 200), S(6));
+	g_dl->AddRect(ImVec2(x, y), ImVec2(x + w, bottom), C("Edge"), S(6));
 	Text(ImVec2(x + pad - S(1), titleY), ui::Face::Ui, ui::Weight::Semi, 30, C("Strong"), title);
 	if (!sub.empty()) Text(ImVec2(x + pad, subY), ui::Face::Ui, ui::Weight::Normal, 15, kT2, sub, w - pad * 2);
 	for (size_t i = 0; i < tiles.size(); i++)
@@ -2975,8 +3095,8 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 			}
 			if (Hit(Fmt("t%d", q.o).c_str(), q.a, q.b, &hov)) { o.on = !o.on; if (g_deck.info >= 0) g_deck.info = q.o; }
 		}
-		if (o.on) g_dl->AddRectFilled(q.a, q.b, IM_COL32(29, 29, 34, 255), S(6));
-		g_dl->AddRect(q.a, q.b, hov ? C("Strong") : o.on ? IM_COL32(150, 150, 160, 255) : C("Edge"), S(6));
+		if (o.on) g_dl->AddRectFilled(q.a, q.b, IM_COL32(255, 255, 255, 34), S(5));
+		g_dl->AddRect(q.a, q.b, hov ? C("Strong") : o.on ? IM_COL32(255, 255, 255, 170) : C("Edge"), S(5));
 		Tick(ImVec2(q.a.x + S(15), q.a.y + S(14)), k, o.on, hov);
 		const float txx = q.a.x + S(15) + k + S(13), iw = q.b.x - S(46) - txx;
 		float yy = q.a.y + S(12);
@@ -3018,7 +3138,7 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 		bool hov = false;
 		if (live && !os.pkg && Hit(Fmt("s%d", (int)i).c_str(), a, b, &hov)) GoCard((int)i);
 		// between the two lines, never over them (owner 22.12.2026: the shade ran over the separators)
-		if (hov) g_dl->AddRectFilled(ImVec2(a.x - S(8), a.y + S(2)), ImVec2(b.x + S(8), b.y - S(1)), IM_COL32(24, 24, 28, 255), S(3));
+		if (hov) g_dl->AddRectFilled(ImVec2(a.x - S(8), a.y + S(2)), ImVec2(b.x + S(8), b.y - S(1)), IM_COL32(255, 255, 255, 22), S(3));
 		HLine(a.x, b.x, a.y);
 		Text(ImVec2(a.x, a.y + S(8)), ui::Face::Ui, ui::Weight::Normal, 15, kT3, lines[i].first);
 		Text(ImVec2(a.x + S(170), a.y + S(8)), ui::Face::Ui, ui::Weight::Normal, 15, C("Strong"), lines[i].second, w - pad * 2 - S(170));
@@ -3028,12 +3148,12 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 	if (!note.empty())
 	{
 		const ImVec2 a(x + pad, cy + S(12)), b(x + w - pad, cy + noteH);
-		if (!g_pkgError.empty()) g_dl->AddRectFilled(a, b, C("WarnSoft"), S(4));
-		g_dl->AddRect(a, b, g_pkgError.empty() ? C("Edge") : C("WarnLine"), S(4));
-		Text(ImVec2(a.x + S(12), a.y + S(11)), ui::Face::Ui, ui::Weight::Normal, 14, g_pkgError.empty() ? kT2 : C("Strong"), note, w - pad * 2 - S(24));
+		if (noteWarn) g_dl->AddRectFilled(a, b, C("WarnSoft"), S(4));
+		g_dl->AddRect(a, b, noteWarn ? C("WarnLine") : C("Edge"), S(4));
+		Text(ImVec2(a.x + S(12), a.y + S(11)), ui::Face::Ui, ui::Weight::Normal, 14, noteWarn ? C("Strong") : kT2, note, w - pad * 2 - S(24));
 	}
 	// the place in the deck: a bar per card, each can be pressed
-	const float by = bottom - S(22) - S(42);
+	const float by = bottom - S(27) - S(21);
 	float bx = x + pad;
 	for (int i = 0; i <= g_deck.Last(); i++)
 	{
@@ -3042,33 +3162,36 @@ float DrawCard(int n, float x, float y, float w, bool live, const OptState& os)
 		g_dl->AddRectFilled(ImVec2(bx, by + S(19.5f)), ImVec2(bx + S(27), by + S(22.5f)), i == n || hov ? C("Accent") : i < n ? kT3 : C("Edge"), S(1.5f));
 		bx += S(32);
 	}
+	(void)first;
+	return bottom - y;
+}
+/// The buttons of card n, in the bottom bar as on every other page.
+void DeckButtons(int n, const OptState& os)
+{
 	float l;
-	if (!live) { ImGui::PushID("old"); ImGui::BeginDisabled(); }
+	const bool sum = n >= g_deck.Last();
 	if (!sum)
 	{
-		if (Button("cnext", x + w - pad, by, Tr("Дальше", "Next"), true, true, &l)) GoCard(n + 1);
-		if (Button("cback", l - S(10), by, Tr("Назад", "Back"), false, true, &l)) { if (n) GoCard(n - 1); else if (g_has) GoCard(g_deck.Last()); else g_page = Page::Checks; }
+		if (Button("cnext", g_L.W - S(24), g_L.btn, Tr("Дальше", "Next"), true, true, &l)) GoCard(n + 1);
+		if (Button("cback", l - S(10), g_L.btn, Tr("Назад", "Back"), false, true, &l)) { if (n) GoCard(n - 1); else if (g_has) GoCard(g_deck.Last()); else g_page = Page::Checks; }
 	}
 	else
 	{
-		if (Button("install", x + w - pad, by, os.label, true, os.go, &l))
+		if (Button("install", g_L.W - S(24), g_L.btn, os.label, true, os.go, &l))
 		{
 			const UpdateInfo f = ToFetch(CurrentLists());
 			if (!f.version.empty()) StartPkg(f, true);   // only that package is downloaded; it is checked, loaded, then installed
 			else StartInstall();
 		}
-		if (os.rebuilt && Button("notnow", l - S(10), by, Tr("Не сейчас", "Not now"), false, true, &l))
+		if (os.rebuilt && Button("notnow", l - S(10), g_L.btn, Tr("Не сейчас", "Not now"), false, true, &l))
 		{
 			SetSetupValue(L"DeclinedBuild", g_buildTo);   // not asked again for this build
 			PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
 		}
-		if (g_has && !(os.rebuilt && !os.changed) && Button("reset", l - S(10), by, Tr("Отменить", "Revert"), false, os.changed > 0, &l)) for (auto& o : g_opts) o.on = o.was;
-		if (os.stop && Button("pc", l - S(10), by, Tr("Проверка ПК", "PC check"), false, true, &l)) g_page = Page::Checks;
-		else if (!g_has && Button("cback", l - S(10), by, Tr("Назад", "Back"), false, !os.pkg, &l)) GoCard(n - 1);
+		if (g_has && !(os.rebuilt && !os.changed) && Button("reset", l - S(10), g_L.btn, Tr("Отменить", "Revert"), false, os.changed > 0, &l)) for (auto& o : g_opts) o.on = o.was;
+		if (os.stop && Button("pc", l - S(10), g_L.btn, Tr("Проверка ПК", "PC check"), false, true, &l)) g_page = Page::Checks;
+		else if (!g_has && Button("cback", l - S(10), g_L.btn, Tr("Назад", "Back"), false, !os.pkg, &l)) GoCard(n - 1);
 	}
-	if (!live) { ImGui::EndDisabled(); ImGui::PopID(); }
-	(void)first;
-	return bottom - y;
 }
 /// Where the changes of card n stand on the strip (pixels): the card flies out of that place.
 float CardHome(int n)
@@ -3086,7 +3209,7 @@ void OptionInfo(float left, float top)
 	static float height = 0;
 	static int of = -1;
 	if (of != g_deck.info) of = g_deck.info, height = height > 0 ? height : g_L.H;
-	g_L.d0 = ImVec2(left, top), g_L.d1 = ImVec2(g_L.W - S(24), std::min(g_L.H - S(24), top + height));
+	g_L.d0 = ImVec2(left, top), g_L.d1 = ImVec2(g_L.W - S(24), std::min(g_L.foot - S(14), top + height));
 	const int from = g_dl->VtxBuffer.Size;
 	const float e = field::Calm() ? 1 : EaseBack((float)((field::Now() - g_deck.infoAt) / 0.42));
 	const bool still = field::Calm() || field::Now() - g_deck.infoAt > 0.42;
@@ -3117,7 +3240,7 @@ void OptionInfo(float left, float top)
 	if (still) g_dl->PopClipRect();
 	const float real = y + g_deck.scroll - g_L.d0.y + S(20);
 	if (std::abs(real - height) > 1) height = real, g_anim = true;
-	const float over = std::max(0.0f, real - (g_L.H - S(24) - g_L.d0.y));
+	const float over = std::max(0.0f, real - (g_L.foot - S(14) - g_L.d0.y));
 	if (over > 0)
 	{
 		if (ImGui::IsMouseHoveringRect(g_L.d0, g_L.d1)) g_deck.scroll -= ImGui::GetIO().MouseWheel * S(60);
@@ -3156,12 +3279,12 @@ void PageOptions()
 	os.go = idle && !os.stop && (!g_has || newer || os.rebuilt || os.changed > 0);
 	if (os.pkg && g_deck.cur != g_deck.Last()) GoCard(g_deck.Last());
 
-	Frame(SetupSide(1), "", "", "", false);
+	Frame(SetupSide(1), "", "");
 	// ---- the strip of the changes
 	SyncField();
 	field::mode = field::Mode::Strip;
 	const float k = ui::Dpi(), low = std::clamp((800 - g_L.H / k) * 0.6f, 0.0f, 58.0f);   // a low screen: a lower strip
-	field::stripX = 24, field::stripW = g_L.W / k - 48, field::stripY = 108, field::stripH = 104 - low;
+	field::stripX = 24, field::stripW = g_L.W / k - 48, field::stripY = kTop + 62, field::stripH = 104 - low;
 	int on = 0;
 	const std::vector<int>* card = g_deck.cur < g_deck.Last() ? &g_deck.cards[g_deck.cur].second : nullptr;
 	for (int i = 0; i < (int)g_ch.size(); i++)
@@ -3171,12 +3294,12 @@ void PageOptions()
 		field::hot[i] = g_deck.info >= 0 ? o == g_deck.info : card ? std::find(card->begin(), card->end(), o) != card->end() : field::on[i];
 	}
 	const std::string n = Changes(on);
-	Text(ImVec2(S(24), S(66)), ui::Face::Ui, ui::Weight::Semi, 23, C("Strong"), n);
-	Text(ImVec2(S(24) + TextSize(ui::Face::Ui, ui::Weight::Semi, 23, n).x + S(16), S(66) + Px(ui::Face::Ui, 23) - Px(ui::Face::Ui, 15) - S(2.5f)), ui::Face::Ui, ui::Weight::Normal, 15, kT2, Fmt(Tr("из %d возможных", "of %d possible"), (int)g_ch.size()));
+	Text(ImVec2(S(24), S(kTop + 20)), ui::Face::Ui, ui::Weight::Semi, 23, C("Strong"), n);
+	Text(ImVec2(S(24) + TextSize(ui::Face::Ui, ui::Weight::Semi, 23, n).x + S(16), S(kTop + 20) + Px(ui::Face::Ui, 23) - Px(ui::Face::Ui, 15) - S(2.5f)), ui::Face::Ui, ui::Weight::Normal, 15, kT2, Fmt(Tr("из %d возможных", "of %d possible"), (int)g_ch.size()));
 	if (g_deck.cur != g_deck.Last())
 	{
 		const std::string s = g_has ? Tr("К списку", "Back to the list") : Tr("Обычный набор уже отмечен, сразу к итогу", "The usual set is ticked, go to the summary");
-		const float w = TextSize(ui::Face::Ui, ui::Weight::Normal, 15, s).x, x = g_L.W - S(24) - w, y = S(70);
+		const float w = TextSize(ui::Face::Ui, ui::Weight::Normal, 15, s).x, x = g_L.W - S(24) - w, y = S(kTop + 24);
 		bool hov = false;
 		if (Hit("skip", ImVec2(x, y - S(6)), ImVec2(x + w, y + S(26)), &hov)) GoCard(g_deck.Last());
 		Text(ImVec2(x, y), ui::Face::Ui, ui::Weight::Normal, 15, hov ? C("Strong") : kT2, s);
@@ -3242,9 +3365,10 @@ void PageOptions()
 		Fly(from, ImVec2(x + w / 2, top + h / 2), ImVec2((c - x - w / 2) * (1 - e), (sb.y - top - h / 2) * (1 - e)), 0.05f + 0.95f * e, 0.12f + 0.88f * e, 0, tIn <= 0 ? 0 : EaseOut(tIn * 3));
 		g_anim = true;
 	}
+	DeckButtons(g_deck.cur, os);
 	if (os.pkg)
 	{
-		const float by = top + h - S(1), pw = (w - S(56)) * (float)std::clamp((double)g_updDone, 0.0, 1.0);
+		const float by = top + h + S(33), pw = (w - S(56)) * (float)std::clamp((double)g_updDone, 0.0, 1.0);
 		g_dl->AddRectFilled(ImVec2(x + S(28), by - S(78)), ImVec2(x + S(28) + w - S(56), by - S(75)), C("T5"), S(2));
 		g_dl->AddRectFilled(ImVec2(x + S(28), by - S(78)), ImVec2(x + S(28) + pw, by - S(75)), C("Accent"), S(2));
 	}
@@ -3269,6 +3393,7 @@ void PageInstall()
 	std::string meta = stage == "unpack" ? Tr("Распаковываем файлы.", "Unpacking the files.") : done == 0 ? Tr("Сначала сохраняем то, что есть сейчас.", "First we save what is there now.") : end || done == (int)g_order.size() ? Tr("Сверяем каждое изменение.", "Checking every change.")
 	                   : mins ? Fmt(Tr("Каждое изменение встаёт на своё место. Осталось около %d мин.", "Every change takes its place. About %d min left."), mins) : std::string(Tr("Каждое изменение встаёт на своё место.", "Every change takes its place."));
 	float bt;
+	meta = Fmt(Tr("Ставим Domain OS %s (%s). ", "Installing Domain OS %s (%s). "), g_version.c_str(), ChannelName(LoadedChannel()).c_str()) + meta;
 	float y = Header("", Fmt(Tr("%d из %d", "%d of %d"), done, (int)g_order.size()), meta, &bt);
 	const float x = g_L.c0.x + S(24), w = g_L.c1.x - x - S(24);
 	HLine(x, x + w, y);
@@ -3315,16 +3440,19 @@ void PageDone()
 	MarkState(0, true);
 	Frame(SetupSide(3), "", "");
 	float bt;
-	float y = Header("", Tr("Готово", "Done"), Fmt(Tr("%s за %d мин %d с, каждое сверено. Перезагрузите ПК, чтобы всё заработало.", "%s in %d min %d s, every one checked. Restart the PC to put it all to work."), Changes((int)g_order.size()).c_str(), secs / 60, secs % 60), &bt);
+	float y = Header("", Tr("Готово", "Done"), Fmt(Tr("Domain OS %s (%s) установлена. %s за %d мин %d с, каждое сверено. Перезагрузите ПК, чтобы всё заработало.", "Domain OS %s (%s) is installed. %s in %d min %d s, every one checked. Restart the PC to put it all to work."), g_version.c_str(), ChannelName(LoadedChannel()).c_str(), Changes((int)g_order.size()).c_str(), secs / 60, secs % 60), &bt);
 	float l, right = g_L.W - S(24);
 	if (Button("restart", right, bt, Tr("Перезагрузить", "Restart now"), true, true, &l)) Restart();
 	if (Button("later", l - S(10), bt, Tr("Позже", "Later"), false, true, &l)) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
 	if (Button("log", l - S(10), bt, Tr("Журнал", "Log"), false, true, &l)) OpenAsUser(SetupLog());
 	struct N { const char *t, *d; };
-	N n[2] = {{Tr("После входа Setup откроется сам", "After sign-in Setup opens by itself"), Tr("И ещё раз сверит каждое изменение с Windows", "And compares every change with Windows once more")},
-	          {Tr("Драйверы ставите вы", "You install the drivers"), Tr("Инструкция будет в том же окне, кнопка «Драйверы»", "The guide is in the same window, the button Drivers guide")}};
+	static const bool fast = FastStartup();
+	const int rows = fast ? 3 : 2;
+	N n[3] = {{Tr("После входа Setup откроется сам", "After sign-in Setup opens by itself"), Tr("И ещё раз сверит каждое изменение с Windows", "And compares every change with Windows once more")},
+	          {Tr("Драйверы ставите вы", "You install the drivers"), Tr("Инструкция будет в том же окне, кнопка «Драйверы»", "The guide is in the same window, the button Drivers guide")},
+	          {Tr("Нужна именно «Перезагрузка»", "Use Restart, not Shut down"), Tr("«Завершение работы» с быстрым запуском оставит старые драйверы", "With Fast Startup on, Shut down keeps the old drivers loaded")}};
 	float rh = S(58);
-	List("next", y, 2, rh, [&](int i, ImVec2 a, ImVec2 b) {
+	List("next", y, rows, rh, [&](int i, ImVec2 a, ImVec2 b) {
 		RowFrame(a, b, false, false);
 		RowText(a, rh, 0, n[i].t, n[i].d, false);
 	});
@@ -3345,7 +3473,7 @@ void PageHalted()
 	MarkState(done, false);
 	bool edition = p.error.find("Test-Edition") != std::string::npos || p.status.find("edition") != std::string::npos;
 	float bt;
-	float y = Header(Tr("03 — установка", "03 — install"), edition ? Tr("Нужна Windows Pro", "Windows Pro is needed") : Tr("Остановлено", "Stopped"), Tr("Установка не закончена.", "The install did not finish."), &bt);
+	float y = Header(Tr("03 — установка", "03 — install"), edition ? Tr("Нужна Windows Pro", "Windows Pro is needed") : Tr("Остановлено", "Stopped"), Fmt(Tr("Установка Domain OS %s (%s) не закончена.", "The install of Domain OS %s (%s) did not finish."), g_version.c_str(), ChannelName(LoadedChannel()).c_str()), &bt);
 	float l, right = g_L.W - S(24);
 	if (Button("close", right, bt, Tr("Закрыть", "Close"), true, true, &l)) PostMessageW(g_hwnd, WM_CLOSE, 0, 0);
 	if (Button("log", l - S(10), bt, Tr("Открыть журнал", "Open the log"), false, true, &l)) OpenAsUser(SetupLog());
@@ -3416,6 +3544,7 @@ void PageAfter()
 	                                          : Fmt(Tr("идёт %d с · dism и sfc могут занять до 10 минут", "%d s · dism and sfc can take up to 10 minutes"), secs)
 	                           : rs.empty() ? std::string(Tr("Нажмите «Проверить», это около минуты.", "Press Check, it takes about a minute."))
 	                                        : Fmt(Tr("последняя проверка %s · проверено: %d", "last check %s · checked: %d"), g_checkWhen.c_str(), checked);
+	if (!g_installed.empty()) meta = Fmt("Domain OS %s (%s) · ", g_installed.c_str(), ChannelName(InstalledChannel(CurrentLists())).c_str()) + meta;
 	float y = Header("05 — check domain os", title, meta, &bt);
 	float l, right = g_L.W - S(24);
 	if (Button("run", right, bt, Tr("Проверить", "Check"), true, !running, &l)) StartAfter(true);
@@ -3592,11 +3721,12 @@ void PageUpdate()
 	{
 		const bool pkg = g_pkgRun;
 		const UpdateInfo& u = pkg ? g_pkgTarget : su;
+		const std::string name = pkg ? Fmt("Domain OS %s (%s)", u.version.c_str(), ChannelName(u.channel).c_str()) : "Domain OS Setup " + u.setupVer;
 		Frame(side, Tr("скачиваем", "downloading"), Tr("не выключайте пк", "keep the pc on"));
 		const double d = g_updDone;
 		const int st = g_updStage;
 		field::gathered = st ? 1 : (float)std::clamp(d, 0.0, 1.0);
-		float y = Header("", st ? "100%" : Fmt("%d%%", (int)(d * 100)), Fmt(Tr("%.0f из %.0f МБ · опции и точка отката прежние", "%.0f of %.0f MB · options and the saved state stay"), d * u.size / 1048576, u.size / 1048576), &bt, S(18));
+		float y = Header("", st ? "100%" : Fmt("%d%%", (int)(d * 100)), name + Fmt(Tr(" · %.0f из %.0f МБ · опции и точка отката прежние", " · %.0f of %.0f MB · options and the saved state stay"), d * u.size / 1048576, u.size / 1048576), &bt, S(18));
 		Bar(y, st ? 1 : d);
 		const char* t[3] = {Tr("Скачиваем", "Downloading"), Tr("Проверяем SHA-256", "Checking SHA-256"), pkg ? Tr("Ставим с вашими опциями", "Installing with your options") : Tr("Запускаем новую версию", "Starting the new version")};
 		std::vector<Item> v;
@@ -3708,6 +3838,8 @@ void PageUndo()
 		if (Button("restart", right, bt, Tr("Перезагрузить", "Restart now"), true, true, &l)) Restart();
 		if (Button("log", l - S(10), bt, Tr("Открыть журнал", "Open the log"), false, true, &l)) OpenAsUser(log);
 		std::vector<Item> v = {{Tr("Перезагрузка", "Restart"), g_undoOk ? Tr("Завершит откат и удалит папки Domain OS", "Finishes Undo and deletes the Domain OS folders") : Tr("Потом запустите откат ещё раз", "Then run Undo again"), Tr("нужна", "needed"), "run"}};
+		static const bool fast = FastStartup();
+		if (fast) v.push_back({Tr("Не «Завершение работы»", "Not Shut down"), Tr("При быстром запуске оно сохраняет старые драйверы и настройки ядра", "With Fast Startup on it keeps the old drivers and kernel settings"), "", ""});
 		if (g_undoOk) v.push_back({Tr("Удалённые приложения", "Removed apps"), Tr("Список в конце журнала, ставятся из Microsoft Store", "Listed at the end of the log, install them from the Microsoft Store"), Tr("по желанию", "if you want"), ""});
 		Table("dd", y, v, Tr("дальше", "next"), Tr("когда", "when"), nullptr);
 		if (g_order.empty()) PlanOrder();
@@ -3825,7 +3957,7 @@ void Draw()
 	ImGuiIO& io = ImGui::GetIO();
 	g_L.W = io.DisplaySize.x;
 	g_L.H = io.DisplaySize.y;
-	g_L.top = std::round(S(46));
+	g_L.top = std::round(S(kTop));
 	g_L.foot = g_L.H - std::round(S(66));
 	g_L.btn = g_L.foot + S(12);
 	g_L.c0 = ImVec2(S(16), g_L.top);
@@ -3925,6 +4057,45 @@ void ReleaseRtv()
 	if (g_rtv) g_rtv->Release();
 	g_rtv = nullptr;
 }
+Light g_light;
+bool g_warp = false;
+UINT g_lightW = 0, g_lightH = 0;
+double g_lightAt = -1;
+/// The light moves only in front of the user: not behind another window, not on battery, not without Windows' animation
+/// effects, never when Windows draws with the processor.
+bool LightLive()
+{
+	if (g_warp || !g_light.Works() || field::Calm() || GetForegroundWindow() != g_hwnd) return false;
+	static double at = -10;
+	static bool ac = true;
+	if (field::Now() - at > 2)
+	{
+		at = field::Now();
+		SYSTEM_POWER_STATUS ps{};
+		ac = !(GetSystemPowerStatus(&ps) && ps.ACLineStatus == 0);
+	}
+	return ac;
+}
+void DrawLight()
+{
+	if (!g_light.Works()) return;
+	const ImVec2 size = ImGui::GetIO().DisplaySize, m = ImGui::GetIO().MousePos;
+	const UINT w = (UINT)std::max(1.0f, size.x), h = (UINT)std::max(1.0f, size.y);
+	const bool live = LightLive(), in = m.x >= 0 && m.y >= 0 && m.x < size.x && m.y < size.y;
+	const double now = field::Now();
+	// by the clock, not by the frames; 60 times a second is enough on any monitor
+	if (!live) g_lightAt = -1;
+	if (live && (g_lightAt < 0 || now - g_lightAt > 0.0145))
+	{
+		if (g_lightAt >= 0) g_lightSec += std::min(0.1, now - g_lightAt);
+		g_light.Step(g_lightAt < 0 ? 0.0f : (float)std::min(0.1, now - g_lightAt), in ? m.x / size.x : 0.7f, in ? m.y / size.y : 0.5f, 0.27f, 0);
+		g_light.Paint(g_ctx, w, h);
+		g_lightAt = now, g_lightW = w, g_lightH = h;
+	}
+	else if (w != g_lightW || h != g_lightH) { g_light.Paint(g_ctx, w, h); g_lightW = w, g_lightH = h; }
+	g_light.Draw(g_ctx, g_rtv, w, h);
+	g_ctx->OMSetRenderTargets(1, &g_rtv, nullptr);
+}
 bool CreateDevice()
 {
 	for (D3D_DRIVER_TYPE t : {D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP})
@@ -3943,6 +4114,9 @@ bool CreateDevice()
 			if (SUCCEEDED(D3D11CreateDeviceAndSwapChain(nullptr, t, nullptr, 0, levels, 3, D3D11_SDK_VERSION, &sd, &g_swap, &g_dev, &got, &g_ctx)))
 			{
 				CreateRtv();
+				g_warp = t == D3D_DRIVER_TYPE_WARP;
+				g_lightW = 0;
+				g_light.Init(g_dev);
 				return true;
 			}
 		}
@@ -3970,17 +4144,39 @@ void Render()
 		n = 0, cost = 0, sec = e;
 	}
 #else
+#ifdef DOS_UITRACE
+	g_trT.clear(), g_trH.clear();
+#endif
 	Draw();
 	ImGui::Render();
+#ifdef DOS_UITRACE
+	{
+		static std::string last;
+		static unsigned n = 0;
+		const std::string now = Fmt("\"tab\":%d,\"page\":%d,\"busy\":%s,\"work\":%s,\"still\":%s,\"setup\":\"%s\",", (int)g_tab, (int)g_page, Busy() ? "true" : "false",
+		                            g_checking || g_updBusy || g_afterRunning || g_pageRun || g_zipRun || g_keyBusy ? "true" : "false", g_anim ? "false" : "true", kSetupVer.c_str()) +
+		                        "\"texts\":[" + g_trT + "],\"hits\":[" + g_trH + "]";
+		wchar_t f[MAX_PATH];
+		const DWORD k = GetEnvironmentVariableW(L"DOS_UITRACE", f, MAX_PATH);
+		if (now != last && k && k < MAX_PATH)
+		{
+			const std::string all = Fmt("{\"n\":%u,\"pid\":%lu,", ++n, (unsigned long)GetCurrentProcessId()) + now + "}";
+			const std::wstring t = std::wstring(f) + L".new";
+			if (WriteAll(t, all.data(), all.size()) && MoveFileExW(t.c_str(), f, MOVEFILE_REPLACE_EXISTING)) last = now;
+		}
+	}
+#endif
 #endif
 	const float clear[4] = {8 / 255.0f, 8 / 255.0f, 10 / 255.0f, 1.0f};
 	g_ctx->OMSetRenderTargets(1, &g_rtv, nullptr);
 	g_ctx->ClearRenderTargetView(g_rtv, clear);
+	DrawLight();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 	HRESULT hr = g_swap->Present(1, 0);
 	if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
 	{
 		ImGui_ImplDX11_Shutdown();
+		g_light.Free();
 		ReleaseRtv();
 		if (g_swap) g_swap->Release();
 		if (g_ctx) g_ctx->Release();
@@ -4003,7 +4199,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	{
 		POINT pt{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 		ScreenToClient(hwnd, &pt);
-		return chrome::HitTest(hwnd, pt, ui::S(46), IsZoomed(hwnd) != FALSE);
+		return chrome::HitTest(hwnd, pt, ui::S(kTop), IsZoomed(hwnd) != FALSE);
 	}
 	case WM_GETMINMAXINFO:
 	{
@@ -4217,7 +4413,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 		g_buildFrom = was, g_buildTo = now;
 	}
 	StartChecks();
-	if (g_afterMode && g_payloadError.empty()) { GoTab(Tab::Check); StartAfter(true); }   // after the install restart: once, by itself
+	if (g_afterMode && g_payloadError.empty())    // after the install restart: once, by itself
+	{
+		if (g_has) g_page = Page::Options;   // what the Options tab opens with (it showed the PC check until 2.0.3)
+		GoTab(Tab::Check);
+		StartAfter(true);
+	}
 	else if (g_has && !g_autoInstall)
 	{
 		g_page = Page::Options;
@@ -4243,7 +4444,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 	if (HMODULE sh = LoadLibraryW(L"shcore.dll"))
 		if (auto f = (GetDpiForMonitorFn)GetProcAddress(sh, "GetDpiForMonitor")) f(mon, 0, &dpiX, &dpiY);
 	float s = dpiX / 96.0f;
-	int w = (int)(1280 * s), h = (int)(800 * s);
+	int w = (int)(1360 * s), h = (int)(860 * s);
 	RECT wa = mi.rcWork;
 	w = std::min<int>(w, wa.right - wa.left);
 	h = std::min<int>(h, wa.bottom - wa.top);
@@ -4285,12 +4486,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR cmd, int)
 		static ULONGLONG awake = 0;
 		if (got) awake = GetTickCount64() + 300;
 		const bool work = Busy() || g_checking || g_updBusy || g_afterRunning || g_pageRun || g_zipRun || g_keyBusy;
-		const DWORD wait = field::moving || g_anim ? 8 : GetTickCount64() < awake ? 15 : work ? 250 : 1000;
+		const DWORD wait = field::moving || g_anim ? 8 : GetTickCount64() < awake ? 15 : LightLive() ? 16 : work ? 250 : 1000;
 		MsgWaitForMultipleObjects(0, nullptr, FALSE, wait, QS_ALLINPUT);
 	}
 	ImGui_ImplDX11_Shutdown();
 	ImGui_ImplWin32_Shutdown();
 	ImGui::DestroyContext();
+	g_light.Free();
 	ReleaseRtv();
 	if (g_swap) g_swap->Release();
 	if (g_ctx) g_ctx->Release();

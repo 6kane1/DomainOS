@@ -5,7 +5,7 @@ section: "check"
 area: "undo-domain-os"
 order: 300
 summary: "В списке разрешённого не должно быть ничего из HKLM\\SOFTWARE\\Domain OS: это собственная запись Domain OS (опции и прочее), а не настройка Windows, которую нужно возвращать."
-sources: ["playbook/Executables/Check-DomainOS.ps1:592"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:594"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Примените плейбук снова: он запишет список из своих файлов задач.
+Установите Domain OS снова через Domain OS Setup: установка запишет список из своих файлов задач.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 592. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 594. Страница создана скриптом `tools/gen-kb.py`.

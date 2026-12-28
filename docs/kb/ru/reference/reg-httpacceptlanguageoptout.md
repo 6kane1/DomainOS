@@ -3,9 +3,9 @@ id: "reg-httpacceptlanguageoptout"
 title: "HttpAcceptLanguageOptOut (User Profile)"
 section: "reference"
 area: "privacy"
-order: 310
+order: 430
 summary: "С 2.5.11 сайты не получают от Windows список ваших языков (Microsoft Learn, «Управление подключениями компонентов Windows», п."
-sources: ["playbook/Configuration/Tasks/privacy.yml:62", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:77", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:62](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L62) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:77](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L77) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 62. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 77. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

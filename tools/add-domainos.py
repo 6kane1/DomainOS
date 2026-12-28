@@ -4,10 +4,11 @@ Puts a Domain OS package into an update list: the "domainos" entry, read by Doma
 "toolbox" and "playbook"). The package is the payload setup/build.sh packs into the exe, written next to it as
 setup/out/domainos-<version>.pkg; the version is read from the package itself.
 
-  add-domainos.py <pkg> --stable --site <gh-pages checkout> [--upload] [--notes-en T] [--notes-ru T] [--force]
+  add-domainos.py <pkg> --stable --site <gh-pages checkout> [--tag <release tag>] [--upload] [--notes-en T] [--notes-ru T] [--force]
   add-domainos.py <pkg> --test <release tag in DomainOS-test> --site <gh-pages checkout> [--notes-en T] [--notes-ru T]
 
---stable: the package is a file of the public release v<version> of 6kane1/DomainOS (--upload puts it there with gh);
+--stable: the package is a file of the public release v<version> (or --tag, e.g. setup-v2.1.0) of 6kane1/DomainOS
+          (--upload puts it there with gh);
           update/stable-native.json gets "domainos" {version, url, sha256, size, notes_en, notes_ru, builds} and is
           signed again. A version below the one already in the list is refused without --force.
 --test:   the package is sealed with the tester key (domainos-<version>.bin) and uploaded to that pre-release of the
@@ -94,14 +95,15 @@ def main():
     en = arg('--notes-en', f'Domain OS {version}: see the changelog on the site.')
     ru = arg('--notes-ru', f'Domain OS {version}: список изменений на сайте.')
     if '--stable' in sys.argv:
+        tag = arg('--tag', f'v{version}')   # setup-release.yml puts the package next to Setup: --tag setup-v2.1.0
         path = os.path.join(site, 'update', 'stable-native.json')
         feed = json.load(open(path, encoding='utf-8'))
         old = (feed.get('domainos') or {}).get('version')
         if old and ver(version) < ver(old) and '--force' not in sys.argv:
             sys.exit(f'the stable list has Domain OS {old}; {version} is older (--force to put it anyway)')
         if '--upload' in sys.argv:
-            subprocess.run(['gh', 'release', 'upload', f'v{version}', pkg, '-R', '6kane1/DomainOS', '--clobber'], check=True)
-        feed['domainos'] = {'version': version, 'url': f'https://github.com/6kane1/DomainOS/releases/download/v{version}/{name}',
+            subprocess.run(['gh', 'release', 'upload', tag, pkg, '-R', '6kane1/DomainOS', '--clobber'], check=True)
+        feed['domainos'] = {'version': version, 'url': f'https://github.com/6kane1/DomainOS/releases/download/{tag}/{name}',
                             'sha256': hashlib.sha256(data).hexdigest(), 'size': len(data), 'notes_en': en, 'notes_ru': ru, 'builds': builds}
         note = bump_setup(feed, version)
         json.dump(feed, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

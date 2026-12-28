@@ -5,7 +5,7 @@ section: "check"
 area: "undo-domain-os"
 order: 270
 summary: "Откат возвращает Windows по файлу %ProgramData%\\Domain OS\\Undo\\state.json и его второй копии исходного состояния state.original.json."
-sources: ["playbook/Executables/Check-DomainOS.ps1:556", "playbook/Executables/Check-DomainOS.ps1:560", "playbook/Executables/Check-DomainOS.ps1:565"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:558", "playbook/Executables/Check-DomainOS.ps1:562", "playbook/Executables/Check-DomainOS.ps1:567"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Нет файла: без него откат не сможет вернуть Windows. Применяйте плейбук снова, только если уверены, что ПК всё ещё в состоянии до Domain OS; иначе обратитесь за помощью. Файл отвергнут: откат его не использует. Примените плейбук снова, он починит папку. Не читается: state.original.json это вторая копия исходного состояния; обратитесь за помощью, прежде чем что-то удалять.
+Нет файла: без него откат не сможет вернуть Windows. Устанавливайте Domain OS снова через Domain OS Setup, только если уверены, что ПК всё ещё в состоянии до Domain OS; иначе обратитесь за помощью. Файл отвергнут: откат его не использует. Установите Domain OS снова через Domain OS Setup, установка починит папку. Не читается: state.original.json это вторая копия исходного состояния; обратитесь за помощью, прежде чем что-то удалять.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 556, 560, 565. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 558, 562, 567. Страница создана скриптом `tools/gen-kb.py`.

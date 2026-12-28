@@ -25,7 +25,7 @@ What is left of the removed apps (Start entries without an icon named "ms-resour
 
 ## Option
 
-Option `apps-max` "Remove the most" in Domain OS Setup (off by default). Also removes the Xbox app, Photos, Camera, Clock and more. The Xbox services games need stay.
+Option `apps-max` "Remove the most" in Domain OS Setup (off by default). Also removes the Xbox app, Photos, Camera, Clock and more. PC Game Pass games are installed and started through the Xbox app: with a subscription, leave this off. The Xbox services other games need stay.
 
 ## How Check verifies it
 

@@ -3,7 +3,7 @@ id: "task-winsat"
 title: "Task WinSAT"
 section: "reference"
 area: "services"
-order: 460
+order: 450
 summary: "These tasks were seen starting at sign-in and in idle time in a Domain Analyzer report: device census, usage-data reporting, sustainability telemetry, startup-app scan, troubleshooting scans, disk-footprint and power-..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:54", "playbook/Executables/expected.json"]
 generated: true

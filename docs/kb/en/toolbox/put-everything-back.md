@@ -9,7 +9,7 @@ sources: [toolbox/app/src/shell_tools.cpp, toolbox/core/src/ffi/pages/mod.rs, to
 ---
 ## What it does
 
-One button (also **Put all back** in the tray panel) that:
+One button (also **Undo everything** on the start page and in the tray panel) that:
 
 - puts back every value Toolbox changed in running programs: thread and process priorities of the game, the game mask and affinity, the cores of the [Programs](kb:toolbox/programs) list;
 - switches [Game threads](kb:toolbox/game-threads) off;

@@ -5,7 +5,7 @@ section: "reference"
 area: "services"
 order: 150
 summary: "Без датчиков, отпечатка, смарт-карт и геолокации (svc-no-sensors)."
-sources: ["playbook/Configuration/Tasks/services.yml:68", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/services.yml:67", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,17 +17,17 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| тип запуска 4 (отключена) | `svc-no-sensors` | все | [services.yml:68](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L68) |
+| тип запуска 4 (отключена) | `svc-no-sensors` | все | [services.yml:67](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L67) |
 
 ## Зачем
 
-Без датчиков, отпечатка, смарт-карт и геолокации (svc-no-sensors). Все эти службы запускаются только по требованию и простаивают на настольном ПК без такого оборудования. Перестают работать: сканеры отпечатков и вход Windows Hello по отпечатку (WbioSrvc, служба биометрии; входу по лицу она тоже нужна), смарт-карты и их считыватели (SCardSvr, ScDeviceEnum), геолокация: автоматический часовой пояс по местоположению, «Карты», «Поиск устройства» (lfsvc, MapsBroker), автоповорот и автояркость ноутбука (SensorService, SensrSvc, SensorDataService), платежи в «Кошельке» (WalletService) и пользовательская служба записи (BcastDVRUserService; Game DVR и запись Game Bar уже выключены).
+Без датчиков, отпечатка, смарт-карт и геолокации (svc-no-sensors). Все эти службы запускаются только по требованию и простаивают на настольном ПК без такого оборудования. Перестают работать: сканеры отпечатков и вход Windows Hello по отпечатку (WbioSrvc, служба биометрии; входу по лицу она тоже нужна), смарт-карты и их считыватели (SCardSvr, ScDeviceEnum), геолокация: автоматический часовой пояс по местоположению, «Карты», «Поиск устройства» (lfsvc, MapsBroker), автоповорот и автояркость ноутбука (SensorService, SensrSvc, SensorDataService), платежи в «Кошельке» (WalletService). Служба записи (BcastDVRUserService) входила в эту опцию в 2.5.7-2.5.17: это не датчик, а Game DVR выключен и без неё.
 
 Раздел файла: Оборудование, которого нет на этом ПК (с 2.5.7; каждое пунктом опции, выключено по умолчанию).
 
 ## Опция
 
-Опция `svc-no-sensors` «Без датчиков, отпечатка, смарт-карт» в Domain OS Setup (выключена по умолчанию). Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход по отпечатку, смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.
+Опция `svc-no-sensors` «Без датчиков, отпечатка, смарт-карт» в Domain OS Setup (выключена по умолчанию). Выключает службы датчиков, биометрии, смарт-карт, геолокации, карт и кошелька. Не работают вход Windows Hello по отпечатку и лицу (ПИН-код остаётся), смарт-карты, автоматический часовой пояс, автоповорот и автояркость ноутбука.
 
 ## Как проверяется
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 68. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 67. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

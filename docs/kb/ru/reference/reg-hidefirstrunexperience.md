@@ -3,9 +3,9 @@ id: "reg-hidefirstrunexperience"
 title: "HideFirstRunExperience (Edge)"
 section: "reference"
 area: "privacy"
-order: 230
+order: 220
 summary: "Edge остаётся, его лишние функции убираются (с 2.5.7, документированные политики Edge): без окна первого запуска, без помощника покупок, без рекомендаций и всплывающих подсказок о функциях, без боковой панели (с Copil..."
-sources: ["playbook/Configuration/Tasks/privacy.yml:48", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:46", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:48](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L48) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:46](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L46) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ Edge остаётся, его лишние функции убираются (с
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 48. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 46. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

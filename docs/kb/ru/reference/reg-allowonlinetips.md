@@ -3,9 +3,9 @@ id: "reg-allowonlinetips"
 title: "AllowOnlineTips (Explorer)"
 section: "reference"
 area: "privacy"
-order: 580
+order: 840
 summary: "С 2.5.7: нет «основных моментов поиска» (картинка дня, события) в поиске Пуска (политика Search/AllowSearchHighlights), нет онлайн-советов и рекламных карточек в Параметрах (политика Settings/AllowOnlineTips)."
-sources: ["playbook/Configuration/Tasks/privacy.yml:110", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:147", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:110](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L110) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:147](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L147) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 110. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 147. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

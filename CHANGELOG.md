@@ -6,6 +6,15 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 
 ## Domain OS Setup
 
+### 2.1.0 (28.12.2026)
+- **New look, the one of domainos.dev.** A slow moving light in all colours stands behind the window, the open section carries a running strip of the spectrum, titles are larger, texts brighter. The option buttons stand in the bottom bar as on every other page. The functions and options are the same.
+- **Background:** the graphics card draws it, at most 60 times a second. It stands still when another window is in front, on battery, when animation effects are off in Windows, and on a PC without a graphics card driver.
+- **The window always names the Domain OS version** with its channel in the title bar; during an update it shows both numbers.
+- **Restart, not Shut down.** With Windows Fast Startup on, "Shut down" keeps the old kernel, drivers and their settings. The last page of an install and of Undo now says so; without Fast Startup the line is not there.
+- **On a laptop** the summary warns before the install when "No sensors, fingerprint, smart cards" is chosen.
+- **Option texts:** "Remove the most" names PC Game Pass, which needs the Xbox app; "No sensors, fingerprint, smart cards" names Windows Hello by fingerprint and face.
+- **After a restart** the Options tab opens the options, before it showed the PC check. After its own update Setup keeps its language (`--lang`).
+
 ### 2.0.2 (24.12.2026)
 - **First public version of the new Setup.** It carries everything of the test versions below: the new window, Domain OS packages and the Stable / Test channels. An earlier Setup updates itself to it from its Update section.
 - The shade of a summary line under the mouse no longer runs over the lines between the options.
@@ -23,6 +32,18 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 - Check, Undo and Apply use the files of the installed version (the kept package); the first Setup used the payload inside the exe.
 
 ## Playbook
+
+### 2.6.0 (28.12.2026)
+- **AI and Copilot out, always:** the apps Copilot, Microsoft 365 Copilot (`Microsoft.MicrosoftOfficeHub`) and AI Hub are removed whatever the options (before: only with "Remove preinstalled apps"). Policies: `AllowRecallEnablement` = 0, `LetAppsAccessSystemAIModels` = 2, Paint (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`), Notepad (`DisableAIFeatures`), `TurnOffWindowsCopilot`, `ShowCopilotButton` = 0; Edge: `NewTabPageBingChatEnabled`, `BuiltInAIAPIsEnabled`, `EdgeHistoryAISearchEnabled`, `AIGenThemesEnabled` = 0, `GenAILocalFoundationalModelSettings` = 1.
+- **Advertising off, always:** the values of ContentDeliveryManager no longer depend on the option "Remove preinstalled apps"; `SoftLandingEnabled` and `SubscribedContent-338388Enabled` (dropped in 2.3.0) are back, `SubscribedContent-338387Enabled` is new. Also the notifications "Suggested" and "SmartOptOut", `DisableAccountNotifications`, `AdvertisingInfo\DisabledByGroupPolicy`, `DisableThirdPartySuggestions`, `DisableTailoredExperiencesWithDiagnosticData`, `DisableWidgetsOnLockScreen`; eight Edge policies (news feed, tiles, Rewards, default browser and PDF prompts, Acrobat, Insider, feedback).
+- **Start without "Recommended":** `HideRecommendedSection`, `HideRecommendedPersonalizedSites`, `Start_TrackProgs` = 0. Recent files and the most used programs disappear from Start with it.
+- **Telemetry:** `DisableOneSettingsDownloads` (dropped in 2.3.0) is back, `EnableActivityFeed` = 0.
+- **Gone from the playbook:** `AITEnable`, `PreventHandwritingErrorReports`, `PreventHandwritingDataSharing`, `SilentInstalledAppsEnabled`, `PreInstalledAppsEverEnabled`, `OemPreInstalledAppsEnabled`: no file of Windows 11 26300 that was checked reads them. `svc-no-sensors` leaves the capture service `BcastDVRUserService` alone. An update puts all of them back.
+- **Check, hardware:** a monitor on the built-in graphics while a graphics card is present, memory in one channel, a laptop in a power saving mode, a processor slowed down by firmware, drive errors and resets (disk 7 / 11 / 51 / 153, 129, Ntfs 55 / 98 / 140), debugging modes left on, the Diagnostic Policy Service (with it off Windows records no hardware errors), USB and Bluetooth dropouts of 14 days.
+- **Check, graphics card:** hangs without a blue screen are named by the stop code of the live dump (0x141 a part of the card was reset, 0x117 the whole card). The NVIDIA driver's own events are read, among them missing extra power, a card that dropped off the bus, video memory errors and heat.
+- **Check, shutdowns:** each unexpected shutdown says what the PC was doing and is counted once. New: how Windows started last, with a warning when it has not started in full since Domain OS was applied, and failed Fast Startups, resumes and firmware faults of 30 days. All new checks only read.
+- **Undo:** the Start menu pins are written again for up to 5 seconds when Windows holds their file open. Before, Undo reported one failure and had to be run again.
+- **Wallpapers:** 5 new pictures, 3840 x 2160, instead of the 14 earlier ones.
 
 ### 2.5.2 (15.12.2026)
 - **Domain OS Setup is the only way to install, check, update and undo.** Up to 2.5.1 Domain OS was installed with AME Wizard: you downloaded AME Wizard and `Domain-OS-<version>.apbx`, switched off the four main toggles in Windows Security (since 2.3.0 AME Wizard asked for that before it started; Domain OS did not change Defender, the wizard only needed it quiet while it worked) and switched them back on after the restart, dragged the `.apbx` into AME Wizard, chose the options and started. AME Wizard said that the playbook was not verified (verification is issued by the AME team; this project did not have it). After the restart "What's new in Domain OS" opened. Setup works with Defender on.
@@ -104,6 +125,12 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 - `Ndu` and `DPS`: 1.5.0-1.5.8 switched them off; 1.5.9 gave them back.
 
 ## Toolbox
+
+### 2.2.0 (28.12.2026)
+- **New look, the one of domainos.dev:** the list of tools at the left, the open tool at the right, the sections as tabs in the header. The start page shows the state in one large word with "Turn on" and "Undo everything". No tool or setting was removed.
+- **The graphics card draws the window**, before it was the processor (still used when there is no graphics driver). Measured by the author on a 7800X3D and an RTX 5060 at 60 frames a second: 36 ms of one thread per second and 0.6 % of the card. Memory with the window open: about 70 MB, before 20.
+- **The moving background** stands still while a game runs, when another window is in front, on battery, when animation effects are off in Windows, and with Parameters > Moving background off. With the window in the tray nothing is drawn.
+- **Tray panel** in the same look, its text drawn like in the window. A wide drop-down list no longer leaves the window.
 
 ### 1.17.0
 - Toolbox is a native program: a Rust core and a C++20 window with Dear ImGui and DirectX 11 in one static exe. The C# / .NET 8 / WPF Toolbox up to 1.16.x stays in the history of `toolbox/`.

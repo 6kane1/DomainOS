@@ -3,7 +3,7 @@ id: "task-diagnostics"
 title: "Задача Diagnostics"
 section: "reference"
 area: "services"
-order: 440
+order: 430
 summary: "Эти задачи были замечены при входе и во время простоя в отчёте Domain Analyzer: перепись устройства, отчёты об использовании, телеметрия «устойчивого развития», проверка автозагрузки, проверки устранения неполадок, ди..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:52", "playbook/Executables/expected.json"]
 generated: true

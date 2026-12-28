@@ -3,7 +3,7 @@ id: "svc-wsaifabricsvc"
 title: "Служба WSAIFabricSvc"
 section: "reference"
 area: "services"
-order: 300
+order: 290
 summary: "Хост компонентов ИИ Windows (Click to Do, действия ИИ; замечен работающим на ПК без NPU) и сборщик инвентаризации, стоящий за оценщиком совместимости (его задачи и политика уже выключены, а служба всё равно работала)."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:18", "playbook/Executables/expected.json"]
 generated: true

@@ -5,7 +5,7 @@ section: "check"
 area: "script-results"
 order: 120
 summary: "С опцией hibernate-off установка выключает гибернацию; проверка читает HibernateEnabled в HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power и ждёт 0 (отсутствие значения тоже засчитывается)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:467"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:469"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Выполните от администратора: powercfg /hibernate off, либо примените плейбук снова.
+Выполните от администратора: powercfg /hibernate off, либо установите Domain OS снова через Domain OS Setup.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 467. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 469. Страница создана скриптом `tools/gen-kb.py`.

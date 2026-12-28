@@ -2,7 +2,7 @@
   Domain OS — the "Domain OS" power plan.
 
   What it is: a copy of Windows' own Balanced plan with four plugged-in (AC) settings changed and nothing else:
-    - USB selective suspend off: USB hubs, mouse, keyboard, headset and USB audio never go to sleep;
+    - USB selective suspend off: USB hubs never go to sleep (the devices themselves: Set-DevicePower.ps1);
     - PCI Express link state power management (ASPM) off: the graphics card, NVMe drive and network card stay
       fully awake on their PCIe link;
     - the display is never turned off (a convenience, not a performance setting: no screen saver timeout in long
@@ -71,7 +71,7 @@ try {
     Write-Log "--- ${Name}: a fresh copy of Balanced"
 
     $settings = @(
-        # USB selective suspend off: hubs and devices on them (mouse, keyboard, headset, USB audio) never sleep.
+        # USB selective suspend off: USB hubs never go to sleep. The devices themselves are handled by Set-DevicePower.ps1.
         @('2a737441-1930-4402-8d77-b2bebba308a3', '48e6b7a6-50f5-4782-a5d4-53bb8f07e226', 0, 'USB selective suspend: off'),
         # PCI Express link state power management (ASPM) off: graphics card, NVMe and network card stay in L0.
         @('501a4d13-42af-4429-9fd1-a8218c268e20', 'ee12f906-d277-404b-b6da-e5fa1a576df5', 0, 'PCI Express link state power management: off'),

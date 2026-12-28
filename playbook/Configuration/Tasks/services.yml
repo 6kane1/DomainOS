@@ -38,9 +38,8 @@ actions:
   # Services this Windows does not have are skipped (errorAction Ignore; Check-DomainOS says SKIP). "Undo Domain OS"
   # puts back the saved start type (and starts a service that was running). Installing again WITHOUT the option gives
   # the services back too, like everything of an option that is no longer ticked (Restore-Defaults.ps1).
-  # Per-user services (PrintWorkflowUserSvc, BcastDVRUserService) are templates: Windows creates one copy per signed-in
-  # account (Name_xxxxx) from the template, so the template's Start value is what is set, as versions 1.5.x did for
-  # PrintWorkflowUserSvc. A copy that already runs ends with the restart. Not stopped (a template cannot be stopped).
+  # PrintWorkflowUserSvc is a per-user service, a template: Windows creates one copy per signed-in
+  # account (Name_xxxxx) from it, so the template's Start value is what is set, as versions 1.5.x did. A copy that already runs ends with the restart. Not stopped (a template cannot be stopped).
   # [check: warn] on the template lines: some builds refuse a change of a template's Start value even to
   # TrustedInstaller; the final check then warns instead of stopping the install.
 
@@ -62,8 +61,8 @@ actions:
   # without such hardware. Stops working: fingerprint readers and Windows Hello fingerprint (WbioSrvc, the biometric
   # service: face sign-in needs it too), smart cards and their readers (SCardSvr, ScDeviceEnum), location: automatic
   # time zone by location, Maps, "Find my device" (lfsvc, MapsBroker), laptop auto-rotation and automatic brightness
-  # (SensorService, SensrSvc, SensorDataService), payments in the Wallet (WalletService), and the per-user capture service
-  # (BcastDVRUserService; Game DVR and Game Bar recording are already off in gaming.yml).
+  # (SensorService, SensrSvc, SensorDataService), payments in the Wallet (WalletService). The capture
+  # service (BcastDVRUserService) was part of this option in 2.5.7-2.5.17: it is no sensor, and Game DVR is off in gaming.yml.
   - !service: {name: 'WalletService', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
   - !service: {name: 'SensorService', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
   - !service: {name: 'SensrSvc', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
@@ -73,8 +72,6 @@ actions:
   - !service: {name: 'MapsBroker', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
   - !service: {name: 'WbioSrvc', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
   - !service: {name: 'lfsvc', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
-  # [check: warn] per-user template
-  - !service: {name: 'BcastDVRUserService', operation: change, startup: 4, option: 'svc-no-sensors', errorAction: Ignore}
 
   # No face sign-in (cap-no-face): the Windows Hello face component (capabilities Hello.Face.*) is removed with
   # Remove-WindowsCapability. Only meaningful on a PC WITHOUT an infrared (Hello) camera. Set-Capabilities.ps1 saves

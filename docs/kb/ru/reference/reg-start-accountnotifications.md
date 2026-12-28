@@ -3,9 +3,9 @@ id: "reg-start-accountnotifications"
 title: "Start_AccountNotifications (Advanced)"
 section: "reference"
 area: "privacy"
-order: 600
+order: 860
 summary: "С 2.5.7: нет уведомлений учётной записи в Пуске (напоминания Microsoft 365, OneDrive и резервного копирования) и нет рекламы OneDrive / Microsoft 365 в проводнике (переключатели в Параметры > Персонализация > Пуск и в..."
-sources: ["playbook/Configuration/Tasks/privacy.yml:118", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:155", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:118](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L118) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:155](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L155) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 118. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 155. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

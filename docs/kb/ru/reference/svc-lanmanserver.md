@@ -5,7 +5,7 @@ section: "reference"
 area: "services"
 order: 130
 summary: "Без общего доступа к этому ПК (svc-no-sharing): служба «Сервер»."
-sources: ["playbook/Configuration/Tasks/services.yml:58", "playbook/Configuration/Tasks/services.yml:59", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/services.yml:57", "playbook/Configuration/Tasks/services.yml:58", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,8 +17,8 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| тип запуска 4 (отключена) | `svc-no-sharing` | все | [services.yml:58](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L58) |
-| остановить | `svc-no-sharing` | все | [services.yml:59](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L59) |
+| тип запуска 4 (отключена) | `svc-no-sharing` | все | [services.yml:57](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L57) |
+| остановить | `svc-no-sharing` | все | [services.yml:58](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L58) |
 
 ## Зачем
 
@@ -40,4 +40,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 58. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 57. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

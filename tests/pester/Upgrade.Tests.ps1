@@ -97,6 +97,17 @@ Describe 'Update over an earlier version (Save-State + options + Restore-Default
         Svc 'PrintNotify' | Should -Be 4
     }
 
+    It 'the capture service leaves svc-no-sensors (2.5.18): given back where the option had switched it off, not where the user had' {
+        foreach ($c in @(@('svc-no-sensors'), 3), @(@('svc-basic'), 4)) {
+            Set-Svc 'BcastDVRUserService' 4
+            Save-TestState @('2.5.17') @() @([ordered]@{ name = 'BcastDVRUserService'; start = 3; running = $false })
+            Remove-Item -LiteralPath (Join-Path $script:sb.Undo 'upgrade.json') -ErrorAction SilentlyContinue
+            Set-Options $c[0]
+            $null = Update-DomainOS ($script:defaults + $c[0])
+            Svc 'BcastDVRUserService' | Should -Be $c[1]
+        }
+    }
+
     It 'search, the 26H2 pin, drivers, notifications, hibernation, power plan and background apps: unticking puts each back' {
         $push = 'HKCU\Software\Microsoft\Windows\CurrentVersion\PushNotifications'; $apps = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy'
         Save-TestState @('2.5.0') @((Reg $script:wu 'TargetReleaseVersion' $null), (Reg $script:wu 'ProductVersion' $null), (Reg $script:wu 'TargetReleaseVersionInfo' $null),

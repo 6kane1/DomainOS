@@ -5,7 +5,7 @@ section: "reference"
 area: "apps"
 order: 550
 summary: "Центр обновления вернул бы Dev Home и новый Outlook: эти два ключа и есть его список дел для этого (запись Cross Device с 2.2.7 остаётся: приложение оставлено и обновляется через неё)."
-sources: ["playbook/Configuration/Tasks/apps.yml:75", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:76", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| ключ удаляется | `apps-basic` | все | [apps.yml:75](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L75) |
+| ключ удаляется | `apps-basic` | все | [apps.yml:76](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L76) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 75. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 76. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

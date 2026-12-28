@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 790
 summary: "Только в полной проверке."
-sources: ["playbook/Executables/Check-DomainOS.ps1:949", "playbook/Executables/Check-DomainOS.ps1:966", "playbook/Executables/Check-DomainOS.ps1:967", "playbook/Executables/Check-DomainOS.ps1:968"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1052", "playbook/Executables/Check-DomainOS.ps1:1069", "playbook/Executables/Check-DomainOS.ps1:1070", "playbook/Executables/Check-DomainOS.ps1:1071"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-FAIL: Выполните от администратора: DISM /Online /Cleanup-Image /RestoreHealth, затем sfc /scannow, затем перезагрузка. WARN (не запустился): служба «Установщик модулей Windows» (TrustedInstaller) должна иметь возможность запуститься (тип запуска «Вручную»). WARN (нет ответа / не распознано): смотрите %WINDIR%\Logs\CBS\CBS.log и запустите полную проверку снова.
+FAIL: Выполните от администратора: DISM /Online /Cleanup-Image /RestoreHealth, затем перезагрузка и «Проверка» в Domain OS Setup. WARN (не запустился): служба «Установщик модулей Windows» (TrustedInstaller) должна иметь возможность запуститься (тип запуска «Вручную»). WARN (нет ответа / не распознано): смотрите %WINDIR%\Logs\CBS\CBS.log и запустите полную проверку снова.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ FAIL: Выполните от администратора: DISM /Online /Cleanu
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 949, 966, 967, 968. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1052, 1069, 1070, 1071. Страница создана скриптом `tools/gen-kb.py`.

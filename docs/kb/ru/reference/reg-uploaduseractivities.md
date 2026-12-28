@@ -3,9 +3,9 @@ id: "reg-uploaduseractivities"
 title: "UploadUserActivities (System)"
 section: "reference"
 area: "privacy"
-order: 490
+order: 630
 summary: "Журнал действий не собирается и не отправляется."
-sources: ["playbook/Configuration/Tasks/privacy.yml:92", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:108", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:92](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L92) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:108](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L108) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 92. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 108. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

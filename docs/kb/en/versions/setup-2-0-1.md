@@ -3,7 +3,7 @@ id: "setup-2-0-1"
 title: "Domain OS Setup (21.12.2026, test)"
 section: "versions"
 area: "setup"
-order: 20
+order: 30
 summary: "New window."
 sources: ["CHANGELOG.md"]
 generated: true

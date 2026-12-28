@@ -3,7 +3,7 @@ id: "task-usagedataflushing"
 title: "Задача UsageDataFlushing"
 section: "reference"
 area: "services"
-order: 360
+order: 350
 summary: "Эти задачи были замечены при входе и во время простоя в отчёте Domain Analyzer: перепись устройства, отчёты об использовании, телеметрия «устойчивого развития», проверка автозагрузки, проверки устранения неполадок, ди..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:44", "playbook/Executables/expected.json"]
 generated: true

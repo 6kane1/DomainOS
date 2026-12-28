@@ -3,9 +3,9 @@ id: "reg-diagnosticdata"
 title: "DiagnosticData (Edge)"
 section: "reference"
 area: "privacy"
-order: 220
+order: 210
 summary: "Microsoft Edge не отправляет необязательные диагностические данные (политика Edge DiagnosticData = 0, только обязательные)."
-sources: ["playbook/Configuration/Tasks/privacy.yml:44", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:42", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:44](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L44) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:42](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L42) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ Microsoft Edge не отправляет необязательные диагн
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 44. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 42. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

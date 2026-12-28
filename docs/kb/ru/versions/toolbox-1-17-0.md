@@ -3,7 +3,7 @@ id: "toolbox-1-17-0"
 title: "Toolbox 1.17.0"
 section: "versions"
 area: "toolbox"
-order: 200
+order: 230
 summary: "Toolbox — нативная программа: ядро на Rust и окно на C++20 с Dear ImGui и DirectX 11 в одном статическом exe."
 sources: ["CHANGELOG.ru.md"]
 generated: true

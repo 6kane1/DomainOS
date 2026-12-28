@@ -7,14 +7,14 @@
   PowerShell as administrator, DomainSchedTest.exe next to this script (or in Downloads), the game running:
     powershell -ExecutionPolicy Bypass -File .\DomainOS-Report.ps1
     powershell -ExecutionPolicy Bypass -File .\DomainOS-Report.ps1 -Game cs2 -Runs 3 -Seconds 30 -Label "test6 dm"
-  Then send the zip in Discord (help or results channel) or attach it to a GitHub issue "Test report".
+  Then send the zip in Discord (help channel) or attach it to a GitHub issue "Test report".
 #>
 param([string]$Game = "cs2", [int]$Runs = 3, [int]$Seconds = 30, [string]$Label = "report")
 
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $st = @((Join-Path $here "DomainSchedTest.exe"), (Join-Path ([Environment]::GetFolderPath("UserProfile")) "Downloads\DomainSchedTest.exe")) | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $st) { Write-Host "DomainSchedTest.exe not found next to the script or in Downloads (get it in Discord, 07 schedtest)."; Write-Host "DomainSchedTest.exe не найден рядом со скриптом или в Загрузках (он есть в Discord, канал 07 schedtest)."; exit 1 }
+if (-not $st) { Write-Host "DomainSchedTest.exe not found next to the script or in Downloads (testers get it from the author with the test)."; Write-Host "DomainSchedTest.exe не найден рядом со скриптом или в Загрузках (тестеры получают его от автора вместе с тестом)."; exit 1 }
 if (-not (Get-Process $Game -ErrorAction SilentlyContinue)) { Write-Host "Start the game first / Сначала запустите игру: $Game"; exit 1 }
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"

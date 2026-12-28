@@ -3,7 +3,7 @@ id: "setup-2-0-1"
 title: "Domain OS Setup (21.12.2026, тест)"
 section: "versions"
 area: "setup"
-order: 20
+order: 30
 summary: "Новое окно."
 sources: ["CHANGELOG.ru.md"]
 generated: true

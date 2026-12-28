@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-scheduled-tasks"
 order: 340
 summary: "У каждой задачи в \\Domain OS\\ фиксированный вид."
-sources: ["playbook/Executables/Check-DomainOS.ps1:636", "playbook/Executables/Check-DomainOS.ps1:650"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:638", "playbook/Executables/Check-DomainOS.ps1:652"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Задача SYSTEM: примените плейбук снова, он зарегистрирует эту задачу заново. Задачи страниц: примените плейбук снова, он зарегистрирует их заново.
+Задача SYSTEM: установите Domain OS снова через Domain OS Setup, установка зарегистрирует эту задачу заново. Задачи страниц: установите Domain OS снова через Domain OS Setup, установка зарегистрирует их заново.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 636, 650. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 638, 652. Страница создана скриптом `tools/gen-kb.py`.

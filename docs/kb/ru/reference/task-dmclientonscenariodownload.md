@@ -3,9 +3,9 @@ id: "task-dmclientonscenariodownload"
 title: "Задача DmClientOnScenarioDownload"
 section: "reference"
 area: "privacy"
-order: 400
-summary: "Документированные политики «Отключить телеметрию приложений» и «Отключить сборщик инвентаризации»."
-sources: ["playbook/Configuration/Tasks/privacy.yml:76", "playbook/Executables/expected.json"]
+order: 510
+summary: "Та же программа сбора (CompatTelRunner.exe), которую запускает вторая задача."
+sources: ["playbook/Configuration/Tasks/privacy.yml:88", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,11 +17,11 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| отключить | всегда | все | [privacy.yml:76](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L76) |
+| отключить | всегда | все | [privacy.yml:88](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L88) |
 
 ## Зачем
 
-Документированные политики «Отключить телеметрию приложений» и «Отключить сборщик инвентаризации». Сам механизм совместимости остаётся включённым: старым играм нужны его исправления.
+Та же программа сбора (CompatTelRunner.exe), которую запускает вторая задача.
 
 ## Опция
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 76. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 88. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

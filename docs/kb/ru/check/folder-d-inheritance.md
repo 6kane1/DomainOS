@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 200
 summary: "У %ProgramData%\\Domain OS свои права с выключенным наследованием."
-sources: ["playbook/Executables/Check-DomainOS.ps1:517"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:519"]
 generated: true
 ---
 
@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Примените плейбук снова: он задаёт папке её собственные права.
+Установите Domain OS снова через Domain OS Setup: установка задаёт папке её собственные права.
 
 ## Ожидается
 
@@ -27,4 +27,4 @@ generated: true
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 517. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 519. Страница создана скриптом `tools/gen-kb.py`.

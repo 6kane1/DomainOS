@@ -5,7 +5,7 @@ section: "check"
 area: "domain-os-data-folder"
 order: 260
 summary: "При обходе %ProgramData%\\Domain OS проверка не смогла прочитать права названного элемента (ошибка в поле found)."
-sources: ["playbook/Executables/Check-DomainOS.ps1:541"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:543"]
 generated: true
 ---
 
@@ -19,8 +19,8 @@ generated: true
 
 ## Что делать
 
-Запустите проверку снова от администратора. Если ошибка остаётся, примените плейбук снова: он чинит папку.
+Запустите проверку снова от администратора. Если ошибка остаётся, установите Domain OS снова через Domain OS Setup: установка чинит папку.
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 541. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 543. Страница создана скриптом `tools/gen-kb.py`.

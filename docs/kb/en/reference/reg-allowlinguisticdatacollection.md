@@ -3,8 +3,8 @@ id: "reg-allowlinguisticdatacollection"
 title: "AllowLinguisticDataCollection (TextInput)"
 section: "reference"
 area: "privacy"
-order: 140
-summary: "Typing, inking and speech: Windows does not learn from what you type and write, online speech recognition is off, no handwriting samples or error reports are sent."
+order: 150
+summary: "Typing, inking and speech: no learning from what you type and write, no online speech recognition."
 sources: ["playbook/Configuration/Tasks/privacy.yml:35", "playbook/Executables/expected.json"]
 generated: true
 ---
@@ -21,7 +21,7 @@ Registry value `AllowLinguisticDataCollection` in `HKLM\SOFTWARE\Policies\Micros
 
 ## Why
 
-Typing, inking and speech: Windows does not learn from what you type and write, online speech recognition is off, no handwriting samples or error reports are sent.
+Typing, inking and speech: no learning from what you type and write, no online speech recognition.
 
 ## Option
 
