@@ -19,7 +19,7 @@ Part of the full check: **Full** in the Check section of Domain OS Setup runs it
 
 ## What to do
 
-WARN: run the full check again. FAIL Repairable: Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then sfc /scannow, then restart. FAIL other: Windows cannot repair itself: an in-place upgrade (Windows setup, "keep files and apps") fixes it.
+WARN: run the full check again. FAIL Repairable: Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then restart and run Check in Domain OS Setup. FAIL other: Windows cannot repair itself: an in-place upgrade (Windows setup, "keep files and apps") fixes it.
 
 ## Expected
 

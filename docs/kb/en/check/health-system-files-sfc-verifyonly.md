@@ -19,7 +19,7 @@ Only in the full check. sfc /verifyonly checks the system files without repairin
 
 ## What to do
 
-FAIL: Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then sfc /scannow, then restart. WARN (could not start): The Windows Modules Installer service (TrustedInstaller) must be able to start (Manual). WARN (no answer / not recognised): see %WINDIR%\Logs\CBS\CBS.log and run the full check again.
+FAIL: Run as administrator: DISM /Online /Cleanup-Image /RestoreHealth, then restart and run Check in Domain OS Setup. WARN (could not start): The Windows Modules Installer service (TrustedInstaller) must be able to start (Manual). WARN (no answer / not recognised): see %WINDIR%\Logs\CBS\CBS.log and run the full check again.
 
 ## Expected
 

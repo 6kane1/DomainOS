@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-FAIL: Выполните от администратора: DISM /Online /Cleanup-Image /RestoreHealth, затем sfc /scannow, затем перезагрузка. WARN (не запустился): служба «Установщик модулей Windows» (TrustedInstaller) должна иметь возможность запуститься (тип запуска «Вручную»). WARN (нет ответа / не распознано): смотрите %WINDIR%\Logs\CBS\CBS.log и запустите полную проверку снова.
+FAIL: Выполните от администратора: DISM /Online /Cleanup-Image /RestoreHealth, затем перезагрузка и «Проверка» в Domain OS Setup. WARN (не запустился): служба «Установщик модулей Windows» (TrustedInstaller) должна иметь возможность запуститься (тип запуска «Вручную»). WARN (нет ответа / не распознано): смотрите %WINDIR%\Logs\CBS\CBS.log и запустите полную проверку снова.
 
 ## Ожидается
 
