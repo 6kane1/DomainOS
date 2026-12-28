@@ -49,6 +49,9 @@ $DomainOSLegacyServices = @(
 $DomainOSReturnedServices = @{
     'Spooler' = '1.5.9'; 'PrintNotify' = '1.5.9'; 'PrintWorkflowUserSvc' = '1.5.9'; 'Fax' = '1.5.9'; 'MapsBroker' = '2.3.0'
 }
+# Services an OPTION of an earlier version switched off and no version since touches: the option, and the first version
+# without it. Put back only when that option was on in such a version, so what the user switched off himself stays off.
+$DomainOSOptionServices = @{ 'BcastDVRUserService' = @('svc-no-sensors', '2.5.18') }
 # Tasks Domain OS does not touch, but Windows itself switches off once the policy AllowFindMyDevice = 0 is there (seen in the
 # round trip on Windows of 2026-12-14: three of them stayed off after Undo). Save-State.ps1 records them, Undo switches them
 # on again. They are on the allow-list through $DomainOSLegacyTasks.
@@ -97,15 +100,19 @@ $DomainOSDroppedRegistry = @(
     @('HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', 'AudioCaptureEnabled', 'DWord', '0'),
     @('HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', 'CursorCaptureEnabled', 'DWord', '0'),
     @('HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR', 'MicrophoneCaptureEnabledByDefault', 'DWord', '0'),
-    @('HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', 'SoftLandingEnabled', 'DWord', '0'),
-    @('HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', 'SubscribedContent-338388Enabled', 'DWord', '0'),
     @('HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\SQMLogger', 'Start', 'DWord', '0'),
     @('HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', 'AllowDeviceNameInTelemetry', 'DWord', '0'),
-    @('HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', 'DisableOneSettingsDownloads', 'DWord', '1'),
     @('HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection', 'DisableTelemetryOptInChangeNotification', 'DWord', '1'),
     @('HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', 'DisableInventory', 'DWord', '1'),
     @('HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Communications', 'ConfigureChatAutoInstall', 'DWord', '0'),
     @('HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe', 'BlockedOobeUpdaters', 'String', '["MS_Outlook"]'),
+    # Dropped in 2.5.16: no part of Windows 11 26300 reads them.
+    @('HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', 'AITEnable', 'DWord', '0'),
+    @('HKLM\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports', 'PreventHandwritingErrorReports', 'DWord', '1'),
+    @('HKLM\SOFTWARE\Policies\Microsoft\Windows\TabletPC', 'PreventHandwritingDataSharing', 'DWord', '1'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', 'SilentInstalledAppsEnabled', 'DWord', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', 'PreInstalledAppsEverEnabled', 'DWord', '0'),
+    @('HKCU\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', 'OemPreInstalledAppsEnabled', 'DWord', '0'),
     # The look of 2.5.8 (theme-dark, theme-light), not taken over.
     @('HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', 'EnableTransparency', 'DWord', '1', '0'),
     @('HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize', 'ColorPrevalence', 'DWord', '0'),
@@ -416,7 +423,7 @@ function New-DomainOSAllowListLines([string]$TasksDir) {
         switch ($i.kind) { 'R' { $lines.Add("R|$($i.path)|$($i.name)") } 'S' { $lines.Add("S|$($i.name)") } 'T' { $lines.Add("T|$($i.path)") } }
     }
     foreach ($r in @($DomainOSLegacyRegistry) + @($DomainOSDroppedRegistry) + @($DomainOSUndoOnlyRegistry)) { $lines.Add("R|$($r[0])|$($r[1])") }
-    foreach ($s in @($DomainOSLegacyServices) + @($DomainOSReturnedServices.Keys)) { $lines.Add("S|$s") }
+    foreach ($s in @($DomainOSLegacyServices) + @($DomainOSReturnedServices.Keys) + @($DomainOSOptionServices.Keys)) { $lines.Add("S|$s") }
     foreach ($t in $DomainOSLegacyTasks) { $lines.Add("T|$t") }
     return @($lines | Select-Object -Unique)
 }

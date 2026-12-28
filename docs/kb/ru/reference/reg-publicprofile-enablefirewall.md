@@ -3,9 +3,9 @@ id: "reg-publicprofile-enablefirewall"
 title: "EnableFirewall (PublicProfile)"
 section: "reference"
 area: "privacy"
-order: 420
+order: 530
 summary: "Брандмауэр Windows остаётся включённым для частного (Standard) и общего профилей; выключены только его уведомления (с 2.2.6)."
-sources: ["playbook/Configuration/Tasks/privacy.yml:81", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:93", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:81](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L81) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:93](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L93) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 81. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 93. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

@@ -3,9 +3,9 @@ id: "reg-tipc-enabled"
 title: "Enabled (TIPC)"
 section: "reference"
 area: "privacy"
-order: 170
-summary: "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются."
-sources: ["playbook/Configuration/Tasks/privacy.yml:38", "playbook/Executables/expected.json"]
+order: 160
+summary: "Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено."
+sources: ["playbook/Configuration/Tasks/privacy.yml:36", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,11 +17,11 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:38](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L38) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:36](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L36) |
 
 ## Зачем
 
-Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено, образцы почерка и отчёты об ошибках не отправляются.
+Ввод, рукописный ввод и речь: Windows не учится на том, что вы печатаете и пишете, онлайн-распознавание речи выключено.
 
 ## Опция
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 38. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 36. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

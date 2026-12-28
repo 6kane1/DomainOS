@@ -3,7 +3,7 @@ id: "task-queuereporting"
 title: "Task QueueReporting"
 section: "reference"
 area: "services"
-order: 470
+order: 460
 summary: "These tasks were seen starting at sign-in and in idle time in a Domain Analyzer report: device census, usage-data reporting, sustainability telemetry, startup-app scan, troubleshooting scans, disk-footprint and power-..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:55", "playbook/Executables/expected.json"]
 generated: true

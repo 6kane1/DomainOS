@@ -3,9 +3,9 @@ id: "app-microsoft-m365companions"
 title: "Приложение Microsoft.M365Companions"
 section: "reference"
 area: "apps"
-order: 260
+order: 230
 summary: "Компаньоны Microsoft 365 (Люди, Файлы, Календарь; запускаются вместе с Windows)."
-sources: ["playbook/Configuration/Tasks/apps.yml:33", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:30", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:33](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L33) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:30](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L30) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 33. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 30. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

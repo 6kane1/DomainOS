@@ -21,6 +21,7 @@ $allow = @(New-DomainOSAllowListLines $Tasks)
     dropped = @($DomainOSDroppedRegistry | ForEach-Object { , @($_ | ForEach-Object { [string]$_ }) })
     undoOnly = @($DomainOSUndoOnlyRegistry | ForEach-Object { , @($_[0], $_[1]) })
     returnedServices = $DomainOSReturnedServices
+    optionServices = $DomainOSOptionServices
     keptApps = @($DomainOSKeptApps)
     earlierData = @($DomainOSEarlierData.Keys)
     optionAlias = $DomainOSOptionAlias

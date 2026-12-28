@@ -3,9 +3,9 @@ id: "reg-numberofsiufinperiod"
 title: "NumberOfSIUFInPeriod (Rules)"
 section: "reference"
 area: "privacy"
-order: 470
+order: 610
 summary: "Без запросов отзывов."
-sources: ["playbook/Configuration/Tasks/privacy.yml:89", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:105", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:89](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L89) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:105](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L105) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 89. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 105. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

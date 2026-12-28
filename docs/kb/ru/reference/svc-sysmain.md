@@ -3,7 +3,7 @@ id: "svc-sysmain"
 title: "Служба SysMain"
 section: "reference"
 area: "services"
-order: 330
+order: 320
 summary: "SysMain остаётся включённой в любом случае: на ней держатся сжатие памяти и предварительная выборка."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:34", "playbook/Executables/expected.json"]
 generated: true

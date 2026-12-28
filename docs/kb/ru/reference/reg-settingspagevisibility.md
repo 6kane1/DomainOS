@@ -3,9 +3,9 @@ id: "reg-settingspagevisibility"
 title: "SettingsPageVisibility (Explorer)"
 section: "reference"
 area: "privacy"
-order: 590
+order: 850
 summary: "С 2.5.7 главная страница Параметров (карточки Game Pass, Microsoft 365 и OneDrive) скрыта; Параметры открываются на разделе «Система»."
-sources: ["playbook/Configuration/Tasks/privacy.yml:113", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:150", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `hide:home` (REG_SZ) | всегда | все | [privacy.yml:113](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L113) |
+| `hide:home` (REG_SZ) | всегда | все | [privacy.yml:150](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L150) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 113. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 150. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

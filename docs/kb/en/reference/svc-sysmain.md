@@ -3,7 +3,7 @@ id: "svc-sysmain"
 title: "Service SysMain"
 section: "reference"
 area: "services"
-order: 330
+order: 320
 summary: "SysMain stays on in every case: it keeps memory compression and prefetch working."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:34", "playbook/Executables/expected.json"]
 generated: true

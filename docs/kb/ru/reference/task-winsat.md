@@ -3,7 +3,7 @@ id: "task-winsat"
 title: "Задача WinSAT"
 section: "reference"
 area: "services"
-order: 460
+order: 450
 summary: "Эти задачи были замечены при входе и во время простоя в отчёте Domain Analyzer: перепись устройства, отчёты об использовании, телеметрия «устойчивого развития», проверка автозагрузки, проверки устранения неполадок, ди..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:54", "playbook/Executables/expected.json"]
 generated: true

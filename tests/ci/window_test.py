@@ -253,6 +253,7 @@ def later_and_reopen(version, channel):
     log('      check: ' + ' '.join(f"{k} {v}" for k, v in c['count'].items()))
     for r in c['results']:
         if r['status'] == 'FAIL': log(f"      check FAIL {r['area']}: {r['what']} (expected {r.get('expected')}, is {r.get('actual')})")
+        elif r['status'] == 'WARN' or r['area'] == 'Hardware and stability': log(f"      check {r['status']} {r['area']}: {r['what']} | {str(r.get('actual'))[:220]}")
     check(S.has(f'Domain OS {version} ({channel})'), f'the Check tab names {version} ({channel})')
 
 

@@ -3,9 +3,9 @@ id: "run-set-capabilities-group-face"
 title: "Скрипт Set-Capabilities.ps1 -Group Face"
 section: "reference"
 area: "services"
-order: 240
+order: 230
 summary: "Без входа по лицу (cap-no-face): компонент распознавания лица Windows Hello (компоненты Hello.Face.*) удаляется командой Remove-WindowsCapability."
-sources: ["playbook/Configuration/Tasks/services.yml:84", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/services.yml:81", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| запускается при установке | `cap-no-face` | все | [services.yml:84](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L84) |
+| запускается при установке | `cap-no-face` | все | [services.yml:81](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L81) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 84. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 81. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

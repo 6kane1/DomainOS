@@ -3,7 +3,7 @@ id: "task-usagedatareceiver"
 title: "Task UsageDataReceiver"
 section: "reference"
 area: "services"
-order: 370
+order: 360
 summary: "These tasks were seen starting at sign-in and in idle time in a Domain Analyzer report: device census, usage-data reporting, sustainability telemetry, startup-app scan, troubleshooting scans, disk-footprint and power-..."
 sources: ["playbook/Configuration/Tasks/services-extended.yml:45", "playbook/Executables/expected.json"]
 generated: true

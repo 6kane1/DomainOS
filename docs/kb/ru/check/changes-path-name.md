@@ -5,7 +5,7 @@ section: "check"
 area: "expected-changes"
 order: 20
 summary: "Значение реестра, которое плейбук записывает или удаляет (в строке полный путь и имя, источник: файл задач:строка), не такое, как ожидается: его нет, другой тип, другие данные или оно осталось, хотя должно быть удалено."
-sources: ["playbook/Executables/Check-DomainOS.ps1:330", "playbook/Executables/Check-DomainOS.ps1:333", "playbook/Executables/Check-DomainOS.ps1:339", "playbook/Executables/Check-DomainOS.ps1:341", "playbook/Executables/Check-DomainOS.ps1:342"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:332", "playbook/Executables/Check-DomainOS.ps1:335", "playbook/Executables/Check-DomainOS.ps1:341", "playbook/Executables/Check-DomainOS.ps1:343", "playbook/Executables/Check-DomainOS.ps1:344"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ WARN с «cannot be read»: запустите проверку снова от 
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 330, 333, 339, 341, 342. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 332, 335, 341, 343, 344. Страница создана скриптом `tools/gen-kb.py`.

@@ -20,7 +20,9 @@
                     restart, Windows Update, disks, unexpected shutdowns, recent errors, free space), leftovers of
                     third-party tweaks, and (since 2.5.11) "Hardware and stability": hardware errors (WHEA), graphics driver
                     errors and resets, the graphics card's PCIe link, Resizable BAR (NVIDIA), memory speed against the
-                    kit's rating, hardware GPU scheduling, Wi-Fi.
+                    kit's rating and memory channels, hardware GPU scheduling, Wi-Fi, a monitor on the built-in graphics,
+                    a laptop's power mode, processor slowdowns by firmware and the NVIDIA thermal slowdown counter;
+                    since 2.5.17 live dumps, drive errors and debugging modes, since 2.5.18 USB and Bluetooth dropouts.
                     An ordinary Windows setting (marked "user" in expected.json), the power plan or a removed app that is
                     not as Domain OS set it is INFO here, not FAIL: changing it in Settings is the user's own choice.
                     What cannot be read is reported as "cannot be read", never as a pass.
@@ -922,13 +924,114 @@ function Test-TweakLeftovers {
 }
 
 # Events of a log: "no events" is an empty list, anything else that goes wrong is an error (never taken for "none").
-function Get-Events([hashtable]$Filter) {
-    try { return @(Get-WinEvent -FilterHashtable $Filter -ErrorAction Stop) }
+function Get-Events([hashtable]$Filter, [int]$Max = 0) {
+    try {
+        if ($Max -gt 0) { return @(Get-WinEvent -FilterHashtable $Filter -MaxEvents $Max -ErrorAction Stop) }
+        return @(Get-WinEvent -FilterHashtable $Filter -ErrorAction Stop)
+    }
     catch { if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { return @() }; throw }
 }
 function Get-EventField($Event, [string]$Name) {
     foreach ($d in @(([xml]$Event.ToXml()).Event.EventData.Data)) { if ($d.Name -eq $Name) { return $d.'#text' } }
     return $null
+}
+# The same as a number: Windows writes 41, 0x29 or true. Not there or something else = 0.
+function Get-EventNumber($Event, [string]$Name) {
+    $v = ([string](Get-EventField $Event $Name)).Trim()
+    if ($v -match '^0x[0-9a-fA-F]{1,16}$') { return [Convert]::ToUInt64($v.Substring(2), 16) }
+    if ($v -eq 'true') { return [uint64]1 }
+    if ($v -match '^\d{1,19}$') { return [uint64]$v }
+    return [uint64]0
+}
+# All texts of an event, in order (named or not).
+function Get-EventTexts($Event) {
+    return @(@(([xml]$Event.ToXml()).Event.EventData.Data) | ForEach-Object { if ($_ -is [string]) { $_ } elseif ($_) { [string]$_.'#text' } } | Where-Object { $_ })
+}
+
+# What the PC was doing when it stopped without a shutdown, from Kernel-Power 41 (its fields as the 26300 kernel writes them).
+function Get-DomainOSStopKind($Event, [bool]$Watchdog) {
+    if ($Watchdog) { return 'reset by the hardware watchdog' }
+    if ((Get-EventNumber $Event 'BootAppStatus') -ne 0) { return 'resume from hibernation or Fast Startup failed' }
+    switch ([int](Get-EventNumber $Event 'SleepInProgress')) {
+        4 { return 'while asleep, going to sleep or waking up' }
+        5 { return 'during hibernation' }
+        6 { return 'during a Fast Startup shutdown or start' }
+    }
+    if ((Get-EventNumber $Event 'ConnectedStandbyInProgress') -ne 0) { return 'in Modern Standby' }
+    if ((Get-EventNumber $Event 'LongPowerButtonPressDetected') -ne 0) { return 'power button held' }
+    return 'while running: power loss, reset button or freeze'
+}
+
+# The stop code and its first parameter in the header of a kernel dump (64-bit: "PAGEDU64", code at 0x38, parameter 1 at
+# 0x40). Only the first 72 bytes are read. $null: not such a file, or it cannot be read.
+function Read-DomainOSDumpCode([string]$Path) {
+    try {
+        $f = New-Object IO.FileStream($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+        try { $b = New-Object byte[] 72; $n = $f.Read($b, 0, 72) } finally { $f.Dispose() }
+        if ($n -lt 72 -or [Text.Encoding]::ASCII.GetString($b, 0, 8) -ne 'PAGEDU64') { return $null }
+        return [pscustomobject]@{ Code = [BitConverter]::ToUInt32($b, 0x38); P1 = [BitConverter]::ToUInt64($b, 0x40) }
+    } catch { return $null }
+}
+# What a live dump means: Hang = something stopped answering, otherwise only a report.
+function Get-DomainOSLiveDumpKind([string]$Component, $Code) {
+    if ($null -eq $Code) { return [pscustomobject]@{ Hang = $true; Card = ($Component -eq 'WATCHDOG'); Text = $Component } }
+    $hex = '0x{0:X}' -f $Code.Code
+    $hang = $true; $card = $true
+    $t = switch ([int64]$Code.Code) {
+        0x141 { "graphics card, one part hung and was reset ($hex)" }
+        0x142 { "graphics card, one part hung and was reset ($hex)" }
+        0x117 { "graphics card, reset as a whole ($hex)" }
+        0x1A8 {
+            $hang = $false
+            if (@(1, 2, 8) -contains $Code.P1) { "graphics report asked for with a key or button ($hex)" }
+            elseif ($Code.P1 -eq 10) { "a monitor was connected but got no picture ($hex)" }
+            else { "graphics report ($hex)" }
+        }
+        { @(0x193, 0x1B0, 0x1B8) -contains $_ } { $hang = $false; "graphics report without a reset ($hex)" }
+        default { $card = $false; "$Component ($hex)" }
+    }
+    return [pscustomobject]@{ Hang = $hang; Card = $card; Text = [string]$t }
+}
+
+# What an event of a graphics driver says. Rank: the lower, the more it tells (shown for the whole incident). Level:
+# WARN = counts from the first time; WEAK = a game, the driver or the clocks may be behind it, counts from two incidents a
+# week; INFO = only said; '' = a companion of another event. NVIDIA: the last text of the event, the message itself is
+# missing in Windows. The codes name what failed, not why.
+function Get-DomainOSGpuEvent([string]$Provider, [int]$Id, [string]$Text) {
+    $k = { param($rank, $level, $what, $do) [pscustomobject]@{ Rank = $rank; Level = $level; What = $what; Do = $do } }
+    $clocks = 'Go back to stock graphics clocks and voltages first; then reinstall the driver from the maker''s site.'
+    if ($Id -eq 4101) { return & $k 50 'WARN' 'Windows reset the graphics driver' $clocks }
+    if ($Provider -ne 'nvlddmkm') { return & $k 60 'WARN' 'the graphics driver reported an error' $clocks }
+    if ($Id -eq 111) { return & $k 1 'WARN' 'the card''s extra power is missing' 'Turn the PC off and check the power cable of the graphics card and its plugs, then the power supply.' }
+    if ($Id -eq 14) {
+        if ($Text -match 'fallen off the bus') { return & $k 2 'WARN' 'the driver lost contact with the card' 'Remove the overclock or undervolt, reseat the card without a riser cable and check its power cable.' }
+        if ($Text -cmatch '^EDC \d|\bECC\b|Row Remapper|Page Retirement' -or $Text -match 'memory subsystem timeout') { return & $k 3 'WARN' 'a video memory problem' 'Remove the memory overclock of the card. If it comes back at stock clocks, have the card tested under its warranty.' }
+        if ($Text -match '^([0-9a-f]{8}\s*){8}\.?$') { return & $k 4 'WARN' 'the card''s internal controller stopped' 'Remove the overclock or undervolt; then try another driver version.' }
+        if ($Text -match 'CTX SWITCH TIMEOUT') { return & $k 5 'WARN' 'the card did not switch tasks in time' 'Go back to stock graphics clocks first; then try another driver version.' }
+        if ($Text -match 'CMDre') { return & $k 22 'WEAK' 'a display output error' 'Check the monitor cable; then try another driver version.' }
+        if ($Text -match 'recovery action changed') { return & $k 90 '' 'a follow-up message' '' }
+    }
+    if ($Id -in 109, 110, 114) { return & $k 6 'WARN' 'the driver reported heat or a sensor problem' 'Remove the overclock and check the fans and the cooling of the card.' }
+    if ($Id -eq 153) {
+        if ($Text -match 'Error occurred on GPUID|MemorySelfRefresh exit') { return & $k 91 '' 'a companion message' '' }
+        if ($Text -match 'UCodeReset|GpuRcReset|BusReset|ForcedReset') { return & $k 40 'WARN' 'the driver reset the card' 'Go back to stock graphics clocks first; then try another driver version; then check the power cable and the slot.' }
+        if ($Text -match '\bRe(set|setting|starting)\b') { return & $k 41 'WARN' 'Windows reset the whole card' 'Go back to stock graphics clocks first; then try another driver version; then check the power cable and the slot.' }
+    }
+    if ($Id -in 8, 11, 13, 32 -or ($Id -eq 14 -and $Text -cmatch 'Class Error|HCE_DBG0|intr0|FAULT_')) { return & $k 20 'WEAK' 'the card rejected or could not finish work' 'Only in one game: repair that game or try another driver version. In several games: go back to stock graphics clocks first.' }
+    return & $k 55 'WEAK' 'an error without a readable cause' $clocks
+}
+# Rows closer than 30 s belong to one incident (our own limit): one reset of a card writes about three rows.
+function Get-DomainOSGpuIncidents($Events) {
+    $out = New-Object System.Collections.Generic.List[object]; $cur = $null; $prev = $null
+    foreach ($e in @($Events | Sort-Object TimeCreated)) {
+        $text = [string](Get-EventTexts $e | Select-Object -Last 1)
+        $kind = Get-DomainOSGpuEvent $e.ProviderName $e.Id $text
+        if (-not $cur -or ($e.TimeCreated - $prev).TotalSeconds -ge 30) { $cur = [pscustomobject]@{ Kind = $null; Level = ''; Time = $null; Text = ''; Source = '' }; $out.Add($cur) }
+        $prev = $e.TimeCreated; $cur.Time = $e.TimeCreated
+        if ($kind.Level -eq 'WARN' -or -not $cur.Level) { $cur.Level = $kind.Level }   # a reset counts, whatever names the incident
+        if (-not $cur.Kind -or $kind.Rank -lt $cur.Kind.Rank) { $cur.Kind = $kind; $cur.Text = $text; $cur.Source = "$($e.ProviderName) $($e.Id)" }
+    }
+    return @($out | Where-Object { $_.Level })
 }
 
 function Test-WindowsHealth {
@@ -1040,25 +1143,60 @@ function Test-WindowsHealth {
         else { Add-Result 'PASS' $area "Free space on $($env:SystemDrive)" 'at least 20 GB' $txt }
     } catch { Add-Result 'WARN' $area 'Free space' '' "cannot be read: $($_.Exception.Message)" }
 
-    # Unexpected shutdowns and blue screens (7 days). Event 1001 is written by error reporting, which Domain OS switches off;
-    # Kernel-Power 41 carries the stop code too (BugcheckCode, 0 = the power went or the PC was reset).
+    # Unexpected shutdowns and blue screens (7 days). Event 1001 comes at the next start from wininit > WerFault, without the
+    # WerSvc service and before the policy that switches error reporting off is read, so it works with Domain OS too.
+    # Kernel-Power 41 carries the stop code as well (BugcheckCode; 0 = no stop code was left) and what the PC was doing.
+    # One stop writes both 41 and 6008: 6008 counts only without a 41 next to it.
     try {
-        $ev = @(Get-Events @{ LogName = 'System'; Id = 41, 6008, 1001; StartTime = (Get-Date).AddDays(-7) } | Where-Object {
-            ($_.Id -eq 41 -and $_.ProviderName -eq 'Microsoft-Windows-Kernel-Power') -or ($_.Id -eq 6008 -and $_.ProviderName -eq 'EventLog') -or ($_.Id -eq 1001 -and $_.ProviderName -match 'WER-SystemErrorReporting|BugCheck') })
+        $ev = @(Get-Events @{ LogName = 'System'; Id = 41, 142, 6008, 1001; StartTime = (Get-Date).AddDays(-7) } | Where-Object {
+            ($_.Id -in 41, 142 -and $_.ProviderName -eq 'Microsoft-Windows-Kernel-Power') -or ($_.Id -eq 6008 -and $_.ProviderName -eq 'EventLog') -or ($_.Id -eq 1001 -and $_.ProviderName -match 'WER-SystemErrorReporting|BugCheck') })
         $bsod = @(); $lost = @()
         foreach ($e in @($ev | Where-Object { $_.Id -eq 1001 })) { $bsod += [pscustomobject]@{ Time = $e.TimeCreated; Code = $(if ([string]$e.Message -match '0x[0-9a-fA-F]{8}') { $Matches[0] } else { '' }) } }
-        foreach ($e in @($ev | Where-Object { $_.Id -ne 1001 })) {
+        $dogs = @($ev | Where-Object { $_.Id -eq 142 }); $power = @($ev | Where-Object { $_.Id -eq 41 })
+        $near = { param($list, $e, $min) @($list | Where-Object { [math]::Abs(($_.TimeCreated - $e.TimeCreated).TotalMinutes) -lt $min }).Count -gt 0 }
+        foreach ($e in @($ev | Where-Object { $_.Id -eq 41 -or ($_.Id -eq 6008 -and -not (& $near $power $_ 10)) })) {
             $code = 0
-            if ($e.Id -eq 41) { try { $code = [int64](Get-EventField $e 'BugcheckCode') } catch { } }
+            if ($e.Id -eq 41) { try { $code = [int64](Get-EventNumber $e 'BugcheckCode') } catch { } }
             if ($code -eq 0) { $lost += $e }
             elseif (@($bsod | Where-Object { [math]::Abs(($_.Time - $e.TimeCreated).TotalMinutes) -lt 10 }).Count -eq 0) { $bsod += [pscustomobject]@{ Time = $e.TimeCreated; Code = ('0x{0:x8}' -f $code) } }
         }
         # A blue screen also leaves "the previous shutdown was unexpected" (6008): one event, reported once.
         $lost = @($lost | Where-Object { $l = $_; @($bsod | Where-Object { [math]::Abs(($_.Time - $l.TimeCreated).TotalMinutes) -lt 10 }).Count -eq 0 })
         if ($bsod.Count -gt 0) { Add-Result 'FAIL' $area 'Blue screens (7 days)' 'none' ("$($bsod.Count): " + (($bsod | Select-Object -First 5 | ForEach-Object { $_.Time.ToString('yyyy-MM-dd HH:mm') + $(if ($_.Code) { " stop code $($_.Code) $(Get-DomainOSStopCodeName $_.Code)" } else { '' }) }) -join ', ')) '' 'A driver, an overclock, an undervolt or the memory profile (XMP/EXPO) is the usual cause.' }
-        if ($lost.Count -gt 0) { Add-Result 'WARN' $area 'Unexpected shutdowns (7 days)' 'none' ("$($lost.Count): " + (($lost | Select-Object -First 5 | ForEach-Object { $_.TimeCreated.ToString('yyyy-MM-dd HH:mm') + " ID $($_.Id)" }) -join ', ')) '' 'Power loss, a hard reset, or a crash without a blue screen (power supply, overclock, overheating).' }
+        if ($lost.Count -gt 0) { Add-Result 'WARN' $area 'Unexpected shutdowns (7 days)' 'none' ("$($lost.Count): " + (($lost | Select-Object -First 5 | ForEach-Object {
+            $_.TimeCreated.ToString('yyyy-MM-dd HH:mm') + ' ' + $(if ($_.Id -eq 41) { Get-DomainOSStopKind $_ (& $near $dogs $_ 10) } else { '(Windows left no details)' }) }) -join '; ')) '' 'The time is that of the next start. While running: power loss, the reset button, a freeze, or a crash that left no stop code (power supply, overclock, heat). Around sleep, hibernation or Fast Startup: update the BIOS and the chipset and storage drivers first. "While asleep" can also be a power cut.' }
         if ($bsod.Count -eq 0 -and $lost.Count -eq 0) { Add-Result 'PASS' $area 'Blue screens and unexpected shutdowns (7 days)' 'none' 'none' }
     } catch { Add-Result 'WARN' $area 'Shutdown history' '' "cannot be read: $($_.Exception.Message)" }
+
+    # How Windows started last (Kernel-Boot 27: 0 = in full, 1 = Fast Startup, 2 = from hibernation), and 30 days of failed
+    # starts of the last two kinds and of firmware faults around sleep. Fast Startup itself is the user's own choice: it is
+    # named only when something failed, or when Domain OS was applied and Windows has not started in full since.
+    try {
+        $kb = 'Microsoft-Windows-Kernel-Boot'; $kp = 'Microsoft-Windows-Kernel-Power'
+        $ev = @(Get-Events @{ LogName = 'System'; Id = 16, 27, 29, 41, 137, 142, 601; StartTime = (Get-Date).AddDays(-30) } | Where-Object {
+            ($_.ProviderName -eq $kb -and $_.Id -in 16, 27, 29) -or ($_.ProviderName -eq $kp -and $_.Id -in 41, 137, 142, 601) })
+        $starts = @($ev | Where-Object { $_.Id -eq 27 } | Sort-Object TimeCreated)
+        if ($starts.Count) {
+            $type = [int](Get-EventNumber $starts[-1] 'BootType')
+            $txt = $starts[-1].TimeCreated.ToString('yyyy-MM-dd HH:mm') + ', ' + $(switch ($type) { 0 { 'full start' } 1 { 'Fast Startup' } 2 { 'from hibernation' } default { "type $type" } })
+            $applied = $null; try { $applied = [datetime]::ParseExact(([string]$history.When).Trim(), 'yyyy-MM-dd HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture) } catch { }
+            # only when the log reaches back to before the install: otherwise a full start may just be missing from it
+            $stale = $type -in 1, 2 -and $applied -and $starts[0].TimeCreated -le $applied -and $starts[-1].TimeCreated -gt $applied -and @($starts | Where-Object { $_.TimeCreated -gt $applied -and (Get-EventNumber $_ 'BootType') -eq 0 }).Count -eq 0
+            if ($stale) { Add-Result 'WARN' $area 'Last start of Windows' 'a full start after Domain OS was applied' $txt '' 'Use Restart once. Shut down with Fast Startup on, and hibernation, keep the old kernel, drivers and their settings, so a part of Domain OS is not in effect yet.' }
+            else { Add-Result 'INFO' $area 'Last start of Windows' '' $txt }
+        }
+        $bad = @(foreach ($g in @($ev | Where-Object { $_.Id -ne 27 -and ($_.Id -ne 41 -or (Get-EventNumber $_ 'SleepInProgress') -eq 6) } | Group-Object Id)) {
+            $what = switch ([int]$g.Name) { 16 { 'resume from hibernation failed' } 29 { 'Fast Startup failed' } 41 { 'stopped during Fast Startup' } 137 { 'the BIOS changed memory settings during sleep' } 142 { 'the hardware watchdog reset the PC' } 601 { 'hibernation switched off, its start file is too old or revoked' } }
+            "$($g.Count) x $what (ID $($g.Name)), last $(($g.Group | Sort-Object TimeCreated | Select-Object -Last 1).TimeCreated.ToString('yyyy-MM-dd HH:mm'))" })
+        if ($bad.Count) {
+            $adv = 'Update the BIOS, then the chipset and storage drivers; for ID 601 install the Windows updates.'
+            if (@($ev | Where-Object { $_.Id -eq 29 -or ($_.Id -eq 41 -and (Get-EventNumber $_ 'SleepInProgress') -eq 6) }).Count) { $adv += ' If Fast Startup keeps failing, switch it off: Control Panel > Power Options > Choose what the power buttons do.' }
+            $only137 = @($ev | Where-Object { $_.Id -ne 27 -and $_.Id -ne 41 -and $_.Id -ne 137 }).Count -eq 0 -and @($ev | Where-Object { $_.Id -eq 41 -and (Get-EventNumber $_ 'SleepInProgress') -eq 6 }).Count -eq 0
+            if ($only137) { Add-Result 'INFO' $area 'Sleep, Fast Startup and firmware faults (30 days)' 'none' ($bad -join '; ') '' 'Harmless while sleep works. Otherwise update the BIOS.' }
+            else { Add-Result 'WARN' $area 'Sleep, Fast Startup and firmware faults (30 days)' 'none' ($bad -join '; ') '' $adv }
+        }
+        else { Add-Result 'PASS' $area 'Sleep, Fast Startup and firmware faults (30 days)' 'none' 'none' }
+    } catch { Add-Result 'WARN' $area 'Start history' '' "cannot be read: $($_.Exception.Message)" }
 
     # Critical and error events of 24 h, grouped by source and ID (top 20)
     try {
@@ -1074,20 +1212,200 @@ function Test-WindowsHealth {
     } catch { Add-Result 'WARN' $area 'Event logs' '' "cannot be read: $($_.Exception.Message)" }
 }
 
+# 'integrated', 'discrete' or '' (cannot tell) for a display adapter, from its PCI vendor (PNPDeviceID) and its name.
+# NVIDIA is always a card. Intel: the Arc cards have a model number (A380, A770, B580, Pro A40); UHD, Iris Xe, HD Graphics
+# and "Arc Graphics" / "Arc 140V" of Core Ultra are built into the processor. AMD: RX, Pro, VII and FirePro are cards;
+# "Radeon(TM) Graphics", "Radeon 780M", "Vega 8" are built in. Anything else is not guessed.
+function Get-DomainOSGpuKind([string]$Name, [string]$PnpId) {
+    if ($PnpId -match 'VEN_10DE') { return 'discrete' }
+    if ($PnpId -match 'VEN_8086') {
+        if ($Name -match 'Arc.*\b(Pro\s+)?[AB]\d{2,3}[A-Z]?\b' -or $Name -match 'Iris.*Xe MAX') { return 'discrete' }
+        return 'integrated'
+    }
+    if ($PnpId -match 'VEN_1002') {
+        if ($Name -match '\bRX\b|Radeon Pro|Radeon VII|FirePro') { return 'discrete' }
+        if ($Name -match 'Radeon(\(TM\))?( \d{3}M)? Graphics|Vega \d+|Radeon(\(TM\))? \d{3}M') { return 'integrated' }
+    }
+    return ''
+}
+
+# Windows' own view of the power source and Energy saver (battery saver): WinRT Windows.System.Power.PowerManager
+# (PowerSupplyStatus NotPresent = on battery; EnergySaverStatus On), else WinForms PowerStatus.PowerLineStatus for the
+# power source. $null = not known.
+function Get-DomainOSPowerState {
+    $s = @{ OnBattery = $null; Saver = $null }
+    try {
+        $pm = 'Windows.System.Power.PowerManager,Windows.System.Power,ContentType=WindowsRuntime' -as [type]
+        if ($pm) {
+            $s.OnBattery = ([string]$pm::PowerSupplyStatus -eq 'NotPresent')
+            $s.Saver = ([string]$pm::EnergySaverStatus -eq 'On')
+        }
+    } catch { }
+    if ($null -eq $s.OnBattery) {
+        try {
+            Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+            $l = [string][System.Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus
+            if ($l -eq 'Offline') { $s.OnBattery = $true } elseif ($l -eq 'Online') { $s.OnBattery = $false }
+        } catch { }
+    }
+    return $s
+}
+
+# The memory channel a module sits in, from the slot names the board reports (BankLabel + DeviceLocator): "P0 CHANNEL A",
+# "ChannelA-DIMM0", "Controller1-ChannelB-DIMM1", "DIMM_A2", "DIMMB1". '' when the names do not say it ("BANK 0",
+# "DIMM 1"): then nothing is guessed.
+function Get-DomainOSMemoryChannel($Module) {
+    $t = "$($Module.BankLabel) $($Module.DeviceLocator)"
+    $ctl = ''; if ($t -match 'Controller\s*(\d+)') { $ctl = "controller $($Matches[1]) " }
+    if ($t -match 'Channel\s*([A-H])(?![A-Za-z])') { return $ctl + $Matches[1].ToUpper() }
+    if ($t -match 'DIMM[\s_-]*([A-H])\s*\d') { return $ctl + $Matches[1].ToUpper() }
+    return ''
+}
+
+# ---- Traces of instability (interactive only; since 2.5.17) --------------------------------------------------------------
+# What Windows records without a blue screen: live kernel dumps, drive errors and resets; and debugging modes somebody left
+# on. Read-only, each part on its own, never FAIL. Shown under "Hardware and stability".
+function Test-StabilityTraces {
+    $area = 'Hardware and stability'
+    $since = (Get-Date).AddDays(-7)
+
+    # 1. Live kernel dumps. The stop code in the header of the file tells a hang (0x141: a part of the graphics card, 0x117:
+    # the whole card) from a report somebody asked for with a key or a monitor without a picture (0x1A8). Such resets do not
+    # count towards the limit that ends in a blue screen (5 in 60 s). A big dump and its small copy have one name: one
+    # event. A folder without files proves little: Windows may remove the small dumps at a restart.
+    try {
+        $root = Join-Path $env:SystemRoot 'LiveKernelReports'
+        $all = @(); if (Test-Path -LiteralPath $root) { $all = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.dmp' -ErrorAction Stop) }
+        $dumps = @(foreach ($g in @($all | Group-Object BaseName)) {
+            $code = $null; foreach ($f in $g.Group) { if (-not $code) { $code = Read-DomainOSDumpCode $f.FullName } }
+            $kind = Get-DomainOSLiveDumpKind (($g.Name -split '-')[0]) $code
+            [pscustomobject]@{ Time = ($g.Group | Sort-Object LastWriteTime | Select-Object -First 1).LastWriteTime; Hang = $kind.Hang; Card = $kind.Card; Text = $kind.Text }
+        })
+        $list = { param($d) (@($d | Group-Object Text | Sort-Object Count -Descending | ForEach-Object { "$($_.Count) x $($_.Name), last $(($_.Group | Sort-Object Time | Select-Object -Last 1).Time.ToString('yyyy-MM-dd HH:mm'))" }) -join '; ') }
+        $new = @($dumps | Where-Object { $_.Time -ge $since }); $old = @($dumps | Where-Object { $_.Time -lt $since })
+        $hang = @($new | Where-Object { $_.Hang }); $said = @($new | Where-Object { -not $_.Hang })
+        if ($hang.Count) {
+            $adv = @()
+            if (@($hang | Where-Object { $_.Card }).Count) { $adv += 'Graphics card: an unstable overclock or undervolt, heat, a damaged driver install or a game can be behind it. Go back to stock clocks and check again in a few days; if new ones come, try another driver version.' }
+            if (@($hang | Where-Object { -not $_.Card }).Count) { $adv += 'The name is the part of Windows whose driver hung (NDIS: network, USB: a device or its port): update that driver.' }
+            Add-Result 'WARN' $area 'Hangs without a blue screen (live dumps, 7 days)' 'none' (& $list $hang) '' ('A driver hung and Windows went on without a blue screen. ' + ($adv -join ' '))
+        }
+        else { Add-Result 'PASS' $area 'Hangs without a blue screen (live dumps, 7 days)' 'none' 'none kept (Windows may remove them at a restart)' }
+        if ($said.Count) { Add-Result 'INFO' $area 'Graphics reports that are not hangs (7 days)' '' (& $list $said) }
+        if ($old.Count) { Add-Result 'INFO' $area 'Older live dumps' '' (& $list $old) }
+    } catch { Add-Result 'WARN' $area 'Live dumps' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 2. Drives: disk 7 / 11 / 51 / 153 (bad block, controller error, paging error, retried request), 129 of the storage
+    # driver (the device was reset; other sources use 129 too, for example the time service), Ntfs 55 / 98 / 140 (98 is also
+    # written as "the volume is healthy", so only warnings and errors count).
+    try {
+        $ev = @(Get-Events @{ LogName = 'System'; StartTime = $since; Level = 1, 2, 3; Id = 7, 11, 51, 153, 129, 55, 98, 140 } | Where-Object {
+            ($_.ProviderName -eq 'disk' -and @(7, 11, 51, 153) -contains $_.Id) -or
+            ($_.Id -eq 129 -and $_.ProviderName -notlike 'Microsoft-Windows-*' -and $_.ProviderName -match 'stor|nvme|ahci|raid|scsi|vmd') -or
+            ($_.ProviderName -match '^(Microsoft-Windows-)?Ntfs$' -and @(55, 98, 140) -contains $_.Id) })
+        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Drive errors and resets (7 days)' 'none' 'none' }
+        else {
+            $last = ($ev | Sort-Object TimeCreated -Descending | Select-Object -First 1).TimeCreated.ToString('yyyy-MM-dd HH:mm')
+            $src = (($ev | Group-Object { "$($_.ProviderName) $($_.Id)" } | Sort-Object Count -Descending | ForEach-Object { "$($_.Count) x $($_.Name)" }) -join ', ')
+            Add-Result 'WARN' $area 'Drive errors and resets (7 days)' 'none' "$src, last $last" '' 'A drive answered with an error or had to be reset: this shows as freezes of a second or longer. Copy important files first. Then check the cable or reseat the NVMe drive, update its firmware and look at its health in the maker''s tool. A USB stick or an external drive pulled out while in use writes such events too: Event Viewer > System names the drive.'
+        }
+    } catch { Add-Result 'WARN' $area 'Drive errors' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 3. Debugging modes left on. The options of this start are read from the registry: the words there are the same in every
+    # language, bcdedit translates its "Yes".
+    try {
+        $on = @(); $fix = @()
+        $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' 'VerifyDrivers'
+        if ($r.Exists -and ([string]$r.Data).Trim()) { $on += "Driver Verifier ($(([string]$r.Data).Trim()))"; $fix += 'verifier /reset' }
+        $r = Read-RegValue $hklm 'SYSTEM\CurrentControlSet\Control' 'SystemStartOptions'
+        $o = ' ' + [string]$r.Data + ' '
+        if ($o -match '\s/?SAFEBOOT:') { $on += 'safe mode'; $fix += 'bcdedit /deletevalue {current} safeboot (only if Windows starts in safe mode every time)' }
+        if ($o -match '\s/?TESTSIGNING\s') { $on += 'test signing'; $fix += 'bcdedit /set testsigning off' }
+        if ($o -match '\s/?DISABLE_INTEGRITY_CHECKS\s') { $on += 'driver signature checks off'; $fix += 'bcdedit /set nointegritychecks off' }
+        if ($o -match '\s/?DEBUG(=\S*)?\s') { $on += 'kernel debugging'; $fix += 'bcdedit /debug off' }
+        if ($on.Count) { Add-Result 'WARN' $area 'Debugging modes left on' 'none' ($on -join ', ') '' ('These modes are for driver developers: they slow Windows down or let unsigned drivers in, and anti-cheats refuse some of them. If you do not need them, as administrator: ' + ($fix -join '; ') + '. Then restart.') }
+        elseif ($r.Exists) { Add-Result 'PASS' $area 'Debugging modes left on' 'none' 'none' }
+        else { Add-Result 'SKIP' $area 'Debugging modes left on' '' 'Windows does not show the options of this start' }
+    } catch { Add-Result 'WARN' $area 'Debugging modes' '' "cannot be read: $($_.Exception.Message)" }
+}
+
+# USB and Bluetooth devices that dropped out in 14 days. Counts and names only: a cable pulled out by hand writes the same
+# "gone from the bus" (1010), so only a device that is back within 10 s, three times or more, counts. The logs of
+# Kernel-PnP and of the USB controller may be off: that is said, not taken for "none".
+function Test-UsbDropouts {
+    $area = 'Hardware and stability'
+    $since = (Get-Date).AddDays(-14); $most = 3000
+    $unread = @(); $warn = @(); $info = @()
+    $read = { param($log, $ids, $provider)
+        try { return @(Get-Events @{ LogName = $log; Id = $ids; StartTime = $since } $most | Where-Object { $_.ProviderName -match $provider }) }
+        catch { Set-Variable -Name unread -Value (@($unread) + ($log -replace '^Microsoft-Windows-', '')) -Scope 1; return @() } }
+    $id = { param($e) [string](Get-EventTexts $e | Where-Object { $_ -match '^(USB|HID|BTH\w*)\\' } | Select-Object -First 1) }
+    $title = { param($i)
+        foreach ($v in 'FriendlyName', 'DeviceDesc') { $r = Read-RegValue $hklm "SYSTEM\CurrentControlSet\Enum\$i" $v; if ($r.Exists -and [string]$r.Data) { return (([string]$r.Data) -split ';')[-1] + ' (' + (($i -split '\\')[0..1] -join '\') + ')' } }
+        return (($i -split '\\')[0..1] -join '\') }
+    $put = { param($count, $limit, $text) if ($count -ge $limit) { Set-Variable -Name warn -Value (@($warn) + $text) -Scope 1 } else { Set-Variable -Name info -Value (@($info) + $text) -Scope 1 } }
+
+    # gone and back (1010 then 410), removed because the driver gave up (1011), could not start (411)
+    $gone = @(& $read 'Microsoft-Windows-Kernel-PnP/Device Management' @(1010, 1011) 'Kernel-PnP')
+    $conf = @(& $read 'Microsoft-Windows-Kernel-PnP/Configuration' @(410, 411) 'Kernel-PnP')
+    $back = @{}; foreach ($e in @($conf | Where-Object { $_.Id -eq 410 })) { $i = & $id $e; if ($i) { if (-not $back.ContainsKey($i)) { $back[$i] = New-Object System.Collections.Generic.List[datetime] }; $back[$i].Add($e.TimeCreated) } }
+    foreach ($g in @($gone | Where-Object { $_.Id -eq 1010 } | Group-Object { & $id $_ } | Where-Object { $_.Name })) {
+        $n = @($g.Group | Where-Object { $t = $_.TimeCreated; $back.ContainsKey($g.Name) -and @($back[$g.Name] | Where-Object { ($_ - $t).TotalSeconds -ge 0 -and ($_ - $t).TotalSeconds -le 10 }).Count }).Count
+        if ($n -ge 3) { & $put $n 3 "$n x gone and back within 10 s: $(& $title $g.Name)" }
+    }
+    foreach ($g in @($gone | Where-Object { $_.Id -eq 1011 } | Group-Object { & $id $_ } | Where-Object { $_.Name })) { & $put $g.Count 3 "$($g.Count) x removed after an error of its driver: $(& $title $g.Name)" }
+    # problem codes that only mean "off", "not there now" or "after the restart": 14, 21, 22, 24, 45
+    foreach ($g in @($conf | Where-Object { $_.Id -eq 411 -and @(14, 21, 22, 24, 45) -notcontains [int](Get-EventNumber $_ 'Problem') } | Group-Object { & $id $_ } | Where-Object { $_.Name })) { & $put $g.Count 3 "$($g.Count) x could not start: $(& $title $g.Name)" }
+
+    $e = @(& $read 'Microsoft-Windows-USB-USBXHCI-Operational' @(50, 69) 'USBXHCI')
+    if ($e.Count) { & $put $e.Count 3 "$($e.Count) x error of a USB controller (USBXHCI $((@($e | ForEach-Object { $_.Id } | Sort-Object -Unique)) -join ', '))" }
+    $sys = @(& $read 'System' @(2, 3, 5, 7, 17) '^(HidBth|BTHUSB)$')
+    $hid = @($sys | Where-Object { $_.ProviderName -eq 'HidBth' -and $_.Id -eq 2 })
+    if ($hid.Count) {
+        $day = [int](@($hid | Group-Object { $_.TimeCreated.ToString('yyyy-MM-dd') } | ForEach-Object { $_.Count } | Measure-Object -Maximum).Maximum)
+        # one or two a day is a gamepad that switched itself off
+        if ($day -ge 3) { & $put 3 3 "$($hid.Count) x a Bluetooth keyboard, mouse or gamepad dropped out, up to $day a day" }
+    }
+    $bt = @($sys | Where-Object { $_.ProviderName -eq 'BTHUSB' -and $_.Id -ne 2 })
+    if ($bt.Count) { & $put $bt.Count 3 "$($bt.Count) x error of the Bluetooth adapter (BTHUSB $((@($bt | ForEach-Object { $_.Id } | Sort-Object -Unique)) -join ', '))" }
+
+    $not = if ($unread.Count) { ' (not read: ' + ($unread -join ', ') + ')' } else { '' }
+    $adv = 'Plug the device into another port on the back of the PC, without a hub, and try another cable; then update the chipset and Bluetooth drivers and the BIOS. A Bluetooth adapter works better on a short extension cable, away from USB 3 devices. These events do not prove what is broken: change one thing at a time and check again.'
+    if ($warn.Count) { Add-Result 'WARN' $area 'USB and Bluetooth dropouts (14 days)' 'none' ((@($warn) + @($info) -join '; ') + $not) '' $adv }
+    elseif ($info.Count) { Add-Result 'INFO' $area 'USB and Bluetooth dropouts (14 days)' '' (($info -join '; ') + $not) '' 'Once or twice is normal. If it goes on: another port, another cable, then the drivers.' }
+    elseif ($unread.Count -ge 4) { Add-Result 'WARN' $area 'USB and Bluetooth dropouts (14 days)' 'none' "cannot be read: $($unread -join ', ')" }
+    else { Add-Result 'PASS' $area 'USB and Bluetooth dropouts (14 days)' 'none' "none$not" }
+}
+
 # ---- Hardware and stability (interactive only; written for 2.3.6-2.3.9, part of the check since 2.5.11) -----------------
 # Things Domain OS does not set but that decide how a game runs: hardware errors, graphics driver errors and resets, the
-# graphics card's PCIe link, Resizable BAR, memory speed against the kit's rating, hardware GPU scheduling, Wi-Fi. Read-only,
-# each part on its own; a part that cannot be read says so. How the PC is built (one memory module, 8 lanes, Wi-Fi) is
-# INFO: it is a fact, not a fault.
+# graphics card's PCIe link, Resizable BAR, memory speed and channels, hardware GPU scheduling, Wi-Fi, the monitor on the
+# built-in graphics, a laptop's power mode, processor and graphics slowdowns from heat or firmware limits. Read-only,
+# each part on its own; a part that cannot be read says so. How the PC is built (8 lanes, Wi-Fi, a laptop's hybrid
+# graphics) is INFO: it is a fact, not a fault. Nothing here is ever FAIL except fatal WHEA errors.
 function Test-Hardware {
     $area = 'Hardware and stability'
     $since = (Get-Date).AddDays(-7)
+    # A laptop (portable chassis type) or a PC with a battery: hybrid graphics and soldered or single-slot memory are
+    # normal there. (A UPS can show as a battery too: that only turns two WARNs below into INFO.)
+    $battery = @(); try { $battery = @(Get-CimInstance -ClassName Win32_Battery -OperationTimeoutSec 15 -ErrorAction Stop) } catch { }
+    $portable = $false
+    try {
+        foreach ($e in @(Get-CimInstance -ClassName Win32_SystemEnclosure -OperationTimeoutSec 15 -ErrorAction Stop)) {
+            foreach ($t in @($e.ChassisTypes)) { if (@(8, 9, 10, 11, 12, 14, 18, 21, 30, 31, 32) -contains [int]$t) { $portable = $true } }
+        }
+    } catch { }
+    $laptop = $portable -or $battery.Count -gt 0
 
     # 1. WHEA: hardware errors the processor, memory or PCIe corrected (or could not) in 7 days. Warnings and errors only:
     # the source also writes information events.
     try {
         $ev = @(Get-Events @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WHEA-Logger'; Level = 1, 2, 3; StartTime = $since })
-        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Hardware errors (WHEA, 7 days)' 'none' 'none' }
+        # These events are written by a module of the Diagnostic Policy Service (whealogr.dll), not by the kernel: with the
+        # service off the log stays empty whatever the hardware does. Domain OS leaves the service alone.
+        $dps = try { [string](Get-Service -Name 'DPS' -ErrorAction Stop).Status } catch { 'not found' }
+        if ($dps -ne 'Running') { Add-Result 'WARN' $area 'Diagnostic Policy Service (DPS)' 'Running' $dps '' 'This service writes the hardware errors (WHEA) into the log: while it is off, new errors are not recorded and an empty log says nothing. Another tweak tool usually switched it off. Put back (as administrator): sc config DPS start= auto, then restart.' }
+        elseif ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Hardware errors (WHEA, 7 days)' 'none' 'none' }
         foreach ($g in @($ev | Group-Object Id | Sort-Object Count -Descending)) {
             $id = [int]$g.Name
             $kind = Get-DomainOSWheaKind $id
@@ -1108,16 +1426,24 @@ function Test-Hardware {
         }
     } catch { Add-Result 'WARN' $area 'Hardware errors (WHEA)' '' "cannot be read: $($_.Exception.Message)" }
 
-    # 2. Graphics driver errors and resets in 7 days: "Display" 4101 (the reset Windows does itself), NVIDIA nvlddmkm 13 / 14 /
-    # 153 (errors and resets the driver reports), the AMD and Intel drivers' own
+    # 2. Graphics driver errors and resets in 7 days: "Display" 4101 (the reset Windows does itself), what the NVIDIA driver
+    # reports (Get-DomainOSGpuEvent), the AMD and Intel drivers' 13 / 14 / 153. Counted as incidents, not as rows. Asked in two
+    # parts: Windows refuses a filter with more than about 20 numbers.
     try {
-        $ev = @(Get-Events @{ LogName = 'System'; StartTime = $since; Id = 4101, 13, 14, 153 } |
-            Where-Object { ($_.Id -eq 4101 -and $_.ProviderName -eq 'Display') -or ($_.ProviderName -match '^(nvlddmkm|amdkmdag|amdwddmg|igfx)') })
-        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Graphics driver errors and resets (7 days)' 'none' 'none' }
+        $ev = @(foreach ($ids in @(4101, 8, 11, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23), @(24, 32, 34, 103, 105, 106, 109, 110, 111, 114, 153, 160, 161)) { Get-Events @{ LogName = 'System'; StartTime = $since; Id = $ids } })
+        $ev = @($ev | Where-Object { ($_.Id -eq 4101 -and $_.ProviderName -eq 'Display') -or ($_.Id -ne 4101 -and $_.ProviderName -eq 'nvlddmkm') -or ($_.Id -in 13, 14, 153 -and $_.ProviderName -match '^(amdkmdag|amdwddmg|igfx)') })
+        $cases = @(Get-DomainOSGpuIncidents $ev)
+        if ($cases.Count -eq 0) { Add-Result 'PASS' $area 'Graphics driver errors and resets (7 days)' 'none' 'none' }
         else {
-            $last = ($ev | Sort-Object TimeCreated -Descending | Select-Object -First 1).TimeCreated.ToString('yyyy-MM-dd HH:mm')
-            $src = (($ev | Group-Object { "$($_.ProviderName) $($_.Id)" } | ForEach-Object { "$($_.Count) x $($_.Name)" }) -join ', ')
-            Add-Result 'WARN' $area 'Graphics driver errors and resets (7 days)' 'none' "$src, last $last" '' 'The graphics driver reported errors or was restarted (often seen as a black screen or a game that closes). Usual causes: an unstable graphics overclock or undervolt, overheating, or a damaged driver install. Go back to stock clocks first; then reinstall the driver from the maker''s site.'
+            $groups = @($cases | Group-Object { $_.Kind.What } | Sort-Object { $_.Group[0].Kind.Rank })
+            $bad = @($groups | Where-Object { @($_.Group | Where-Object { $_.Level -eq 'WARN' }).Count -or $_.Count -ge 2 })
+            $newest = $cases | Sort-Object Time | Select-Object -Last 1
+            $txt = (@($groups | ForEach-Object { "$($_.Count) x $($_.Name) ($((@($_.Group | ForEach-Object { $_.Source } | Sort-Object -Unique)) -join ', '))" }) -join '; ') + ", last $($newest.Time.ToString('yyyy-MM-dd HH:mm'))"
+            $raw = ([string](@($(if ($bad.Count) { $bad[0] } else { $groups[0] }).Group | Sort-Object Time | Select-Object -Last 1)[0].Text) -replace '\s+', ' ').Trim()
+            if ($raw) { $txt += '. Text: ' + $raw.Substring(0, [math]::Min(100, $raw.Length)) }
+            $adv = (@($(if ($bad.Count) { $bad } else { $groups }) | Select-Object -First 2 | ForEach-Object { $_.Group[0].Kind.Do } | Select-Object -Unique) -join ' ') + ' These events name what failed, not why.'
+            if ($bad.Count) { Add-Result 'WARN' $area 'Graphics driver errors and resets (7 days)' 'none' $txt '' $adv }
+            else { Add-Result 'INFO' $area 'Graphics driver errors and resets (7 days)' 'none' $txt '' ('Once a week is not a fault yet. If it comes back: ' + $adv) }
         }
     } catch { Add-Result 'WARN' $area 'Graphics driver resets' '' "cannot be read: $($_.Exception.Message)" }
 
@@ -1197,8 +1523,22 @@ function Test-Hardware {
             if ($rated -gt 0 -and $cur -gt 0 -and [math]::Abs($cur * 2 - $rated) -le 100) { $cur *= 2 }   # some boards report the clock (MHz), not the transfers
             $pn = (($mods | ForEach-Object { ([string]$_.PartNumber).Trim() } | Where-Object { $_ } | Select-Object -Unique) -join ', ')
             Add-Result 'INFO' $area 'Memory' '' ("$($mods.Count) x $([math]::Round($mods[0].Capacity / 1GB)) GB $tname ($gb GB), $cur MT/s now" + $(if ($pn) { ", $pn" } else { '' }))
-            $laptop = $false; try { $laptop = @(Get-CimInstance -ClassName Win32_Battery -OperationTimeoutSec 15 -ErrorAction Stop).Count -gt 0 } catch { }
-            if ($mods.Count -eq 1 -and -not $laptop) { Add-Result 'INFO' $area 'Memory channels' '' 'one module: single channel, half the memory bandwidth of two equal modules in the slots the board manual names (usually A2 and B2)' }
+            # Channels: only what the slot names say (Get-DomainOSMemoryChannel). One module on a desktop = single channel;
+            # on a laptop or with soldered LPDDR memory it is often how the PC is built (INFO).
+            $soldered = @(30, 35) -contains $type
+            $slots = (($mods | ForEach-Object { (@(([string]$_.DeviceLocator).Trim(), ([string]$_.BankLabel).Trim()) | Where-Object { $_ }) -join ' / ' }) -join ', ')
+            $chans = @($mods | ForEach-Object { Get-DomainOSMemoryChannel $_ })
+            if ($mods.Count -eq 1) {
+                if ($laptop -or $soldered) { Add-Result 'INFO' $area 'Memory channels' '' "one module ($slots): single channel; on a laptop the memory is often soldered or has one slot" }
+                else { Add-Result 'WARN' $area 'Memory channels' 'two channels' "one memory module ($slots): single channel" '' 'One module runs in single channel: half the memory bandwidth, lower FPS and 1% lows in games. Add a second equal module (same kit) in the slots the board manual names for two modules (usually A2 and B2).' }
+            } elseif (@($chans | Where-Object { -not $_ }).Count -gt 0) {
+                Add-Result 'INFO' $area 'Memory channels' '' "the slot names do not say the channel: $slots"
+            } else {
+                $distinct = @($chans | Select-Object -Unique)
+                if ($distinct.Count -ge 2) { Add-Result 'PASS' $area 'Memory channels' 'two or more' ("$($distinct.Count) channels (" + ($distinct -join ', ') + "): $slots") }
+                elseif ($soldered) { Add-Result 'INFO' $area 'Memory channels' '' "every module reports channel $($distinct[0]) (soldered memory, the names may not be exact): $slots" }
+                else { Add-Result 'WARN' $area 'Memory channels' 'two channels' "$($mods.Count) modules, all on channel $($distinct[0]): $slots" '' 'All modules sit on one channel: single channel, half the memory bandwidth. Move them to the slots the board manual names for two modules (usually A2 and B2, one module per channel).' }
+            }
             if ($rated -gt 0 -and $cur -gt 0 -and $cur -lt ($rated - 100)) {
                 Add-Result 'WARN' $area 'Memory speed' "$rated MT/s (the kit's rating)" "$cur MT/s" '' 'The memory runs slower than the kit is sold for: usually the XMP (Intel) or EXPO (AMD) profile is off in the BIOS. After switching it on, run a memory test. If you set the lower speed yourself (some boards need it with four modules), leave it.'
             } elseif ($rated -gt 0) { Add-Result 'PASS' $area 'Memory speed' "$rated MT/s (the kit's rating)" "$cur MT/s" }
@@ -1285,6 +1625,89 @@ namespace DomainOS {
             else { Add-Result 'PASS' $area 'Internet connection' 'cable' "$($ad.InterfaceDescription)" }
         } else { Add-Result 'INFO' $area 'Internet connection' '' 'no default route (offline)' }
     } catch { Add-Result 'SKIP' $area 'Internet connection' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 8. The monitor on the processor's built-in graphics while a graphics card is in the PC. Win32_VideoController fills
+    # CurrentHorizontalResolution only for an adapter that drives a display. A laptop's built-in screen runs through the
+    # built-in graphics by design (hybrid graphics: Optimus and the like), so a laptop gets INFO, never WARN.
+    try {
+        $vcs = @(Get-CimInstance -ClassName Win32_VideoController -OperationTimeoutSec 15 -ErrorAction Stop | Where-Object { ([string]$_.PNPDeviceID) -like 'PCI\*' })
+        $ig = @($vcs | Where-Object { (Get-DomainOSGpuKind ([string]$_.Name) ([string]$_.PNPDeviceID)) -eq 'integrated' })
+        $dg = @($vcs | Where-Object { (Get-DomainOSGpuKind ([string]$_.Name) ([string]$_.PNPDeviceID)) -eq 'discrete' })
+        $igOn = @($ig | Where-Object { [int]$_.CurrentHorizontalResolution -gt 0 })
+        $dgOn = @($dg | Where-Object { [int]$_.CurrentHorizontalResolution -gt 0 })
+        $names = { param($l) (@($l | ForEach-Object { ([string]$_.Name).Trim() } | Select-Object -Unique) -join ', ') }
+        if ($dg.Count -eq 0) { Add-Result 'SKIP' $area 'Monitor connection' '' 'no separate graphics card recognized (built-in graphics only)' }
+        elseif ($igOn.Count -eq 0 -and $dgOn.Count -gt 0) { Add-Result 'PASS' $area 'Monitor connection' 'graphics card' ('on the graphics card (' + (& $names $dgOn) + ')') }
+        elseif ($igOn.Count -eq 0) { Add-Result 'INFO' $area 'Monitor connection' '' 'cannot be decided: no graphics adapter reports a display mode' }
+        elseif ($laptop) { Add-Result 'INFO' $area 'Monitor connection' '' ('laptop: the built-in screen runs through the built-in graphics (' + (& $names $igOn) + ') by design, the card renders the game. For an external monitor use a port wired to the card (see the maker''s manual) or the card-only / MUX mode in the maker''s app') }
+        elseif ($dgOn.Count -gt 0) { Add-Result 'INFO' $area 'Monitor connection' '' ('a display on the built-in graphics (' + (& $names $igOn) + ') and one on the card (' + (& $names $dgOn) + '): play on the monitor connected to the card') }
+        else { Add-Result 'WARN' $area 'Monitor connection' 'graphics card' ('on the built-in graphics (' + (& $names $igOn) + '); the card (' + (& $names $dg) + ') drives no display') '' 'Connect the monitor to the graphics card''s outputs (the ports on the card itself, lower at the back of the case), not to the board''s ports next to USB. Through the built-in graphics every frame is copied over from the card: more latency, lower FPS, and some refresh rates are not offered.' }
+    } catch { Add-Result 'SKIP' $area 'Monitor connection' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 9. Laptop power (only with a battery): on battery now, Energy saver (battery saver), and the Windows power mode
+    # (Settings > System > Power & battery). The power mode is the overlay scheme of the Balanced plan, kept in
+    # HKLM\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes (ActiveOverlayAcPowerScheme plugged in,
+    # ActiveOverlayDcPowerScheme on battery): 961cc777-... Best power efficiency, 00000000-... Balanced, ded574b5-... Best
+    # performance. It applies only while the Balanced plan is active.
+    if ($battery.Count -gt 0) {
+        try {
+            $ps = Get-DomainOSPowerState
+            $pkey = 'SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
+            $plan = [string](Read-RegValue $hklm $pkey 'ActivePowerScheme').Data
+            $ac = [string](Read-RegValue $hklm $pkey 'ActiveOverlayAcPowerScheme').Data
+            $dc = [string](Read-RegValue $hklm $pkey 'ActiveOverlayDcPowerScheme').Data
+            $eff = '961cc777-2547-4f9d-8174-7d86181b8a7a'
+            $mode = { param($g) switch ($g) { '961cc777-2547-4f9d-8174-7d86181b8a7a' { 'Best power efficiency' } 'ded574b5-45a0-4f42-8737-46345c09c238' { 'Best performance' } '00000000-0000-0000-0000-000000000000' { 'Balanced' } '' { 'not set' } default { "unknown ($g)" } } }
+            $balanced = $plan -eq '381b4222-f694-41f0-9685-ff5bb260df2e'
+            $bad = New-Object System.Collections.Generic.List[string]
+            if ($ps.Saver -eq $true) { $bad.Add('Energy saver (battery saver) is on') }
+            if ($balanced -and $ac -eq $eff) { $bad.Add('power mode plugged in: Best power efficiency') }
+            if ($balanced -and $dc -eq $eff -and $ps.OnBattery -eq $true) { $bad.Add('power mode on battery: Best power efficiency') }
+            $state = "power mode plugged in: $(& $mode $ac), on battery: $(& $mode $dc)" + $(if ($plan -and -not $balanced) { ' (the power mode applies to the Balanced plan only; another plan is active)' } else { '' }) +
+                ', Energy saver: ' + $(if ($null -eq $ps.Saver) { 'not known' } elseif ($ps.Saver) { 'on' } else { 'off' })
+            if ($bad.Count -gt 0) { Add-Result 'WARN' $area 'Laptop power mode' 'not power saving' ($bad -join '; ') '' 'Settings > System > Power & battery: Power mode Best performance (or Balanced) when plugged in, and Energy saver off while you play. Best power efficiency and Energy saver lower the processor and graphics clocks.' }
+            elseif (-not $plan -or $null -eq $ps.Saver) { Add-Result 'INFO' $area 'Laptop power mode' '' "not fully readable: $state" }
+            else { Add-Result 'PASS' $area 'Laptop power mode' 'not power saving' $state }
+            if ($ps.OnBattery -eq $true) { Add-Result 'INFO' $area 'Power source' '' 'checked on battery: plug in for games (on battery Windows and the laptop''s firmware lower the clocks)' }
+        } catch { Add-Result 'SKIP' $area 'Laptop power mode' '' "cannot be read: $($_.Exception.Message)" }
+    }
+
+    # 10. Processor slowdowns: Kernel-Processor-Power ID 37 ("The speed of processor N in group G is being limited by system
+    # firmware"), written when the firmware holds the processor below its full speed (heat, a power limit). Only 37 is
+    # counted: 55 lists the processor's power management features at start and 35 says they are off because of a
+    # firmware problem; neither is a slowdown. Windows writes 37 for each processor at once, so reports are counted per
+    # minute; a few can come at start. More than 3 reports in 7 days = WARN.
+    try {
+        $ev = @(Get-Events @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Processor-Power'; Id = 37; StartTime = $since } 2000)
+        if ($ev.Count -eq 0) { Add-Result 'PASS' $area 'Processor slowdowns by firmware (7 days)' 'none' 'none' }
+        else {
+            $times = @($ev | ForEach-Object { $_.TimeCreated.ToString('yyyy-MM-dd HH:mm') } | Select-Object -Unique)
+            $last = ($ev | Sort-Object TimeCreated -Descending | Select-Object -First 1).TimeCreated.ToString('yyyy-MM-dd HH:mm')
+            $txt = "$($times.Count) reports ($($ev.Count) events, ID 37), last $last"
+            if ($times.Count -gt 3) { Add-Result 'WARN' $area 'Processor slowdowns by firmware (7 days)' 'none' $txt '' 'Windows recorded that the firmware held the processor below its full speed. Check cooling (temperatures under load, cooler mount, paste, airflow) and the BIOS power limits (Intel PL1/PL2, AMD PPT/TDC/EDC or Eco mode; on a laptop the maker''s quiet or battery mode).' }
+            else { Add-Result 'INFO' $area 'Processor slowdowns by firmware (7 days)' '' "${txt}: a few at start are normal" }
+        }
+    } catch { Add-Result 'SKIP' $area 'Processor slowdowns by firmware' '' "cannot be read: $($_.Exception.Message)" }
+
+    # 11. Graphics card slowdowns from its own temperature limit (NVIDIA only, nvidia-smi -q -d PERFORMANCE): "Clocks Event
+    # Reasons Counters" > "HW Thermal Slowdown", microseconds the card spent slowed down by its hardware temperature limit
+    # since the driver started. Older drivers have no counters: SKIP. Other makers' tools are never called.
+    if (Test-Path -LiteralPath $smi) {
+        $r = Invoke-Tool $smi '-q -d PERFORMANCE' 30
+        if ($r.TimedOut -or $r.ExitCode -ne 0) { Add-Result 'SKIP' $area 'Graphics card thermal slowdown (NVIDIA)' '' 'nvidia-smi gave no answer' }
+        else {
+            $in = $false; $us = New-Object System.Collections.Generic.List[long]
+            foreach ($line in ($r.Output -split "`n")) {
+                if ($line -match '^\s*Clocks?\s+(Event|Throttle)\s+Reasons\s+Counters') { $in = $true; continue }
+                if ($line -match '^\s*Clocks?\s+(Event|Throttle)\s+Reasons\s*$' -or $line -match '^GPU ') { $in = $false }
+                if ($in -and $line -match '^\s*HW Thermal Slowdown\s*:\s*(\d+)\s*us') { $us.Add([long]$Matches[1]) }
+            }
+            $sum = [long]0; foreach ($u in $us) { $sum += $u }
+            if ($us.Count -eq 0) { Add-Result 'SKIP' $area 'Graphics card thermal slowdown (NVIDIA)' '' 'this driver reports no slowdown counters' }
+            elseif ($sum -gt 0) { Add-Result 'INFO' $area 'Graphics card thermal slowdown (NVIDIA)' '' ("HW Thermal Slowdown $([math]::Round($sum / 1000000, 1)) s since the driver started: the card hit its hardware temperature limit; check its cooling (fans, dust, case airflow)") }
+            else { Add-Result 'PASS' $area 'Graphics card thermal slowdown (NVIDIA)' '0' 'HW Thermal Slowdown 0 us since the driver started' }
+        }
+    }
 }
 
 # ======================================================================================================================
@@ -1331,6 +1754,8 @@ if ($AfterInstall) {
     Test-Notes
     Write-Section 'Hardware and stability'
     Test-Hardware
+    Test-StabilityTraces
+    Test-UsbDropouts
     Write-Section 'Windows health'
     Test-WindowsHealth
 }

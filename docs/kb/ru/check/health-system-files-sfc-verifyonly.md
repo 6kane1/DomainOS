@@ -5,7 +5,7 @@ section: "check"
 area: "windows-health"
 order: 790
 summary: "Только в полной проверке."
-sources: ["playbook/Executables/Check-DomainOS.ps1:949", "playbook/Executables/Check-DomainOS.ps1:966", "playbook/Executables/Check-DomainOS.ps1:967", "playbook/Executables/Check-DomainOS.ps1:968"]
+sources: ["playbook/Executables/Check-DomainOS.ps1:1052", "playbook/Executables/Check-DomainOS.ps1:1069", "playbook/Executables/Check-DomainOS.ps1:1070", "playbook/Executables/Check-DomainOS.ps1:1071"]
 generated: true
 ---
 
@@ -27,4 +27,4 @@ FAIL: Выполните от администратора: DISM /Online /Cleanu
 
 ## Источник
 
-`playbook/Executables/Check-DomainOS.ps1`, строки 949, 966, 967, 968. Страница создана скриптом `tools/gen-kb.py`.
+`playbook/Executables/Check-DomainOS.ps1`, строки 1052, 1069, 1070, 1071. Страница создана скриптом `tools/gen-kb.py`.

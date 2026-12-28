@@ -105,7 +105,18 @@ The check (the Check section of Domain OS Setup) only reads and changes nothing.
 | Windows health | [Blue screens in the last 7 days](kb:check/health-blue-screens-7-days) | FAIL |
 | Windows health | [Unexpected shutdowns in the last 7 days](kb:check/health-unexpected-shutdowns-7-days) | WARN |
 | Windows health | [Shutdown history cannot be read](kb:check/health-shutdown-history) | WARN |
+| Windows health | [Windows has not started in full since Domain OS was applied](kb:check/health-last-start-of-windows) | WARN |
+| Windows health | [Faults of sleep, Fast Startup or the firmware](kb:check/health-sleep-fast-startup-and-firmware-faults-30-days) | WARN |
+| Windows health | [Start history cannot be read](kb:check/health-start-history) | WARN |
 | Windows health | [Event logs cannot be read](kb:check/health-event-logs) | WARN |
+| Hardware and stability | [Hangs without a blue screen (live dumps)](kb:check/hardware-hangs-without-a-blue-screen-live-dumps-7-days) | WARN |
+| Hardware and stability | [Live dumps cannot be read](kb:check/hardware-live-dumps) | WARN |
+| Hardware and stability | [Drive errors and resets](kb:check/hardware-drive-errors-and-resets-7-days) | WARN |
+| Hardware and stability | [Drive errors cannot be read](kb:check/hardware-drive-errors) | WARN |
+| Hardware and stability | [Debugging modes left on](kb:check/hardware-debugging-modes-left-on) | WARN |
+| Hardware and stability | [Debugging modes cannot be read](kb:check/hardware-debugging-modes) | WARN |
+| Hardware and stability | [USB or Bluetooth devices keep dropping out](kb:check/hardware-usb-and-bluetooth-dropouts-14-days) | WARN |
+| Hardware and stability | [Diagnostic Policy Service is off](kb:check/hardware-diagnostic-policy-service-dps) | WARN |
 | Hardware and stability | [Fatal hardware errors](kb:check/hardware-fatal-hardware-errors-kind) | FAIL |
 | Hardware and stability | [Hardware errors (corrected)](kb:check/hardware-hardware-errors-kind) | WARN |
 | Hardware and stability | [Hardware error log cannot be read](kb:check/hardware-hardware-errors-whea) | WARN |
@@ -115,9 +126,13 @@ The check (the Check section of Domain OS Setup) only reads and changes nothing.
 | Hardware and stability | [Graphics card on fewer PCIe lanes](kb:check/hardware-pcie-link-name) | WARN |
 | Hardware and stability | [PCIe link cannot be read](kb:check/hardware-pcie-link-of-the-graphics-card) | WARN |
 | Hardware and stability | [Resizable BAR is off (NVIDIA)](kb:check/hardware-resizable-bar-nvidia) | WARN |
+| Hardware and stability | [Memory in single channel](kb:check/hardware-memory-channels) | WARN |
 | Hardware and stability | [Memory runs below its rated speed](kb:check/hardware-memory-speed) | WARN |
 | Hardware and stability | [Memory information cannot be read](kb:check/hardware-memory) | WARN |
 | Hardware and stability | [Hardware GPU scheduling supported but off](kb:check/hardware-hardware-accelerated-gpu-scheduling-name) | WARN |
+| Hardware and stability | [Monitor on the built-in graphics](kb:check/hardware-monitor-connection) | WARN |
+| Hardware and stability | [Laptop in a power saving mode](kb:check/hardware-laptop-power-mode) | WARN |
+| Hardware and stability | [Processor slowed down by firmware](kb:check/hardware-processor-slowdowns-by-firmware-7-days) | WARN |
 | Domain OS | [Check runs without administrator rights](kb:check/dos-administrator-rights) | FAIL |
 | Domain OS | [expected.json is from another playbook version](kb:check/dos-expected-json-belongs-to-this-playbook) | FAIL |
 | Domain OS | [Task file changed after expected.json was generated](kb:check/dos-expected-json-matches-name) | FAIL |

@@ -3,9 +3,9 @@ id: "app-microsoft-todos"
 title: "Приложение Microsoft.Todos"
 section: "reference"
 area: "apps"
-order: 150
+order: 130
 summary: "Базовый список: ничего из этого не нужно играм, драйверам и античитам."
-sources: ["playbook/Configuration/Tasks/apps.yml:20", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:18", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:20](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L20) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:18](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L18) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 20. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 18. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

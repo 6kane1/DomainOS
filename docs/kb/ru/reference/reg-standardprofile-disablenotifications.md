@@ -3,9 +3,9 @@ id: "reg-standardprofile-disablenotifications"
 title: "DisableNotifications (StandardProfile)"
 section: "reference"
 area: "privacy"
-order: 430
+order: 540
 summary: "Брандмауэр Windows остаётся включённым для частного (Standard) и общего профилей; выключены только его уведомления (с 2.2.6)."
-sources: ["playbook/Configuration/Tasks/privacy.yml:82", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:94", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `1` (REG_DWORD) | всегда | все | [privacy.yml:82](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L82) |
+| `1` (REG_DWORD) | всегда | все | [privacy.yml:94](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L94) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 82. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 94. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

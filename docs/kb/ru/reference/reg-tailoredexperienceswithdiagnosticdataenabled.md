@@ -3,9 +3,9 @@ id: "reg-tailoredexperienceswithdiagnosticdataenabled"
 title: "TailoredExperiencesWithDiagnosticDataEnabled (Privacy)"
 section: "reference"
 area: "privacy"
-order: 460
+order: 570
 summary: "Рекламный идентификатор и «персонализированные возможности» на основе диагностических данных выключены."
-sources: ["playbook/Configuration/Tasks/privacy.yml:87", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:99", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:87](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L87) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:99](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L99) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 87. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 99. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

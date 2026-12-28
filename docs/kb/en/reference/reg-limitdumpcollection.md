@@ -4,7 +4,7 @@ title: "LimitDumpCollection (DataCollection)"
 section: "reference"
 area: "privacy"
 order: 70
-summary: "The other documented \"Data Collection and Preview Builds\" policies that work on Home and Pro: no feedback prompts, no device name in diagnostic data, no extra diagnostic logs or crash dumps collected for upload, no do..."
+summary: "The rest of the documented \"Data Collection and Preview Builds\" policies that work on Home and Pro: no feedback prompts, no extra diagnostic logs or crash dumps collected for upload, no OneSettings download of diagnos..."
 sources: ["playbook/Configuration/Tasks/privacy.yml:24", "playbook/Executables/expected.json"]
 generated: true
 ---
@@ -21,7 +21,7 @@ Registry value `LimitDumpCollection` in `HKLM\SOFTWARE\Policies\Microsoft\Window
 
 ## Why
 
-The other documented "Data Collection and Preview Builds" policies that work on Home and Pro: no feedback prompts, no device name in diagnostic data, no extra diagnostic logs or crash dumps collected for upload, no download of diagnostic configuration (OneSettings), no notification when the level changes.
+The rest of the documented "Data Collection and Preview Builds" policies that work on Home and Pro: no feedback prompts, no extra diagnostic logs or crash dumps collected for upload, no OneSettings download of diagnostic configuration, no notification when the level changes.
 
 ## Option
 

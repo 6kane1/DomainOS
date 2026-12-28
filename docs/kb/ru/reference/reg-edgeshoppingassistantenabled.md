@@ -3,9 +3,9 @@ id: "reg-edgeshoppingassistantenabled"
 title: "EdgeShoppingAssistantEnabled (Edge)"
 section: "reference"
 area: "privacy"
-order: 240
+order: 230
 summary: "Edge остаётся, его лишние функции убираются (с 2.5.7, документированные политики Edge): без окна первого запуска, без помощника покупок, без рекомендаций и всплывающих подсказок о функциях, без боковой панели (с Copil..."
-sources: ["playbook/Configuration/Tasks/privacy.yml:49", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:47", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:49](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L49) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:47](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L47) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ Edge остаётся, его лишние функции убираются (с
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 49. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 47. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

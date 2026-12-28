@@ -3,9 +3,9 @@ id: "app-disney-37853fc22b2ce"
 title: "Приложение Disney.37853FC22B2CE"
 section: "reference"
 area: "apps"
-order: 210
+order: 190
 summary: "Спонсорская заглушка (ярлык-заготовка, который ставит рекламируемое приложение)."
-sources: ["playbook/Configuration/Tasks/apps.yml:28", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:26", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:28](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L28) |
+| удалить для всех учётных записей и для новых | `apps-basic` | все | [apps.yml:26](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L26) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 28. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 26. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

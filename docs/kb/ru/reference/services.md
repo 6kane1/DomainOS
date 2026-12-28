@@ -11,7 +11,7 @@ generated: true
 
 Службы и задачи планировщика, которые выключаются, и опции для отсутствующего оборудования.
 
-Всего карточек: 47
+Всего карточек: 46
 
 | Изменение | Значение | Опция |
 |---|---|---|
@@ -37,7 +37,6 @@ generated: true
 | [Служба MapsBroker](kb:reference/svc-mapsbroker) | тип запуска 4 (отключена) | svc-no-sensors |
 | [Служба WbioSrvc](kb:reference/svc-wbiosrvc) | тип запуска 4 (отключена) | svc-no-sensors |
 | [Служба lfsvc](kb:reference/svc-lfsvc) | тип запуска 4 (отключена) | svc-no-sensors |
-| [Служба BcastDVRUserService](kb:reference/svc-bcastdvruserservice) | тип запуска 4 (отключена) | svc-no-sensors |
 | [Скрипт Set-Capabilities.ps1 -Group Face](kb:reference/run-set-capabilities-group-face) | запускается при установке | cap-no-face |
 | [Служба Fax](kb:reference/svc-fax) | тип запуска 4 (отключена) | cap-no-fax |
 | [Скрипт Set-Capabilities.ps1 -Group FaxScan](kb:reference/run-set-capabilities-group-faxscan) | запускается при установке | cap-no-fax |

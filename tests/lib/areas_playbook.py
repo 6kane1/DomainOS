@@ -703,12 +703,49 @@ CLEAN_ALWAYS = [  # (file, path, value, data, type, check)
     ('privacy.yml', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener', 'Start', '0', 'REG_DWORD', 'warn'),
     ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice', 'AllowFindMyDevice', '0', 'REG_DWORD', 'fail'),
     ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer', 'SettingsPageVisibility', 'hide:home', 'REG_SZ', 'fail'),
+    # 2.5.16 (owner 2026-12-24): advertising, AI and Copilot out, always
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection', 'DisableOneSettingsDownloads', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System', 'EnableActivityFeed', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo', 'DisabledByGroupPolicy', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent', 'DisableTailoredExperiencesWithDiagnosticData', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent', 'DisableThirdPartySuggestions', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'NewTabPageContentEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'NewTabPageHideDefaultTopSites', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'ShowMicrosoftRewards', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'DefaultBrowserSettingsCampaignEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'ShowPDFDefaultRecommendationsEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'ShowAcrobatSubscriptionButton', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'MicrosoftEdgeInsiderPromotionEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'UserFeedbackAllowed', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'NewTabPageBingChatEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'GenAILocalFoundationalModelSettings', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'BuiltInAIAPIsEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'EdgeHistoryAISearchEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge', 'AIGenThemesEnabled', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI', 'AllowRecallEnablement', '0', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy', 'LetAppsAccessSystemAIModels', '2', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint', 'DisableCocreator', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint', 'DisableGenerativeFill', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint', 'DisableImageCreator', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\WindowsNotepad', 'DisableAIFeatures', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot', 'TurnOffWindowsCopilot', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'ShowCopilotButton', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer', 'HideRecommendedPersonalizedSites', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer', 'HideRecommendedSection', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced', 'Start_TrackProgs', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\AccountNotifications', 'DisableAccountNotifications', '1', 'REG_DWORD', 'fail'),
+    ('privacy.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested', 'Enabled', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.ActionCenter.SmartOptOut', 'Enabled', '0', 'REG_DWORD', 'warn'),
+    ('privacy.yml', 'HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh', 'DisableWidgetsOnLockScreen', '1', 'REG_DWORD', 'warn'),
+    ('apps.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager', 'SoftLandingEnabled', '0', 'REG_DWORD', 'warn'),
+    ('apps.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager', 'SubscribedContent-338387Enabled', '0', 'REG_DWORD', 'warn'),
+    ('apps.yml', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager', 'SubscribedContent-338388Enabled', '0', 'REG_DWORD', 'warn'),
 ]
 CLEAN_OPTIONS = {  # option -> (services disabled under it, per-user templates among them, services stopped after the disable)
     'svc-no-printer': (['Spooler', 'PrintNotify', 'PrintWorkflowUserSvc'], ['PrintWorkflowUserSvc'], ['Spooler']),
     'svc-no-sharing': (['LanmanServer'], [], ['LanmanServer']),
     'svc-no-sensors': (['WalletService', 'SensorService', 'SensrSvc', 'SensorDataService', 'SCardSvr', 'ScDeviceEnum', 'MapsBroker',
-                        'WbioSrvc', 'lfsvc', 'BcastDVRUserService'], ['BcastDVRUserService'], []),
+                        'WbioSrvc', 'lfsvc'], [], []),
     'cap-no-face': ([], [], []),
     'cap-no-fax': (['Fax'], [], []),
 }
@@ -981,6 +1018,9 @@ def _C_touched_ever(R, ctx, d, allow, ours, un):
     for s in d['returnedServices']:
         if not svc.get(s.lower()):
             probs.append(f'$DomainOSReturnedServices {s}: no option of this version changes it: it belongs on $DomainOSLegacyServices only')
+    for s, (o, _v) in (d.get('optionServices') or {}).items():
+        if s.lower() in svc:
+            probs.append(f'$DomainOSOptionServices {s}: still changed by the task files (option {svc[s.lower()]})')
     for k in d['earlierData']:
         if tuple(k.lower().rsplit('|', 1)) not in cur:
             probs.append(f'$DomainOSEarlierData {k}: not a value of the task files')

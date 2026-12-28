@@ -5,7 +5,7 @@ section: "reference"
 area: "apps"
 order: 350
 summary: "Удалённые приложения остаются удалёнными после обновления компонентов (например, 25H2 на 26H2): Windows не подготавливает пакет снова, если его семейство записано в Deprovisioned."
-sources: ["playbook/Configuration/Tasks/apps.yml:51", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/apps.yml:52", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| ключ создаётся | `apps-basic` | все | [apps.yml:51](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L51) |
+| ключ создаётся | всегда | все | [apps.yml:52](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/apps.yml#L52) |
 
 ## Зачем
 
@@ -27,7 +27,7 @@ generated: true
 
 ## Опция
 
-Опция `apps-basic` «Убрать предустановленные приложения» в Domain OS Setup (включена по умолчанию). Убирает рекламные и редко нужные приложения у всех пользователей и из образа для новых. Store, Xbox, Edge, Калькулятор и Блокнот остаются.
+Всегда: не опция, применяется при любом выборе.
 
 ## Как проверяется
 
@@ -35,8 +35,8 @@ generated: true
 
 ## Как вернуть
 
-Undo удаляет эту метку, после чего Store снова может поставить приложение. Только эту опцию: снимите её в Domain OS Setup (раздел «Установка») и нажмите «Применить»; такое обновление вернёт то, что опция меняла (кроме удалённых приложений).
+Undo удаляет эту метку, после чего Store снова может поставить приложение.
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 51. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/apps.yml` (Preinstalled apps), строка 52. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

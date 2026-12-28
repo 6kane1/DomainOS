@@ -3,9 +3,9 @@ id: "reg-scoobesystemsettingenabled"
 title: "ScoobeSystemSettingEnabled (UserProfileEngagement)"
 section: "reference"
 area: "privacy"
-order: 550
-summary: "Подсказки и реклама в Пуске, Параметрах, на экране блокировки и в уведомлениях выключены."
-sources: ["playbook/Configuration/Tasks/privacy.yml:104", "playbook/Executables/expected.json"]
+order: 810
+summary: "Windows на некоторых сборках переписывает часть значений Explorer\\Advanced после входа."
+sources: ["playbook/Configuration/Tasks/privacy.yml:141", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,11 +17,11 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:104](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L104) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:141](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L141) |
 
 ## Зачем
 
-Подсказки и реклама в Пуске, Параметрах, на экране блокировки и в уведомлениях выключены.
+Windows на некоторых сборках переписывает часть значений Explorer\Advanced после входа.
 
 ## Опция
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 104. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 141. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

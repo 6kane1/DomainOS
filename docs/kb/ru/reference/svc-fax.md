@@ -3,9 +3,9 @@ id: "svc-fax"
 title: "Служба Fax"
 section: "reference"
 area: "services"
-order: 250
+order: 240
 summary: "Без факса и сканирования (cap-no-fax): сначала отключается служба «Факс», затем тем же способом, что и компонент лица, удаляется компонент «Факсы и сканирование Windows» (Print.Fax.Scan, в нём же и служба «Факс»)."
-sources: ["playbook/Configuration/Tasks/services.yml:96", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/services.yml:93", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| тип запуска 4 (отключена) | `cap-no-fax` | все | [services.yml:96](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L96) |
+| тип запуска 4 (отключена) | `cap-no-fax` | все | [services.yml:93](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L93) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 96. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 93. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

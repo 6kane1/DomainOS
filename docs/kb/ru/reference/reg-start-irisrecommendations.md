@@ -3,9 +3,9 @@ id: "reg-start-irisrecommendations"
 title: "Start_IrisRecommendations (Advanced)"
 section: "reference"
 area: "privacy"
-order: 540
+order: 770
 summary: "Подсказки и реклама в Пуске, Параметрах, на экране блокировки и в уведомлениях выключены."
-sources: ["playbook/Configuration/Tasks/privacy.yml:103", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:134", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:103](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L103) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:134](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L134) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 103. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 134. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

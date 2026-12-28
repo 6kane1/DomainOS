@@ -3,9 +3,9 @@ id: "reg-edge3pserptelemetryenabled"
 title: "Edge3PSerpTelemetryEnabled (Edge)"
 section: "reference"
 area: "privacy"
-order: 290
+order: 280
 summary: "С 2.5.11 (документированные политики Edge): данные о просмотре не отправляются для персонализации рекламы и новостей, то, что вводится в другие поисковики, не собирается, нет предложений и советов о сервисах Microsoft..."
-sources: ["playbook/Configuration/Tasks/privacy.yml:57", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/privacy.yml:55", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| `0` (REG_DWORD) | всегда | все | [privacy.yml:57](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L57) |
+| `0` (REG_DWORD) | всегда | все | [privacy.yml:55](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/privacy.yml#L55) |
 
 ## Зачем
 
@@ -37,4 +37,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 57. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/privacy.yml` (Privacy and advertising), строка 55. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.

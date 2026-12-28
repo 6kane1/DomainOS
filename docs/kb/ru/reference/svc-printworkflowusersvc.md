@@ -5,7 +5,7 @@ section: "reference"
 area: "services"
 order: 120
 summary: "Шаблон службы для каждого пользователя: Windows создаёт по копии на каждую вошедшую учётную запись (Имя_xxxxx), поэтому задаётся тип запуска шаблона; уже работающая копия завершается при перезагрузке."
-sources: ["playbook/Configuration/Tasks/services.yml:53", "playbook/Executables/expected.json"]
+sources: ["playbook/Configuration/Tasks/services.yml:52", "playbook/Executables/expected.json"]
 generated: true
 ---
 
@@ -17,7 +17,7 @@ generated: true
 
 | Значение | Опция | Сборки Windows | Где задано |
 |---|---|---|---|
-| тип запуска 4 (отключена) | `svc-no-printer` | все | [services.yml:53](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L53) |
+| тип запуска 4 (отключена) | `svc-no-printer` | все | [services.yml:52](https://github.com/6kane1/DomainOS/blob/main/playbook/Configuration/Tasks/services.yml#L52) |
 
 ## Зачем
 
@@ -39,4 +39,4 @@ generated: true
 
 ## Источник
 
-Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 53. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
+Файл задач `playbook/Configuration/Tasks/services.yml` (Services and background work), строка 52. Карточка создана скриптом `tools/gen-kb.py` из этого файла и `expected.json`.
