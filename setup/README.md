@@ -45,6 +45,7 @@ check says no, 3 a bad argument or a damaged file, 4 `--channel` could not read 
 |---|---|
 | `src/setup.cpp` | the program: PC check, options, install, check, update, undo, the silent modes |
 | `src/light.h` | the living background of the window (the light of domainos.dev), Direct3D 11, two passes; it stands still without focus, on battery, without Windows' animation effects and without a graphics card |
+| `src/spectrum.h` | the spectrum strips, moved by the clock of the background |
 | `src/field.h` | the picture of the window: one particle per change of the plan, as a strip (options) or as the mark (install, check, undo) |
 | `res/` | icon, manifest (requires administrator), version resource (`setup.rc` embeds the payload) |
 | `tools-pack.py` | packs the `playbook/` folder into the payload the exe carries |

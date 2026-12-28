@@ -39,6 +39,7 @@
 #include <bcrypt.h>
 #include <d3d11.h>
 #include <d3dcompiler.h>
+#include "spectrum.h"
 #include <dwmapi.h>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -2378,16 +2379,11 @@ ImU32 C(std::string_view k, float o = 1.0f)
 }
 using ui::S;
 ImDrawList* g_dl = nullptr;
-/// The spectrum strip of the site: under the open section and over the titles.
+double g_lightSec = 0;   // how long the light has moved: the clock of the strips
+/// The spectrum strip of the site: under the open section and over the titles. It runs together with the light.
 void Spectrum(ImVec2 p, float w)
 {
-	static const ImU32 c[] = {IM_COL32(253, 127, 130, 255), IM_COL32(252, 164, 65, 255), IM_COL32(201, 201, 20, 255), IM_COL32(54, 219, 133, 255), IM_COL32(23, 193, 201, 255), IM_COL32(88, 149, 252, 255), IM_COL32(178, 113, 242, 255), IM_COL32(243, 102, 177, 255)};
-	constexpr int n = (int)std::size(c);
-	const float h = std::max(2.0f, std::round(S(3))), r = h / 2, step = (w - h) / (n - 1);
-	p = ImVec2(std::round(p.x), std::round(p.y));
-	g_dl->AddCircleFilled(ImVec2(p.x + r, p.y + r), r, c[0]);
-	g_dl->AddCircleFilled(ImVec2(p.x + w - r, p.y + r), r, c[n - 1]);
-	for (int i = 0; i + 1 < n; i++) g_dl->AddRectFilledMultiColor(ImVec2(p.x + r + step * i, p.y), ImVec2(p.x + r + step * (i + 1), p.y + h), c[i], c[i + 1], c[i + 1], c[i]);
+	spectrum::Draw(g_dl, ImVec2(std::round(p.x), std::round(p.y)), w, std::max(2.0f, std::round(S(3))), S(1), g_lightSec);
 }
 InstallGuard::~InstallGuard()
 {
@@ -4091,6 +4087,7 @@ void DrawLight()
 	if (!live) g_lightAt = -1;
 	if (live && (g_lightAt < 0 || now - g_lightAt > 0.0145))
 	{
+		if (g_lightAt >= 0) g_lightSec += std::min(0.1, now - g_lightAt);
 		g_light.Step(g_lightAt < 0 ? 0.0f : (float)std::min(0.1, now - g_lightAt), in ? m.x / size.x : 0.7f, in ? m.y / size.y : 0.5f, 0.27f, 0);
 		g_light.Paint(g_ctx, w, h);
 		g_lightAt = now, g_lightW = w, g_lightH = h;

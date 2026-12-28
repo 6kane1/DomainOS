@@ -7,7 +7,7 @@ What the [README](README.md) and the [reference](docs/REFERENCE.md) describe is 
 ## Domain OS Setup
 
 ### 2.1.0 (28.12.2026, test)
-- **A new look, the one of domainos.dev.** The window stands on a slow moving light in all colours, the open section carries a strip of the spectrum, titles are larger, texts brighter. The buttons of the options stand in the bottom bar as on every other page. All functions, options and texts are the same.
+- **A new look, the one of domainos.dev.** The window stands on a slow moving light in all colours, the open section carries a running strip of the spectrum, titles are larger, texts brighter. The buttons of the options stand in the bottom bar as on every other page. All functions, options and texts are the same.
 - **The background costs next to nothing.** The graphics card draws it, at most 60 times a second. It stands still when another window is in front, on battery, when animation effects are off in Windows, and on a PC without a graphics card driver.
 
 ### 2.0.4 (28.12.2026, test)
