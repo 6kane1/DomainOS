@@ -29,6 +29,7 @@
 <ul><li><b>Your files, games, programs and saves</b>: Undo changes only settings</li>
 <li>Removed apps (Teams, Copilot…): Undo <b>shows their list</b>, the ones you need come from the Microsoft Store</li>
 <li>Visual C++ and DirectX libraries. Everything Domain OS itself added (Toolbox, tasks, shortcuts, right-click menu entries, the wallpaper pictures, Domain OS Setup) is removed by Undo</li>
+<li>The values of <code>No-WU-Drivers.reg</code>, if you ran it before the install: drivers from Windows Update stay off. To allow them, delete <code>ExcludeWUDriversInQualityUpdate</code> and set <code>SearchOrderConfig</code> to 1 (<a href="changes/drv.html">keys</a>)</li>
 </ul>
 </div></details><details class="w"><summary><h2 id="before">Getting ready</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Half a minute, and Undo goes smoothly.</p>
@@ -45,7 +46,7 @@
 <h3>Do not delete this folder</h3>
 <p><code>C:\ProgramData\Domain OS</code>: the saved original state is there, Undo works from it. After a complete Undo (no FAILED line) Undo removes the folder itself.</p>
 <h3>Without the window</h3>
-<p><code>DomainOS-Setup.exe --silent --undo</code> from an administrator terminal. Exit code: 0 complete, 1 not complete, 2 nothing saved.</p>
+<p><code>&amp; "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe" --silent --undo</code> in an administrator PowerShell. Exit code: 0 complete, 1 not complete, 2 nothing saved.</p>
 </div></details><details class="w"><summary><h2 id="check">Check that everything is back</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Two checks: a quick one and a full one.</p>
 <ol><li>The log <i>Domain OS undo log.txt</i> on the desktop: no <code>FAILED</code> line.</li>
@@ -56,7 +57,7 @@
 </div></details><details class="w"><summary><h2 id="failed">If something went wrong</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Nothing is lost: on any error the saved state stays.</p>
 <ol><li><b>Restart</b> and run Undo again: Start → Domain OS → Domain OS Setup, Undo section. On a failure the saved state, Domain OS Setup and the Start menu folder are kept.</li>
-<li>FAILED again? Write in <a href="https://discord.gg/wBGsV7WEpm">Discord</a>, channel help: attach <code>C:\ProgramData\Domain OS\Logs\undo.log</code> and <i>Domain OS undo log.txt</i> from the desktop.</li>
+<li>FAILED again? Write in <a href="https://discord.gg/wBGsV7WEpm">Discord</a>, channel help: attach the zip from Domain OS Setup, Check section, <b>Archive</b>, and <i>Domain OS undo log.txt</i> from the desktop.</li>
 </ol>
 <h3>Install again</h3>
 <p>After Undo and a restart any Domain OS version installs as if for the first time.</p>

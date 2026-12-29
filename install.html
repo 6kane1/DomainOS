@@ -33,7 +33,7 @@
 <details class="w"><summary><h2 id="setup">The Domain OS Setup window</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Questions on cards, every option shows what it changes in Windows. Once Domain OS is installed, the window has four tabs: Options, Check, Update, Undo. The window follows the Windows display language: Russian or English.</p>
 <figure><img src="img/setup-check-en.webp" width="1280" height="800" alt="Domain OS Setup, PC check: Windows 11 Pro 25H2, administrator rights, updates, disk space, internet, power, an earlier Domain OS" loading="lazy"><figcaption>1. The PC check. It changes nothing.</figcaption></figure>
-<figure><img src="img/setup-options-en.webp" width="1280" height="800" alt="Domain OS Setup, options: questions on cards, every bar on top is one change of Windows, the details of the selected option on the right" loading="lazy"><figcaption>2. The options. 11 of 22 are on by default.</figcaption></figure>
+<figure><img src="img/setup-options-en.webp" width="1280" height="800" alt="Domain OS Setup, options: questions on cards, every bar on top is one change of Windows" loading="lazy"><figcaption>2. The options. 11 of 22 are on by default.</figcaption></figure>
 <ol>
 <li><h3>PC check</h3>
 <p>Windows 11 Pro 25H2 or 26H2, administrator rights, no update waiting for a restart, disk space, internet, power, an earlier Domain OS. On Home and 24H2 the install stops here, before any change.</p>
@@ -118,7 +118,7 @@
 <h3>If something goes wrong</h3>
 <p>The install log: <code>%ProgramData%\Domain OS\Logs\setup.log</code>. Everything can be undone: Start → Domain OS → <b>Domain OS Setup</b>, Undo section, then restart. The state for Undo is saved before the first change, so Undo works after an interrupted install too.</p>
 <h3>Without the window</h3>
-<p><code>DomainOS-Setup.exe --silent --options default</code> (or <code>all</code>, or a comma-separated list of options) installs with the same checks; <code>DomainOS-Setup.exe --silent --undo</code> undoes. Undo exit codes: 0 complete, 1 not complete, 2 nothing saved.</p>
+<p>In an administrator PowerShell, in the folder of the downloaded file: <code>.\DomainOS-Setup.exe --silent --options default</code> (or <code>all</code>, or a comma-separated list of options) installs with the same checks; <code>&amp; "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe" --silent --undo</code> undoes. Undo exit codes: 0 complete, 1 not complete, 2 nothing saved.</p>
 </div></details><details class="w"><summary><h2 id="drivers">Drivers after the install</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>A page with drivers for exactly your PC: Domain OS Setup, Check section, the Drivers guide button.</p>
 <ol><li><b>Graphics driver</b>: from the official NVIDIA, AMD or Intel site (links on the page). For NVIDIA you can use NVCleanstall to install only the driver itself.</li>
@@ -150,7 +150,7 @@
 <p><b>The internet was connected before No-WU-Drivers.reg</b>: Windows installed its own drivers. Fix: install the right drivers from the official sites over them.</p>
 <p><b>Updates not fully installed</b> before Domain OS Setup.</p>
 <p><b>TPM or Secure Boot turned off</b>: anti-cheats (FACEIT, Vanguard and others) may refuse to start.</p>
-<p><b>An interrupted install</b>: the PC was turned off or the laptop battery died. Run Domain OS Setup again (it installs over itself) or undo in the Undo section.</p>
+<p><b>An interrupted install</b>: the PC was turned off or the laptop battery died. Open Domain OS Setup and press <b>Install again</b> (the same options), or undo in the Undo section.</p>
 <p><b>Driver packs</b> instead of the official sites.</p>
 <h3>Need help?</h3>
 <p>Open a post in the help channel of our Discord server: Domain OS and Toolbox versions, <code>winver</code>, CPU and graphics card, what you did. Attach the archive: Domain OS Setup, Check section, <b>Archive</b> (a zip on the desktop with the user name and PC name replaced).</p>

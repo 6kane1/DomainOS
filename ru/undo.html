@@ -29,6 +29,7 @@
 <ul><li><b>Ваши файлы, игры, программы и сохранения</b>: откат меняет только настройки</li>
 <li>Удалённые приложения (Teams, Copilot…): откат <b>показывает их список</b>, нужные ставятся из Microsoft Store</li>
 <li>Библиотеки Visual C++ и DirectX. Всё, что добавила сама Domain OS (Toolbox, задания, ярлыки, меню правой кнопки, картинки обоев, Domain OS Setup), откат удаляет</li>
+<li>Значения из <code>No-WU-Drivers.reg</code>, если вы запускали его до установки: драйверы из Центра обновления останутся выключены. Чтобы их разрешить, удалите <code>ExcludeWUDriversInQualityUpdate</code> и поставьте <code>SearchOrderConfig</code> = 1 (<a href="changes/drv.html">ключи</a>)</li>
 </ul>
 </div></details><details class="w"><summary><h2 id="before">Подготовка</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Полминуты, и откат пройдёт спокойно.</p>
@@ -45,7 +46,7 @@
 <h3>Не удаляйте эту папку</h3>
 <p><code>C:\ProgramData\Domain OS</code>: там лежит сохранённое исходное состояние, по нему откат и работает. После полного отката (без FAILED) папку удаляет сам откат.</p>
 <h3>Без окна</h3>
-<p><code>DomainOS-Setup.exe --silent --undo</code> из терминала администратора. Код выхода: 0 откат полный, 1 не полный, 2 нечего откатывать.</p>
+<p><code>&amp; "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe" --silent --undo</code> в PowerShell от администратора. Код выхода: 0 откат полный, 1 не полный, 2 нечего откатывать.</p>
 </div></details><details class="w"><summary><h2 id="check">Проверьте, что всё вернулось</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Две проверки: быстрая и полная.</p>
 <ol><li>Журнал <i>Domain OS undo log.txt</i> на рабочем столе: нет строки <code>FAILED</code>.</li>
@@ -56,7 +57,7 @@
 </div></details><details class="w"><summary><h2 id="failed">Если что-то пошло не так</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Ничего не потеряно: при любой ошибке сохранённое состояние остаётся.</p>
 <ol><li><b>Перезагрузитесь</b> и запустите откат ещё раз: «Пуск» → Domain OS → Domain OS Setup, раздел «Откат». Сохранённое состояние, Domain OS Setup и папка в «Пуске» при ошибке остаются.</li>
-<li>Снова FAILED? Напишите в <a href="https://discord.gg/wBGsV7WEpm">Discord</a>, канал help: приложите <code>C:\ProgramData\Domain OS\Logs\undo.log</code> и журнал <i>Domain OS undo log.txt</i> с рабочего стола.</li>
+<li>Снова FAILED? Напишите в <a href="https://discord.gg/wBGsV7WEpm">Discord</a>, канал help: приложите архив из Domain OS Setup, раздел «Проверка», кнопка «Архив», и журнал <i>Domain OS undo log.txt</i> с рабочего стола.</li>
 </ol>
 <h3>Поставить снова</h3>
 <p>После отката и перезагрузки любая версия Domain OS ставится как в первый раз.</p>

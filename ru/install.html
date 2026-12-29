@@ -33,7 +33,7 @@
 <details class="w"><summary><h2 id="setup">Окно Domain OS Setup</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Вопросы на карточках, у каждой опции видно, что она меняет в Windows. После установки Domain OS в окне четыре вкладки: Опции, Проверка, Обновление, Откат. Окно на языке Windows: русском или английском.</p>
 <figure><img src="../img/setup-check-ru.webp" width="1280" height="800" alt="Domain OS Setup, проверка ПК: Windows 11 Pro 25H2, права администратора, обновления, место на диске, интернет, питание, прежняя Domain OS" loading="lazy"><figcaption>1. Проверка ПК. Она ничего не меняет.</figcaption></figure>
-<figure><img src="../img/setup-options-ru.webp" width="1280" height="800" alt="Domain OS Setup, опции: вопросы на карточках, каждый штрих сверху это одно изменение Windows, справа подробности выбранной опции" loading="lazy"><figcaption>2. Опции. По умолчанию включено 11 из 22.</figcaption></figure>
+<figure><img src="../img/setup-options-ru.webp" width="1280" height="800" alt="Domain OS Setup, опции: вопросы на карточках, каждый штрих сверху это одно изменение Windows" loading="lazy"><figcaption>2. Опции. По умолчанию включено 11 из 22.</figcaption></figure>
 <ol>
 <li><h3>Проверка ПК</h3>
 <p>Windows 11 Pro 25H2 или 26H2, права администратора, нет обновлений, ждущих перезагрузки, место на диске, интернет, питание, прежняя Domain OS. На Home и 24H2 установка останавливается здесь, до любых изменений.</p>
@@ -118,7 +118,7 @@
 <h3>Если что-то пошло не так</h3>
 <p>Журнал установки: <code>%ProgramData%\Domain OS\Logs\setup.log</code>. Всё можно вернуть: «Пуск» → Domain OS → <b>Domain OS Setup</b>, раздел «Откат», затем перезагрузка. Состояние для отката сохраняется до первого изменения, поэтому откат работает и после прерванной установки.</p>
 <h3>Без окна</h3>
-<p><code>DomainOS-Setup.exe --silent --options default</code> (или <code>all</code>, или список опций через запятую) ставит с теми же проверками; <code>DomainOS-Setup.exe --silent --undo</code> откатывает. Коды выхода отката: 0 полностью, 1 не полностью, 2 нечего откатывать.</p>
+<p>В PowerShell от администратора, из папки скачанного файла: <code>.\DomainOS-Setup.exe --silent --options default</code> (или <code>all</code>, или список опций через запятую) ставит с теми же проверками; <code>&amp; "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe" --silent --undo</code> откатывает. Коды выхода отката: 0 полностью, 1 не полностью, 2 нечего откатывать.</p>
 </div></details><details class="w"><summary><h2 id="drivers">Драйверы после установки</h2><i class="run mark" aria-hidden="true"></i></summary><div>
 <p>Страница с драйверами для вашего ПК: Domain OS Setup, раздел «Проверка», кнопка «Драйверы».</p>
 <ol><li><b>Драйвер видеокарты</b>: с официального сайта NVIDIA, AMD или Intel (ссылки на странице). Для NVIDIA можно использовать NVCleanstall, чтобы поставить только сам драйвер.</li>
@@ -150,7 +150,7 @@
 <p><b>Интернет подключили до No-WU-Drivers.reg</b>: Windows успела поставить свои драйверы. Лечится: поставьте правильные драйверы с официальных сайтов поверх.</p>
 <p><b>Не до конца установлены обновления</b> перед Domain OS Setup.</p>
 <p><b>Отключённые TPM или Secure Boot</b>: античиты (FACEIT, Vanguard и другие) могут не пустить в игру.</p>
-<p><b>Прерванная установка</b>: выключили ПК, ноутбук сел. Запустите Domain OS Setup ещё раз (он ставится поверх) или откатите в разделе «Откат».</p>
+<p><b>Прерванная установка</b>: выключили ПК, ноутбук сел. Откройте Domain OS Setup и нажмите <b>«Установить снова»</b> (опции те же) или откатите в разделе «Откат».</p>
 <p><b>Сборники драйверов</b> вместо официальных сайтов.</p>
 <h3>Нужна помощь?</h3>
 <p>Создайте тему в канале help на нашем Discord-сервере: версии Domain OS и Toolbox, <code>winver</code>, процессор и видеокарта, что делали. Приложите архив: Domain OS Setup, раздел «Проверка», кнопка «Архив» (zip на рабочем столе, имя пользователя и ПК в нём заменены).</p>
