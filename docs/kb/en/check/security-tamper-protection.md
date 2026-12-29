@@ -15,7 +15,7 @@ generated: true
 
 ## What it means
 
-Defender's Tamper Protection is off, so programs with administrator rights can change Defender's settings. It can stay off after the install, for which Windows Security was switched off.
+Defender's Tamper Protection is off, so programs with administrator rights can change Defender's settings. Domain OS does not switch it off. Early versions asked to switch Windows Security off for the install, so a PC installed then may still have it off.
 
 ## What to do
 

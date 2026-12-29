@@ -10,7 +10,7 @@ sources: [README.md, setup/src/setup.cpp, playbook/Executables/Undo-DomainOS.ps1
 
 Start > Domain OS > **Domain OS Setup**, Undo section. It lists what comes back; tick the confirmation and press **Put Windows back**. It puts the saved state back and writes a log. Then restart.
 
-Without the window: `DomainOS-Setup.exe --silent --undo` from an administrator terminal. Exit code: 0 complete, 1 not complete, 2 nothing saved.
+Without the window: `& "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe" --silent --undo` in an administrator PowerShell. Exit code: 0 complete, 1 not complete, 2 nothing saved.
 
 To see what Undo would do without changing anything, run the check (Setup, Check section): it includes a dry run of Undo (`-WhatIf`).
 
@@ -30,6 +30,7 @@ Registry values, service start types, scheduled tasks, hibernation, OneDrive, th
 - **Removed apps**: Undo lists them and reinstalls the Microsoft Store if it was removed; install the ones you want from the Store (Quick Assist too).
 - **Removed Windows components** (no face sign-in, no fax and scan) need Windows Update; without it add them in Settings > System > Optional features.
 - OneDrive for accounts created later, Windows Update's to-do entries for Dev Home and the new Outlook, the installed runtimes, and the per-user settings of other accounts (Undo covers the account that runs it).
+- The two values of `No-WU-Drivers.reg`, if you ran it before the install: they count as your own. How to let Windows Update deliver drivers again: [Update and change options](kb:start/update).
 
 ## If something fails
 

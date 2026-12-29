@@ -2,7 +2,7 @@
 
 **English** | [Русский](README.ru.md)
 
-One source for everything a user of Domain OS may need: GitHub shows these files as they are, the site renders them into pages (`/kb/<section>/<id>.html`, Russian under `/ru/kb/`), and Discord gets one forum thread per section with a message per article that links to the page. Every article exists in English (`en/`) and Russian (`ru/`) with the same id.
+One source for everything a user of Domain OS may need: GitHub shows these files as they are, the site takes its texts from them. Pages of their own are at `/kb/<section>/<id>.html` (Russian under `/ru/kb/`); the addresses of the reference, the versions, installing, undo and most guides and research lead to the site's Changes, Changelog, Install, Undo and Articles pages. The Discord channel of the knowledge base is archived. Every article exists in English (`en/`) and Russian (`ru/`) with the same id.
 
 ## Map
 
@@ -40,7 +40,7 @@ Links between articles: `[text](kb:section/id)`. The body uses `##` / `###` head
 - `python3 tools/gen-kb.py` rewrites `reference/`, `check/` and `versions/` in both languages from the task files (`playbook/Configuration/Tasks/*.yml`), `playbook/Executables/expected.json`, `playbook/playbook.conf` (the option names and defaults), `setup/src/setup.cpp` (the option titles and short descriptions Domain OS Setup shows, English and Russian), `playbook/Executables/Check-DomainOS.ps1` and the changelogs. Run it after every change of those files (after `tools/gen-expected.py`). Deterministic: the same sources give the same files.
 - The hand-written texts of the generated pages are in `_i18n/`: `why.json` (the cleaned English and the Russian of every comment block of the task files) and `check.json` (title, meaning and fix of every check result, both languages). When a comment in a task file changes, `python3 tools/gen-kb.py --missing` lists the blocks without a translation; until then the English card shows the comment as it is and the Russian card the English text with a note.
 - `python3 tools/kb-site.py --out <folder> --site <site checkout>` renders the pages in the site's look (header, footer, `site.css`), with a sidebar, breadcrumbs, prev/next and a search box (`kb/kb.js` + `kb/search-en.json` / `search-ru.json`; no inline script, so the site's Content-Security-Policy needs only `'self'`).
-- `python3 tools/kb-discord.py <forum channel id> --dry` shows the forum threads it would create (title, summary, link); without `--dry` it posts them with the bot token from `DISCORD_BOT_TOKEN` and remembers what it posted.
+- `python3 tools/kb-discord.py <forum channel id> --dry` (not used now: the channel is archived) shows the forum threads it would create (title, summary, link); without `--dry` it posts them with the bot token from `DISCORD_BOT_TOKEN` and remembers what it posted.
 
 ## Rules for the texts
 

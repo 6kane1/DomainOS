@@ -1,13 +1,13 @@
 ﻿<#
-  Domain OS — честное A/B-сравнение Win32PrioritySeparation: 0x18 (24, значение Domain OS) против 0x26 (38).
+  Domain OS — честное A/B-сравнение Win32PrioritySeparation: 0x18 (24) против 0x26 (38, значение Domain OS).
   Меняет ТОЛЬКО одно значение реестра:
       HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl\Win32PrioritySeparation
   Перед первой сменой записывает исходное значение в файл PrioritySeparation-original.txt рядом со скриптом;
   -Restore возвращает ровно его (или удаляет значение, если его не было) и удаляет этот файл.
 
       .\Compare-PrioritySeparation.ps1                 текущее значение, записанное исходное и план замеров
-      .\Compare-PrioritySeparation.ps1 -Set 0x18       вариант A (Domain OS)
-      .\Compare-PrioritySeparation.ps1 -Set 0x26       вариант B (как в Windows на ПК: короткие переменные кванты, 3:1)
+      .\Compare-PrioritySeparation.ps1 -Set 0x18       вариант A (фиксированные кванты, без прибавки окну впереди)
+      .\Compare-PrioritySeparation.ps1 -Set 0x26       вариант B (Domain OS; как в Windows на ПК: короткие переменные кванты, 3:1)
       .\Compare-PrioritySeparation.ps1 -Restore        вернуть записанное исходное значение
 
   Значение ядро применяет сразу, перезагрузка для него не нужна. План всё равно перезагружает ПК при каждой смене

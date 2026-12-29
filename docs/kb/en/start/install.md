@@ -19,7 +19,7 @@ Later, Start > Domain OS > **Domain OS Setup** changes the options, checks, upda
 
 ## Without the window
 
-`DomainOS-Setup.exe --silent --options default|all|a,b,c` runs the same checks and the same install without the window (no `--options`: the earlier choice of this PC, else the defaults; the names are the option names below). Run it from an administrator terminal to see the output. Exit code: 0 installed (restart Windows), 1 the install stopped (`%ProgramData%\Domain OS\Logs\setup.log`), 2 a check says no, 3 a bad argument or a damaged file, 4 `--channel` could not read the list or load the package.
+`.\DomainOS-Setup.exe --silent --options default|all|a,b,c` runs the same checks and the same install without the window (no `--options`: the earlier choice of this PC, else the defaults; the names are the option names below). Run it from an administrator PowerShell in the folder of the downloaded file; on a PC with Domain OS use the installed copy, `& "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe"`. Exit code: 0 installed (restart Windows), 1 the install stopped (`%ProgramData%\Domain OS\Logs\setup.log`), 2 a check says no, 3 a bad argument or a damaged file, 4 `--channel` could not read the list or load the package.
 
 Without the window Setup installs the Domain OS inside the file; `--channel stable` takes the newest package of the stable channel.
 

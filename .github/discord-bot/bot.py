@@ -617,11 +617,11 @@ FAQ = [
      '🇬🇧 Windows 11 **Pro**, version **25H2 or 26H2** (Win+R → `winver`). Windows 10 and 24H2 are not supported.\n'
      '🇷🇺 Windows 11 **Pro**, версия **25H2 или 26H2** (Win+R → `winver`). Windows 10 и 24H2 не поддерживаются.'),
     (['бан', 'забан', 'банят', 'ban', 'безопас', 'safe', 'вирус', 'virus', 'троян', 'defender', 'защитник', 'антивирус', 'опасн', 'vac'], '**Is it safe? Can I get banned?** · **Это безопасно? Не забанят?**',
-     '🇬🇧 Windows protection stays as it is: Defender, memory integrity, Secure Boot and TPM are not changed. Domain OS does not touch game files and injects nothing into games: it changes only Windows settings, and every change can be undone. Anti-cheat developers have not officially confirmed compatibility, so the decision is yours.\n'
-     '🇷🇺 Защита Windows остаётся как есть: Defender, целостность памяти, Secure Boot и TPM не меняются. Domain OS не трогает файлы игр и ничего в них не внедряет: меняются только настройки Windows, и любое изменение можно откатить. Разработчики античитов официально совместимость не подтверждали, поэтому решение остаётся за вами.'),
+     '🇬🇧 Windows protection stays as it is: Defender, memory integrity, Secure Boot and TPM are not changed. Domain OS does not touch game files and injects nothing into games: it changes only Windows settings, and every change can be undone. FACEIT confirmed in writing (25.11.2026) that Toolbox may set the priority class, thread priority, ideal processor, affinity and IFEO class of cs2.exe. Other anti-cheat developers have not confirmed compatibility, so the decision is yours.\n'
+     '🇷🇺 Защита Windows остаётся как есть: Defender, целостность памяти, Secure Boot и TPM не меняются. Domain OS не трогает файлы игр и ничего в них не внедряет: меняются только настройки Windows, и любое изменение можно откатить. FACEIT письменно подтвердил (25.11.2026), что Toolbox может задавать cs2.exe класс приоритета, приоритет потоков, идеальный процессор, привязку к ядрам и класс IFEO. Другие разработчики античитов совместимость не подтверждали, поэтому решение остаётся за вами.'),
     (['toolbox', 'тулбокс', 'тулбох', 'auto', 'авто', 'оптимизация устройств', 'optimize', 'как пользов', 'настро'], '**How to use Toolbox** · **Как пользоваться Toolbox**',
-     '🇬🇧 Open Toolbox and turn on **Game threads** (and, if you want, **System threads**: it asks for your consent first), then start the game. Both can also be switched from the window at the tray icon. Details: https://domainos.dev/kb/toolbox/index.html\n'
-     '🇷🇺 Откройте Toolbox и включите **Потоки игры** (и, если хотите, **Потоки системы**: перед первым включением спросит согласие), затем запустите игру. Оба переключаются и из окна у значка в трее. Подробно: https://domainos.dev/ru/kb/toolbox/index.html'),
+     '🇬🇧 Open Toolbox and turn on **Game threads** in it, then start the game. The tray panel has the same switch; background programs are not touched. Details: https://domainos.dev/scheduler.html\n'
+     '🇷🇺 Откройте Toolbox и включите **Потоки игры** в нём, затем запустите игру. Тот же переключатель есть в панели в трее; фоновые программы не трогаются. Подробно: https://domainos.dev/ru/scheduler.html'),
     (['не видит', 'не находит', 'не подхват', 'не реагир', 'не работает с игр', 'игру не', 'not found', 'не ловит', 'не цепляет'], '**Toolbox does not pick up the game** · **Toolbox не видит игру**',
      '🇬🇧 **Game threads** must be on and the game must be in the list: cs2.exe ships with a factory profile, any other game is added in **Game profile**. Security and anti-cheat processes are never touched.\n'
      '🇷🇺 **Потоки игры** должны быть включены, а игра должна быть в списке: у cs2.exe заводской профиль, любую другую игру добавляют в **Профиле игры**. Процессы защиты и античитов программа не трогает.'),
@@ -635,8 +635,8 @@ FAQ = [
      '🇬🇧 Change them as usual: Settings → Personalization. Lock screen slideshow: Personalization → Lock screen → Slideshow → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.\n'
      '🇷🇺 Меняются как обычно: «Параметры → Персонализация». Слайд-шоу на экране блокировки: Персонализация → Экран блокировки → Слайд-шоу → `C:\\Windows\\Web\\Wallpaper\\Domain OS`.'),
     (['schedtest', 'замер', 'бенчмарк', 'benchmark', 'results', 'график', 'сравни'], '**Benchmarks** · **Замеры**',
-     '🇬🇧 Benchmarks use DomainSchedTest, our benchmark tool; it is provided by the owner during tuning sessions. Post results in <#1573042573407166484>.\n'
-     '🇷🇺 Замеры делаются DomainSchedTest, нашей программой замеров; её выдаёт владелец проекта на сессиях настройки. Результаты выкладывайте в <#1573042573407166484>.'),
+     '🇬🇧 Benchmarks use DomainSchedTest, our benchmark tool; it is provided by the owner during tuning sessions. Post results in <#1572228634884968599>.\n'
+     '🇷🇺 Замеры делаются DomainSchedTest, нашей программой замеров; её выдаёт владелец проекта на сессиях настройки. Результаты выкладывайте в <#1572228634884968599>.'),
     (['home', 'хоум', 'домашн', 'только pro', 'pro only', 'останов', 'halt', 'не ставится', 'не устанавлив', 'первом шаге'], '**The install stops at the first step** · **Установка остановилась на первом шаге**',
      '🇬🇧 Domain OS installs on **Windows 11 Pro** only. Check Settings → System → About. On Home: switch to Pro with a Pro key (Settings → System → Activation).\n'
      '🇷🇺 Domain OS ставится только на **Windows 11 Pro**. Проверьте «Параметры → Система → О системе». На Home — перейдите на Pro своим ключом («Параметры → Система → Активация»).'),
@@ -644,17 +644,17 @@ FAQ = [
      '🇬🇧 Start → Domain OS → **Domain OS Setup** → **Undo**, then restart. Steps: https://domainos.dev/undo.html. Toolbox changes: "Undo everything" in Toolbox.\n'
      '🇷🇺 «Пуск» → Domain OS → **Domain OS Setup** → «Откат» и перезагрузка. По шагам: https://domainos.dev/ru/undo.html. Изменения Toolbox: «Вернуть всё как было» в Toolbox.'),
     (['драйв', 'дрова', 'дров', 'driver', 'видюх', 'видеокарт', 'nvidia', 'нвидиа', 'радеон', 'чипсет'], '**Drivers** · **Драйверы**',
-     '🇬🇧 Graphics and chipset drivers only from the official NVIDIA / AMD / Intel sites, no driver packs. The driver page opens after the first restart.\n'
-     '🇷🇺 Драйверы видеокарты и чипсета — только с официальных сайтов NVIDIA / AMD / Intel, без сборников. Страница драйверов открывается после первой перезагрузки.'),
+     '🇬🇧 Graphics and chipset drivers only from the official NVIDIA / AMD / Intel sites, no driver packs. What to install on this PC: Domain OS Setup → Check → **Drivers guide**.\n'
+     '🇷🇺 Драйверы видеокарты и чипсета — только с официальных сайтов NVIDIA / AMD / Intel, без сборников. Что поставить на этот ПК: Domain OS Setup → «Проверка» → «Драйверы».'),
     (['fps', 'фпс', 'лаг', 'тормоз', 'фриз', 'рывк', 'дерга', 'статтер', 'stutter', 'просед', 'просадк', 'микрофриз', 'плавн', 'кадр'], '**FPS / stutter** · **FPS / рывки**',
      '🇬🇧 Toolbox: turn on Game threads. Steam: Settings → Interface → GPU acceleration in web views off. If the GPU is at 95–100%, average FPS will barely move — that is the card, not Windows.\n'
      '🇷🇺 Toolbox: включите «Потоки игры». Steam: Настройки → Интерфейс → GPU-ускорение веб-окон выкл. Если видеокарта загружена на 95–100%, средний FPS почти не изменится — это предел карты, а не Windows.'),
     (['faceit', 'фейсит', 'фейсет', 'vanguard', 'вангард', 'valorant', 'валорант', 'античит', 'anti-cheat', 'anticheat', 'eac', 'battleye'], '**Anti-cheat** · **Античит**',
-     '🇬🇧 Domain OS keeps Defender, VBS/Memory Integrity, Secure Boot and TPM as Windows has them. If an anti-cheat refuses: check that TPM and Secure Boot are on in the BIOS and close third-party tools that load drivers.\n'
-     '🇷🇺 Domain OS оставляет Defender, VBS/защиту памяти, Secure Boot и TPM как в Windows. Если античит не пускает: проверьте, что TPM и Secure Boot включены в BIOS, и закройте сторонние программы с драйверами.'),
+     '🇬🇧 Domain OS keeps Defender, VBS/Memory Integrity, Secure Boot and TPM as Windows has them. If an anti-cheat refuses: check that TPM and Secure Boot are on in the BIOS and close third-party tools that load drivers. Under FACEIT the thread rules and the preferred core of Toolbox do not work: the anti-cheat refuses the access. Details: https://domainos.dev/kb/guides/cs2-faceit.html\n'
+     '🇷🇺 Domain OS оставляет Defender, VBS/защиту памяти, Secure Boot и TPM как в Windows. Если античит не пускает: проверьте, что TPM и Secure Boot включены в BIOS, и закройте сторонние программы с драйверами. Под FACEIT правила потоков и предпочитаемое ядро в Toolbox не действуют: античит не даёт доступа. Подробно: https://domainos.dev/ru/kb/guides/cs2-faceit.html'),
     (['вылет', 'краш', 'crash', 'синий экран', 'бсод', 'bsod', 'не загруж', 'не грузит', 'черный экран', 'black screen', 'перезагруж', 'ребут', 'завис', 'freeze'], '**Crashes, blue screen, does not start** · **Вылеты, синий экран, не загружается**',
-     '🇬🇧 Toolbox: Journal → Put everything back returns everything the optimizers changed in running programs. If Windows did not start after a change in Interrupts, the change is undone by itself at the next start. Windows: Start → Domain OS → **Domain OS Setup** → **Undo** (in Safe Mode: `DomainScheduler.exe --revert-devices`). Please attach the zip from Setup → Check → **Archive** (or `%ProgramData%\\Domain OS\\Logs\\setup.log`) and the blue-screen code if there was one.\n'
-     '🇷🇺 Toolbox: «Журнал» → «Вернуть всё как было» возвращает всё, что оптимизаторы изменили в запущенных программах. Если Windows не загрузилась после изменения в «Прерываниях», оно откатится само при следующем запуске. Windows: «Пуск» → Domain OS → **Domain OS Setup** → «Откат» (в безопасном режиме: `DomainScheduler.exe --revert-devices`). Приложите архив из Setup → «Проверка» → «Архив» (или `%ProgramData%\\Domain OS\\Logs\\setup.log`) и код синего экрана, если он был.'),
+     '🇬🇧 Toolbox: Journal → Put everything back returns everything the optimizers changed in running programs. If Windows did not start after a change in Interrupts, the change is undone by itself at the next start. Windows: Start → Domain OS → **Domain OS Setup** → **Undo** (interrupts of devices in Safe Mode, administrator PowerShell: `& "C:\\Program Files\\Domain OS\\DomainScheduler.exe" --revert-devices`). Please attach the zip from Setup → Check → **Archive** (or `%ProgramData%\\Domain OS\\Logs\\setup.log`) and the blue-screen code if there was one.\n'
+     '🇷🇺 Toolbox: «Журнал» → «Вернуть всё как было» возвращает всё, что оптимизаторы изменили в запущенных программах. Если Windows не загрузилась после изменения в «Прерываниях», оно откатится само при следующем запуске. Windows: «Пуск» → Domain OS → **Domain OS Setup** → «Откат» (прерывания устройств в безопасном режиме, PowerShell от администратора: `& "C:\\Program Files\\Domain OS\\DomainScheduler.exe" --revert-devices`). Приложите архив из Setup → «Проверка» → «Архив» (или `%ProgramData%\\Domain OS\\Logs\\setup.log`) и код синего экрана, если он был.'),
 ]
 
 
@@ -695,8 +695,8 @@ def faq_reply(text):
     hits = [(None, h, a) for sc, _, h, a in ranked if sc > 0]
     body = '\n\n'.join(f'### {h}\n{a}' for _, h, a in hits[:4])
     if not body:
-        body = ('🇬🇧 Thanks! While you wait for a reply, please add: Domain OS and Toolbox versions, `winver`, CPU and GPU, what you did and what happened, and attach `%ProgramData%\\Domain OS\\Logs\\setup.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.\n'
-                '🇷🇺 Спасибо! Пока ждёте ответа, добавьте: версии сборки и Toolbox, `winver`, процессор и видеокарту, что делали и что произошло, и приложите `%ProgramData%\\Domain OS\\Logs\\setup.log` и `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.')
+        body = ('🇬🇧 Thanks! While you wait for a reply, please add: Domain OS and Toolbox versions, `winver`, CPU and GPU, what you did and what happened, and attach the zip from Domain OS Setup → Check → **Archive** and `%ProgramData%\\Domain OS Toolbox\\log.txt` (Toolbox).\n'
+                '🇷🇺 Спасибо! Пока ждёте ответа, добавьте: версии сборки и Toolbox, `winver`, процессор и видеокарту, что делали и что произошло, и приложите архив из Domain OS Setup → «Проверка» → «Архив» и `%ProgramData%\\Domain OS Toolbox\\log.txt` (Toolbox).')
     return [card([T('## Automatic answer\n' + en_only(body)[:3500]),
                   T('-# From the FAQ. The owner will also look at your post.')])]
 
@@ -733,7 +733,7 @@ def handle_help(t):
     else:
         say(t['id'], f'<@&{OWNER_ROLE}> New question.\n'
                      'The owner will answer here. Meanwhile add: Domain OS and Toolbox versions, `winver`, CPU and GPU, and attach '
-                     '`%ProgramData%\\Domain OS\\Logs\\setup.log` and `%LOCALAPPDATA%\\DomainScheduler\\log.txt`.', ping_owner=True)
+                     'the zip from Domain OS Setup → Check → **Archive** and `%ProgramData%\\Domain OS Toolbox\\log.txt` (Toolbox).', ping_owner=True)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -783,8 +783,8 @@ HELP_TEXT = (HUMAN_BLOCK + '\n## ⌨️ All commands · Все команды\n'
              '/ask …     /вопрос …    the bot looks for an answer · бот ищет ответ\n'
              '```')
 LOGS = ('### 📄 Logs to attach · Какие файлы приложить\n'
-        '🇬🇧 `%ProgramData%\\Domain OS\\Logs\\setup.log` (the install) and `%LOCALAPPDATA%\\DomainScheduler\\log.txt` (Toolbox). Paste the path into Win+R, the folder opens.\n'
-        '🇷🇺 `%ProgramData%\\Domain OS\\Logs\\setup.log` (установка) и `%LOCALAPPDATA%\\DomainScheduler\\log.txt` (Toolbox). Вставьте путь в Win+R — откроется папка.')
+        '🇬🇧 `%ProgramData%\\Domain OS\\Logs\\setup.log` (the install) and `%ProgramData%\\Domain OS Toolbox\\log.txt` (Toolbox). Paste the path into Win+R, the folder opens.\n'
+        '🇷🇺 `%ProgramData%\\Domain OS\\Logs\\setup.log` (установка) и `%ProgramData%\\Domain OS Toolbox\\log.txt` (Toolbox). Вставьте путь в Win+R — откроется папка.')
 
 
 def faq_hits(text):

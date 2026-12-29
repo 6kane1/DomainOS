@@ -107,8 +107,8 @@ exactly that value back (or deletes the value if there was none) and removes the
 
 ```powershell
 .\Compare-PrioritySeparation.ps1                # current value, recorded original, the measuring plan
-.\Compare-PrioritySeparation.ps1 -Set 0x18      # variant A (Domain OS)
-.\Compare-PrioritySeparation.ps1 -Set 0x26      # variant B
+.\Compare-PrioritySeparation.ps1 -Set 0x18      # variant A (fixed quanta, no foreground boost)
+.\Compare-PrioritySeparation.ps1 -Set 0x26      # variant B (Domain OS)
 .\Compare-PrioritySeparation.ps1 -Restore       # back to the recorded original
 python compare_runs.py C:\PS-Test --groups ps18,ps26
 ```
