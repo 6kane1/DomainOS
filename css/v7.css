@@ -93,8 +93,8 @@ footer{position:relative;z-index:1;color:#fff;padding:60px 40px 44px;font-size:1
 body>footer nav{order:0;overflow:visible}
 @media(max-width:820px){footer{padding:40px 18px}.packs{grid-template-columns:1fr}.file dl{grid-template-columns:1fr}.file dd{border:0;padding-top:0}.doc h2{margin-top:44px;font-size:25px}}
 
-/* Never fully opaque: with an opaque sticky header Chrome left a strip of the same height undrawn at the bottom of the window. */
-html:not(.lit) body>header{background:rgba(8,8,10,.97)}.roof{position:absolute;left:0;top:0;width:100%;height:calc(100% + 14px);z-index:-2;pointer-events:none}
+/* The header is clear: v7.js fades the text before it gets there. Without JavaScript it needs a ground. */
+html:not(.clear) body>header{background:rgba(8,8,10,.97)}
 main[data-p=svc]>p{margin-top:18px;max-width:44em}.doc p.lead{margin-top:14px}html{scroll-padding-top:100px}
 main{overflow-wrap:break-word}main :is(h1,h2,p,li,dd,summary){min-width:0}main p,main li,main dd{overflow-wrap:anywhere}
 /* the right side of the header; Services glows: a colour ring that moves and a soft light behind it */
