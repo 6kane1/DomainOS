@@ -61,8 +61,8 @@ function show(){const w=q.trim().toLowerCase().split(/\s+/).filter(Boolean);let 
 function choose(b,quick){const id=++pick;topic=b.dataset.k;b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});glides();if(document.body.dataset.p==='changes')history.replaceState(history.state,'',topic?'#'+topic:location.pathname);if(calm||quick)return show();
  box().animate([{opacity:getComputedStyle(box()).opacity},{opacity:0}],{duration:170,easing:'ease-in',fill:'forwards'}).finished.then(()=>{if(id!==pick)return;show();box().getAnimations().forEach(x=>x.cancel());box().animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'})},()=>{})}
 function tabs(e){const b=e.target.closest('.topics button');if(b&&!b.classList.contains('on'))choose(b)}
-function mountD(p,again){if(!FL&&!$('.field')){field();requestAnimationFrame(tick);addEventListener('wheel',wheel,{passive:false});addEventListener('keydown',keys);addEventListener('resize',()=>{measure();glides()});document.addEventListener('click',tabs);document.fonts&&document.fonts.ready.then(()=>{measure();glides()});addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true})}
- dn=0;wheelTo=J=null;cur=fill=0;glides(!again);measure();Y=p==='home'?scrollY:0;requestAnimationFrame(()=>{measure();Y=scrollY;scene();F=Ft});
+function mountD(p){if(!FL&&!$('.field')){field();requestAnimationFrame(tick);addEventListener('wheel',wheel,{passive:false});addEventListener('keydown',keys);addEventListener('resize',()=>{measure();glides()});document.addEventListener('click',tabs);document.fonts&&document.fonts.ready.then(()=>{measure();glides()});addEventListener('pointermove',e=>{mx=e.clientX/innerWidth;my=e.clientY/innerHeight},{passive:true})}
+ dn=0;wheelTo=J=null;cur=fill=0;glides(true);measure();Y=p==='home'?scrollY:0;requestAnimationFrame(()=>{measure();Y=scrollY;scene();F=Ft});
  if(!calm){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});document.querySelectorAll('.topicsD a,.keepD p,.artD a').forEach(e=>{e.classList.add('rise');io.observe(e)})}}
 
 const byHash=()=>{const b=document.querySelector(`.topics button[data-k="${CSS.escape(location.hash.slice(1))}"]`);if(b)choose(b,true)};
@@ -70,14 +70,14 @@ document.documentElement.classList.remove('nojs');
 // one page, one address: /index.html is shown as /
 if(/\/index\.html$/.test(location.pathname)&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname.slice(0,-10)+location.search+location.hash);
 addEventListener('hashchange',()=>{if(box())byHash()});
-// Everything that belongs to one page. It runs for the first page and again after every change of the page.
+// Everything that belongs to one page.
 const wide=matchMedia('(min-width:1100px)'),fold=()=>{const m=$('.sm');if(m)m.open=wide.matches};wide.addEventListener('change',fold);
-function mount(again){pick++;topic=q='';
+function mount(){
  if(box()){byHash();const f=$('#q');if(f)f.addEventListener('input',()=>{q=f.value;show()})}
  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>navigator.clipboard.writeText(b.dataset.copy).then(()=>{const t=b.textContent;b.textContent=b.dataset.done;setTimeout(()=>b.textContent=t,1600)})));
  // old addresses of the documentation page
  const old=$('#moved');if(old&&location.hash){const to=JSON.parse(old.dataset.map)[location.hash.slice(1)];if(to){location.replace(to);return}}
- mountD(document.body.dataset.p,again);
+ mountD(document.body.dataset.p);
  // the documentation menu: folded on a narrow window, scrolled to the open page on a wide one
  const sd=$('.side');if(sd){fold();const on=sd.querySelector('a.on');if(on&&wide.matches){const y=on.offsetTop-sd.offsetTop;if(y>sd.clientHeight*.7)sd.scrollTop=y-sd.clientHeight/2}}}
 mount();
@@ -85,7 +85,7 @@ mount();
 function reveal(){const e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(!e||e.id==='main')return;let d=e.closest('details');if(!d)return;for(;d;d=d.parentElement.closest('details')){d.classList.add('now');d.open=true}e.scrollIntoView();}
 addEventListener('hashchange',reveal);document.addEventListener('click',e=>{const a=e.target.closest('a[href*="#"]');if(a&&a.href===location.href)setTimeout(reveal)});reveal();
 // Search over the whole site. The list of pages is fetched when the search is opened for the first time.
-const fb=$('.find');if(fb&&window.HTMLDialogElement){let D=null,at=0,box=null,inp,ul;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},load=()=>{if(src!==fb.dataset.src){src=fb.dataset.src;D=null}return D||(D=fetch(fb.dataset.src).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(L=>L.map(r=>({r,t:r[0].toLowerCase(),d:r[1].toLowerCase()}))).catch(e=>{D=null;return[]}))};let src=fb.dataset.src,lang=document.documentElement.lang;addEventListener('newpage',()=>{if(lang!==document.documentElement.lang){lang=document.documentElement.lang;if(box)box.remove();box=null}});
+const fb=$('.find');if(fb&&window.HTMLDialogElement){let D=null,at=0,box=null,inp,ul;const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},load=()=>{if(src!==fb.dataset.src){src=fb.dataset.src;D=null}return D||(D=fetch(fb.dataset.src).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(L=>L.map(r=>({r,t:r[0].toLowerCase(),d:r[1].toLowerCase()}))).catch(e=>{D=null;return[]}))};let src=fb.dataset.src;
  const mark=i=>{const A=ul.querySelectorAll('a');if(!A.length)return;at=(i+A.length)%A.length;A.forEach((a,k)=>{a.classList.toggle('at',k===at);a.setAttribute('aria-selected',k===at)});A[at].scrollIntoView({block:'nearest'});inp.setAttribute('aria-activedescendant',A[at].id)};
  // the whole word in the title first, then the beginning of a word, then the line under the title, then the text of the page
  const run=async()=>{const L=await load(),q=inp.value.trim().toLowerCase(),w=q.split(/\s+/).filter(Boolean);ul.textContent='';ul.scrollTop=0;inp.removeAttribute('aria-activedescendant');box.querySelector('p').hidden=true;const row=(r,i)=>{const a=el('a');a.href=fb.dataset.root+r[2];a.id='r'+i;a.setAttribute('role','option');a.tabIndex=-1;a.append(el('b','',r[0]),el('em','',r[3]),el('span','',r[1]));const li=el('li');li.setAttribute('role','presentation');li.append(a);ul.append(li)};
@@ -98,28 +98,5 @@ const fb=$('.find');if(fb&&window.HTMLDialogElement){let D=null,at=0,box=null,in
  fb.addEventListener('click',show);fb.addEventListener('pointerenter',load);addEventListener('keydown',e=>{if(e.code==='KeyK'&&(e.ctrlKey||e.metaKey)||e.key==='/'&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();show()}})}
 // The documentation menu: folded on a narrow window, scrolled to the open page on a wide one
 const sd=$('.side');if(sd){const m=matchMedia('(min-width:1100px)'),set=()=>sd.querySelector('.sm').open=m.matches;set();m.addEventListener('change',set);const on=sd.querySelector('a.on');if(on&&m.matches){const y=on.offsetTop-sd.offsetTop;if(y>sd.clientHeight*.7)sd.scrollTop=y-sd.clientHeight/2}}
-// From page to page without a new start: the light, the header and the search stay as they are, only the text is changed. Every page is still a page of
-// its own, with its own address; whatever this cannot do (an old address, a new version of the site, an error) the browser opens in the usual way.
-const vers=d=>[...d.querySelectorAll('link[rel=stylesheet],script[src]')].map(e=>(e.getAttribute('href')||e.getAttribute('src')).replace(/^(\.\.\/)+/,'')).join(),V=vers(document),got=new Map(),bare=u=>u.href.split('#')[0];
-const ours=a=>a&&a.origin===location.origin&&!a.hasAttribute('download')&&!a.target&&/(\/|\.html)$/.test(a.pathname)&&!a.pathname.startsWith('/update/');
-const get=u=>{let p=got.get(u);if(!p){p=fetch(u).then(r=>{if(!r.ok||r.url.split('#')[0]!==u)throw 0;return r.text()}).catch(()=>{got.delete(u);return null});got.set(u,p);if(got.size>40)got.delete(got.keys().next().value)}return p};
-// the same element gets the words, addresses and states of the new page: nothing is drawn anew
-const kids=e=>[...e.childNodes].filter(n=>!(n.nodeType===1&&n.matches('.roof,.glide')));
-function sync(a,b){if(a.nodeType===3){if(a.data!==b.data)a.data=b.data;return}for(const n of new Set([...a.getAttributeNames(),...b.getAttributeNames()])){const v=b.getAttribute(n);if(v===null)a.removeAttribute(n);else if(a.getAttribute(n)!==v)a.setAttribute(n,v)}const x=kids(a),y=kids(b);if(x.length===y.length)x.forEach((e,i)=>sync(e,y[i]));else a.replaceChildren(...y)}
-let turn=0;const text=()=>$('.cols')||$('#main'),keep=()=>history.replaceState({...history.state,y:scrollY},'');
-async function go(u,back,y){const id=++turn,html=await get(bare(u));if(id!==turn)return;const d=html&&new DOMParser().parseFromString(html,'text/html');if(!d||!d.querySelector('#main')||vers(d)!==V)return location.assign(u.href);
- const a=text();if(!calm)await a.animate([{opacity:1},{opacity:0}],{duration:90,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});if(id!==turn)return;
- if(!back){keep();history.pushState({},'',u.href)}history.scrollRestoration='manual';
- if(film){rest+=performance.now()-film;film=0}J=wheelTo=null;document.title=d.title;document.documentElement.lang=d.documentElement.lang;document.body.dataset.p=d.body.dataset.p;for(const q of ['link[rel=canonical]','meta[name=description]']){const o=$(q),n=d.querySelector(q);if(o&&n)sync(o,n)}
- sync($('header'),d.querySelector('header'));const n=d.querySelector('.cols')||d.querySelector('#main');a.replaceWith(document.adoptNode(n));sync($('footer'),d.querySelector('footer'));
- fold();scrollTo({top:y||0,behavior:'instant'});mount(true);const on=$('header nav .on');if(on)$('header nav').scrollTo({left:on.offsetLeft-60,behavior:calm?'instant':'smooth'});if(!back||y===undefined)reveal();const h=!back&&u.hash.length>1&&document.getElementById(decodeURIComponent(u.hash.slice(1)));if(h&&!h.closest('details'))h.scrollIntoView();
- const m=$('#main');m.tabIndex=-1;m.focus({preventScroll:true});dispatchEvent(new Event('newpage'))}
-if(location.protocol!=='file:'){let here=bare(location);
- document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!ours(a))return;if(bare(a)===here&&a.hash)return;e.preventDefault();if(bare(a)===here)return scrollTo({top:0,behavior:calm?'instant':'smooth'});here=bare(a);go(new URL(a.href))});
- addEventListener('popstate',()=>{const y=history.state?.y;if(bare(location)===here){if(history.scrollRestoration==='manual'&&y!==undefined)scrollTo({top:y,behavior:'instant'});return}here=bare(location);go(new URL(location.href),true,y)});
- // a page opened by a reload stands where it stood; the place is kept when the page is left
- addEventListener('pagehide',()=>{if(history.scrollRestoration==='manual')keep()});if(performance.getEntriesByType('navigation')[0]?.type!=='navigate'&&history.state?.y)scrollTo({top:history.state.y,behavior:'instant'});
- // the page is fetched while the pointer rests on its link or the finger touches it
- const soon=e=>{const a=e.target.closest?.('a[href]');if(ours(a)&&bare(a)!==here&&!navigator.connection?.saveData)get(bare(a))};document.addEventListener('pointerover',soon,{passive:true});document.addEventListener('pointerdown',soon,{passive:true});document.addEventListener('focusin',soon)}
 // domainos.dev/?fps shows how fast this browser draws the page. Nothing is sent anywhere.
 if(/[?&]fps\b/.test(location.search)){const b=document.createElement('pre'),F=[];b.id='fps';document.body.append(b);let l=0,n=0;const e=FL&&FL.g.getExtension('WEBGL_debug_renderer_info'),gpu=FL?(e?FL.g.getParameter(e.UNMASKED_RENDERER_WEBGL):'WebGL'):'no WebGL';(function f(t){if(l)F.push(t-l);l=t;if(F.length>240)F.shift();if(++n%30===0&&F.length>30){const s=[...F].sort((a,b)=>a-b),avg=F.reduce((a,b)=>a+b)/F.length;b.textContent=`${(1000/avg).toFixed(0)} FPS, median ${s[s.length>>1].toFixed(1)} ms, slowest 1% ${s[Math.floor(s.length*.99)].toFixed(1)} ms\n${gpu}\n${innerWidth}x${innerHeight}, scale ${devicePixelRatio}`}requestAnimationFrame(f)})(0)}
