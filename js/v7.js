@@ -35,7 +35,7 @@ function scene(dt=0){if(!G){Ft=0;return}const {h,sc}=G,N=sc.length,all=(Y-G.s)/G
  fill+=((shown?(cur+1)/N:0)-fill)*(calm?1:1-Math.exp(-5*dt));put(G.bar,'transform',`translateX(${((fill-1)*100).toFixed(3)}%)`);
  for(const [e,top] of G.pass){const a=top-scrollY<78;if(a!==e._a){e._a=a;e.classList.toggle('gone',a)}}
  Ft=1-.55*ss(.2,1,Y/G.H)-.45*ss(N-.2,N+.4,all)+ss(G.g-h*.6,G.g,Y)-ss(G.g+h*.2,G.g+h*.8,Y)+ss(G.e-h*.4,G.e+h*.3,Y);
- if(!calm&&Y<G.H){const k=(1-dn)**3;put(G.rgb,'--x',(.011+k*.42+out*.13).toFixed(4)+'em');put(G.rgb,'--y',(.004+k*-.1-out*.03).toFixed(4)+'em')}}
+ if(!calm&&Y<G.H){const k=(1-dn)**3;put(G.rgb,'--x',(.007+k*.42+out*.13).toFixed(4)+'em');put(G.rgb,'--y',(.003+k*-.1-out*.03).toFixed(4)+'em')}}
 // One line per row of tabs: it slides to the chosen tab while the spectrum runs through it.
 const was=(()=>{try{return JSON.parse(sessionStorage.getItem('line'))||{}}catch(e){return{}}})();function glide(box,key,on,first){if(!box)return;let g=box.querySelector('.glide');if(!g){g=document.createElement('i');g.className='glide run';g.setAttribute('aria-hidden','true');box.append(g)}const put=p=>{g.style.width=p.w+'px';g.style.transform=`translate(${p.x}px,${p.y}px)`;g.style.opacity=p.o},n=on?{x:on.offsetLeft,y:on.offsetTop+on.offsetHeight-3,w:on.offsetWidth,o:1}:{...(was[key]||{x:0,y:0,w:0}),o:0};if(first){g.style.transition='none';put(was[key]||{...n,w:0});g.offsetWidth;g.style.transition=''}put(n);was[key]=n;try{sessionStorage.setItem('line',JSON.stringify({nav:was.nav}))}catch(e){}}
 function glides(first){const n=$('header nav'),t=$('.topics');const on=n&&n.querySelector('.on');if(on&&first)n.scrollLeft=on.offsetLeft-60;glide(n,'nav',on,first);if(t)glide(t,document.body.dataset.p,t.querySelector('.on'),first)}
