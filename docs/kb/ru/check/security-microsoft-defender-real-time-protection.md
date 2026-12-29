@@ -19,7 +19,7 @@ generated: true
 
 ## Что делать
 
-Domain OS оставляет Defender: его выключали только на время установки. Безопасность Windows > Защита от вирусов и угроз > Управление настройками: включите (или выполните: start windowsdefender://threatsettings).
+Domain OS не выключает Defender. Безопасность Windows > Защита от вирусов и угроз > Управление настройками: включите (или выполните: start windowsdefender://threatsettings).
 
 ## Ожидается
 

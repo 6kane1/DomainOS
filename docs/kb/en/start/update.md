@@ -30,13 +30,13 @@ Domain OS Setup, Options section: it shows the current options. Tick or untick, 
 
 **Install again** in the same place repeats the install with the same options: after failed steps, a cut-off install or a mismatch in Check. The state from before Domain OS stays saved, no Undo is needed first.
 
-To give Windows Update back its defaults, untick "Hold Windows on 26H2" and "No drivers from Windows Update" and Apply.
+To give Windows Update back its defaults, untick "Hold Windows on 26H2" and "No drivers from Windows Update" and Apply. If you ran `No-WU-Drivers.reg` before the install, drivers stay off: these values count as your own. Delete `ExcludeWUDriversInQualityUpdate` in `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` and set `SearchOrderConfig` in `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching` to 1.
 
-Without the window: `DomainOS-Setup.exe --silent --options a,b,c` (or `default`, `all`) installs with exactly these options.
+Without the window, in an administrator PowerShell: `& "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe" --silent --options a,b,c` (or `default`, `all`) installs with exactly these options.
 
 ## After a Windows update
 
-At sign-in Setup compares the Windows build (with its update number) with the one Domain OS was installed on. After a Windows update it opens with **Install again** and the same options, so the update cannot leave Domain OS half applied; **Not now** keeps it quiet for that build. If a Windows update changed a setting of the playbook later, the check shows it and installing again puts it right (`DomainOS-Setup.exe --silent` installs again with the options of this PC). The five Cross Device Resume values are written again at every start by the task `\Domain OS\Keep after updates`.
+At sign-in Setup compares the Windows build (with its update number) with the one Domain OS was installed on. After a Windows update it opens with **Install again** and the same options, so the update cannot leave Domain OS half applied; **Not now** keeps it quiet for that build. If a Windows update changed a setting of the playbook later, the check shows it and installing again puts it right (`& "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe" --silent` installs again with the options of this PC). The five Cross Device Resume values are written again at every start by the task `\Domain OS\Keep after updates`.
 
 ## The 26H2 hold ends
 

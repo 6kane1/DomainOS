@@ -62,8 +62,8 @@ The last step of an install compares the PC with [`expected.json`](playbook/Exec
 
 Before the first change Setup saves the state of every registry value, service and task it may touch. Undo writes that state back, restores the Start pins, the taskbar and the lock screen, and removes what Domain OS added. No reinstall of Windows. Removed apps are listed for you to install from the Store. [What does not come back](docs/REFERENCE.md#undo).
 
-```
-DomainOS-Setup.exe --silent --undo
+```powershell
+& "C:\Program Files\Domain OS\Setup\DomainOS-Setup.exe" --silent --undo
 ```
 
 ## Toolbox

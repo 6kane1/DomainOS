@@ -13,7 +13,7 @@ the test builds have run for some days on testers' PCs with different hardware. 
 | Domain OS Setup | `DomainOS-Setup.exe`: the one way to install, check, update and undo Domain OS; works with Defender on; offers **Install again** after a Windows update |
 | Domain OS (playbook) | installed with Domain OS Setup; Check and Undo are sections of Setup |
 | Domain OS Toolbox | shipped with Domain OS; updates itself from the signed feed |
-| Knowledge base | [docs/kb](kb/README.md), on the website under /kb/: start, reference of every change, Toolbox, research, guides, Check results, versions |
+| Knowledge base | [docs/kb](kb/README.md), on the website in Documentation, Changes and Articles: start, reference of every change, Toolbox, research, guides, Check results, versions |
 
 Start > Domain OS holds **Domain OS Setup** and **Domain OS Toolbox**. How Domain OS was installed before Setup is in
 the changelog.

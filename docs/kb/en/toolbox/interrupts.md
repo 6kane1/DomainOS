@@ -31,7 +31,7 @@ Also, in `%ProgramData%\Domain OS Toolbox`: `irq-backup.json` (the previous valu
 
 - **Put all back** in this tool restores every device from the backup and restarts the devices; then restart Windows.
 - Boot guard: if Windows goes down unexpectedly after a change, or a boot ends before Toolbox could confirm it, the next start of Toolbox reverts the changes by itself.
-- `DomainScheduler.exe --revert-devices` reverts them without the window, also from Safe Mode.
+- `& "C:\Program Files\Domain OS\DomainScheduler.exe" --revert-devices` in an administrator PowerShell reverts them without the window, also from Safe Mode.
 - Factory reset in Parameters reverts them too. [Put everything back](kb:toolbox/put-everything-back) does not touch device interrupts.
 
 ## When you do not need it

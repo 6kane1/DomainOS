@@ -1,14 +1,14 @@
 # setup/ - Domain OS Setup
 
 Domain OS Setup is the one way to install, check, update and undo Domain OS. One exe, `DomainOS-Setup.exe` (the file
-name carries no number), with the playbook inside. Setup has its own version, `setup/VERSION` (now 2.1.0, the final
+name carries no number), with the playbook inside. Setup has its own version, `setup/VERSION` (the final
 program, updated rarely); the Domain OS version inside is `<Version>` in `playbook/playbook.conf`. The window shows
 `Domain OS <version> (<channel>)` in the title bar of every page and Setup's version in the bottom line. User-facing description:
 the [reference](../docs/REFERENCE.md#domain-os-setup).
 
 The window has four sections:
 
-- **Setup:** the PC check (Windows 11 Pro 25H2 / 26H2, administrator, no restart pending, disk space, internet, power,
+- **Setup** (**Options** on a PC with Domain OS): the PC check (Windows 11 Pro 25H2 / 26H2, administrator, no restart pending, disk space, internet, power,
   an earlier Domain OS), the options of `playbook.conf` with Setup's own titles and descriptions, **Install** /
   **Apply** / **Update** / **Install again** (the same version once more, also after a cut-off install). Before any change Setup copies itself to `Program Files\Domain OS\Setup\DomainOS-Setup.exe`.
 - **Check:** the last result of `Check-DomainOS.ps1`; **Check** (quick), **Full** (with DISM and sfc), **Archive**

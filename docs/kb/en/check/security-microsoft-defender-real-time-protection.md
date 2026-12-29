@@ -19,7 +19,7 @@ No other antivirus is on, and Defender reports its antivirus or real-time protec
 
 ## What to do
 
-Domain OS keeps Defender: it was only switched off for the install. Windows Security > Virus & threat protection > Manage settings: switch it on (or run: start windowsdefender://threatsettings).
+Domain OS does not switch Defender off. Windows Security > Virus & threat protection > Manage settings: switch it on (or run: start windowsdefender://threatsettings).
 
 ## Expected
 
